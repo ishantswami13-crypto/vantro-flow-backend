@@ -310,6 +310,27 @@ async function main() {
     check(s.sends === 0 && s.jobs === 0 && left.length === 1 && left[0].status === 'expired' && /received in full/.test(left[0].block_reason || ''), 'at the end: the draft is withdrawn because the goods arrived; nothing was sent', JSON.stringify({ ...s, left }));
     const dstat = (await pool.query(`SELECT status FROM decisions WHERE user_id = $1 AND kind = 'SUPPLIER_DELAY'`, [userId])).rows.map((r) => r.status);
     check(dstat.length === 1 && dstat[0] === 'RESOLVED', 'the run decision is resolved, not left current', dstat.join(','));
+
+    // ── 9. The outcome is checked against the books ──
+    // The goods arrived before every promised date, so no order ended up late.
+    // That is observed and recorded; it is not claimed as the action's success.
+    const outcome = (await pool.query(
+      `SELECT c.status, c.verification FROM decision_contracts c WHERE c.user_id = $1 AND c.decision_id = $2 AND c.activated_at IS NOT NULL ORDER BY c.created_at DESC LIMIT 1`,
+      [userId, d.id])).rows[0];
+    const orders = outcome?.verification?.observation?.orders || [];
+    check(outcome && outcome.status === 'UNKNOWN' && orders.length === 1 && orders[0].customerName === 'Bharat Irrigation' && orders[0].outcome === 'ON_TIME',
+      'outcome checked in the books: the motors arrived before Bharat Irrigation\'s promised date; no success is claimed', JSON.stringify({ status: outcome?.status, orders }));
+    await page.goto(`${APP}/decisions/${d.id}`, { waitUntil: 'load', timeout: 240000 });
+    await page.getByText('What actually happened').waitFor({ timeout: 120000 });
+    t = await body();
+    check(/received in full on/.test(t) && /no order ended up late/.test(t), 'the decision page says what actually happened');
+    await page.getByText('What actually happened').scrollIntoViewIfNeeded();
+    await shot('outcome-checked');
+    await page.goto(`${APP}/missions`, { waitUntil: 'load', timeout: 240000 });
+    await page.getByRole('button', { name: /^Completed \(\d+\)/ }).click();
+    await page.getByText(/received in full on/).first().waitFor({ timeout: 120000 });
+    await shot('mission-outcome');
+    check(await page.getByText(/Outcome unknown/).count() > 0, 'the mission shows a checked outcome, not "pending"');
     check(errors.length === 0, 'no page errors', errors.join(' | '));
   } catch (err) {
     await shot('FAILED').catch(() => {});

@@ -127,7 +127,7 @@ test('SHADOW: the goods arrive, and the run decision gets a checked outcome inst
   assert.equal(c.verification.observation.receivedInFullOn, today);
   assert.deepEqual(c.verification.observation.orders.map((o) => [o.customerName, o.outcome, o.told]).sort(), [['Pioneer Builders', 'ON_TIME', false], ['Sai Contractors', 'ON_TIME', false]]);
   assert.match(c.verification.reason, /received in full on .* no order ended up late\. Shadow mode: no update was sent/);
-  assert.equal(c.verification.attributionNote.includes('shadow mode'), true);
+  assert.match(c.verification.attributionNote, /goods receipts.*Shadow mode: no update was prepared or sent/);
 
   const after = await missionOf(m.a, m.decisionId);
   assert.equal(after.state, 'COMPLETED');
