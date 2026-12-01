@@ -55,11 +55,12 @@ async function main() {
     // ── Suppliers (5 countries) ──────────────────────────────────────────
     const { createExposure, verifyExposure } = require('../lib/world/exposureRegistry');
     async function makeSupplier(name, country) {
-      const id = randomUUID();
-      await client.query(
-        `INSERT INTO suppliers (id, user_id, name, is_active, created_at, updated_at, country)
-         VALUES ($1, $2, $3, true, NOW(), NOW(), $4)`,
-        [id, userId, name, country]
+      // suppliers.id is a bigint identity in the migrated schema (no is_active /
+      // updated_at columns), so let Postgres assign it.
+      const { rows: [{ id }] } = await client.query(
+        `INSERT INTO suppliers (user_id, name, created_at, country)
+         VALUES ($1, $2, NOW(), $3) RETURNING id`,
+        [userId, name, country]
       );
       const exposure = await createExposure(userId, {
         businessEntityType: 'supplier',

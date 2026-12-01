@@ -8,6 +8,7 @@
     "dev": "nodemon server.js",
     "check": "node --check server.js",
     "test": "node scripts/run-tests.js",
+    "test:seeded": "node scripts/run-seeded-tests.js",
     "db:migrate": "node scripts/migrate.js",
     "db:migrate:status": "node scripts/migrate.js --status",
     "db:preflight": "node scripts/db-preflight.js",
