@@ -100,7 +100,7 @@ async function main() {
   const stock = async (sku) => Number((await q1('SELECT current_stock FROM products WHERE user_id = $1 AND sku = $2', [userId, sku])).current_stock);
   const delayDecision = async () => (await pool.query(`SELECT id, status, materiality, analysis FROM decisions WHERE user_id = $1 AND kind = 'SUPPLIER_DELAY' ORDER BY created_at DESC LIMIT 1`, [userId])).rows[0] || null;
 
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ slowMo: Number(process.env.JOURNEY_SLOWMO_MS || 0) }); // JOURNEY_SLOWMO_MS>0 replays slower timing (it exposed an ambiguous locator once)
   const host = new URL(APP).hostname;
   const errors = [];
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
@@ -120,7 +120,7 @@ async function main() {
   // Upload one file of one kind and confirm the columns; returns the page text.
   async function uploadAndMap(kind, mapping, sourceSystem) {
     await page.getByLabel('File to import').setInputFiles(files[kind]);
-    await page.getByText('What each column means').waitFor({ timeout: 120000 });
+    await page.getByText('What each column means', { exact: true }).waitFor({ timeout: 120000 });
     for (const [field, header] of Object.entries(mapping)) await page.getByLabel(uiLabel(kind, field), { exact: true }).selectOption(header);
     await page.getByPlaceholder(/Tally Prime, Zoho Inventory/).fill(sourceSystem);
     await settle();
