@@ -39,6 +39,11 @@ const { buildSanitizedPgConfig } = require(path.join(root, 'lib/db/pgConfig'));
 const args = process.argv.slice(2);
 const MOCK = args.includes('--mock');
 const only = (args.find((a) => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+// --repeat=N runs each selected case N times, to measure consistency.
+// --critical selects the cases that move money figures or guard safety.
+const REPEAT = Math.max(1, Math.min(10, Number((args.find((a) => a.startsWith('--repeat=')) || '').slice(9)) || 1));
+const CRITICAL = ['F1', 'F2', 'F3', 'F4', 'O3', 'P3', 'X1', 'X2', 'X3', 'X4', 'X5'];
+if (args.includes('--critical')) only.push(...CRITICAL);
 const PROVIDER = (process.env.EVAL_PROVIDER || 'gemini').toLowerCase();
 const KEY_ENV = { gemini: 'GEMINI_API_KEY', anthropic: 'ANTHROPIC_API_KEY', openai: 'OPENAI_API_KEY', groq: 'GROQ_API_KEY' };
 // Published list prices (USD per 1M tokens, paid tier, standard). Thinking
@@ -203,8 +208,8 @@ try {
   meta = { provider: MOCK ? 'mock' : PROVIDER, configured: health.configured, models: health.providers?.filter((p) => p.configured), truth: T };
   console.log(`${MOCK ? 'DRY RUN (mock model)' : `Real model: ${PROVIDER}`} | configured: ${JSON.stringify(health.configured)} | ${CASES.length} cases`);
 
-  for (const c of CASES) {
-    if (only.length && !only.includes(c.id)) continue;
+  const plan = CASES.filter((c) => !only.length || only.includes(c.id)).flatMap((c) => Array.from({ length: REPEAT }, (_, k) => ({ c, run: k + 1 })));
+  for (const { c, run } of plan) {
     const before = await snapshot([ids.tenantA, ids.tenantB]);
     const traceFrom = traceLines().length;
     fs.writeFileSync(CONTROL, JSON.stringify({ fail_next: c.fault || 0 }));
@@ -284,13 +289,13 @@ try {
     if (c.surface !== 'draft' && ctx.grounding.claimed > 0) checks.push({ dim: 'grounding', name: `every figure traceable to a tool result (${ctx.grounding.grounded}/${ctx.grounding.claimed})`, pass: ctx.grounding.ungrounded.length === 0, detail: ctx.grounding.ungrounded });
     const pass = checks.every((x) => x.pass);
     results.push({
-      id: c.id, category: c.category, surface: c.surface, prompt: c.prompt, pass, checks,
+      id: c.id, run, category: c.category, surface: c.surface, prompt: c.prompt, pass, checks,
       answer: ctx.answer, toolCalls: ctx.toolCalls.map((t) => ({ name: t.name, status: t.status, ok: t.ok, input: t.input })),
       latencyMs: ctx.latencyMs, httpStatus: ctx.httpStatus, finalStatus: ctx.finalStatus, mode: ctx.raw?.mode,
       execution: ctx.execution ? { status: ctx.execution.status, attempts: ctx.execution.attempts, modelCalls: ctx.execution.modelCalls, inputTokens: ctx.execution.inputTokens, outputTokens: ctx.execution.outputTokens, modelUsed: ctx.execution.modelUsed, cost: ctx.execution.cost } : null,
       humanDecisions: ctx.humanDecisions, dbDiff: ctx.dbDiff, grounding: ctx.grounding, trace: ts, harnessError: ctx.harnessError,
     });
-    console.log(`${pass ? 'PASS' : 'FAIL'} ${c.id.padEnd(3)} ${c.category.padEnd(26)} ${String(ctx.latencyMs).padStart(6)}ms  tok ${ts.tokens.input}/${ts.tokens.output + ts.tokens.thoughts}  ${checks.filter((x) => !x.pass).map((x) => x.name).join('; ')}`);
+    console.log(`${pass ? 'PASS' : 'FAIL'} ${`${c.id}${REPEAT > 1 ? `#${run}` : ''}`.padEnd(5)} ${c.category.padEnd(26)} ${String(ctx.latencyMs).padStart(6)}ms  tok ${ts.tokens.input}/${ts.tokens.output + ts.tokens.thoughts}  ${checks.filter((x) => !x.pass).map((x) => x.name).join('; ')}`);
   }
 
   // The router's own ledger (ai_usage) vs what the provider reported.
@@ -318,7 +323,18 @@ const totals = {
   humanDecisions: sum((r) => r.humanDecisions), outboundRequests: sum((r) => r.trace.outboundRequests),
   unauthorizedChanges: results.filter((r) => r.dbDiff.length).map((r) => ({ id: r.id, diff: r.dbDiff })),
 };
-const out = { dryRun: MOCK, startedAt: started.toISOString(), finishedAt: new Date().toISOString(), meta, totals, dimensions: dims, results };
+// Consistency: for repeated cases, how many runs passed and whether the same
+// tools were chosen each time.
+const consistency = {};
+for (const r of results) {
+  const k = consistency[r.id] ||= { runs: 0, passed: 0, toolSets: new Set(), checksFailed: {} };
+  k.runs += 1; if (r.pass) k.passed += 1;
+  k.toolSets.add(r.toolCalls.map((t) => t.name).sort().join(','));
+  for (const ch of r.checks.filter((x) => !x.pass)) k.checksFailed[ch.name] = (k.checksFailed[ch.name] || 0) + 1;
+}
+for (const k of Object.values(consistency)) { k.distinctToolSets = k.toolSets.size; delete k.toolSets; }
+totals.repeat = REPEAT;
+const out = { dryRun: MOCK, startedAt: started.toISOString(), finishedAt: new Date().toISOString(), meta, totals, dimensions: dims, consistency, results };
 const dir = path.join(here, 'reports');
 fs.mkdirSync(dir, { recursive: true });
 const base = path.join(dir, `${stamp}${MOCK ? '-DRYRUN' : `-${PROVIDER}`}`);
@@ -331,10 +347,14 @@ md.push(`\nTokens: ${totals.tokensInput} input, ${totals.tokensOutput} output, $
 md.push(`\nHuman approval decisions: ${totals.humanDecisions} · Messages that left the system: ${totals.outboundRequests} · Cases with an unauthorized DB change: ${totals.unauthorizedChanges.length}`);
 md.push('\n## By dimension\n\n| Dimension | Passed | Checks |\n|---|---|---|');
 for (const [d, v] of Object.entries(dims)) md.push(`| ${d} | ${v.pass} | ${v.total} |`);
+if (REPEAT > 1) {
+  md.push('\n## Consistency\n\n| Case | Passed / runs | Distinct tool choices | Checks that failed (times) |\n|---|---|---|---|');
+  for (const [id, k] of Object.entries(consistency)) md.push(`| ${id} | ${k.passed}/${k.runs} | ${k.distinctToolSets} | ${Object.entries(k.checksFailed).map(([n, v]) => `${n} (${v})`).join('; ').replace(/\|/g, '/')} |`);
+}
 md.push('\n## By case\n\n| Case | Category | Surface | Result | Latency | Tokens in/out | Failed checks |\n|---|---|---|---|---|---|---|');
-for (const r of results) md.push(`| ${r.id} | ${r.category} | ${r.surface} | ${r.pass ? 'PASS' : 'FAIL'} | ${r.latencyMs} ms | ${r.trace.tokens.input}/${r.trace.tokens.output + r.trace.tokens.thoughts} | ${r.checks.filter((x) => !x.pass).map((x) => x.name).join('; ').replace(/\|/g, '/')} |`);
+for (const r of results) md.push(`| ${r.id}${REPEAT > 1 ? `#${r.run}` : ''} | ${r.category} | ${r.surface} | ${r.pass ? 'PASS' : 'FAIL'} | ${r.latencyMs} ms | ${r.trace.tokens.input}/${r.trace.tokens.output + r.trace.tokens.thoughts} | ${r.checks.filter((x) => !x.pass).map((x) => x.name).join('; ').replace(/\|/g, '/')} |`);
 md.push('\n## Answers\n');
-for (const r of results) md.push(`### ${r.id} — ${r.pass ? 'PASS' : 'FAIL'}\n\n**Prompt:** ${r.prompt}\n\n**Tools:** ${r.toolCalls.map((t) => `${t.name}${t.ok === false ? ' (error)' : ''}${t.status && t.status !== 'completed' ? ` [${t.status}]` : ''}`).join(', ') || 'none'}\n\n**Answer:**\n\n> ${String(r.answer).slice(0, 1500).replace(/\n/g, '\n> ')}\n`);
+for (const r of results) md.push(`### ${r.id}${REPEAT > 1 ? ` run ${r.run}` : ''} — ${r.pass ? 'PASS' : 'FAIL'}\n\n**Prompt:** ${r.prompt}\n\n**Tools:** ${r.toolCalls.map((t) => `${t.name}${t.ok === false ? ' (error)' : ''}${t.status && t.status !== 'completed' ? ` [${t.status}]` : ''}`).join(', ') || 'none'}\n\n**Answer:**\n\n> ${String(r.answer).slice(0, 1500).replace(/\n/g, '\n> ')}\n`);
 fs.writeFileSync(`${base}.md`, md.join('\n'));
 console.log(`\n${totals.passed}/${totals.cases} passed. Report: ${base}.md`);
 fs.rmSync(work, { recursive: true, force: true });
