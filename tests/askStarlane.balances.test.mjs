@@ -134,6 +134,21 @@ try {
 
   const cf = (await tool('get_cash_forecast', { days: 30 })).data;
   check('get_cash_forecast: total_outstanding ₹5,55,000', cf.total_outstanding === '₹5,55,000', cf);
+
+  // ── Cost accounting from provider-reported usage ──────────────────────
+  // The stand-in reports 500 prompt, 40 answer and 60 thinking tokens per call;
+  // a tool turn plus an answer turn is 2 calls.
+  const priced = (await tool('get_summary')).body.usage;
+  check('chat response reports provider tokens, thinking counted', priced?.inputTokens === 1000 && priced?.outputTokens === 80 && priced?.thinkingTokens === 120, priced);
+  check('chat cost = 1000 x $0.25/M + 200 x $1.50/M = $0.00055', priced?.cost?.known === true && Math.abs(priced.cost.usd - 0.00055) < 1e-12, priced?.cost);
+  fs.writeFileSync(control, JSON.stringify({ mock_tool: 'get_summary', mock_no_usage: true }));
+  const silentRes = await fetch(`${toolServer.base}/api/ai-chat`, { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${owner.token}` }, body: JSON.stringify({ messages: [{ role: 'user', content: 'run' }] }) });
+  const silent = (await silentRes.json()).usage;
+  check('usage not reported by the provider -> cost unknown (null), not 0', silent?.tokensReported === false && silent?.cost?.known === false && silent?.cost?.usd === null, silent);
+  const health = await (await fetch(`${toolServer.base}/api/ai/health`, { headers: { Authorization: `Bearer ${owner.token}` } })).json();
+  check('/api/ai/health: today\'s cost is unknown once any call lacked usage', health.costToday?.known === false && health.costToday?.usd === null, health.costToday);
+  const row = (health.today || []).find((r) => r.provider === 'gemini');
+  check('/api/ai/health: the gemini row counts the unreported calls and has no cost', row && row.unreported >= 2 && row.cost_usd === null, row);
 } catch (err) {
   check('test ran', false, err.message);
 } finally {

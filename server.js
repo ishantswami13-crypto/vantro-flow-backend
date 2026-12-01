@@ -6814,7 +6814,8 @@ app.get('/api/ai/health', authMiddleware, async (req, res) => {
   try {
     const { rows } = await getPool().query(
       `SELECT provider, model, COUNT(*)::int AS calls, SUM(input_tokens)::int AS input_tokens, SUM(output_tokens)::int AS output_tokens,
-              ROUND(AVG(latency_ms))::int AS avg_latency_ms, SUM(CASE WHEN ok THEN 0 ELSE 1 END)::int AS failures
+              ROUND(AVG(latency_ms))::int AS avg_latency_ms, SUM(CASE WHEN ok THEN 0 ELSE 1 END)::int AS failures,
+              SUM(CASE WHEN ok AND error = 'usage_not_reported' THEN 1 ELSE 0 END)::int AS unreported
          FROM ai_usage WHERE user_id = $1 AND created_at >= date_trunc('day', now()) GROUP BY provider, model`,
       [authenticatedUserId(req)],
     );
@@ -6822,7 +6823,24 @@ app.get('/api/ai/health', authMiddleware, async (req, res) => {
   } catch (err) {
     if (err.code !== '42P01') { logRouteError(req, err); return res.status(500).json({ error: 'Could not read AI usage' }); }
   }
-  res.json({ ...health, usageLedger: today ? 'recording' : 'not installed (migration 065 pending)', today: today || [] });
+  // Cost from provider-reported tokens at list (or AI_MODEL_PRICES) prices.
+  // A model with no price, or any call whose usage the provider did not
+  // report, makes that cost unknown — never 0. Cached prompt tokens are priced
+  // at the full input rate here, so a known figure is an upper bound.
+  const { costOf: priceUsage } = require('./lib/ai/usage');
+  const priced = (today || []).map((r) => {
+    const c = r.unreported > 0
+      ? { known: false, usd: null, reason: `${r.unreported} call(s) came back without token usage.` }
+      : priceUsage(r.provider, r.model, { input: r.input_tokens, output: r.output_tokens, reported: true });
+    return { ...r, cost_usd: c.known ? c.usd : null, cost_known: c.known, cost_note: c.known ? undefined : c.reason };
+  });
+  const allKnown = priced.length > 0 && priced.every((r) => r.cost_known);
+  res.json({
+    ...health, usageLedger: today ? 'recording' : 'not installed (migration 065 pending)', today: priced,
+    costToday: priced.length === 0 ? { known: true, usd: 0, note: 'No model calls today.' }
+      : allKnown ? { known: true, usd: Math.round(priced.reduce((s, r) => s + r.cost_usd, 0) * 1e8) / 1e8, note: 'Upper bound: cached prompt tokens priced at the input rate.' }
+        : { known: false, usd: null, note: 'Unknown: at least one model has no price on record or did not report usage.' },
+  });
 });
 
 app.post('/api/ai-chat', authMiddleware, async (req, res) => {
@@ -7197,11 +7215,11 @@ HARD RULE — never fabricate data you don't have: You only know what your tools
         chatMessages.push(...toolResults);
       } else {
         const text = typeof msg.content === 'string' && msg.content.trim() ? msg.content : 'I could not put an answer together from your data just now. Try asking it a different way.';
-        return res.json({ success:true, message:text, actions, navigate:navigateTo, waLinks, model: modelSession.model, requested_model: modelSession.requested });
+        return res.json({ success:true, message:text, actions, navigate:navigateTo, waLinks, model: modelSession.model, requested_model: modelSession.requested, usage: modelSession.usage() });
       }
     }
 
-    return res.json({ success:true, message:'I could not put an answer together from your data just now. Try asking it a different way.', actions, navigate:navigateTo, waLinks, model: modelSession.model, requested_model: modelSession.requested });
+    return res.json({ success:true, message:'I could not put an answer together from your data just now. Try asking it a different way.', actions, navigate:navigateTo, waLinks, model: modelSession.model, requested_model: modelSession.requested, usage: modelSession.usage() });
   } catch(err) {
     if (err instanceof ModelUnavailableError && (err.code === 'UNKNOWN_MODEL' || err.code === 'MODEL_NOT_CONFIGURED')) {
       return res.status(400).json({

@@ -82,7 +82,7 @@ function mockGemini(body, control = {}) {
   // A test can pick the tool (and its arguments) the stand-in calls.
   if (control.mock_tool && offered.includes(control.mock_tool)) offered.unshift(control.mock_tool);
   const responses = (body.contents || []).flatMap((c) => (c.parts || []).filter((p) => p.functionResponse));
-  const usageMetadata = { promptTokenCount: 500, candidatesTokenCount: 40, totalTokenCount: 540 };
+  const usageMetadata = control.mock_no_usage ? undefined : { promptTokenCount: 500, candidatesTokenCount: 40, thoughtsTokenCount: 60, totalTokenCount: 600 };
   if (offered.length && responses.length === 0) {
     return { candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: offered[0], args: (control.mock_tool === offered[0] && control.mock_args) || {} } }] }, finishReason: 'STOP' }], usageMetadata };
   }
