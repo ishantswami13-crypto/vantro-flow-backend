@@ -20,6 +20,7 @@
 // Usage: node scripts/seed-2xa-demo.js
 require('dotenv').config();
 const { Client } = require('pg');
+const { buildSanitizedPgConfig } = require('../lib/db/pgConfig');
 const { randomUUID } = require('crypto');
 
 const DEMO_EMAIL_DOMAIN = '2xa-demo-meridian.invalid';
@@ -28,7 +29,9 @@ async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL is required (real local dev instance) — refusing to run without it.');
   }
-  const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+  // Same TLS rules as the app (lib/db/pgConfig.js): hosted DBs use TLS; a local
+  // database with PGSSLMODE=disable (CI) does not.
+  const client = new Client(buildSanitizedPgConfig(process.env.DATABASE_URL));
   await client.connect();
   const report = { createdAt: new Date().toISOString() };
 
