@@ -31,5 +31,16 @@ check('tokens without a model make the total not measured', costOf({ 'anthropic/
 check('no usage is not a zero cost', costOf({}, prices).available === false);
 check('no prices at all is not measured', costOf({ 'a/b': { input: 1, output: 1 } }, undefined).available === false);
 
+// Calls that reported no tokens are unknown, never priced at 0.
+const silent = costOf({ 'gemini/gemini-3.1-flash-lite': { calls: 3, input: 0, output: 0 } }, prices);
+check('model calls with no reported tokens are not a zero cost', silent.available === false && /did not report token usage/.test(silent.reason), silent);
+const flagged = costOf({ 'anthropic/claude-x': { calls: 2, input: 100, output: 10, unreported: 1 } }, prices);
+check('one unreported call makes that model\'s cost unknown', flagged.available === false && flagged.byModel[0].cost === null, flagged);
+// With no admin price, a published list price applies (USD only).
+const listed = costOf({ 'gemini/gemini-3.1-flash-lite': { calls: 1, input: 1_000_000, output: 1_000_000, thinking: 600_000 } }, normalizePrices({ currency: 'USD', models: {} }));
+check('gemini-3.1-flash-lite priced at its list price when no admin price is set', listed.available === true && listed.value === 1.75 && listed.byModel[0].price.source === 'list price', listed);
+const inr = costOf({ 'gemini/gemini-3.1-flash-lite': { calls: 1, input: 1000, output: 10 } }, normalizePrices({ currency: 'INR', models: {} }));
+check('no currency conversion: an INR organization without its own price sees not measured', inr.available === false, inr);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exitCode = 1;
