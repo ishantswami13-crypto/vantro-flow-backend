@@ -326,3 +326,35 @@ test('two different exports of the same invoices committed at the same moment ar
   assert.deepEqual(out.map((o) => o.counts.inserted).sort(), [0, 2]);
   assert.equal((await env.pool.query('SELECT COUNT(*)::int n FROM invoices WHERE user_id = $1', [a.id])).rows[0].n, 2);
 });
+
+// ── Privacy: preview responses never echo identifiers Starlane does not need ──
+
+test('preview hides email, GSTIN, address and identifiers in memo text; masks the mapped phone', () => {
+  const csv = [
+    'Customer Name,Invoice Number,Invoice Date,Due Date,Total,Balance,Email,GSTIN,Billing Address,Phone,Notes',
+    'A (Fixture),INV-1,2026-08-01,2026-08-31,1000,1000,ap@a-fixture.invalid,27AAPFC7314K1Z5,12 Canary Lane Pune,9820010007,"call 98765 43210, PAN AAPFC7314K"',
+  ].join('\n');
+  const p = preview(csv);
+  const body = JSON.stringify(p);
+  for (const raw of ['ap@a-fixture.invalid', '27AAPFC7314K1Z5', '12 Canary Lane', '9820010007', '98765 43210', 'AAPFC7314K']) {
+    assert.ok(!body.includes(raw), `preview response still contains ${raw}`);
+  }
+  const row = p.file.sampleRows[0];
+  const col = (h) => row[p.file.columns.indexOf(h)];
+  assert.equal(col('Customer Name'), 'A (Fixture)', 'mapped business fields stay visible');
+  assert.equal(col('Total'), '1000');
+  assert.equal(col('Email'), '[hidden]');
+  assert.equal(col('Phone'), '••••••0007');
+  assert.equal(p.sampleRecords[0].customer_phone, '••••••0007');
+  assert.match(col('Notes'), /^call \[phone hidden\], PAN \[PAN hidden\]$/);
+  // The importer itself still has the full phone to store for the owner's reminders.
+  const rec = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records[0];
+  assert.equal(rec.customer_phone, '9820010007');
+});
+
+test('rejection examples in the preview do not echo an identifier from a mis-mapped column', () => {
+  const csv = 'Customer,Invoice No,Invoice Date,Amount,Status\nA (Fixture),1,2026-08-01,ap@a-fixture.invalid,Unpaid\nB (Fixture),2,2026-08-01,100,Unpaid\n';
+  const p = preview(csv, 'x.csv', { mapping: { customer: 'Customer', invoice_number: 'Invoice No', invoice_date: 'Invoice Date', amount: 'Amount', status: 'Status' }, dateOrders: { 'Invoice Date': 'DMY' } });
+  assert.equal(p.profile.counts.rowsRejected, 1);
+  assert.ok(!JSON.stringify(p).includes('ap@a-fixture.invalid'));
+});

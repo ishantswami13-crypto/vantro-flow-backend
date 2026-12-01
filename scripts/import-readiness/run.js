@@ -19,6 +19,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const L = require('../../lib/domain/decisions/ledgerImport');
+const { redactDeep } = require('../../lib/privacy/identifiers');
 const F = require('./fixtures');
 
 const args = process.argv.slice(2);
@@ -29,6 +30,10 @@ function check(area, name, status, detail, evidence) {
   checks.push({ area, name, status, detail, evidence: evidence === undefined ? null : evidence });
 }
 const r2 = (n) => Math.round(n * 100) / 100;
+
+// Every canary identifier, plus the digits-only form a phone may be stored in.
+const CANARY_VALUES = [...Object.entries(F.CANARY), ['memoPhoneDigits', F.CANARY.memoPhone.replace(/\D/g, '').slice(-10)]];
+const canariesIn = (text) => CANARY_VALUES.filter(([, val]) => String(text).toLowerCase().includes(val.toLowerCase())).map(([k]) => k);
 
 // ── Pure checks ───────────────────────────────────────────────────────────
 
@@ -164,13 +169,14 @@ function runPure(fx) {
 
   // Privacy in what the importer keeps.
   const recJson = JSON.stringify(norm.records);
-  const leaks = Object.entries(F.CANARY).filter(([, val]) => recJson.includes(val)).map(([k]) => k);
+  const leaks = canariesIn(recJson);
   check('privacy', `${fx.id}: unneeded columns are dropped from the invoice records`, leaks.length ? 'FAIL' : 'PASS', leaks.length ? `canaries found: ${leaks.join(', ')}` : 'no PII canary in normalised records');
   if (fx.piiColumns) {
     const previewJson = JSON.stringify(preview);
-    const echoed = Object.entries(F.CANARY).filter(([, val]) => previewJson.includes(val)).map(([k]) => k);
-    check('privacy', `${fx.id}: preview response echoes unmapped columns`, echoed.length ? 'WARN' : 'PASS',
-      echoed.length ? `preview.file.sampleRows returns the first 5 raw rows, including ${echoed.join(', ')} from unmapped columns, to the uploading user (same tenant, not stored)` : 'no canary in preview response');
+    const echoed = canariesIn(previewJson);
+    const sample = preview.file.sampleRows.flat().filter((x) => /hidden|••••/.test(String(x)));
+    check('privacy', `${fx.id}: preview response hides email, GSTIN, PAN, phone and address`, echoed.length ? 'FAIL' : 'PASS',
+      echoed.length ? `preview response contains ${echoed.join(', ')}` : `no canary identifier in the preview response; ${sample.length} sample cells shown hidden or masked, e.g. ${JSON.stringify(sample.slice(0, 4))}`);
   }
   return result;
 }
@@ -350,12 +356,45 @@ async function runDb(fixtures) {
          WHERE table_schema = 'public' AND data_type IN ('text','character varying','json','jsonb','character')`)).rows;
       const hits = [];
       for (const c of cols) {
-        const r = await pool.query(`SELECT count(*)::int AS n FROM public."${c.table_name}" WHERE "${c.column_name}"::text ILIKE '%7f3a%'`).catch(() => ({ rows: [{ n: 0 }] }));
+        const where = CANARY_VALUES.map((_, i) => `"${c.column_name}"::text ILIKE $${i + 1}`).join(' OR ');
+        const r = await pool.query(`SELECT count(*)::int AS n FROM public."${c.table_name}" WHERE ${where}`, CANARY_VALUES.map(([, val]) => `%${val}%`)).catch(() => ({ rows: [{ n: 0 }] }));
         if (r.rows[0].n) hits.push(`${c.table_name}.${c.column_name} (${r.rows[0].n})`);
       }
-      check('privacy', `PII canaries from unmapped columns (email, GSTIN, address, memo) stored nowhere — scanned ${cols.length} text/json columns`, hits.length ? 'FAIL' : 'PASS', hits.length ? hits.join(', ') : 'zero matches');
+      check('privacy', `PII canaries (email, GSTIN, PAN, phone, address) stored nowhere — scanned ${cols.length} text/json columns`, hits.length ? 'FAIL' : 'PASS', hits.length ? hits.join(', ') : 'zero matches');
       const phones = (await pool.query(`SELECT count(*)::int AS n FROM invoices WHERE user_id = $1 AND customer_phone IS NOT NULL`, [A])).rows[0].n;
       check('privacy', 'phone numbers are stored only where the owner mapped a phone column', 'INFO', `${phones} invoices for tenant A carry a phone (from the Zoho "Phone" column the mapping confirmed). Phones are needed for reminders; sending stays behind FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED and owner approval.`);
+    }
+
+    // P2 — the real HTTP path: preview and commit through server.js, then
+    // look for canaries in every response body and in the server's own log.
+    if (!process.env.JWT_SECRET) process.env.JWT_SECRET = `import-readiness-local-${crypto.randomBytes(16).toString('hex')}`;
+    const { startServer, tokenFor } = require('../../tests/helpers/decisionHarness');
+    const server = await startServer({ FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED: 'false', LOG_LEVEL: 'debug' });
+    try {
+      const E = await newTenant('http');
+      const user = { id: E, email: 'import-readiness-http@import-fixture.invalid' };
+      const bodies = [];
+      const call = async (route, fx, options, buffer = fx.buffer) => {
+        const form = new FormData();
+        form.append('file', new Blob([buffer]), fx.filename);
+        if (options !== undefined) form.append('options', typeof options === 'string' ? options : JSON.stringify(options));
+        const r = await fetch(`${server.base}/api/decisions/import/${route}`, { method: 'POST', headers: { Authorization: `Bearer ${tokenFor(user)}` }, body: form });
+        bodies.push(await r.text());
+        return r.status;
+      };
+      const statuses = [];
+      for (const fx of [byId['zoho-books-invoices'], byId['quickbooks-invoice-list']]) {
+        statuses.push(await call('preview', fx));
+        statuses.push(await call('preview', fx, mappingInputFor(fx)));
+        statuses.push(await call('commit', fx, mappingInputFor(fx)));
+        statuses.push(await call('commit', fx, '{not json')); // error path
+      }
+      const inBodies = canariesIn(bodies.join('\n'));
+      const inLog = canariesIn(server.log());
+      check('privacy', 'HTTP preview/commit responses (incl. error responses) contain no canary identifier', inBodies.length ? 'FAIL' : 'PASS', `${bodies.length} responses, statuses ${statuses.join(',')}; found: ${inBodies.join(', ') || 'none'}`);
+      check('privacy', 'server log during those imports contains no canary identifier', inLog.length ? 'FAIL' : 'PASS', `${server.log().split('\n').length} log lines scanned; found: ${inLog.join(', ') || 'none'}`);
+    } finally {
+      await server.stop();
     }
   } finally {
     for (const uid of tenants) {
@@ -370,7 +409,7 @@ async function runDb(fixtures) {
 
 // ── Report ────────────────────────────────────────────────────────────────
 
-function markdown(results, meta) {
+function markdown(results, meta, checks) {
   const icon = { PASS: 'PASS', FAIL: 'FAIL', WARN: 'WARN', SKIPPED: 'SKIPPED', INFO: 'INFO' };
   const tally = {};
   for (const c of checks) tally[c.status] = (tally[c.status] || 0) + 1;
@@ -401,8 +440,18 @@ function markdown(results, meta) {
   const meta = { ranAt: new Date().toISOString(), commit, db: dbTarget().ok ? 'throwaway local Postgres' : `none (${dbTarget().reason})` };
   fs.mkdirSync(outDir, { recursive: true });
   for (const r of results) delete r.norm;
-  fs.writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify({ meta, checks, results }, null, 2));
-  fs.writeFileSync(path.join(outDir, 'latest.md'), markdown(results, meta));
+  // Reports are evaluation artifacts: identifiers are redacted before they
+  // are written, and the written files are scanned to prove it.
+  const write = () => {
+    const safeChecks = redactDeep(checks);
+    const safeResults = redactDeep(results);
+    fs.writeFileSync(path.join(outDir, 'latest.json'), JSON.stringify({ meta, checks: safeChecks, results: safeResults }, null, 2));
+    fs.writeFileSync(path.join(outDir, 'latest.md'), markdown(safeResults, meta, safeChecks));
+  };
+  write();
+  const inReports = canariesIn(fs.readFileSync(path.join(outDir, 'latest.json'), 'utf8') + fs.readFileSync(path.join(outDir, 'latest.md'), 'utf8'));
+  check('privacy', 'written reports (latest.json, latest.md) contain no canary identifier', inReports.length ? 'FAIL' : 'PASS', inReports.length ? `found: ${inReports.join(', ')}` : 'scanned both files after redaction');
+  write();
   if (args.includes('--write-fixtures')) {
     const fxDir = path.join(outDir, 'fixtures');
     fs.mkdirSync(fxDir, { recursive: true });

@@ -10,9 +10,10 @@
 //   - It writes nothing but the optional --json report. No database, no
 //     Starlane server, no network: every outbound socket is blocked before
 //     the file is read, so the data cannot leave this machine through it.
-//   - The report masks customer names and invoice numbers (stable short
-//     hashes) unless --show-names is given, and never prints phone, email,
-//     GSTIN, address or memo columns. It is safe to paste into a ticket.
+//   - The report masks customer names and invoice numbers (short hashes)
+//     unless --show-names is given, never prints a row's other columns, and
+//     hides email, GSTIN, PAN, IFSC, Aadhaar and phone numbers anywhere in
+//     its text. It is safe to paste into a ticket.
 //
 // It runs the same code the app runs on upload (ledgerImport.previewLedger
 // and normalizeRows), so what it reports is what an import would do.
@@ -29,6 +30,7 @@ const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const L = require('../../lib/domain/decisions/ledgerImport');
+const { redactDeep } = require('../../lib/privacy/identifiers');
 
 const argv = process.argv.slice(2);
 const opt = (name) => (argv.includes(name) ? argv[argv.indexOf(name) + 1] : null);
@@ -96,7 +98,8 @@ if (v.ok) {
   };
 }
 
-const out = JSON.stringify(report, null, 2);
+// Identifiers (email, GSTIN, PAN, phone...) are hidden even with --show-names.
+const out = JSON.stringify(redactDeep(report), null, 2);
 if (opt('--json')) fs.writeFileSync(opt('--json'), out);
 console.log(out);
 console.log(v.ok ? '\nDry run only: nothing was imported or sent anywhere.' : '\nMapping needs attention (see mapping.errors). Pass --mapping with the confirmed choice. Nothing was imported.');

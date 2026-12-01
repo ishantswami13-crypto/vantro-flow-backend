@@ -16,15 +16,19 @@ const XLSX = require('xlsx');
 const AS_OF_ISO = '2026-12-01';
 const AS_OF = Date.parse(`${AS_OF_ISO}T00:00:00Z`);
 
-// PII canaries: values that sit in columns Starlane does not need. None of
-// them may be stored anywhere in the database after an import.
+// PII canaries: realistic identifiers in columns Starlane does not need.
+// None may be stored anywhere in the database after an import, and none may
+// appear in a preview response, a server log or a report.
 const CANARY = {
   email: 'accounts.canary-7f3a@pii-canary.invalid',
-  gstin: '27CANRY7F3A1Z5',
+  gstin: '27AAPFC7314K1Z5',
   address: '12 Canary Lane PII-7F3A, Pune 411001',
-  memoPhone: '+91 98765 7F3A0',
-  memoNote: 'contact owner wife PII-7F3A',
+  memoPhone: '+91 98765 43210',
+  memoPan: 'AAPFC7314K',
+  memoEmail: 'owner.canary-7f3a@pii-canary.invalid',
 };
+// Free text that is not an identifier; it may be shown, never stored.
+const MEMO_NOTE = 'call owner after 6pm';
 
 // Deterministic PRNG so every run builds byte-identical files.
 function rng(seed) {
@@ -189,7 +193,7 @@ function quickbooksInvoiceList() {
   const push = (cells, expect) => { rows.push(cells); truth.push(expect); };
   base.forEach((x, i) => {
     const open = Math.round((x.amount - x.paid) * 100) / 100;
-    push([usDate(x.invoiceDate), 'Invoice', x.number, x.customer, i === 2 ? `${CANARY.memoNote} ${CANARY.memoPhone}` : 'Supply of goods', usDate(x.dueDate), usd(x.amount), usd(open)],
+    push([usDate(x.invoiceDate), 'Invoice', x.number, x.customer, i === 2 ? `${MEMO_NOTE}: ${CANARY.memoPhone}, PAN ${CANARY.memoPan}, ${CANARY.memoEmail}` : 'Supply of goods', usDate(x.dueDate), usd(x.amount), usd(open)],
       { kind: 'accept', customer: x.customer, number: x.number, invoice_date: x.invoiceDate, due_date: x.dueDate, amount: x.amount, paid: x.paid, currency: 'INR' });
   });
   push([usDate('2026-09-03'), 'Credit Memo', '5001', 'Mehta Stores (Fixture)', 'Return of damaged goods', usDate('2026-09-03'), usd(-4200), usd(-4200)], { kind: 'reject', defect: 'credit memo (negative amount)' });
