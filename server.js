@@ -6754,6 +6754,26 @@ const { allowedToolsFor } = require('./lib/ai/assistantTools');
 const { createModelRouter, ModelUnavailableError } = require('./lib/ai/modelRouter');
 const { makeResponsesChat } = require('./lib/ai/responsesChat');
 const { answerFromLedger } = require('./lib/ai/directAnswers');
+const { receivablesPosition, rowBalance, customerKey } = require('./lib/finance/receivables');
+
+// Every invoice row of one tenant, with what the balance calculation needs.
+async function invoiceRowsFor(userId) {
+  const { data } = await supabase.from('invoices')
+    .select('id, customer_name, customer_phone, invoice_number, invoice_amount, payment_amount, payment_status, due_date, invoice_date, payment_date, currency')
+    .eq('user_id', userId).limit(20000);
+  return data || [];
+}
+async function receivablesFor(userId) { return receivablesPosition(await invoiceRowsFor(userId)); }
+// Totals as numbers. One currency: flat fields. Several: per currency, never summed.
+function receivablesTotalsForTool(pos) {
+  const t = pos.singleCurrency ? pos.totals[pos.singleCurrency] : null;
+  const base = t
+    ? { currency: pos.singleCurrency, outstanding: t.outstanding, overdue: t.overdue, invoiced_still_open_before_credits: t.gross_open, customer_credits_applied: t.credit_applied, credit_owed_to_customers: t.owed_to_customers, overdue_invoices: t.overdue_invoices, customers_owing: t.customers_owing }
+    : { by_currency: pos.totals, note_currencies: 'Several currencies: totals are per currency and are not added together.' };
+  if (pos.conflicts.length) base.duplicate_invoice_conflicts = pos.conflicts.map((c) => ({ customer: c.customer, invoice_number: c.invoice_number, copies: c.copies }));
+  if (pos.duplicates.length) base.duplicate_copies_counted_once = pos.duplicates.length;
+  return base;
+}
 const { readRegion } = require('./lib/routes/region');
 const osMissions = require('./lib/domain/os/missions');
 const osWorkflows = require('./lib/domain/os/workflows');
@@ -6827,23 +6847,13 @@ app.post('/api/ai-chat', authMiddleware, async (req, res) => {
   // parallel, so the first response is quick and data-aware.
   let overdueContext = '';
   const loadOverdue = (async () => { try {
-    const { data: topInvoicesRaw } = await supabase
-      .from('invoices')
-      .select('customer_name, invoice_amount, due_date, invoice_date, created_at, customer_phone')
-      .eq('user_id', user_id)
-      .eq('payment_status', 'Pending')
-      .limit(200);
-
-    // days_overdue is a stored column that can drift stale — always recompute
-    // live from due_date vs. today at read time for anything Scan surfaces.
-    const topInvoices = (topInvoicesRaw || [])
-      .map(i => ({ ...i, days_overdue: calculateDaysOverdue(i.due_date || i.invoice_date || i.created_at) }))
-      .sort((a, b) => b.days_overdue - a.days_overdue)
-      .slice(0, 5);
-
-    if (topInvoices.length > 0) {
-      overdueContext = `\n\nTop overdue customers right now:\n${topInvoices.map(i =>
-        `- ${i.customer_name}: ₹${Number(i.invoice_amount).toLocaleString('en-IN')} (${i.days_overdue} days overdue${i.customer_phone ? ', phone: ' + i.customer_phone : ''})`
+    // Same authoritative balances the tools use (lib/finance/receivables.js):
+    // part-payments, credits and duplicate copies handled once, overdue live.
+    const pos = await receivablesFor(user_id);
+    const top = pos.customers.filter((c) => c.overdue > 0).sort((x, y) => y.oldest_days_overdue - x.oldest_days_overdue).slice(0, 5);
+    if (top.length > 0) {
+      overdueContext = `\n\nTop overdue customers right now (amounts are what is still owed, after part-payments and credits):\n${top.map((c) =>
+        `- ${c.customer}: ₹${c.overdue.toLocaleString('en-IN')} overdue of ₹${c.outstanding.toLocaleString('en-IN')} owed (oldest ${c.oldest_days_overdue} days overdue)`
       ).join('\n')}`;
     }
   } catch (_) {} })();
@@ -6917,22 +6927,31 @@ HARD RULE — never fabricate data you don't have: You only know what your tools
     try {
       switch(name) {
         case 'get_summary': {
-          const { data:inv } = await supabase.from('invoices').select('invoice_amount,payment_status,days_overdue').eq('user_id', user_id);
-          const safe = inv || [];
-          const paid = safe.filter(i=>i.payment_status==='Paid');
-          const pending = safe.filter(i=>i.payment_status!=='Paid');
-          const outstanding = pending.reduce((s,i)=>s+Number(i.invoice_amount),0);
-          const recovered = paid.reduce((s,i)=>s+Number(i.invoice_amount),0);
-          const { data:cust } = await supabase.from('invoices').select('customer_name').eq('user_id',user_id);
-          const uniqueCustomers = new Set((cust||[]).map(c=>c.customer_name)).size;
-          return { total_invoices:safe.length, paid:paid.length, pending:pending.length, outstanding:`₹${outstanding.toLocaleString('en-IN')}`, recovered:`₹${recovered.toLocaleString('en-IN')}`, recovery_rate:`${safe.length?Math.round(paid.length/safe.length*100):0}%`, total_customers:uniqueCustomers };
+          const rowsAll = await invoiceRowsFor(user_id);
+          const pos = receivablesPosition(rowsAll);
+          const live = rowsAll.filter((i) => rowBalance(i).kind !== 'void');
+          const paid = live.filter((i) => rowBalance(i).kind === 'paid');
+          // Money actually received: full amount of paid bills, the paid part of the rest.
+          const recovered = live.reduce((s, i) => s + (rowBalance(i).kind === 'paid' ? Math.max(Number(i.invoice_amount) || 0, 0) : Math.min(Math.max(Number(i.payment_amount) || 0, 0), Math.max(Number(i.invoice_amount) || 0, 0))), 0);
+          return {
+            total_invoices: live.length, paid: paid.length, open: pos.bills.length,
+            ...receivablesTotalsForTool(pos),
+            recovered: Math.round(recovered * 100) / 100,
+            recovery_rate: `${live.length ? Math.round(paid.length / live.length * 100) : 0}%`,
+            total_customers: new Set(live.map((i) => customerKey(i.customer_name))).size,
+            note: 'outstanding is what is still owed after part-payments, credits and advances; amounts are numbers in the business currency',
+          };
         }
         case 'get_invoices': {
-          let q = supabase.from('invoices').select('id,customer_name,customer_phone,invoice_amount,payment_status,due_date,invoice_date').eq('user_id',user_id);
+          let q = supabase.from('invoices').select('id,customer_name,customer_phone,invoice_number,invoice_amount,payment_amount,payment_status,due_date,invoice_date,currency').eq('user_id',user_id);
           if (args.status && args.status!=='all') q = q.eq('payment_status', args.status);
           if (args.customer_name) q = q.ilike('customer_name', `%${args.customer_name}%`);
           const { data } = await q;
-          const withLiveOverdue = (data || []).map(i => ({ ...i, days_overdue: calculateDaysOverdue(i.due_date || i.invoice_date, i.payment_status === 'Paid') }));
+          const withLiveOverdue = (data || []).map((i) => {
+            const b = rowBalance(i);
+            return { ...i, paid_amount: Math.max(Number(i.payment_amount) || 0, 0), open_amount: b.owedP / 100, payment_amount: undefined,
+              days_overdue: b.owedP > 0 ? calculateDaysOverdue(i.due_date || i.invoice_date, false) : 0 };
+          });
           withLiveOverdue.sort((a, b) => b.days_overdue - a.days_overdue);
           return withLiveOverdue.slice(0, Math.min(Math.max(Number(args.limit) || 20, 1), 50));
         }
@@ -6990,22 +7009,22 @@ HARD RULE — never fabricate data you don't have: You only know what your tools
         }
         case 'get_cash_forecast': {
           const days = args.days||30;
-          const { data:invoices } = await supabase.from('invoices').select('invoice_amount,payment_status,payment_date').eq('user_id',user_id);
-          const safe = invoices||[];
+          const rowsAll = await invoiceRowsFor(user_id);
+          const safe = rowsAll;
           const paid = safe.filter(i=>i.payment_status==='Paid'&&i.payment_date);
           const totalRecovered = paid.reduce((s,i)=>s+Number(i.invoice_amount),0);
-          const outstanding = safe.filter(i=>i.payment_status!=='Paid').reduce((s,i)=>s+Number(i.invoice_amount),0);
+          const posF = receivablesPosition(rowsAll);
+          const outstanding = posF.singleCurrency ? (posF.totals[posF.singleCurrency]?.outstanding || 0) : 0;
           const avgDaily = paid.length>0?Math.round(totalRecovered/90):Math.round(outstanding*0.03);
           return { forecast_days:days, avg_daily_collections:`₹${avgDaily.toLocaleString('en-IN')}`, total_outstanding:`₹${outstanding.toLocaleString('en-IN')}`, pessimistic_day_n:`₹${Math.round(avgDaily*0.5*days).toLocaleString('en-IN')}`, expected_day_n:`₹${Math.round(avgDaily*0.8*days).toLocaleString('en-IN')}`, optimistic_day_n:`₹${Math.round(avgDaily*0.95*days).toLocaleString('en-IN')}` };
         }
         case 'get_overdue': {
-          let q = supabase.from('invoices').select('customer_name,customer_phone,invoice_amount,due_date,invoice_date').eq('user_id',user_id).eq('payment_status','Pending');
-          const { data: rawData } = await q;
-          let liveData = (rawData || []).map(i => ({ ...i, days_overdue: calculateDaysOverdue(i.due_date || i.invoice_date) }));
-          if (args.min_days) liveData = liveData.filter(i => i.days_overdue >= args.min_days);
-          liveData.sort((a, b) => b.days_overdue - a.days_overdue);
-          const data = liveData.slice(0, 20);
-          return data||[];
+          // Every unpaid bill past due (Pending, Partial, anything not Paid or void),
+          // at what is still owed on it.
+          const pos = receivablesPosition(await invoiceRowsFor(user_id));
+          let liveData = pos.bills.filter((b) => b.days_overdue > 0);
+          if (args.min_days) liveData = liveData.filter((b) => b.days_overdue >= Number(args.min_days));
+          return liveData.slice(0, 20).map((b) => ({ customer_name: b.customer, invoice_number: b.invoice_number, customer_phone: b.customer_phone, invoice_amount: b.invoice_amount, paid_amount: b.paid_amount, open_amount: b.open_amount, currency: b.currency, due_date: b.due_date, days_overdue: b.days_overdue }));
         }
         case 'navigate_to': {
           navigateTo = args.page;
@@ -7026,12 +7045,14 @@ HARD RULE — never fabricate data you don't have: You only know what your tools
         }
         case 'send_collection_reminder': {
           // Fetch customer invoice data
-          const { data: inv } = await supabase.from('invoices').select('customer_name,customer_phone,invoice_amount,days_overdue').eq('user_id', user_id).ilike('customer_name', `%${args.customer_name}%`).eq('payment_status','Pending').order('days_overdue',{ascending:false}).limit(5);
-          if (!inv?.length) return { error: `No pending invoices found for ${args.customer_name}` };
-          const total = inv.reduce((s,i)=>s+Number(i.invoice_amount),0);
-          const maxOverdue = Math.max(...inv.map(i=>Number(i.days_overdue)));
-          const phone = String(inv[0].customer_phone||'').replace(/\D/g,'');
-          const name = inv[0].customer_name;
+          const { data: invRows } = await supabase.from('invoices').select('id,customer_name,customer_phone,invoice_number,invoice_amount,payment_amount,payment_status,due_date,invoice_date,currency').eq('user_id', user_id).ilike('customer_name', `%${args.customer_name}%`).limit(500);
+          const posC = receivablesPosition(invRows || []);
+          const cust = posC.customers.find((c) => c.outstanding > 0);
+          if (!cust) return { error: `Nothing is owed by ${args.customer_name}` };
+          const total = cust.outstanding;
+          const maxOverdue = cust.oldest_days_overdue;
+          const phone = String(posC.bills.find((b) => b.customer === cust.customer && b.customer_phone)?.customer_phone || '').replace(/\D/g,'');
+          const name = cust.customer;
           const tone = args.tone || 'friendly';
           let msg;
           if (tone === 'friendly') {
@@ -7048,16 +7069,12 @@ HARD RULE — never fabricate data you don't have: You only know what your tools
         case 'send_bulk_reminders': {
           const minDays = args.min_days || 1;
           const tone = args.tone || 'friendly';
-          const { data: inv } = await supabase.from('invoices').select('customer_name,customer_phone,invoice_amount,days_overdue').eq('user_id', user_id).eq('payment_status','Pending').gte('days_overdue', minDays).order('days_overdue',{ascending:false});
-          if (!inv?.length) return { message: 'No overdue invoices found matching criteria' };
-          // Group by customer
-          const custMap = {};
-          inv.forEach(i => {
-            if (!custMap[i.customer_name]) custMap[i.customer_name] = { name:i.customer_name, phone:i.customer_phone, total:0, maxOverdue:0 };
-            custMap[i.customer_name].total += Number(i.invoice_amount);
-            custMap[i.customer_name].maxOverdue = Math.max(custMap[i.customer_name].maxOverdue, Number(i.days_overdue));
-          });
-          const customers = Object.values(custMap);
+          const posB = receivablesPosition(await invoiceRowsFor(user_id));
+          const phoneOf = (n) => posB.bills.find((b) => b.customer === n && b.customer_phone)?.customer_phone || null;
+          // Per customer: what is overdue and still owed, after part-payments and credits.
+          const customers = posB.customers.filter((c) => c.overdue > 0 && c.oldest_days_overdue >= minDays)
+            .map((c) => ({ name: c.customer, phone: phoneOf(c.customer), total: c.overdue, maxOverdue: c.oldest_days_overdue }));
+          if (!customers.length) return { message: 'No overdue invoices found matching criteria' };
           let added = 0;
           customers.forEach(c => {
             const phone = String(c.phone||'').replace(/\D/g,'');
@@ -7206,9 +7223,7 @@ HARD RULE — never fabricate data you don't have: You only know what your tools
       // over the ledger: answer those exactly instead of failing.
       try {
         const question = messages[messages.length - 1].content;
-        const { data: openInvoices } = await supabase.from('invoices')
-          .select('customer_name, invoice_number, invoice_amount, payment_amount, payment_status, due_date, invoice_date, currency')
-          .eq('user_id', user_id).neq('payment_status', 'Paid').limit(20000);
+        const openInvoices = await invoiceRowsFor(user_id);
         let region = { currency: 'INR', locale: null };
         if (pgPool) { try { region = await readRegion(pgPool, user_id); } catch (_) { /* default region */ } }
         const direct = answerFromLedger(question, openInvoices || [], { currency: region.currency, locale: region.locale });

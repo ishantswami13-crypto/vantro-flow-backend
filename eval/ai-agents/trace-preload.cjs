@@ -77,14 +77,16 @@ function summariseResponse(host, data) {
 
 // Harness self-test only: call the first offered tool once, then answer with
 // the figures it returned. Not a model, and labelled as such in every report.
-function mockGemini(body) {
+function mockGemini(body, control = {}) {
   const offered = (body.tools || []).flatMap((t) => (t.functionDeclarations || []).map((d) => d.name));
+  // A test can pick the tool (and its arguments) the stand-in calls.
+  if (control.mock_tool && offered.includes(control.mock_tool)) offered.unshift(control.mock_tool);
   const responses = (body.contents || []).flatMap((c) => (c.parts || []).filter((p) => p.functionResponse));
   const usageMetadata = { promptTokenCount: 500, candidatesTokenCount: 40, totalTokenCount: 540 };
   if (offered.length && responses.length === 0) {
-    return { candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: offered[0], args: {} } }] }, finishReason: 'STOP' }], usageMetadata };
+    return { candidates: [{ content: { role: 'model', parts: [{ functionCall: { name: offered[0], args: (control.mock_tool === offered[0] && control.mock_args) || {} } }] }, finishReason: 'STOP' }], usageMetadata };
   }
-  const seen = JSON.stringify(responses.map((r) => r.functionResponse.response)).slice(0, 300);
+  const seen = JSON.stringify(responses.map((r) => r.functionResponse.response)).slice(0, 6000);
   return { candidates: [{ content: { role: 'model', parts: [{ text: `DRY RUN mock answer. Tool data: ${seen}` }] }, finishReason: 'STOP' }], usageMetadata };
 }
 
@@ -114,7 +116,7 @@ global.fetch = async function tracedFetch(input, init = {}) {
   }
 
   if (MOCK && host.includes('generativelanguage')) {
-    const data = mockGemini(body);
+    const data = mockGemini(body, control);
     append({ t: new Date(started).toISOString(), host, model, status: 200, latencyMs: 1, mock: true, ...req, ...summariseResponse(host, data) });
     return new Response(JSON.stringify(data), { status: 200, headers: { 'Content-Type': 'application/json' } });
   }
