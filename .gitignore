@@ -64,3 +64,6 @@ cortex-lab/.env.test
 
 # Demo files are dated the day they are made: npm run demo:dataset
 /demo/
+
+reports/import-readiness/*
+!reports/import-readiness/latest.md
