@@ -69,7 +69,9 @@
     "demo:supplier-delay": "node scripts/demo/seed-supplier-delay.js",
     "demo:supplier-delay:journey": "node scripts/demo/supplier-delay-journey.js",
     "demo:real-pilot:journey": "node scripts/demo/real-pilot-journey.js",
-    "demo:real-pilot:files": "node scripts/demo/real-pilot-files.js"
+    "demo:real-pilot:files": "node scripts/demo/real-pilot-files.js",
+    "import:readiness": "node scripts/import-readiness/run.js --write-fixtures",
+    "import:dry-run": "node scripts/import-readiness/dry-run.js"
   },
   "engines": {
     "node": ">=18.0.0"

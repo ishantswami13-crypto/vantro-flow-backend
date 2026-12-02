@@ -283,3 +283,78 @@ test("a Tally Bills Receivable export maps without help, including Party's Name"
   assert.equal(r.fields.invoice_date?.header, 'Date');
   assert.equal(r.fields.due_date?.header, 'Due on');
 });
+
+// ── Real-data readiness findings (scripts/import-readiness) ──────────────
+
+test('Tally: a "Cr" pending amount is an advance from the customer, not money owed', () => {
+  const csv = "Date,Ref. No.,Party's Name,Pending Amount,Due on\n8-May-26,S/1,Owes (Fixture),\"12,000.00 Dr\",7-Jun-26\n5-Oct-26,ON-ACC/7,Advance (Fixture),\"25,000.00 Cr\",\n";
+  const p = preview(csv);
+  const norm = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF });
+  assert.deepEqual(norm.records.map((r) => r.customer_name), ['Owes (Fixture)']);
+  assert.match(norm.rejected[0].reason, /Cr/);
+});
+
+test('QuickBooks: "Num" is the invoice number', () => {
+  const r = L.proposeMapping(['Date', 'Transaction type', 'Num', 'Customer', 'Due date', 'Amount', 'Open balance'], [['06/18/2026', 'Invoice', '1001', 'A (Fixture)', '07/18/2026', '1,000.00', '1,000.00']]);
+  assert.equal(r.fields.invoice_number?.header, 'Num');
+  assert.equal(r.fields.invoice_number.verdict, 'CONFIRMED');
+});
+
+test('rejection row numbers are the line the owner sees, below a title block and blank lines', () => {
+  const csv = 'Sharma Traders (Fixture)\nBills Receivable\n\nParty Name,Bill No,Bill Date,Bill Amount,Status\nGood (Fixture),G1,03/04/2026,1000,Unpaid\n\nNo Date (Fixture),N1,,500,Unpaid\n';
+  const file = L.readLedgerFile(Buffer.from(csv), 'x.csv');
+  const p = preview(csv);
+  const norm = L.normalizeRows(file.headers, file.rows, L.validateMapping(file.headers, p.suggestedInput), { asOf: AS_OF, rowLines: file.rowLines });
+  assert.equal(norm.records[0]._row, 5);
+  assert.deepEqual(norm.rejected.map((x) => x.row), [7]);
+  assert.deepEqual(p.profile.rejectedByReason[0].rows, [7], 'preview reports the same line');
+
+  const ws = XLSX.utils.aoa_to_sheet([['Ledger (Fixture)'], [], ['Party Name', 'Bill No', 'Bill Date', 'Bill Amount', 'Status'], ['A (Fixture)', 'A1', '2026-04-03', 1000, 'Unpaid'], [], ['B (Fixture)', 'B1', '', 1000, 'Unpaid']]);
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'S');
+  const x = L.previewLedger(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }), 'l.xlsx', { asOf: AS_OF });
+  assert.deepEqual(x.profile.rejectedByReason[0].rows, [6]);
+});
+
+test('two different exports of the same invoices committed at the same moment are stored once', async (t) => {
+  if (!env.ok) return t.skip(`no database: ${env.reason}`);
+  const a = await tenant('import-race');
+  const csv = 'Customer,Invoice No,Invoice Date,Due Date,Amount,Status\nA (Fixture),R1,01/08/2026,31/08/2026,1000,Unpaid\nB (Fixture),R2,13/08/2026,12/09/2026,2000,Unpaid\n';
+  const opts = { mapping: { customer: 'Customer', invoice_number: 'Invoice No', invoice_date: 'Invoice Date', due_date: 'Due Date', amount: 'Amount', status: 'Status' }, dateOrders: { 'Invoice Date': 'DMY', 'Due Date': 'DMY' } };
+  const resaved = Buffer.from(csv.replace(/\n/g, '\r\n'));
+  const out = await Promise.all([L.commitLedger(env.pool, a.id, Buffer.from(csv), 'a.csv', opts), L.commitLedger(env.pool, a.id, resaved, 'b.csv', opts)]);
+  assert.deepEqual(out.map((o) => o.counts.inserted).sort(), [0, 2]);
+  assert.equal((await env.pool.query('SELECT COUNT(*)::int n FROM invoices WHERE user_id = $1', [a.id])).rows[0].n, 2);
+});
+
+// ── Privacy: preview responses never echo identifiers Starlane does not need ──
+
+test('preview hides email, GSTIN, address and identifiers in memo text; masks the mapped phone', () => {
+  const csv = [
+    'Customer Name,Invoice Number,Invoice Date,Due Date,Total,Balance,Email,GSTIN,Billing Address,Phone,Notes',
+    'A (Fixture),INV-1,2026-08-01,2026-08-31,1000,1000,ap@a-fixture.invalid,27AAPFC7314K1Z5,12 Canary Lane Pune,9820010007,"call 98765 43210, PAN AAPFC7314K"',
+  ].join('\n');
+  const p = preview(csv);
+  const body = JSON.stringify(p);
+  for (const raw of ['ap@a-fixture.invalid', '27AAPFC7314K1Z5', '12 Canary Lane', '9820010007', '98765 43210', 'AAPFC7314K']) {
+    assert.ok(!body.includes(raw), `preview response still contains ${raw}`);
+  }
+  const row = p.file.sampleRows[0];
+  const col = (h) => row[p.file.columns.indexOf(h)];
+  assert.equal(col('Customer Name'), 'A (Fixture)', 'mapped business fields stay visible');
+  assert.equal(col('Total'), '1000');
+  assert.equal(col('Email'), '[hidden]');
+  assert.equal(col('Phone'), '••••••0007');
+  assert.equal(p.sampleRecords[0].customer_phone, '••••••0007');
+  assert.match(col('Notes'), /^call \[phone hidden\], PAN \[PAN hidden\]$/);
+  // The importer itself still has the full phone to store for the owner's reminders.
+  const rec = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records[0];
+  assert.equal(rec.customer_phone, '9820010007');
+});
+
+test('rejection examples in the preview do not echo an identifier from a mis-mapped column', () => {
+  const csv = 'Customer,Invoice No,Invoice Date,Amount,Status\nA (Fixture),1,2026-08-01,ap@a-fixture.invalid,Unpaid\nB (Fixture),2,2026-08-01,100,Unpaid\n';
+  const p = preview(csv, 'x.csv', { mapping: { customer: 'Customer', invoice_number: 'Invoice No', invoice_date: 'Invoice Date', amount: 'Amount', status: 'Status' }, dateOrders: { 'Invoice Date': 'DMY' } });
+  assert.equal(p.profile.counts.rowsRejected, 1);
+  assert.ok(!JSON.stringify(p).includes('ap@a-fixture.invalid'));
+});

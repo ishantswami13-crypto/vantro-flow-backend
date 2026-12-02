@@ -78,7 +78,10 @@ function tokenFor(user) {
 const STARTUP_DONE = /\[migrate\] (Auto-migration|No DATABASE_URL)/;
 
 async function startServer(extraEnv = {}) {
-  const port = 4100 + Math.floor(Math.random() * 800);
+  // fetch() refuses the WHATWG "bad ports"; 4190 (sieve) is the one in this
+  // range, and picking it failed a test run with "fetch failed: bad port".
+  let port;
+  do { port = 4100 + Math.floor(Math.random() * 800); } while (port === 4190);
   const child = spawn(process.execPath, [path.join(__dirname, '..', '..', 'server.js')], {
     env: { ...process.env, PORT: String(port), NODE_ENV: process.env.NODE_ENV || 'test', ...extraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
