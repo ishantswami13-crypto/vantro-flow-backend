@@ -20,6 +20,7 @@
 // Usage: node scripts/seed-2xa-demo.js
 require('dotenv').config();
 const { Client } = require('pg');
+const { buildSanitizedPgConfig } = require('../lib/db/pgConfig');
 const { randomUUID } = require('crypto');
 
 const DEMO_EMAIL_DOMAIN = '2xa-demo-meridian.invalid';
@@ -28,7 +29,9 @@ async function main() {
   if (!process.env.DATABASE_URL) {
     throw new Error('DATABASE_URL is required (real local dev instance) — refusing to run without it.');
   }
-  const client = new Client({ connectionString: process.env.DATABASE_URL, ssl: { rejectUnauthorized: false } });
+  // Same TLS rules as the app (lib/db/pgConfig.js): hosted DBs use TLS; a local
+  // database with PGSSLMODE=disable (CI) does not.
+  const client = new Client(buildSanitizedPgConfig(process.env.DATABASE_URL));
   await client.connect();
   const report = { createdAt: new Date().toISOString() };
 
@@ -55,11 +58,12 @@ async function main() {
     // ── Suppliers (5 countries) ──────────────────────────────────────────
     const { createExposure, verifyExposure } = require('../lib/world/exposureRegistry');
     async function makeSupplier(name, country) {
-      const id = randomUUID();
-      await client.query(
-        `INSERT INTO suppliers (id, user_id, name, is_active, created_at, updated_at, country)
-         VALUES ($1, $2, $3, true, NOW(), NOW(), $4)`,
-        [id, userId, name, country]
+      // suppliers.id is a bigint identity in the migrated schema (no is_active /
+      // updated_at columns), so let Postgres assign it.
+      const { rows: [{ id }] } = await client.query(
+        `INSERT INTO suppliers (user_id, name, created_at, country)
+         VALUES ($1, $2, NOW(), $3) RETURNING id`,
+        [userId, name, country]
       );
       const exposure = await createExposure(userId, {
         businessEntityType: 'supplier',

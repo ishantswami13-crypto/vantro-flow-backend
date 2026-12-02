@@ -385,6 +385,8 @@ function warmBusinessCache(userId) {
 // Initialize Supabase
 const { supabase } = require('./lib/config/supabaseClient');
 const { fetchAllRows } = require('./lib/db/fetchAllRows');
+const stockLedger = require('./lib/domain/inventory/stockLedger');
+const goodsReceipt = require('./lib/domain/inventory/goodsReceipt');
 const { getBusinessContext } = require('./lib/businessContext');
 const salesService = require('./lib/services/SalesService');
 const purchaseService = require('./lib/services/PurchaseService');
@@ -504,6 +506,8 @@ app.use((req, res, next) => {
   if (req.path.startsWith('/api/hooks/')) return next();
   // Meta signs the exact bytes of WhatsApp deliveries (lib/routes/connectors.js).
   if (req.path === '/api/connectors/whatsapp_business/webhook') return next();
+  // Data feed pushes may be CSV or Excel, not only JSON (lib/routes/feeds.js).
+  if (req.path === '/api/feeds/in' || req.path.startsWith('/api/feeds/in/')) return next();
   return jsonParser(req, res, next);
 });
 app.use(express.urlencoded({ extended: true })); // Twilio webhooks send form-encoded
@@ -629,7 +633,9 @@ const apiLimiter = makeLimiter({
   // Zapier post for every tenant from a few shared IPs, so the anonymous
   // 120/min per-IP budget here would throttle all tenants together.
   // Meta delivers every tenant's WhatsApp messages from shared IPs too.
-  skip: (req) => String(req.originalUrl || '').startsWith('/api/hooks/') || String(req.originalUrl || '').startsWith('/api/connectors/whatsapp_business/webhook'),
+  // Data feed pushes have their own per-key and per-IP limits (lib/routes/feeds.js).
+  skip: (req) => String(req.originalUrl || '').startsWith('/api/hooks/') || String(req.originalUrl || '').startsWith('/api/connectors/whatsapp_business/webhook')
+    || String(req.originalUrl || '').startsWith('/api/feeds/in'),
 });
 const uploadLimiter = makeLimiter({ windowMs: 15 * 60 * 1000, max: 20 });
 const aiLimiter = makeLimiter({ windowMs: 10 * 60 * 1000, max: 40, keyGenerator: authAwareKey });
@@ -2917,6 +2923,13 @@ app.post('/api/products', authMiddleware, async (req, res) => {
       .select();
 
     if (error) throw error;
+    // The opening stock goes into the ledger too, so the reconcile recount
+    // and later movements start from it instead of from 0.
+    const opening = stockLedger.planOpeningMovements(userId, data || [], []);
+    if (opening.length) {
+      const { error: movErr } = await supabase.from('stock_movements').insert(opening);
+      if (movErr) console.warn('[products] opening stock movement not recorded:', movErr.message);
+    }
     await createActivityLog(userId, 'product_created', {
       entityType: 'product',
       entityId: data[0]?.id,
@@ -2993,6 +3006,18 @@ app.post('/api/stock/move', authMiddleware, async (req, res) => {
     if (!product) return res.status(404).json({ error: 'Product not found' });
 
     const newStock = Math.max(0, (product.current_stock || 0) + delta);
+
+    // Stock that predates the ledger (no movement yet) is recorded as the
+    // opening balance before this movement, or the next recount would rebuild
+    // the level from this movement alone.
+    if (Number(product.current_stock || 0) !== 0) {
+      const { data: anyMove } = await supabase.from('stock_movements').select('id').eq('user_id', userId).eq('product_id', product_id).limit(1);
+      if (!anyMove?.length) {
+        const opening = stockLedger.planOpeningMovements(userId, [{ id: product_id, current_stock: product.current_stock }], []);
+        const { error: openErr } = await supabase.from('stock_movements').insert(opening);
+        if (openErr) throw openErr;
+      }
+    }
 
     const [{ data: movement, error: movErr }, { error: updateErr }] = await Promise.all([
       supabase.from('stock_movements').insert([{
@@ -3302,11 +3327,22 @@ async function reconcileBusinessData(userId) {
     // chunks instead of one round trip per row, and the stock recount reads
     // every movement once and only writes products whose stock changed.
     const lc = (v) => String(v || '').trim().toLowerCase();
-    const [purchases, sales, pMovements, existingProducts] = await Promise.all([
+    const [purchases, sales, pMovements, existingProducts, purchaseLines, movedProducts] = await Promise.all([
       fetchAllRows(() => supabase.from('purchases').select('*').eq('user_id', userId)),
       fetchAllRows(() => supabase.from('sales').select('*').eq('user_id', userId)),
-      fetchAllRows(() => supabase.from('stock_movements').select('id, reference').eq('user_id', userId).not('reference', 'is', null)),
+      fetchAllRows(() => supabase.from('stock_movements').select('id, reference, product_id, movement_type, quantity').eq('user_id', userId).not('reference', 'is', null)),
       fetchAllRows(() => supabase.from('products').select('id, name, current_stock').eq('user_id', userId)),
+      // Tracked purchase lines decide what a purchase has delivered. A schema
+      // without the table (older installs) means every purchase is legacy.
+      // '*' so the read works before and after migration 078 (received_before_tracking,
+      // stock_follows). Only a missing table means "no tracked lines"; any other
+      // failure aborts the reconcile, because treating tracked purchases as legacy
+      // would book open purchase orders into stock.
+      fetchAllRows(() => supabase.from('purchase_line_items').select('*').eq('user_id', userId)).catch((err) => {
+        if (/purchase_line_items.*does not exist|relation .*purchase_line_items/i.test(String(err?.message || ''))) return [];
+        throw err;
+      }),
+      fetchAllRows(() => supabase.from('stock_movements').select('id, product_id').eq('user_id', userId)),
     ]);
     const movementRefs = new Set(pMovements.map(m => m.reference));
     const productByName = new Map();
@@ -3320,8 +3356,22 @@ async function reconcileBusinessData(userId) {
     }
 
     // 1. BACKFILL PURCHASES
-    const newMovements = [];
-    for (const p of purchases) {
+    // A purchase with tracked lines books only what those lines received (an
+    // open purchase order books nothing). Only purchases without lines fall
+    // back to reading the bill's items as goods received.
+    const receipts = stockLedger.planPurchaseReceipts(userId, purchases, purchaseLines, pMovements);
+    // A product holding stock with no movement at all has an opening balance
+    // nobody recorded. Record it before anything else moves the product, so
+    // the recount below starts from it instead of from 0.
+    const openings = stockLedger.planOpeningMovements(userId, existingProducts, movedProducts);
+    const newMovements = [...openings];
+    // Received units with no movement behind them are booked line by line
+    // under the line's row lock (the lock goods receipts take), so a receipt
+    // being recorded at this moment is never booked a second time.
+    if (receipts.receiptMovements.length) {
+      await goodsReceipt.bookUnpostedLineReceipts(getPool(), userId, receipts.receiptMovements.map((m) => String(m.reference).replace(/^PLI-/, '')));
+    }
+    for (const p of receipts.legacy) {
       const ref = p.bill_number || String(p.id);
       if (movementRefs.has(ref)) continue;
       const items = getPurchaseItems(p);
@@ -3418,16 +3468,8 @@ async function reconcileBusinessData(userId) {
     // Scoped by owner: with RLS bypassed the user_id filter is what keeps
     // another tenant's movements out of the recount.
     const movements = await fetchAllRows(() => supabase.from('stock_movements').select('id, product_id, movement_type, quantity').eq('user_id', userId));
-    const stockByProduct = new Map();
-    for (const m of movements) {
-      const k = String(m.product_id);
-      const delta = m.movement_type === 'in' ? toMoney(m.quantity) : -toMoney(m.quantity);
-      stockByProduct.set(k, (stockByProduct.get(k) || 0) + delta);
-    }
-    for (const prod of existingProducts) {
-      const stock = stockByProduct.get(String(prod.id)) || 0;
-      if (Math.abs(stock - toMoney(prod.current_stock)) < 1e-9) continue;
-      await supabase.from('products').update({ current_stock: stock, updated_at: new Date() }).eq('id', prod.id).eq('user_id', userId);
+    for (const u of stockLedger.planStockUpdates(existingProducts, movements)) {
+      await supabase.from('products').update({ current_stock: u.stock, updated_at: new Date() }).eq('id', u.id).eq('user_id', userId);
     }
     console.log(`[Auto-Reconcile] Completed for user ${maskId(userId)}.`);
   } catch (err) {
@@ -9409,12 +9451,35 @@ app.post('/api/reconcile/backfill', requireAdmin, async (req, res) => {
       isDryRun
     };
 
+    // 0. Stock with no movement behind it is an opening balance: record it
+    //    before the backfill moves the product, so the recount keeps it.
+    {
+      const { data: products } = await supabase.from('products').select('id, current_stock').eq('user_id', userId);
+      const { data: allMoves } = await supabase.from('stock_movements').select('product_id').eq('user_id', userId);
+      const openings = stockLedger.planOpeningMovements(userId, products || [], allMoves || []);
+      report.openingBalancesRecorded = openings.length;
+      if (!isDryRun && openings.length) {
+        const { error: oErr } = await supabase.from('stock_movements').insert(openings);
+        if (oErr) throw oErr;
+      }
+    }
+
     // 1. BACKFILL PURCHASES -> INVENTORY
     const { data: purchases } = await supabase.from('purchases').select('*').eq('user_id', userId);
-    const { data: pMovements } = await supabase.from('stock_movements').select('reference').eq('user_id', userId).not('reference', 'is', null);
+    const { data: pMovements } = await supabase.from('stock_movements').select('reference, product_id, movement_type, quantity').eq('user_id', userId).not('reference', 'is', null);
     const movementRefs = new Set((pMovements || []).map(m => m.reference));
+    // Purchases tracked line by line book only received quantities (see
+    // lib/domain/inventory/stockLedger.js); open purchase orders book nothing.
+    const { data: purchaseLines, error: plErr } = await supabase.from('purchase_line_items').select('*').eq('user_id', userId);
+    if (plErr) throw plErr;
+    const receipts = stockLedger.planPurchaseReceipts(userId, purchases || [], purchaseLines || [], pMovements || []);
+    if (!isDryRun && receipts.receiptMovements.length) {
+      await goodsReceipt.bookUnpostedLineReceipts(getPool(), userId, receipts.receiptMovements.map((m) => String(m.reference).replace(/^PLI-/, '')));
+    }
+    for (const m of receipts.receiptMovements) report.purchasesBackfilled.push({ ref: m.reference, received: m.quantity });
+    report.openPurchaseOrdersSkipped = receipts.tracked.length;
 
-    for (const p of (purchases || [])) {
+    for (const p of receipts.legacy) {
       const ref = p.bill_number || String(p.id);
       if (movementRefs.has(ref)) {
         report.skippedDuplicates++;
@@ -12229,6 +12294,13 @@ async function executeApprovedAction(action, { source }) {
     });
     return { ok: true, paused: true, message: 'Approved and recorded. Carrying out actions is paused by Starlane for now, so nothing was sent, called or paid.' };
   }
+  // A customer delay update is only approved here, never sent: sending is a
+  // separate step behind the external-send flag. It stays 'approved' so
+  // nothing reads it as delivered.
+  if (action.action_type === 'COMMITMENT_DELAY_NOTICE') {
+    await createActivityLog(action.user_id, 'ai_action_approved', { entityType: 'ai_action', entityId: action.id, source, actionType: action.action_type });
+    return { ok: true, approvedOnly: true, message: 'Approved. Not sent: sending a customer update is a separate step, and external sending is off.' };
+  }
   let result;
   try {
     if (action.action_type === 'INVENTORY_PO_READY') result = await executeInventoryPO(action.user_id, action);
@@ -12279,6 +12351,13 @@ app.post('/api/actions/:id/approve', approvalLinkLimiter, async (req, res) => {
       return res.status(403).send(approvalResultPage('Link expired or invalid', 'This approval link is no longer valid. Please check your Action Center for the latest status.', false));
     }
 
+    {
+      const owner = await getPool().query('SELECT user_id FROM ai_actions WHERE id = $1', [actionId]).catch(() => ({ rows: [] }));
+      if (owner.rows[0]) {
+        const fresh = await require('./lib/domain/decisions/noticeFreshness').checkDelayNoticeCurrent(getPool(), owner.rows[0].user_id, actionId, { stage: 'approval_link' });
+        if (!fresh.ok) return res.status(fresh.status).send(approvalResultPage('Not approved', fresh.error, false));
+      }
+    }
     const claim = await claimPendingAction(actionId, 'approved');
     if (claim.ok) require('./lib/observability/productEvents').track('approval.completed', { userId: claim.action.user_id, actionId, props: { decision: 'approved', via: 'approval_link' } });
     if (!claim.ok) {
@@ -12996,6 +13075,12 @@ app.use('/api', accountSecurityRouter({
 const { connectorsRouter } = require('./lib/routes/connectors');
 app.use('/api/connectors', connectorsRouter({ pool: getPool(), authMiddleware }));
 
+// Data feeds — products, bills of materials, customer orders and purchase
+// orders flowing in from a Google Sheet, any file address, a connected app or
+// rows other software pushes, all through the operational import's checks.
+const { feedsRouter, discoverFor: feedDiscoverFor } = require('./lib/routes/feeds');
+app.use('/api/feeds', feedsRouter({ pool: getPool(), authMiddleware }));
+
 // Region: country, currency, number/date format, timezone and tax label for
 // the business (lib/locale/region.js). Stored as versioned definitions.
 const { regionRouter, applyCountryDefaults } = require('./lib/routes/region');
@@ -13128,6 +13213,10 @@ app.patch('/api/ai-actions/:id', authMiddleware, async (req, res) => {
     if (decidedStatuses.includes(status)) {
       const { getPool } = require('./lib/db/pg');
       const pool = getPool();
+      if (status === 'approved') {
+        const fresh = await require('./lib/domain/decisions/noticeFreshness').checkDelayNoticeCurrent(pool, userId, id, { stage: 'approve' });
+        if (!fresh.ok) return res.status(fresh.status).json({ error: fresh.error, code: fresh.code, newerDecisionId: fresh.newerDecisionId || null });
+      }
       const approvedBy = status === 'approved' ? userId : null;
       const approvedAt = status === 'approved' ? new Date().toISOString() : null;
       const casRes = await pool.query(
@@ -13235,6 +13324,8 @@ app.post('/api/intelligence/actions/:id/approve-and-execute', authMiddleware, as
     const { getPool } = require('./lib/db/pg');
     const { executeSupplyChainAction, resolveExecutionMode } = require('./lib/domain/automation/supplyChainExecutionAdapter');
     const pool = getPool();
+    const fresh = await require('./lib/domain/decisions/noticeFreshness').checkDelayNoticeCurrent(pool, userId, req.params.id, { stage: 'approve_and_execute' });
+    if (!fresh.ok) return res.status(fresh.status).json({ error: fresh.error, code: fresh.code, newerDecisionId: fresh.newerDecisionId || null });
 
     // Close the Loop mission: atomic compare-and-swap, not SELECT-then-UPDATE.
     // The old SELECT-then-UPDATE had a real double-click/concurrent-request
@@ -13752,6 +13843,8 @@ app.post('/api/ai-actions/:id/send-whatsapp', authMiddleware, async (req, res) =
       const msg = error || 'Internal server error';
       if (errorCode === 'NOT_FOUND')     return res.status(404).json({ error: 'Action not found' });
       if (errorCode === 'NOT_APPROVED')  return res.status(409).json({ error: msg, status: (errorMeta && errorMeta.status) || null });
+      if (errorCode === 'NOTICE_STALE')  return res.status(409).json({ error: msg, code: 'NOTICE_STALE', newerDecisionId: (errorMeta && errorMeta.detail) || null });
+      if (errorCode === 'NOTICE_CHECK_FAILED') return res.status(503).json({ error: msg, code: 'NOTICE_CHECK_FAILED' });
       if (errorCode === 'NO_PHONE')      return res.status(422).json({ error: msg });
       if (errorCode === 'NO_MESSAGE')    return res.status(422).json({ error: msg });
       if (errorCode === 'NOT_CONFIGURED') return res.status(503).json({ error: msg });
@@ -14296,6 +14389,21 @@ cron.schedule('*/30 * * * *', async () => {
     const out = await syncAllApps(getPool());
     if (out.accounts) _log('info', '[AppConnectorCron] Done', out);
   } catch (err) { _log('error', '[AppConnectorCron] Fatal', { error: err.message }); }
+}, { timezone: 'UTC' });
+
+// Data feeds on a schedule — every 15 minutes, the feeds that are due run
+// once (claimed with SKIP LOCKED, so one replica runs each). Gated by
+// FEATURE_DATA_FEEDS_SCHEDULER_ENABLED (default OFF). Read-only towards the
+// sources; writes only through the operational import.
+cron.schedule('*/15 * * * *', async () => {
+  const { isEnabled: _isFE } = require('./lib/featureFlags');
+  if (!_isFE('data_feeds_scheduler_enabled') || !process.env.DATABASE_URL) return;
+  const { safeLog: _log } = require('./lib/observability/logger');
+  try {
+    const { runDueFeeds } = require('./lib/connectors/feeds/feeds');
+    const out = await runDueFeeds(getPool(), { discover: feedDiscoverFor(getPool()) });
+    if (out.feeds) _log('info', '[DataFeedsCron] Done', out);
+  } catch (err) { _log('error', '[DataFeedsCron] Fatal', { error: err.message }); }
 }, { timezone: 'UTC' });
 
 // Starlane decisions — hourly discovery and daily contract verification per

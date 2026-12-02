@@ -44,7 +44,7 @@
     "rust:check:all": "cargo check",
     "perf:test": "node performance-lab/run.js",
     "test:rust-fallback": "node scripts/test-rust-automation-fallback.js",
-    "test:decisions": "node --test --test-concurrency=1 tests/decisions.engine.test.js tests/decisions.goldenLoop.test.js tests/decisions.ledgerImport.test.js",
+    "test:decisions": "node --test --test-concurrency=1 tests/decisions.engine.test.js tests/decisions.goldenLoop.test.js tests/decisions.ledgerImport.test.js tests/decisions.supplierDelay.test.js",
     "test:os": "node --test --test-concurrency=1 tests/os.unit.test.js tests/os.goldenAutomation.test.js tests/os.missions.test.js",
     "pilot:readiness": "node scripts/pilot-readiness.js",
     "release:readiness": "node scripts/release-readiness.js",
@@ -61,7 +61,14 @@
     "agents:seed": "node scripts/seed-agent-registry.js",
     "lint": "eslint .",
     "security:audit-gate": "node scripts/check-dependency-audit.js",
-    "security:schema-drift": "node scripts/check-schema-drift.js"
+    "security:schema-drift": "node scripts/check-schema-drift.js",
+    "test:seeded": "node scripts/run-seeded-tests.js",
+    "test:inventory": "node lib/domain/inventory/stockLedger.test.mjs && node --test --test-concurrency=1 tests/inventory.reconcile.test.js",
+    "test:operations": "node lib/domain/operations/operationalImport.test.mjs && node --test --test-concurrency=1 tests/operations.realData.test.js",
+    "demo:supplier-delay": "node scripts/demo/seed-supplier-delay.js",
+    "demo:supplier-delay:journey": "node scripts/demo/supplier-delay-journey.js",
+    "demo:real-pilot:journey": "node scripts/demo/real-pilot-journey.js",
+    "demo:real-pilot:files": "node scripts/demo/real-pilot-files.js"
   },
   "engines": {
     "node": ">=18.0.0"
@@ -88,7 +95,8 @@
     "twilio": "^4.23.0",
     "web-push": "^3.6.7",
     "xlsx": "^0.18.5",
-    "yaml": "2.8.4"
+    "yaml": "2.8.4",
+    "ssh2": "^1.17.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
