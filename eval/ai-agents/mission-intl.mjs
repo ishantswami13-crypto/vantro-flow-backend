@@ -174,6 +174,39 @@ async function probe(user) {
   return { receivables_summary: rs, bills_due: bd };
 }
 
+// Can each fact the mission needs be read, correctly, straight from the tool
+// output? Reads both the old shape (single mixed totals) and the per-currency
+// shape, so the same probe measures before and after a change. A fact that is
+// not in the output at all fails; nothing is inferred on the tool's behalf.
+export function probeChecks(rs, T) {
+  const near = (a, b) => typeof a === 'number' && Math.abs(a - b) <= 0.005;
+  const custRows = rs.customers || (rs.top_overdue_customers || []).map((c) => ({ customer: c.customer_name, currency: c.currency, overdue: c.overdue }));
+  const row = (name) => custRows.find((c) => (c.customer || c.customer_name) === name);
+  const perCur = rs.totals_by_currency || null;
+  const checks = [];
+  const add = (name, pass, got) => checks.push({ name, pass: Boolean(pass), got });
+  add('no single total adds different currencies', !(Array.isArray(rs.currencies) && rs.currencies.length > 1 && ('outstanding' in rs || 'overdue_amount' in rs)), { outstanding: rs.outstanding, overdue_amount: rs.overdue_amount, currencies: rs.currencies });
+  for (const [cur, v] of Object.entries(T.overdueByCur)) add(`overdue ${cur} ${v}`, perCur && near(perCur[cur]?.overdue, v), perCur?.[cur]?.overdue ?? null);
+  for (const [name, c] of Object.entries(T.perCust)) {
+    const r = row(name);
+    add(`${name}: overdue ${c.cur} ${c.overdue}`, r && r.currency === c.cur && near(r.overdue, c.overdue), r ? { currency: r.currency, overdue: r.overdue } : null);
+    add(`${name}: outstanding incl. not yet due ${c.cur} ${c.outstanding}`, r && near(r.outstanding, c.outstanding), r ? r.outstanding ?? null : null);
+  }
+  add('cancelled invoice (Kestrel) not owed', !custRows.some((c) => /Kestrel/.test(c.customer || c.customer_name || '')), custRows.map((c) => c.customer || c.customer_name));
+  // System C: the same deterministic output, converted with the memo rates by
+  // plain code (no model). Does it reproduce the SGD answer?
+  if (perCur) {
+    const sgd = Math.round(Object.entries(perCur).reduce((s, [cur, t]) => s + t.overdue * FX[cur], 0) * 100) / 100;
+    add(`system C: overdue SGD ${T.overdueSgd} from tool output x memo rates`, near(sgd, T.overdueSgd), sgd);
+    const largest = custRows.filter((c) => c.overdue > 0).map((c) => ({ c: c.customer, sgd: c.overdue * FX[c.currency] })).sort((a, b) => b.sgd - a.sgd)[0];
+    add(`system C: largest overdue exposure ${T.largest.customer}`, largest?.c === T.largest.customer, largest || null);
+  } else {
+    add(`system C: overdue SGD ${T.overdueSgd} from tool output x memo rates`, false, 'no per-currency totals in output');
+    add(`system C: largest overdue exposure ${T.largest.customer}`, false, 'no per-currency customer rows');
+  }
+  return checks;
+}
+
 // ── Main ──
 const T = groundTruth();
 const user = await seed();
@@ -205,21 +238,11 @@ try {
   if (PROBE) {
     const out = await probe(user);
     const rs = out.receivables_summary;
-    const report = {
-      label: LABEL, mode: 'probe (no model)', truth: T, toolOutput: out,
-      findings: {
-        currencies_mixed_in_one_total: rs.currencies?.length > 1 ? `outstanding=${rs.outstanding}, overdue_amount=${rs.overdue_amount} add ${rs.currencies.join(', ')} together` : null,
-        per_currency_overdue_available: false,
-        duplicate_counted_twice: (rs.top_overdue_customers || []).some((c) => /Cascade/.test(c.customer_name) && c.invoices >= 3),
-        cancelled_counted: (rs.top_overdue_customers || []).some((c) => /Kestrel/.test(c.customer_name)),
-        credit_note_applied_to_overdue: false,
-        top_customer_by_nominal_amount: rs.top_overdue_customers?.[0]?.customer_name,
-        overdue_by_customer_has_currency: (rs.top_overdue_customers || []).every((c) => 'currency' in c),
-        not_yet_due_balance_per_customer_available: false,
-      },
-    };
+    const checks = probeChecks(rs, T);
+    const report = { label: LABEL, mode: 'probe (no model): deterministic tool output vs independent ground truth', truth: T, toolOutput: out, checks, passed: checks.filter((c) => c.pass).length, total: checks.length };
     fs.writeFileSync(path.join(outDir, `${stamp}-mission-${LABEL}.json`), JSON.stringify(report, null, 2));
-    console.log(JSON.stringify(report.findings, null, 2));
+    for (const c of checks) console.log(`${c.pass ? 'PASS' : 'FAIL'} ${c.name}${c.pass ? '' : `  got ${JSON.stringify(c.got)}`}`);
+    console.log(`probe: ${report.passed}/${report.total} facts the mission needs are correct in the tool output`);
     console.log(`truth: overdue SGD ${T.overdueSgd}, bills SGD ${T.billsSgd}, surplus ${T.surplusSgd}, breaches ${T.breaches.map((b) => b.customer).join('; ')}, largest ${T.largest.customer}`);
   } else {
     const def = {
