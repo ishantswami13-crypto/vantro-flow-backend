@@ -1,0 +1,90 @@
+{
+ "truth": {
+  "USD": {
+   "outstanding": 1000,
+   "overdue": 1000
+  },
+  "SGD": {
+   "outstanding": 1700,
+   "overdue": 1700
+  },
+  "INR": {
+   "outstanding": 5000,
+   "overdue": "unknown"
+  }
+ },
+ "shared_contract": {
+  "USD": {
+   "outstanding": 1000,
+   "overdue": 1000,
+   "overdue_unknown": 0
+  },
+  "SGD": {
+   "outstanding": 1700,
+   "overdue": 1700,
+   "overdue_unknown": 0
+  },
+  "INR": {
+   "outstanding": 5000,
+   "overdue": 0,
+   "overdue_unknown": 5000
+  }
+ },
+ "read_model_93": {
+  "asOf": "2026-12-02",
+  "refreshedAt": "2026-12-02T18:04:17.115Z",
+  "byCurrency": [
+   {
+    "currency": "INR",
+    "openAmount": 5000,
+    "overdueAmount": 0,
+    "ageing": {
+     "current": 5000,
+     "d1_30": 0,
+     "d31_60": 0,
+     "d61_90": 0,
+     "d90Plus": 0
+    },
+    "openInvoices": 1,
+    "overdueInvoices": 0,
+    "customersOpen": 1,
+    "customersOverdue": 0,
+    "undatedInvoices": 1
+   },
+   {
+    "currency": "SGD",
+    "openAmount": 2000,
+    "overdueAmount": 2000,
+    "ageing": {
+     "current": 0,
+     "d1_30": 2000,
+     "d31_60": 0,
+     "d61_90": 0,
+     "d90Plus": 0
+    },
+    "openInvoices": 1,
+    "overdueInvoices": 1,
+    "customersOpen": 1,
+    "customersOverdue": 1,
+    "undatedInvoices": 0
+   },
+   {
+    "currency": "USD",
+    "openAmount": 2000,
+    "overdueAmount": 2000,
+    "ageing": {
+     "current": 0,
+     "d1_30": 2000,
+     "d31_60": 0,
+     "d61_90": 0,
+     "d90Plus": 0
+    },
+    "openInvoices": 2,
+    "overdueInvoices": 2,
+    "customersOpen": 1,
+    "customersOverdue": 1,
+    "undatedInvoices": 0
+   }
+  ]
+ }
+}
