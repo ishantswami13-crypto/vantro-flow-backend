@@ -43,6 +43,10 @@ const LIVE_ENV = {
   FEATURE_CONNECTOR_RAZORPAY_ENABLED: 'true',
   FEATURE_CONNECTOR_WHATSAPP_BUSINESS_ENABLED: 'true', META_APP_SECRET: 'meta-app-secret', WHATSAPP_WEBHOOK_VERIFY_TOKEN: 'verify-me',
   PUBLIC_API_URL: 'https://api.starlane.test', FRONTEND_URL: 'https://app.starlane.test',
+  // The wider catalog (tests/appConnectors.catalog.test.js exercises these).
+  FEATURE_CONNECTOR_STRIPE_ENABLED: 'true', FEATURE_CONNECTOR_HUBSPOT_ENABLED: 'true', FEATURE_CONNECTOR_PIPEDRIVE_ENABLED: 'true',
+  FEATURE_CONNECTOR_SALESFORCE_ENABLED: 'true', SALESFORCE_CLIENT_ID: 'sf-client', SALESFORCE_CLIENT_SECRET: 'sf-secret',
+  FEATURE_CONNECTOR_ZOHO_CRM_ENABLED: 'true',
 };
 
 // ── Pure ────────────────────────────────────────────────────────────────
@@ -154,8 +158,9 @@ test('every app connector stays Coming soon, with no connect action, until its f
     assert.ok(m.connect && m.access.length, id);
     assert.deepEqual(registry.validateManifest(m), [], id);
   }
-  // The catalog count is unchanged: these were already listed as planned.
-  assert.equal(registry.listManifests(off).length, 45);
+  // 45 before the wider catalog; apps/manifests.js MORE_PLANNED added the
+  // global list. Built connectors replace their planned entry, never add one.
+  assert.equal(registry.listManifests(off).length, 267);
 });
 
 test('app health is derived from the account and its sync runs only', () => {
