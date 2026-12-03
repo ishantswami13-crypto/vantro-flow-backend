@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* global localStorage */ // used inside page.addInitScript, which runs in the browser
 // Browser journeys over the integrated release candidate: backend PR #99 +
 // frontend PR #104, against a local database with synthetic data only.
 //
