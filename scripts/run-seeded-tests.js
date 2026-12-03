@@ -28,6 +28,10 @@ const SEEDS = ['scripts/seed-test-tenants.js', 'scripts/seed-2xa-demo.js', 'scri
 
 if (!process.env.DATABASE_URL) { console.error('DATABASE_URL is required (a local test database).'); process.exit(2); }
 assertTestDatabase(process.env.DATABASE_URL);
+// The suites build their own .xlsx files to test Excel import, so the reader
+// (off by default while F12 is open; lib/import/xlsxGate.js) is switched on
+// for them. tests/xlsxGate.test.mjs checks the default-off behaviour itself.
+if (process.env.FEATURE_XLSX_IMPORT_ENABLED === undefined) process.env.FEATURE_XLSX_IMPORT_ENABLED = 'true';
 if (!process.env.JWT_SECRET) process.env.JWT_SECRET = require('crypto').randomBytes(32).toString('hex');
 
 const run = (file) => spawnSync(process.execPath, [file], { cwd: ROOT, env: process.env, encoding: 'utf8', timeout: 180000 });

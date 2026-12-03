@@ -2091,12 +2091,12 @@ app.get('/api/invoice/:invoiceId', authMiddleware, async (req, res) => {
 // content hash) is never imported twice for a company. /preview writes
 // nothing; /excel imports.
 const receivablesMapper = require('./lib/import/receivablesMapper');
+const { readUploadedWorkbook, isXlsxDisabled } = require('./lib/import/xlsxGate');
 
 function readSpreadsheet(file) {
   const name = (file.originalname || '').toLowerCase();
   if (name.endsWith('.xlsx') || name.endsWith('.xls') || (file.mimetype || '').includes('spreadsheet') || (file.mimetype || '').includes('excel')) {
-    const XLSX = require('xlsx');
-    const wb = XLSX.read(file.buffer, { type: 'buffer', cellDates: true, sheetRows: 5021 });
+    const { XLSX, wb } = readUploadedWorkbook(file.buffer, { cellDates: true, sheetRows: 5021 });
     return { fileType: 'XLSX', matrix: XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true }) };
   }
   return { fileType: 'CSV', matrix: receivablesMapper.parseDelimited(file.buffer.toString('utf-8')) };
@@ -2145,7 +2145,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
-    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
     if (m.error) return res.status(400).json({ error: m.error });
     const hash = require('crypto').createHash('sha256').update(req.file.buffer).digest('hex');
     const { rows } = await getPool().query(`SELECT status FROM file_import_batches WHERE user_id = $1 AND file_content_hash = $2`, [req.user.userId, hash]);
@@ -2160,7 +2160,7 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
-  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
   if (m.error) return res.status(400).json({ error: m.error });
   if (m.mapping.confidence === 'insufficient' || m.invoices.length === 0) {
     return res.status(400).json({
@@ -12087,8 +12087,11 @@ app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'),
       csvText = req.file.buffer.toString('utf-8');
     } else {
       // .xls/.xlsx — convert to CSV first so we reuse one parsing/matching path
-      const XLSX = require('xlsx');
-      const wb = XLSX.read(req.file.buffer, { type: 'buffer', cellDates: true, sheetRows: 5001 });
+      let XLSX, wb;
+      try { ({ XLSX, wb } = readUploadedWorkbook(req.file.buffer, { cellDates: true, sheetRows: 5001 })); } catch (e) {
+        if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' });
+        return res.status(400).json({ error: 'Could not read this file. Save it as .csv and try again.' });
+      }
       const ws = wb.Sheets[wb.SheetNames[0]];
       csvText = XLSX.utils.sheet_to_csv(ws);
     }

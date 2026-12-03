@@ -45,6 +45,10 @@ const hasDb = !!process.env.DATABASE_URL;
   const problem = require('../lib/db/testDatabaseGuard').testDatabaseProblem();
   if (problem) { console.error(`FATAL ${problem}`); process.exit(2); }
 }
+// The suites build their own .xlsx files to test Excel import, so the reader
+// (off by default while F12 is open; lib/import/xlsxGate.js) is switched on
+// for them. tests/xlsxGate.test.mjs checks the default-off behaviour itself.
+if (process.env.FEATURE_XLSX_IMPORT_ENABLED === undefined) process.env.FEATURE_XLSX_IMPORT_ENABLED = 'true';
 if (!process.env.JWT_SECRET) process.env.JWT_SECRET = require('crypto').randomBytes(32).toString('hex');
 
 const results = [];
