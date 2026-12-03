@@ -1,0 +1,209 @@
+[
+  {
+    "requirement": "isolation",
+    "name": "one consultant login reaches several customer organizations",
+    "observed": "3 organizations listed for the consultant",
+    "status": "EXISTS",
+    "detail": [
+      "owner",
+      "admin",
+      "admin"
+    ]
+  },
+  {
+    "requirement": "isolation",
+    "name": "consultant cannot enter a customer that did not invite them",
+    "observed": "status 403",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "isolation",
+    "name": "customer A's knowledge is invisible when the consultant works in customer B",
+    "observed": "0 results in B",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "permissions",
+    "name": "role model",
+    "observed": "fixed roles viewer < member < admin < owner; 24 permissions, each tied to a minimum role; no custom or partner role",
+    "status": "PARTIAL",
+    "detail": {
+      "roles": [
+        "viewer",
+        "member",
+        "admin",
+        "owner"
+      ]
+    }
+  },
+  {
+    "requirement": "permissions",
+    "name": "consultant (admin) cannot remove the customer owner",
+    "observed": "status 403",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "permissions",
+    "name": "consultant (admin) cannot export all customer data (owner only)",
+    "observed": "status 403",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "permissions",
+    "name": "customer owner sees what the consultant did in the audit log",
+    "observed": "2 audit events attributed to the consultant",
+    "status": "EXISTS",
+    "detail": [
+      "knowledge.document_added",
+      "knowledge.collection_created"
+    ]
+  },
+  {
+    "requirement": "permissions",
+    "name": "customer owner can revoke the consultant at any time",
+    "observed": "remove 200, then consultant gets NOT_A_MEMBER",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "permissions",
+    "name": "time-boxed or scoped partner access (e.g. 30 days, Agents only, no finance)",
+    "observed": "not modelled: membership has a role, no expiry, no scope",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "templates",
+    "name": "built-in agent templates",
+    "observed": "11 built-in templates (code, same for every organization)",
+    "status": "PARTIAL",
+    "detail": [
+      "sales_qualification",
+      "finance_analysis",
+      "document_research",
+      "procurement_review",
+      "operations_monitoring",
+      "executive_briefing",
+      "app_data_analyst",
+      "support_triage",
+      "crm_hygiene",
+      "it_incident_watch",
+      "hr_onboarding"
+    ]
+  },
+  {
+    "requirement": "templates",
+    "name": "built-in agent packs (factory)",
+    "observed": "6 packs",
+    "status": "PARTIAL",
+    "detail": [
+      "finance",
+      "sales",
+      "support",
+      "operations",
+      "people",
+      "leadership"
+    ]
+  },
+  {
+    "requirement": "templates",
+    "name": "copy a configured agent from customer A to customer B",
+    "observed": "copied by hand through the API (status 200); no export/import or partner template library",
+    "status": "PARTIAL",
+    "detail": {
+      "status": 200
+    }
+  },
+  {
+    "requirement": "templates",
+    "name": "versioned template that updates every customer that installed it",
+    "observed": "agent versions exist per organization only (platform_agent_versions); nothing links copies across organizations",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "templates",
+    "name": "workflow templates",
+    "observed": "lib/domain/os/workflowTemplates.js and custom workflows are keyed by user_id (finance OS), not by organization, and are not shareable",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "deployment",
+    "name": "per-customer tool switches and run limits",
+    "observed": "organization policy: disabledTools, maxConcurrentExecutions, dailyExecutionLimit, default approver role",
+    "status": "EXISTS",
+    "detail": {
+      "disabledTools": [
+        "apps.act",
+        "connections.http_request"
+      ],
+      "defaultApproverRole": "admin",
+      "maxConcurrentExecutions": 3,
+      "dailyExecutionLimit": 50,
+      "membersMayShareWithOrganization": true,
+      "modelPrices": {
+        "models": {},
+        "currency": "USD"
+      },
+      "ceilings": {
+        "maxConcurrentExecutions": 10,
+        "dailyExecutionLimit": 1000
+      },
+      "updatedAt": "2026-12-03T04:06:01.974Z"
+    }
+  },
+  {
+    "requirement": "deployment",
+    "name": "per-customer application switches",
+    "observed": "apps per organization: finance:available, procurement:available, sales:available, operations:planned, legal:planned",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "deployment",
+    "name": "feature flags per customer (staged rollout, pilot-only features)",
+    "observed": "isEnabled(flag) reads one server-wide value from the environment; no organization argument",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "deployment",
+    "name": "dedicated deployment / data region per customer",
+    "observed": "one backend service and one database for all organizations (railway.toml, lib/db/pg.js); lib/routes/region.js is a locale/currency setting, not data placement",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "usage",
+    "name": "per-customer usage (runs, tokens per model, cost when prices are set)",
+    "observed": "GET /usage per organization: success, limits, today, daily, perAgent, cost, prices",
+    "status": "EXISTS",
+    "detail": null
+  },
+  {
+    "requirement": "usage",
+    "name": "one view of usage across all customers a partner manages",
+    "observed": "none: usage is read one organization at a time, and only by its admins",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "usage",
+    "name": "invoiceable usage export (per customer, per month, with rates)",
+    "observed": "none: cost is shown only when an admin enters model prices; no metering of runs, connector calls or seats for billing",
+    "status": "GAP",
+    "detail": null
+  },
+  {
+    "requirement": "usage",
+    "name": "Ask Starlane and legacy finance AI usage per organization",
+    "observed": "ai_usage rows are keyed by user_id, not organization_id",
+    "status": "PARTIAL",
+    "detail": null
+  }
+]
