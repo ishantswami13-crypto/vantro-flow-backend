@@ -2118,20 +2118,52 @@ function readStatusMapping(raw) {
   return Object.keys(out).length ? out : null;
 }
 
-function mapUpload(file, statusMapping) {
+// The owner's confirmed column choices (form field column_mapping), e.g.
+// {"customer_name":"Firma","balance":"Summe offen","phone":null}. Only known
+// fields; a header that is not in the file is ignored by the mapper.
+function readColumnMapping(raw) {
+  if (!raw) return null;
+  let obj = raw;
+  if (typeof raw === 'string') { if (raw.length > 5000) return null; try { obj = JSON.parse(raw); } catch { return null; } }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(obj).slice(0, 30)) {
+    if (!receivablesMapper.FIELDS[k]) continue;
+    if (v === null || (typeof v === 'string' && v.trim() && v.length <= 200)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function mapUpload(file, statusMapping, columnMapping) {
   const { fileType, matrix } = readSpreadsheet(file);
   if (matrix.length > 5020) return { error: 'File has too many rows. Please import 5000 rows or fewer.' };
-  const result = receivablesMapper.mapTable(matrix, { statusMapping });
+  const result = receivablesMapper.mapTable(matrix, { statusMapping, columnMapping });
   return { fileType, ...result };
 }
 
 function importSummary(m) {
+  const { LANGUAGE_NAMES } = require('./lib/import/locale');
   return {
     source: m.source.name,                     // e.g. "Zoho Books", or null for a generic sheet
     headerRow: m.headerRow,
     columns: m.mapping.byField,                // which column became which field
+    // How each column was read: exact (known label), localized (known label in
+    // another language, named), guessed (partial name match: worth a look),
+    // confirmed (the owner chose it). The owner corrects any of them by
+    // sending column_mapping with the same file.
+    columnsRead: Object.fromEntries(Object.entries(m.mapping.byField).map(([f, h]) => [f, {
+      header: h, verdict: m.mapping.verdicts[f],
+      ...(m.mapping.languages?.[f] ? { language: LANGUAGE_NAMES[m.mapping.languages[f]] || m.mapping.languages[f] } : {}),
+    }])),
+    headers: m.headers,
+    unmappedHeaders: m.unmappedHeaders || [],
+    numberFormat: m.numberFormat || null,
     confidence: m.mapping.confidence,
-    rows: m.invoices.length,
+    rows: m.invoices.filter((i) => !i.is_credit).length,
+    // Credit notes and advances, imported as credits that reduce the
+    // customer's net position (never chased, never counted as cash).
+    credits: (m.credits || []).length,
+    creditRows: (m.credits || []).slice(0, 20),
     skipped: m.skipped.length,
     skippedReasons: m.skipped.slice(0, 20),
     // Status words found in the file and how each was read. Rows whose word
@@ -2145,7 +2177,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
-    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
     if (m.error) return res.status(400).json({ error: m.error });
     const hash = require('crypto').createHash('sha256').update(req.file.buffer).digest('hex');
     const { rows } = await getPool().query(`SELECT status FROM file_import_batches WHERE user_id = $1 AND file_content_hash = $2`, [req.user.userId, hash]);
@@ -2160,7 +2192,7 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
-  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
   if (m.error) return res.status(400).json({ error: m.error });
   if (m.mapping.confidence === 'insufficient' || m.invoices.length === 0) {
     return res.status(400).json({
@@ -2195,9 +2227,11 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
       `SELECT customer_name, invoice_number, invoice_date::text AS invoice_date FROM invoices WHERE user_id = $1 AND invoice_number IS NOT NULL AND COALESCE(payment_status, '') <> 'Cancelled'`, [userId]);
     const knownBills = billIndex(known);
     let alreadyInStarlane = 0;
+    let creditsAdded = 0;
     const fresh = m.invoices.filter((inv) => {
       if (knownBills.find(inv.customer_name, inv.invoice_number, inv.invoice_date)) { alreadyInStarlane++; return false; }
       knownBills.add(inv);
+      if (inv.is_credit) creditsAdded++;
       return true;
     });
     const records = fresh.map((inv) => ({
@@ -2229,10 +2263,11 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
     if (records.length) require('./lib/domain/decisions/afterIngest').refreshDecisionsAfterIngest(pool, userId, { source: 'file_import' });
     res.json({
       success: true,
-      imported: records.length,
+      imported: records.length - creditsAdded,
+      creditsImported: creditsAdded,
       alreadyInStarlane,
       ...importSummary(m),
-      message: `${records.length} invoices imported${m.source.name ? ` from a ${m.source.name} export` : ''}${alreadyInStarlane ? `; ${alreadyInStarlane} already in Starlane (not added twice)` : ''}${m.skipped.length ? `; ${m.skipped.length} rows skipped` : ''}.`,
+      message: `${records.length - creditsAdded} invoices imported${creditsAdded ? ` and ${creditsAdded} credit note${creditsAdded === 1 ? '' : 's'} (they reduce what the customer owes, never chased)` : ''}${m.source.name ? ` from a ${m.source.name} export` : ''}${alreadyInStarlane ? `; ${alreadyInStarlane} already in Starlane (not added twice)` : ''}${m.skipped.length ? `; ${m.skipped.length} rows skipped` : ''}.`,
     });
   } catch (err) {
     if (batchId) await pool.query(`UPDATE file_import_batches SET status = 'FAILED', error_message = $2 WHERE id = $1`, [batchId, String(err.message).slice(0, 500)]).catch(() => {});

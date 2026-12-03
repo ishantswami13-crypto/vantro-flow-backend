@@ -10,7 +10,7 @@
 ## This program's branches (stacked on the RCs; draft PRs, not for merge)
 | Repo | Branch | Base | Commits |
 |---|---|---|---|
-| backend | `claude/project-thread-nvtvxn` | `claude/project-thread-y6uern` (8d88cc8) | 6171657 F14, c676124 F13, d2e7807 F9, + docs |
+| backend | `claude/project-thread-nvtvxn` | `claude/project-thread-y6uern` (8d88cc8) | 6171657 F14, c676124 F13, d2e7807 F9, b91b414 F13 matrix, + localized import, + docs |
 | frontend | `claude/project-thread-nvtvxn` | `claude/project-thread-y6uern` (b693d3e) | 800286b finance access UI |
 
 ## P0 work done
@@ -46,13 +46,24 @@ Today summary income, weekly WhatsApp scorecard text, Ask Starlane `get_cash_for
 line, watch runway metric, metrics trend sales (cancelled excluded, per currency), Missions progress
 (void = withdrawn; deleted rows and unreviewed statuses never collected).
 
+## Iteration 2 (3 Dec 2026, after "keep going")
+| Item | Status | Evidence |
+|---|---|---|
+| F13 guarded in CI: collected cash in the consistency matrix | VERIFIED (local) | `eval/consistency/receivables-surfaces.mjs` 153/153 (was 102): contract, analytics cube, Today summary on 3 days, cash forecast; `evidence/consistency-matrix.json` |
+| Gaps the new rows found (5 failures on the previous code), fixed | VERIFIED | analytics `collected` added cancelled/unreviewed "payments" and a conflicting copy's part-payment (INR 318,000 vs 223,000; USD 400 vs 0) -> `collectedByRow()`; Today summary / weekly scorecard filtered by date before comparing copies -> whole ledger, windowed |
+| Localized column headers (de, fr, es, pt, it, nl, hi, ja, zh, ar) | LOCALLY VERIFIED | `lib/import/locale.js` (exact label list, NFKC, accent-free and ae/oe/ue spellings); CSV importer `receivablesMapper.test.mjs` 54/54; ledger importer `decisions.ledgerImport.test.js` 21/21; API `tests/fileImport.test.mjs` 28/28 |
+| Decimal commas only when the file proves them | LOCALLY VERIFIED | "1.234,56" read when some value ends ",dd" and none ".dd"; otherwise "10.000" stays unread (CSV importer) or is refused with the reason (ledger importer, which previously read it as 10) |
+| Owner-confirmed columns in the CSV importer | LOCALLY VERIFIED | form field `column_mapping` ({field: header or null}); preview returns `columnsRead` (exact / localized + language / guessed / confirmed), `headers`, `unmappedHeaders`, `numberFormat` |
+| Credit notes imported as credits (CSV importer) | LOCALLY VERIFIED | negative rows stored as a negative amount marked settled (no reminder path reads them as owed); receivables contract nets them (EUR 18,450.50 - 1,450.50 = 17,000 in the API test); collected-cash contract: not cash. The ledger importer still rejects credit notes with a reason (unchanged) |
+| Not done | — | frontend preview step for the collections import (backend preview carries everything); ledger importer status words stay English-only (unknown words are rejected with a reason) and amounts there keep 2 decimals |
+
 ## Regression (this branch, local Postgres 16, Node 22.23.5)
 | Check | Result |
 |---|---|
 | `npm run db:migrate` (099 added) | applied; rerun applies nothing |
-| `npm test` | **129/129 files passed** (124 on the RC + 5 new) |
+| `npm test` | **129/129 files passed** (124 on the RC + 5 new); re-run after iteration 2: 129/129 |
 | `npm run test:seeded` | **10/10** |
-| Receivables consistency matrix | **102/102** |
+| Receivables consistency matrix | **102/102**; iteration 2 with collected cash: **153/153** |
 | `npm run security:secrets` | passed |
 | F14 browser journey `eval/journeys/finance-access.mjs` (real server.js + built frontend) | **11/11** (`evidence/finance-access.json`, screenshots in `evidence/finance-access/`) |
 | Integrated browser journeys `eval/journeys/rc-roles.mjs` (12 pages x 5 people) | **72/72** (`evidence/rc-roles.json`) |

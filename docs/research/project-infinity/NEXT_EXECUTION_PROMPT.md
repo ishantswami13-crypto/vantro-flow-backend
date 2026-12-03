@@ -19,9 +19,12 @@ npm run db:migrate && npm test && npm run test:seeded && node eval/consistency/r
 Frontend: `claude/project-thread-nvtvxn` in vantro-flow-frontend; `npm ci && npm run typecheck && npm run lint`.
 Read `STATE.md` here first, then `../operation-singularity/SECURITY_FINDINGS.md` and `NEXT_ACTIONS.md`.
 
-## Verified in the last iteration
-F14 finance.view (50/50), F13 collected cash (20/20 + 10/10 + 5/5), F9 Unicode matching (13/13),
-finance-access UI and browser journey 11/11; full suite 129/129, seeded 10/10, matrix 102/102, browser 72/72. Details and full-suite numbers: STATE.md.
+## Verified in the last iterations
+Iteration 1: F14 finance.view (50/50), F13 collected cash (20/20 + 10/10 + 5/5), F9 Unicode matching (13/13),
+finance-access UI and browser journey 11/11; browser 72/72.
+Iteration 2: collected cash in the consistency matrix (153/153; it caught analytics and day-view gaps, fixed);
+localized headers in both importers (10 languages), proven decimal commas, owner-confirmed columns,
+credit notes as credits. Full suite 129/129, seeded 10/10. Details: STATE.md.
 
 ## Blockers (need the founder)
 1. Staging deploy approval (RELEASE_PLAN.md §7) — still not approved.
@@ -29,15 +32,14 @@ finance-access UI and browser journey 11/11; full suite 129/129, seeded 10/10, m
 3. XLSX: approve fetching SheetJS 0.20.3 from cdn.sheetjs.com in CI, or switching to exceljs.
 4. Pricing hypotheses (USD 1,500 evaluation, USD 1,000/month departmental) — not to be sent.
 
-## Highest-value next task (P0/P1, no founder input needed)
-**Extend the consistency matrix to collected cash** (the F14 browser check is done: 11/11).
-- Add collected-cash rows to `eval/consistency/receivables-surfaces.mjs` (payment dates on the
-  synthetic international ledger; hand-worked ground truth per currency) so CI guards F13.
-- Then: localized column headers in `receivablesMapper` with a preview (onboarding effort), and
-  credit-note import as credits.
+## Highest-value next task (P1, no founder input needed)
+**Allzone package refresh** against current functionality (materials in /mnt/project-files/allzone-pilot):
+re-check every claim in the package against the code and evidence on this branch; mark anything
+not verified as UNKNOWN. Smaller follow-ups: a preview-and-confirm step in the collections import UI
+(backend `/api/import/preview` already returns columnsRead, unmappedHeaders, numberFormat, credits);
+ledger importer: credit notes as credits and three-decimal amounts.
 
 ## After that (directive order)
-P1 Allzone package refresh against current functionality (materials in /mnt/project-files/allzone-pilot);
 P2 unfamiliar-enterprise discovery vertical slice (schema/CSV profiling → candidate entities and
 relationships with explicit uncertainty → minimal clarification questions → permission-aware
 context compiler), Postgres-first; P3 one app, one agent, one workflow on that shared context.
