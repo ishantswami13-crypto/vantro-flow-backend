@@ -1,0 +1,51 @@
+{
+  "at": "2026-12-03T17:10:45.838Z",
+  "passed": 11,
+  "total": 11,
+  "results": [
+    {
+      "name": "seeded: owner run and a pending approval exist",
+      "ok": true
+    },
+    {
+      "name": "member: run page says the result is hidden for finance access",
+      "ok": true
+    },
+    {
+      "name": "member: no ledger figure on the run page",
+      "ok": true
+    },
+    {
+      "name": "member: approval says details are hidden and needs finance access to decide",
+      "ok": true
+    },
+    {
+      "name": "member: no ledger figure in approvals and no approve button",
+      "ok": true
+    },
+    {
+      "name": "member: no script errors",
+      "ok": true
+    },
+    {
+      "name": "owner: Finance access section offers to give access",
+      "ok": true
+    },
+    {
+      "name": "owner: click stored a live grant",
+      "ok": true
+    },
+    {
+      "name": "member with access: ledger figures shown (EUR 48,213 in the result)",
+      "ok": true
+    },
+    {
+      "name": "member after removal: hidden again",
+      "ok": true
+    },
+    {
+      "name": "owner: no script errors",
+      "ok": true
+    }
+  ]
+}

@@ -118,6 +118,43 @@ test('money: Indian grouping, symbols, brackets; part-payments reduce what is ow
   assert.equal(state.invoices[0].outstanding, 60000, 'the engine must see ₹60,000 owed, not ₹1,00,000');
 });
 
+test('another language: German headers, proven decimal commas, month names; "10.000" never guessed', () => {
+  const csv = 'Kunde;Rechnungsnummer;Rechnungsdatum;Fälligkeitsdatum;Rechnungsbetrag;Offener Betrag\n'
+    + 'Müller Antriebstechnik GmbH (Fixture);RE-1;01.08.2026;31.08.2026;"18.450,50";"18.450,50"\n'
+    + 'Weber GmbH (Fixture);RE-2;12. August 2026;11.09.2026;"10.000";"2.500,00"\n';
+  const p = preview(csv);
+  assert.equal(p.proposal.fields.customer.header, 'Kunde');
+  assert.equal(p.proposal.fields.customer.language, 'German');
+  assert.equal(p.proposal.fields.outstanding.header, 'Offener Betrag');
+  assert.equal(p.proposal.fields.amount.verdict, 'CONFIRMED');
+  assert.equal(p.proposal.numberFormat.decimal, ',');
+  const norm = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF });
+  const byNo = Object.fromEntries(norm.records.map((r) => [r.invoice_number, r]));
+  assert.equal(byNo['RE-1'].invoice_amount, 18450.5);
+  assert.equal(byNo['RE-2'].invoice_amount, 10000, 'in a file that proves decimal commas, 10.000 is ten thousand');
+  assert.equal(byNo['RE-2'].invoice_date, '2026-08-12');
+  assert.equal(byNo['RE-2'].payment_amount, 7500);
+
+  // Without proof either way, "10.000" is refused with the reason, never read as 10.
+  assert.match(L.parseMoney('10.000').error, /could be 10000 or 10/);
+  assert.equal(L.parseMoney('10.000', { decimalComma: true }).value, 10000);
+  assert.equal(L.parseMoney('1.234,56', { decimalComma: true }).value, 1234.56);
+  assert.equal(L.parseMoney('1,234.56').value, 1234.56);
+  assert.equal(L.parseMoney('10.50').value, 10.5);
+});
+
+test('another script: Japanese headers and 2026年8月1日 dates', () => {
+  const csv = '得意先名,請求書番号,請求日,支払期日,請求金額,入金額\n株式会社トヨダ部品 (Fixture),T-1,2026年8月1日,2026年8月31日,4560000,560000\n';
+  const p = preview(csv);
+  assert.equal(p.proposal.fields.customer.header, '得意先名');
+  assert.equal(p.proposal.fields.paid_amount.header, '入金額');
+  assert.equal(p.proposal.fields.invoice_date.language, 'Japanese');
+  const rec = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records[0];
+  assert.equal(rec.invoice_date, '2026-08-01');
+  assert.equal(rec.due_date, '2026-08-31');
+  assert.equal(rec.payment_amount, 560000);
+});
+
 test('xlsx with real date cells and a semicolon csv both import without date ambiguity', () => {
   const ws = XLSX.utils.aoa_to_sheet([
     ['Party Name', 'Bill No', 'Bill Date', 'Due Date', 'Bill Amount', 'Status'],

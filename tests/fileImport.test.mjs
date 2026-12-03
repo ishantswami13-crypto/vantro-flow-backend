@@ -24,6 +24,7 @@ async function main() {
   try {
     const a = await seedUser(pool, 'import-a'); users.push(a.id);
     const b = await seedUser(pool, 'import-b'); users.push(b.id);
+    const c = await seedUser(pool, 'import-c'); users.push(c.id);
     server = await startServer(PORT, { DECISIONS_AFTER_INGEST_DEBOUNCE_MS: '300' });
     const up = (path, token, name, text, fields = {}) => {
       const fd = new FormData();
@@ -93,6 +94,32 @@ async function main() {
     check('…without touching the first company', (await count(a.id)) === 7); // 5 earlier + RE-1 and RE-2
     const noAuth = await fetch(`${server.base}/api/import/preview`, { method: 'POST' });
     check('import requires sign-in', noAuth.status === 401);
+
+    console.log('— another language, decimal commas, credit notes, owner-confirmed columns');
+    const DATEV = `Kunde;Rechnungsnummer;Rechnungsdatum;Fälligkeitsdatum;Betrag;Offener Betrag;Währung
+Müller Antriebstechnik GmbH;RE-1001;01.08.2026;31.08.2026;"18.450,50";"18.450,50";EUR
+Müller Antriebstechnik GmbH;GS-17;05.09.2026;;"-1.450,50";"-1.450,50";EUR`;
+    const pv3 = await (await up('/api/import/preview', c.token, 'datev.csv', DATEV)).json();
+    check('preview names the language of each localized column', pv3.columnsRead?.balance?.header === 'Offener Betrag' && pv3.columnsRead.balance.verdict === 'localized' && pv3.columnsRead.balance.language === 'German', pv3.columnsRead);
+    check('preview states the number convention and the credit note', pv3.numberFormat?.decimal === ',' && pv3.rows === 1 && pv3.credits === 1 && pv3.creditRows[0].credit === 1450.5, pv3);
+    check('preview wrote nothing', (await count(c.id)) === 0);
+    const im3 = await (await up('/api/import/excel', c.token, 'datev.csv', DATEV)).json();
+    const rowsC = (await pool.query(`SELECT * FROM invoices WHERE user_id = $1`, [c.id])).rows;
+    const credit = rowsC.find((r) => r.invoice_number === 'GS-17');
+    check('import: one invoice and one credit note', im3.imported === 1 && im3.creditsImported === 1 && /1 credit note/.test(im3.message) && rowsC.length === 2, im3);
+    check('the credit note is stored negative and settled, never "Pending"', Number(credit?.invoice_amount) === -1450.5 && credit.payment_status === 'Paid', credit);
+    const { createRequire } = await import('node:module');
+    const req = createRequire(import.meta.url);
+    const pos = req('../lib/finance/receivables').receivablesPosition(rowsC);
+    const cash = req('../lib/finance/collected').collectedCash(rowsC, { baseCurrency: 'EUR' });
+    check('receivables contract: EUR 18,450.50 overdue, 1,450.50 credit, net 17,000', pos.totals.EUR?.overdue === 18450.5 && pos.totals.EUR.unallocated_credits === 1450.5 && pos.totals.EUR.net_outstanding === 17000, pos.totals.EUR);
+    check('collected-cash contract: the credit note is not cash', cash.currencies.length === 0, cash.by_currency);
+    const ODD = `Firma,Summe offen,Notiz\nWeber GmbH,1500,call Monday`;
+    const odd = await up('/api/import/excel', c.token, 'odd.csv', ODD);
+    const oddBody = await odd.json();
+    check('unknown headers are refused and listed for the owner', odd.status === 400 && oddBody.unmappedHeaders?.includes('Firma'), oddBody);
+    const fixed = await (await up('/api/import/excel', c.token, 'odd.csv', ODD, { column_mapping: JSON.stringify({ customer_name: 'Firma', balance: 'Summe offen', bogus: 'Notiz' }) })).json();
+    check('the owner confirms the columns and the same file imports', fixed.imported === 1 && fixed.columnsRead?.customer_name?.verdict === 'confirmed', fixed);
   } finally {
     if (server) server.stop();
     await pool.query('DELETE FROM file_import_batches WHERE user_id = ANY($1)', [users]).catch(() => {});

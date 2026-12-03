@@ -2118,20 +2118,52 @@ function readStatusMapping(raw) {
   return Object.keys(out).length ? out : null;
 }
 
-function mapUpload(file, statusMapping) {
+// The owner's confirmed column choices (form field column_mapping), e.g.
+// {"customer_name":"Firma","balance":"Summe offen","phone":null}. Only known
+// fields; a header that is not in the file is ignored by the mapper.
+function readColumnMapping(raw) {
+  if (!raw) return null;
+  let obj = raw;
+  if (typeof raw === 'string') { if (raw.length > 5000) return null; try { obj = JSON.parse(raw); } catch { return null; } }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(obj).slice(0, 30)) {
+    if (!receivablesMapper.FIELDS[k]) continue;
+    if (v === null || (typeof v === 'string' && v.trim() && v.length <= 200)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function mapUpload(file, statusMapping, columnMapping) {
   const { fileType, matrix } = readSpreadsheet(file);
   if (matrix.length > 5020) return { error: 'File has too many rows. Please import 5000 rows or fewer.' };
-  const result = receivablesMapper.mapTable(matrix, { statusMapping });
+  const result = receivablesMapper.mapTable(matrix, { statusMapping, columnMapping });
   return { fileType, ...result };
 }
 
 function importSummary(m) {
+  const { LANGUAGE_NAMES } = require('./lib/import/locale');
   return {
     source: m.source.name,                     // e.g. "Zoho Books", or null for a generic sheet
     headerRow: m.headerRow,
     columns: m.mapping.byField,                // which column became which field
+    // How each column was read: exact (known label), localized (known label in
+    // another language, named), guessed (partial name match: worth a look),
+    // confirmed (the owner chose it). The owner corrects any of them by
+    // sending column_mapping with the same file.
+    columnsRead: Object.fromEntries(Object.entries(m.mapping.byField).map(([f, h]) => [f, {
+      header: h, verdict: m.mapping.verdicts[f],
+      ...(m.mapping.languages?.[f] ? { language: LANGUAGE_NAMES[m.mapping.languages[f]] || m.mapping.languages[f] } : {}),
+    }])),
+    headers: m.headers,
+    unmappedHeaders: m.unmappedHeaders || [],
+    numberFormat: m.numberFormat || null,
     confidence: m.mapping.confidence,
-    rows: m.invoices.length,
+    rows: m.invoices.filter((i) => !i.is_credit).length,
+    // Credit notes and advances, imported as credits that reduce the
+    // customer's net position (never chased, never counted as cash).
+    credits: (m.credits || []).length,
+    creditRows: (m.credits || []).slice(0, 20),
     skipped: m.skipped.length,
     skippedReasons: m.skipped.slice(0, 20),
     // Status words found in the file and how each was read. Rows whose word
@@ -2145,7 +2177,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
-    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
     if (m.error) return res.status(400).json({ error: m.error });
     const hash = require('crypto').createHash('sha256').update(req.file.buffer).digest('hex');
     const { rows } = await getPool().query(`SELECT status FROM file_import_batches WHERE user_id = $1 AND file_content_hash = $2`, [req.user.userId, hash]);
@@ -2160,7 +2192,7 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
-  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
   if (m.error) return res.status(400).json({ error: m.error });
   if (m.mapping.confidence === 'insufficient' || m.invoices.length === 0) {
     return res.status(400).json({
@@ -2195,9 +2227,11 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
       `SELECT customer_name, invoice_number, invoice_date::text AS invoice_date FROM invoices WHERE user_id = $1 AND invoice_number IS NOT NULL AND COALESCE(payment_status, '') <> 'Cancelled'`, [userId]);
     const knownBills = billIndex(known);
     let alreadyInStarlane = 0;
+    let creditsAdded = 0;
     const fresh = m.invoices.filter((inv) => {
       if (knownBills.find(inv.customer_name, inv.invoice_number, inv.invoice_date)) { alreadyInStarlane++; return false; }
       knownBills.add(inv);
+      if (inv.is_credit) creditsAdded++;
       return true;
     });
     const records = fresh.map((inv) => ({
@@ -2229,10 +2263,11 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
     if (records.length) require('./lib/domain/decisions/afterIngest').refreshDecisionsAfterIngest(pool, userId, { source: 'file_import' });
     res.json({
       success: true,
-      imported: records.length,
+      imported: records.length - creditsAdded,
+      creditsImported: creditsAdded,
       alreadyInStarlane,
       ...importSummary(m),
-      message: `${records.length} invoices imported${m.source.name ? ` from a ${m.source.name} export` : ''}${alreadyInStarlane ? `; ${alreadyInStarlane} already in Starlane (not added twice)` : ''}${m.skipped.length ? `; ${m.skipped.length} rows skipped` : ''}.`,
+      message: `${records.length - creditsAdded} invoices imported${creditsAdded ? ` and ${creditsAdded} credit note${creditsAdded === 1 ? '' : 's'} (they reduce what the customer owes, never chased)` : ''}${m.source.name ? ` from a ${m.source.name} export` : ''}${alreadyInStarlane ? `; ${alreadyInStarlane} already in Starlane (not added twice)` : ''}${m.skipped.length ? `; ${m.skipped.length} rows skipped` : ''}.`,
     });
   } catch (err) {
     if (batchId) await pool.query(`UPDATE file_import_batches SET status = 'FAILED', error_message = $2 WHERE id = $1`, [batchId, String(err.message).slice(0, 500)]).catch(() => {});
@@ -2811,10 +2846,13 @@ app.get('/api/metrics/:userId/trend', requireOwner, async (req, res) => {
     // JS Date/timezone conversion right by hand.
     const [salesRes, purchasesRes, bankRes] = await Promise.all([
       pool.query(
-        `SELECT to_char(invoice_date::date, 'YYYY-MM-DD') AS d, COALESCE(SUM(invoice_amount), 0) AS total
+        // F13: per currency (a row with no currency is the base currency).
+        `SELECT to_char(invoice_date::date, 'YYYY-MM-DD') AS d, UPPER(NULLIF(BTRIM(currency), '')) AS currency, COALESCE(SUM(invoice_amount), 0) AS total
          FROM invoices
          WHERE user_id = $1 AND invoice_date::date >= (CURRENT_DATE - INTERVAL '13 days')
-         GROUP BY d`,
+           AND COALESCE(invoice_amount, 0) > 0
+           AND LOWER(BTRIM(COALESCE(payment_status, ''))) NOT IN ('cancelled', 'canceled', 'void', 'voided', 'written off', 'write off', 'written_off', 'reversed', 'deleted')
+         GROUP BY d, currency`,
         [userId]
       ),
       pool.query(
@@ -2844,8 +2882,17 @@ app.get('/api/metrics/:userId/trend', requireOwner, async (req, res) => {
       const key = localDateKey(d);
       byDate.set(key, { date: key, sales: 0, purchases: 0, cashIn: 0, cashOut: 0 });
     }
+    // The sparkline is one currency (the base); other currencies are listed
+    // per day and never added into it. Cancelled bills and credit notes are
+    // not sales.
+    const trendBase = await baseCurrencyFor(userId);
+    const otherSalesCurrencies = new Set();
     for (const row of salesRes.rows) {
-      if (byDate.has(row.d)) byDate.get(row.d).sales = Number(row.total);
+      if (!byDate.has(row.d)) continue;
+      const cur = row.currency || trendBase;
+      const day = byDate.get(row.d);
+      if (cur === trendBase) day.sales += Number(row.total);
+      else { otherSalesCurrencies.add(cur); day.salesOtherCurrencies = { ...(day.salesOtherCurrencies || {}), [cur]: Number(row.total) }; }
     }
     for (const row of purchasesRes.rows) {
       if (byDate.has(row.d)) byDate.get(row.d).purchases = Number(row.total);
@@ -2856,7 +2903,7 @@ app.get('/api/metrics/:userId/trend', requireOwner, async (req, res) => {
       else if (row.type === 'debit') byDate.get(row.d).cashOut = Number(row.total);
     }
 
-    res.json({ success: true, days: Array.from(byDate.values()) });
+    res.json({ success: true, currency: trendBase, salesOtherCurrencies: [...otherSalesCurrencies].sort(), days: Array.from(byDate.values()) });
   } catch (error) {
     console.error('[metrics trend]', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -4151,24 +4198,28 @@ async function calculateCashFlowForecast(userId, current_cash = 0, days = 30) {
   const totalCreditAmount = recentCredits.reduce((sum, t) => sum + Math.abs(Number(t.amount || 0)), 0);
   const bankInflowDaily = recentCredits.length > 0 ? Math.round(totalCreditAmount / 30) : null;
 
-  const paid = receivables.filter(i => i.paid_amount > 0);
-  const paidLast90 = paid.filter((i) => {
-    if (!i.payment_date) return true;
-    const d = new Date(i.payment_date);
-    const ninetyDaysAgo = new Date(); ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
-    return !Number.isNaN(d.getTime()) && d >= ninetyDaysAgo;
-  });
-  const totalRecovered = paidLast90.reduce((s, i) => s + Number(i.paid_amount || 0), 0);
+  // F13: one cash curve is one currency, the business's base currency.
+  // Collections history comes from the collected-cash contract (cash actually
+  // received in the last 90 days, duplicates once, void/credits/unreviewed
+  // statuses out); outstanding from the receivables contract. Invoices in
+  // other currencies are reported beside the curve, never added to it.
+  const baseCurrency = await baseCurrencyFor(userId);
+  const ledgerRows = await invoiceRowsFor(userId);
+  const fcHistory = collectionsForecast(ledgerRows, { baseCurrency, days: Number(days) || 30 });
+  const baseHistory = fcHistory.per_currency.find((p) => p.currency === baseCurrency) || null;
+  const posCash = receivablesPosition(ledgerRows, { baseCurrency });
   const pending = receivables.filter(i => i.outstanding_amount > 0);
-  const totalOutstanding = pending.reduce((s, i) => s + Number(i.outstanding_amount), 0);
-  const totalOverdue30 = pending.filter(i => Number(i.days_overdue) >= 30).reduce((s, i) => s + Number(i.outstanding_amount), 0);
+  const totalOutstanding = posCash.totals[baseCurrency]?.net_outstanding || 0;
+  const totalOverdue30 = posCash.bills.filter((b) => b.currency === baseCurrency && b.days_overdue >= 30).reduce((s, b) => s + Number(b.open_amount || 0), 0);
+  const otherCurrencies = posCash.currencies.filter((c) => c !== baseCurrency)
+    .map((c) => ({ currency: c, outstanding: posCash.totals[c]?.net_outstanding || 0, collected_last_90_days: fcHistory.per_currency.find((p) => p.currency === c)?.collected_last_90_days || 0 }));
 
   // Prefer bank transaction credits for actual daily inflows, fallback to historical collections average
-  const avgDailyCollections = bankInflowDaily !== null ? bankInflowDaily : (paidLast90.length > 0 ? Math.round(totalRecovered / 90) : Math.round(totalOutstanding * 0.03));
+  const avgDailyCollections = bankInflowDaily !== null ? bankInflowDaily : (baseHistory ? Math.round(baseHistory.avg_daily_collections) : Math.round(totalOutstanding * 0.03));
   // Where the inflow rate came from, so the page never calls an assumption
   // "history": bank credits, paid invoices, or (no history yet) 3% of open
   // receivables a day.
-  const collectionsBasis = bankInflowDaily !== null ? 'bank' : (paidLast90.length > 0 ? 'history' : 'assumed');
+  const collectionsBasis = bankInflowDaily !== null ? 'bank' : (baseHistory ? 'history' : 'assumed');
 
   const cashStart = Number(current_cash);
   const burnRate = calculatedBurnRate;
@@ -4203,6 +4254,9 @@ async function calculateCashFlowForecast(userId, current_cash = 0, days = 30) {
     burnRate,
     avgDailyCollections,
     collectionsBasis,
+    currency: baseCurrency,
+    otherCurrencies,
+    collectionNotes: fcHistory.notes,
     totalOutstanding,
     totalPayable,
     totalOverdue30,
@@ -4964,7 +5018,7 @@ app.get('/api/ai-insights/:userId', requireOwner, async (req, res) => {
 Business Data Summary:
 - Total invoices: ${safeInv.length}, Paid: ${safeInv.filter(i=>i.payment_status==='Paid').length}, Pending: ${safeInv.filter(i=>i.payment_status!=='Paid').length}
 - Total outstanding: ${receivablesHeadline(safeInv).text.outstanding} (receivables contract: cancelled, duplicate and unreviewed rows left out; each currency separate)
-- Total collected: ₹${safeInv.filter(i=>i.payment_status==='Paid').reduce((s,i)=>s+Number(i.payment_amount||i.invoice_amount),0).toLocaleString('en-IN')}
+- Total collected: ${collectedText(collectedCash(safeInv, { baseCurrency: await baseCurrencyFor(userId) }))} (each currency separate)
 
 Top customers by purchase value:
 ${customers.slice(0,5).map((c,i)=>`${i+1}. ${c.name}: ₹${c.total.toLocaleString('en-IN')} total, ₹${c.paid.toLocaleString('en-IN')} paid, ₹${c.pending.toLocaleString('en-IN')} pending`).join('\n')}
@@ -5034,8 +5088,10 @@ app.get('/api/ai-deep-analysis/:userId', requireOwner, async (req, res) => {
 
     const paid = inv.filter(i => i.payment_status === 'Paid');
     const pending = inv.filter(i => i.payment_status !== 'Paid');
-    const totalOutstanding = pending.reduce((s, i) => s + Number(i.invoice_amount), 0);
-    const totalRecovered = paid.reduce((s, i) => s + Number(i.payment_amount || i.invoice_amount), 0);
+    // F13: per-currency figures from the receivables and collected-cash contracts.
+    const deepBase = await baseCurrencyFor(userId);
+    const totalOutstandingText = receivablesHeadline(inv, { baseCurrency: deepBase }).text.outstanding;
+    const totalRecoveredText = collectedText(collectedCash(inv, { baseCurrency: deepBase }));
     const recoveryRate = inv.length ? Math.round(paid.length / inv.length * 100) : 0;
 
     // Customer breakdown
@@ -5067,7 +5123,7 @@ Business: Collections & Inventory Management
 
 INVOICES:
 - Total: ${inv.length} | Paid: ${paid.length} | Pending: ${pending.length}
-- Outstanding: ₹${totalOutstanding.toLocaleString('en-IN')} | Recovered: ₹${totalRecovered.toLocaleString('en-IN')}
+- Outstanding: ${totalOutstandingText} | Recovered: ${totalRecoveredText} (each currency separate)
 - Recovery Rate: ${recoveryRate}% (Industry avg: 40%)
 
 CUSTOMERS (sorted by pending amount):
@@ -6888,6 +6944,15 @@ async function invoiceRowsFor(userId) {
   return data || [];
 }
 async function receivablesFor(userId) { return receivablesPosition(await invoiceRowsFor(userId)); }
+// F13: cash collected comes from one contract (lib/finance/collected.js):
+// per currency, duplicates once, void/credit notes/unreviewed statuses out.
+const { collectedCash, collectedText, collectionsForecast } = require('./lib/finance/collected');
+async function baseCurrencyFor(userId) {
+  try {
+    const settings = await require('./lib/domain/decisions/controls').getSettings(require('./lib/db/pg').getPool(), userId);
+    return String(settings?.definitions?.base_currency || 'INR').toUpperCase();
+  } catch (_) { return 'INR'; }
+}
 // Totals as numbers. One currency: flat fields. Several: per currency, never summed.
 function receivablesTotalsForTool(pos) {
   const t = pos.singleCurrency ? pos.totals[pos.singleCurrency] : null;
@@ -7162,15 +7227,23 @@ SOURCES: when a fact comes from a passage tagged [S1], [S2]… (retrieved record
           return { total:cls.length, pickup_rate:`${pickupRate}%`, promises:cls.filter(c=>c.promised_payment_date).length, recent:cls.slice(0,10) };
         }
         case 'get_cash_forecast': {
-          const days = args.days||30;
+          // F13: per currency, from cash actually received in the last 90
+          // days (was: an all-time sum of every currency divided by 90, in ₹).
+          const days = Math.min(Math.max(Number(args.days) || 30, 1), 365);
           const rowsAll = await invoiceRowsFor(user_id);
-          const safe = rowsAll;
-          const paid = safe.filter(i=>i.payment_status==='Paid'&&i.payment_date);
-          const totalRecovered = paid.reduce((s,i)=>s+Number(i.invoice_amount),0);
-          const posF = receivablesPosition(rowsAll);
-          const outstanding = posF.singleCurrency ? (posF.totals[posF.singleCurrency]?.outstanding || 0) : 0;
-          const avgDaily = paid.length>0?Math.round(totalRecovered/90):Math.round(outstanding*0.03);
-          return { forecast_days:days, avg_daily_collections:`₹${avgDaily.toLocaleString('en-IN')}`, total_outstanding:`₹${outstanding.toLocaleString('en-IN')}`, pessimistic_day_n:`₹${Math.round(avgDaily*0.5*days).toLocaleString('en-IN')}`, expected_day_n:`₹${Math.round(avgDaily*0.8*days).toLocaleString('en-IN')}`, optimistic_day_n:`₹${Math.round(avgDaily*0.95*days).toLocaleString('en-IN')}` };
+          const baseCur = await baseCurrencyFor(user_id);
+          const fc = collectionsForecast(rowsAll, { baseCurrency: baseCur, days });
+          const posF = receivablesPosition(rowsAll, { baseCurrency: baseCur });
+          return {
+            forecast_days: days, basis: fc.basis,
+            // Outstanding from the receivables contract: one figure when the
+            // ledger is in one currency, else each currency separately.
+            ...(posF.singleCurrency ? { total_outstanding: fmtMoneyCur(posF.totals[posF.singleCurrency]?.net_outstanding || 0, posF.singleCurrency) } : {}),
+            outstanding_by_currency: Object.fromEntries(posF.currencies.map((c) => [c, fmtMoneyCur(posF.totals[c]?.net_outstanding || 0, c)])),
+            per_currency: fc.per_currency.map((p) => ({ currency: p.currency, collected_last_90_days: fmtMoneyCur(p.collected_last_90_days, p.currency), avg_daily_collections: fmtMoneyCur(p.avg_daily_collections, p.currency), outstanding: fmtMoneyCur(posF.totals[p.currency]?.net_outstanding || 0, p.currency), pessimistic_day_n: fmtMoneyCur(p.pessimistic, p.currency), expected_day_n: fmtMoneyCur(p.expected, p.currency), optimistic_day_n: fmtMoneyCur(p.optimistic, p.currency) })),
+            ...(fc.per_currency.length ? {} : { note: 'No cash was received in the last 90 days, so there is no collection rate to project from.' }),
+            notes: fc.notes,
+          };
         }
         case 'get_overdue': {
           // Every unpaid bill past due (Pending, Partial, anything not Paid or void),
@@ -10422,7 +10495,9 @@ app.get('/api/today/summary', authMiddleware, async (req, res) => {
       supabase.from('expenses').select('*').eq('user_id', userId).eq('expense_date', date),
       supabase.from('sales').select('*').eq('user_id', userId).eq('sale_date', date),
       supabase.from('purchases').select('*').eq('user_id', userId).eq('purchase_date', date),
-      supabase.from('invoices').select('*').eq('user_id', userId).eq('payment_status', 'Paid').eq('payment_date', date),
+      // Every invoice with a payment on this day (paid or part-paid); the
+      // collected-cash contract decides what counts.
+      supabase.from('invoices').select('*').eq('user_id', userId).eq('payment_date', date),
       supabase.from('call_logs').select('*').eq('user_id', userId).gte('created_at', date + 'T00:00:00').lte('created_at', date + 'T23:59:59'),
     ]);
 
@@ -10434,8 +10509,14 @@ app.get('/api/today/summary', authMiddleware, async (req, res) => {
       .filter(o => !['cancelled'].includes(o.status))
       .reduce((s, o) => s + (Number(o.total_amount) || 0), 0);
 
-    const invoiceIncome = (paidInvoices || [])
-      .reduce((s, i) => s + Number(i.payment_amount || i.invoice_amount || 0), 0);
+    // F13: only the base currency is added to today's income; payments in
+    // other currencies are listed beside it, never summed into it.
+    const baseCurrency = await baseCurrencyFor(userId);
+    // The whole ledger goes in, windowed to the day, so a payment recorded on
+    // only one of two copies of a bill is judged against both copies (the
+    // contract keeps the copy with the least cash), as every other surface does.
+    const collectedToday = collectedCash(await invoiceRowsFor(userId), { baseCurrency, from: date, to: date });
+    const invoiceIncome = collectedToday.base_collected;
 
     const salesIncome = (sales || [])
       .filter(sale => sale.status !== 'cancelled')
@@ -10477,7 +10558,12 @@ app.get('/api/today/summary', authMiddleware, async (req, res) => {
       success: true,
       date,
       summary: {
-        income: { orders: orderIncome, invoices: invoiceIncome, total: totalIncome },
+        income: {
+          orders: orderIncome, invoices: invoiceIncome, total: totalIncome, currency: baseCurrency,
+          invoices_by_currency: collectedToday.by_currency,
+          invoices_other_currencies: collectedToday.other_currencies,
+          invoice_notes: require('./lib/finance/collected').notesFor(collectedToday),
+        },
         expenses: { total: totalExpenses, purchases: purchaseExpense, by_category: expenseByCategory },
         sales_total: salesIncome,
         purchases_total: purchaseExpense,
@@ -10492,7 +10578,7 @@ app.get('/api/today/summary', authMiddleware, async (req, res) => {
           delivered: (orders || []).filter(o => o.status === 'delivered').length,
           cancelled: (orders || []).filter(o => o.status === 'cancelled').length,
         },
-        invoices_collected: (paidInvoices || []).length,
+        invoices_collected: Object.values(collectedToday.by_currency).reduce((n, c) => n + c.payments, 0),
         calls_made: (callLogs || []).length,
         top_items: topItems,
       },
@@ -12498,11 +12584,13 @@ cron.schedule('30 12 * * 0', async () => {
     for (const user of users) {
       try {
         const [{ data: collected }, { data: pending }, { data: calls }] = await Promise.all([
-          supabase.from('invoices').select('payment_amount, invoice_amount').eq('user_id', user.id).eq('payment_status', 'Paid').gte('payment_date', weekAgo),
+          supabase.from('invoices').select('customer_name, customer_id, invoice_number, payment_amount, invoice_amount, payment_status, payment_date, currency').eq('user_id', user.id).gte('payment_date', weekAgo),
           supabase.from('invoices').select('invoice_amount, customer_name, days_overdue').eq('user_id', user.id).eq('payment_status', 'Pending').order('days_overdue', { ascending: false }).limit(1),
           supabase.from('call_logs').select('id').eq('user_id', user.id).gte('called_at', weekAgo),
         ]);
-        const collectedAmt = (collected || []).reduce((s, i) => s + Number(i.payment_amount || i.invoice_amount), 0);
+        // Whole ledger, windowed: copies of a bill are compared before the week filter.
+        const week = collectedCash(collected ? await invoiceRowsFor(user.id) : [], { baseCurrency: await baseCurrencyFor(user.id), from: weekAgo, to: new Date().toISOString().slice(0, 10) });
+        const collectedAmt = week.currencies.length; // any cash at all this week (per-currency text below)
         const riskParty = pending?.[0]?.customer_name || null;
         const riskDays = pending?.[0]?.days_overdue || 0;
         const callCount = calls?.length || 0;
@@ -12510,7 +12598,7 @@ cron.schedule('30 12 * * 0', async () => {
         const parts = [
           'Starlane: is hafte ka report',
           '',
-          'Collections: Rs.' + collectedAmt.toLocaleString('en-IN'),
+          'Collections: ' + collectedText(week),
           'Calls made: ' + callCount,
           riskParty ? 'Risky account: ' + riskParty + ' (' + riskDays + ' din overdue - personally call karein)' : 'Koi risky account nahi.',
           '',

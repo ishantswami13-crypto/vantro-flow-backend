@@ -1,0 +1,290 @@
+[
+ {
+  "name": "existing org: workspace opens for the owner",
+  "ok": true
+ },
+ {
+  "name": "existing org: owner completes setup with Finance",
+  "ok": true
+ },
+ {
+  "name": "existing org: admin added",
+  "ok": true
+ },
+ {
+  "name": "existing org: member added",
+  "ok": true
+ },
+ {
+  "name": "existing org: viewer added",
+  "ok": true
+ },
+ {
+  "name": "existing org: an organization collection exists",
+  "ok": true
+ },
+ {
+  "name": "new org: a brand-new account gets its own empty workspace",
+  "ok": true
+ },
+ {
+  "name": "owner: Agent Studio (/agents)",
+  "ok": true
+ },
+ {
+  "name": "owner: Knowledge (/knowledge)",
+  "ok": true
+ },
+ {
+  "name": "owner: Connected apps (/connectors)",
+  "ok": true
+ },
+ {
+  "name": "owner: Approvals (/approvals)",
+  "ok": true
+ },
+ {
+  "name": "owner: Command Center (/command)",
+  "ok": true
+ },
+ {
+  "name": "owner: Decisions (/decisions)",
+  "ok": true
+ },
+ {
+  "name": "owner: Operational intelligence (/intelligence)",
+  "ok": true
+ },
+ {
+  "name": "owner: Security Center (/security-center)",
+  "ok": true
+ },
+ {
+  "name": "owner: Organization (/organization)",
+  "ok": true
+ },
+ {
+  "name": "owner: Data import (/decisions/import)",
+  "ok": true
+ },
+ {
+  "name": "owner: Data feeds (/decisions/feeds)",
+  "ok": true
+ },
+ {
+  "name": "owner: Outcome verification (/decisions/proof)",
+  "ok": true
+ },
+ {
+  "name": "owner: \"New collection\" offered",
+  "ok": true
+ },
+ {
+  "name": "admin: Agent Studio (/agents)",
+  "ok": true
+ },
+ {
+  "name": "admin: Knowledge (/knowledge)",
+  "ok": true
+ },
+ {
+  "name": "admin: Connected apps (/connectors)",
+  "ok": true
+ },
+ {
+  "name": "admin: Approvals (/approvals)",
+  "ok": true
+ },
+ {
+  "name": "admin: Command Center (/command)",
+  "ok": true
+ },
+ {
+  "name": "admin: Decisions (/decisions)",
+  "ok": true
+ },
+ {
+  "name": "admin: Operational intelligence (/intelligence)",
+  "ok": true
+ },
+ {
+  "name": "admin: Security Center (/security-center)",
+  "ok": true
+ },
+ {
+  "name": "admin: Organization (/organization)",
+  "ok": true
+ },
+ {
+  "name": "admin: Data import (/decisions/import)",
+  "ok": true
+ },
+ {
+  "name": "admin: Data feeds (/decisions/feeds)",
+  "ok": true
+ },
+ {
+  "name": "admin: Outcome verification (/decisions/proof)",
+  "ok": true
+ },
+ {
+  "name": "admin: \"New collection\" offered",
+  "ok": true
+ },
+ {
+  "name": "member: Agent Studio (/agents)",
+  "ok": true
+ },
+ {
+  "name": "member: Knowledge (/knowledge)",
+  "ok": true
+ },
+ {
+  "name": "member: Connected apps (/connectors)",
+  "ok": true
+ },
+ {
+  "name": "member: Approvals (/approvals)",
+  "ok": true
+ },
+ {
+  "name": "member: Command Center (/command)",
+  "ok": true
+ },
+ {
+  "name": "member: Decisions (/decisions)",
+  "ok": true
+ },
+ {
+  "name": "member: Operational intelligence (/intelligence)",
+  "ok": true
+ },
+ {
+  "name": "member: Security Center (/security-center)",
+  "ok": true
+ },
+ {
+  "name": "member: Organization (/organization)",
+  "ok": true
+ },
+ {
+  "name": "member: Data import (/decisions/import)",
+  "ok": true
+ },
+ {
+  "name": "member: Data feeds (/decisions/feeds)",
+  "ok": true
+ },
+ {
+  "name": "member: Outcome verification (/decisions/proof)",
+  "ok": true
+ },
+ {
+  "name": "member: \"New collection\" offered",
+  "ok": true
+ },
+ {
+  "name": "viewer: Agent Studio (/agents)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Knowledge (/knowledge)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Connected apps (/connectors)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Approvals (/approvals)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Command Center (/command)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Decisions (/decisions)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Operational intelligence (/intelligence)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Security Center (/security-center)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Organization (/organization)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Data import (/decisions/import)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Data feeds (/decisions/feeds)",
+  "ok": true
+ },
+ {
+  "name": "viewer: Outcome verification (/decisions/proof)",
+  "ok": true
+ },
+ {
+  "name": "viewer: \"New collection\" not offered",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Agent Studio (/agents)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Knowledge (/knowledge)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Connected apps (/connectors)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Approvals (/approvals)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Command Center (/command)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Decisions (/decisions)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Operational intelligence (/intelligence)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Security Center (/security-center)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Organization (/organization)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Data import (/decisions/import)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Data feeds (/decisions/feeds)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: Outcome verification (/decisions/proof)",
+  "ok": true
+ },
+ {
+  "name": "new-org owner: \"New collection\" offered",
+  "ok": true
+ }
+]
