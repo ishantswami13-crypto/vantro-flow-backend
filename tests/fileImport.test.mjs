@@ -25,8 +25,9 @@ async function main() {
     const a = await seedUser(pool, 'import-a'); users.push(a.id);
     const b = await seedUser(pool, 'import-b'); users.push(b.id);
     server = await startServer(PORT, { DECISIONS_AFTER_INGEST_DEBOUNCE_MS: '300' });
-    const up = (path, token, name, text) => {
+    const up = (path, token, name, text, fields = {}) => {
       const fd = new FormData();
+      for (const [k, v] of Object.entries(fields)) fd.append(k, v);
       fd.append('file', new Blob([text], { type: 'text/csv' }), name);
       return fetch(`${server.base}${path}`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: fd });
     };
@@ -73,6 +74,15 @@ async function main() {
     const ndRow = (await pool.query(`SELECT invoice_date FROM invoices WHERE user_id = $1 AND invoice_number = 'ND-1'`, [a.id])).rows[0];
     check('a missing invoice date stays unknown, never today', nd.imported === 1 && ndRow && ndRow.invoice_date === null, { nd, ndRow });
 
+    console.log('— status words are reviewed, never guessed');
+    const DE = `Customer,Invoice No,Amount,Status,Currency\nWeber GmbH,RE-1,1000.50,Offen,EUR\nWeber GmbH,RE-2,2000,Bezahlt,EUR\nWeber GmbH,RE-3,3000,Storniert,EUR`;
+    const pv2 = await (await up('/api/import/preview', a.token, 'de.csv', DE)).json();
+    const sv = Object.fromEntries((pv2.statuses || []).map((x) => [x.status, x]));
+    check('preview lists unknown status words with a suggestion and holds their rows back', pv2.needsReview === 3 && pv2.rows === 0 && sv.Storniert?.suggestion === 'void' && sv.Offen?.needs_review === true, pv2);
+    const im2 = await (await up('/api/import/excel', a.token, 'de.csv', DE, { status_mapping: JSON.stringify({ Offen: 'open', Bezahlt: 'paid', Storniert: 'void', Mystery: 'banana' }) })).json();
+    const de = (await pool.query(`SELECT invoice_number, payment_status, currency, invoice_amount::float AS amt FROM invoices WHERE user_id = $1 AND invoice_number LIKE 'RE-%' ORDER BY invoice_number`, [a.id])).rows;
+    check('confirmed meanings applied: open and paid imported in EUR, void left out', im2.imported === 2 && de.length === 2 && de[0].payment_status === 'Pending' && de[0].currency === 'EUR' && de[0].amt === 1000.5 && de[1].payment_status === 'Paid', { im2, de });
+
 
     console.log('— refusals and isolation');
     const bad = await up('/api/import/excel', a.token, 'items.csv', 'Item,Qty,Rate\nBolts,10,5');
@@ -80,7 +90,7 @@ async function main() {
     check('a file without customer and amount is refused, with its headers shown', bad.status === 400 && Array.isArray(badBody.headers), badBody);
     const sameForB = await (await up('/api/import/excel', b.token, 'zoho.csv', ZOHO)).json();
     check('another company can import the same file for itself', sameForB.imported === 2 && (await count(b.id)) === 2);
-    check('…without touching the first company', (await count(a.id)) === 5);
+    check('…without touching the first company', (await count(a.id)) === 7); // 5 earlier + RE-1 and RE-2
     const noAuth = await fetch(`${server.base}/api/import/preview`, { method: 'POST' });
     check('import requires sign-in', noAuth.status === 401);
   } finally {

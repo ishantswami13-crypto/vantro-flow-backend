@@ -2102,10 +2102,26 @@ function readSpreadsheet(file) {
   return { fileType: 'CSV', matrix: receivablesMapper.parseDelimited(file.buffer.toString('utf-8')) };
 }
 
-function mapUpload(file) {
+// The owner's confirmed meaning for status words the app does not know
+// (e.g. {"Bezahlt":"paid","Storniert":"void"}), sent as the form field
+// status_mapping. Only open, paid and void are accepted; anything else is
+// ignored, so an unreviewed word still holds its rows back.
+function readStatusMapping(raw) {
+  if (!raw) return null;
+  let obj = raw;
+  if (typeof raw === 'string') { if (raw.length > 20000) return null; try { obj = JSON.parse(raw); } catch { return null; } }
+  if (!obj || typeof obj !== 'object' || Array.isArray(obj)) return null;
+  const out = {};
+  for (const [k, v] of Object.entries(obj).slice(0, 200)) {
+    if (typeof k === 'string' && k.trim() && k.length <= 60 && ['open', 'paid', 'void'].includes(v)) out[k] = v;
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+function mapUpload(file, statusMapping) {
   const { fileType, matrix } = readSpreadsheet(file);
   if (matrix.length > 5020) return { error: 'File has too many rows. Please import 5000 rows or fewer.' };
-  const result = receivablesMapper.mapTable(matrix);
+  const result = receivablesMapper.mapTable(matrix, { statusMapping });
   return { fileType, ...result };
 }
 
@@ -2118,6 +2134,10 @@ function importSummary(m) {
     rows: m.invoices.length,
     skipped: m.skipped.length,
     skippedReasons: m.skipped.slice(0, 20),
+    // Status words found in the file and how each was read. Rows whose word
+    // needs review are not imported until the owner confirms its meaning.
+    statuses: m.statuses || [],
+    needsReview: m.skipped.filter((x) => x.needsReview).length,
   };
 }
 
@@ -2125,7 +2145,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
-    try { m = mapUpload(req.file); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
     if (m.error) return res.status(400).json({ error: m.error });
     const hash = require('crypto').createHash('sha256').update(req.file.buffer).digest('hex');
     const { rows } = await getPool().query(`SELECT status FROM file_import_batches WHERE user_id = $1 AND file_content_hash = $2`, [req.user.userId, hash]);
@@ -2140,7 +2160,7 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
-  try { m = mapUpload(req.file); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping)); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
   if (m.error) return res.status(400).json({ error: m.error });
   if (m.mapping.confidence === 'insufficient' || m.invoices.length === 0) {
     return res.status(400).json({
@@ -2192,6 +2212,8 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
       invoice_date: inv.invoice_date || null,
       due_date: inv.due_date,
       payment_status: inv.payment_status,
+      // From the file's currency column when it has one; otherwise the column default.
+      ...(inv.currency ? { currency: inv.currency } : {}),
       days_overdue: inv.days_overdue,
       source_type: 'file_import',
       created_at: new Date(),

@@ -139,11 +139,24 @@ test('bad rows are counted, not guessed: unparseable due dates, missing currency
   r.invoices.push({ id: 'b1', invoice_number: 'X-1', customer_name: 'Bad Rows Co', invoice_amount: 5000, payment_status: 'Pending', invoice_date: '01/08/2026', due_date: 'soon', currency: null, created_at: '2026-08-01T00:00:00Z' });
   r.invoices.push({ id: 'b2', invoice_number: 'X-2', customer_name: 'Bad Rows Co', invoice_amount: -10, payment_status: 'Pending', invoice_date: '2026-08-01', due_date: '2026-08-31', currency: 'INR' });
   r.invoices.push({ id: 'b3', invoice_number: 'X-1', customer_name: 'Bad Rows Co', invoice_amount: 5000, payment_status: 'Pending', invoice_date: '2026-08-01', due_date: '2026-08-31', currency: 'INR' });
+  r.invoices.push({ id: 'b4', invoice_number: 'X-3', customer_name: 'Bad Rows Co', invoice_amount: 0, payment_status: 'Pending', invoice_date: '2026-08-01', due_date: '2026-08-31', currency: 'INR' });
+  r.invoices.push({ id: 'b5', invoice_number: 'X-4', customer_name: 'Bad Rows Co', invoice_amount: 700, payment_status: 'Cancelled', invoice_date: '2026-08-01', due_date: '2026-08-31', currency: 'INR' });
+  r.invoices.push({ id: 'b6', invoice_number: 'X-5', customer_name: 'Bad Rows Co', invoice_amount: 900, payment_status: 'Storniert', invoice_date: '2026-08-01', due_date: '2026-08-31', currency: 'INR' });
   const s = deriveReceivablesState(r, `${AS_OF}T00:00:00Z`, { mode: 'live' });
   assert.equal(s.quality.unparseableDueDate, 1);
   assert.equal(s.quality.currencyMissing, 1);
-  assert.equal(s.quality.nonPositiveAmount, 1);
+  assert.equal(s.quality.nonPositiveAmount, 1, 'a zero amount is not a bill');
+  // -10 is a credit note: not a bill, never allocated, kept as unallocated credit.
+  assert.equal(s.quality.creditNotes, 1);
+  assert.equal(s.customers.get('bad rows co').unallocatedCredit.INR, 10);
+  // X-1 twice (b1 currency missing so INR, b3 INR): one bill, counted once.
   assert.equal(s.quality.duplicateInvoiceNumbers, 1);
+  assert.equal(s.invoices.filter((i) => i.number === 'X-1').length, 1);
+  // Cancelled is void; an unreviewed localized word is not guessed.
+  assert.equal(s.quality.voidExcluded, 1);
+  assert.equal(s.quality.unrecognizedStatusExcluded, 1);
+  assert.deepEqual(s.quality.unrecognizedStatuses, { Storniert: 1 });
+  assert.equal(s.invoices.some((i) => i.id === 'b5' || i.id === 'b6'), false);
   const b1 = s.invoices.find((i) => i.id === 'b1');
   assert.equal(b1.ageDays, null, 'no due date means age unknown, not overdue');
   assert.equal(b1.currencyAssumed, true);
