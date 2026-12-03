@@ -29,7 +29,7 @@ async function main() {
     //   Sharma: 100000 due 11-21 (10 days late) + 50000 part-paid 20000, due 09-01 (91 days) -> open 130000, all overdue
     //   Gupta: 75000.50 due 12-15 (not yet due) + 40000 paid (paid on 11-20, closed)
     //   " sharma " is the same customer by name; 9999 cancelled is ignored
-    //   Kiran: 30000 due "not a date" -> current, undated
+    //   Kiran: 30000 due "not a date" -> overdue unknown (contract v2: never "current"), undated
     //   Acme: USD 1200 due 11-01 (30 days) -> separate currency, never added to INR
     await ins(a.id, 'Sharma Traders', 100000, null, 'Pending', '2026-11-21');
     await ins(a.id, ' sharma traders ', 50000, 20000, 'Partial', '2026-09-01');
@@ -47,7 +47,7 @@ async function main() {
     const usd = out.summary.byCurrency.find((c) => c.currency === 'USD');
     check('base-currency open = 130000 + 75000.50 + 30000 = 235000.50', inr && inr.openAmount === 235000.5, inr);
     check('base-currency overdue = 130000', inr && inr.overdueAmount === 130000, inr && inr.overdueAmount);
-    check('ageing: current 105000.50, 1-30 100000, 90+ 30000', inr && inr.ageing.current === 105000.5 && inr.ageing.d1_30 === 100000 && inr.ageing.d90Plus === 30000 && inr.ageing.d31_60 === 0, inr && inr.ageing);
+    check('ageing: current 75000.50, 1-30 100000, 90+ 30000; 30000 overdue unknown (unreadable due date)', inr && inr.ageing.current === 75000.5 && inr.ageing.d1_30 === 100000 && inr.ageing.d90Plus === 30000 && inr.ageing.d31_60 === 0 && inr.overdueUnknown === 30000, inr);
     check('3 open customers, 1 overdue, 1 undated invoice', inr && inr.customersOpen === 3 && inr.customersOverdue === 1 && inr.undatedInvoices === 1, inr);
     check('USD is kept separate: 1200 open, 1200 overdue in 1-30', usd && usd.openAmount === 1200 && usd.ageing.d1_30 === 1200, usd);
     const sharma = out.customers.customers.find((c) => c.name.toLowerCase().includes('sharma'));
