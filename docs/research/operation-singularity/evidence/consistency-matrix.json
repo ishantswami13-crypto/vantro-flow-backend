@@ -1,0 +1,878 @@
+{
+ "truth": {
+  "INR": {
+   "gross": 240000,
+   "overdue": 190000,
+   "credits": 15000,
+   "net": 225000
+  },
+  "JPY": {
+   "gross": 5000000,
+   "overdue": 4000000,
+   "credits": 0,
+   "net": 5000000
+  },
+  "CNY": {
+   "gross": 10000,
+   "overdue": 10000,
+   "credits": 0,
+   "net": 10000
+  },
+  "KWD": {
+   "gross": 1500.125,
+   "overdue": 1000,
+   "credits": 0,
+   "net": 1500.125
+  },
+  "EUR": {
+   "gross": 27650.5,
+   "overdue": 18450.5,
+   "credits": 1450.5,
+   "net": 26200
+  },
+  "USD": {
+   "gross": 600,
+   "overdue": 600,
+   "credits": 0,
+   "net": 600
+  }
+ },
+ "customers": {
+  "Sharma Engineering Works": {
+   "cur": "INR",
+   "gross": 200000,
+   "overdue": 150000,
+   "net": 200000
+  },
+  "Iyer & Sons": {
+   "cur": "INR",
+   "gross": 40000,
+   "overdue": 40000,
+   "net": 25000
+  },
+  "Müller Antriebstechnik GmbH": {
+   "cur": "EUR",
+   "gross": 18450.5,
+   "overdue": 18450.5,
+   "net": 17000
+  }
+ },
+ "matrix": [
+  {
+   "surface": "Receivables contract",
+   "measure": "gross open",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "overdue",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "net outstanding",
+   "currency": "INR",
+   "got": 225000,
+   "truth": 225000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "gross open",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "overdue",
+   "currency": "JPY",
+   "got": 4000000,
+   "truth": 4000000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "net outstanding",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "gross open",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "overdue",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "net outstanding",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "gross open",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "overdue",
+   "currency": "KWD",
+   "got": 1000,
+   "truth": 1000,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "net outstanding",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "gross open",
+   "currency": "EUR",
+   "got": 27650.5,
+   "truth": 27650.5,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "overdue",
+   "currency": "EUR",
+   "got": 18450.5,
+   "truth": 18450.5,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "net outstanding",
+   "currency": "EUR",
+   "got": 26200,
+   "truth": 26200,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "gross open",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "overdue",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Receivables contract",
+   "measure": "net outstanding",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "overdue",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "net outstanding",
+   "currency": "INR",
+   "got": 225000,
+   "truth": 225000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "overdue",
+   "currency": "JPY",
+   "got": 4000000,
+   "truth": 4000000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "net outstanding",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "overdue",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "net outstanding",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "overdue",
+   "currency": "KWD",
+   "got": 1000,
+   "truth": 1000,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "net outstanding",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "overdue",
+   "currency": "EUR",
+   "got": 18450.5,
+   "truth": 18450.5,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "net outstanding",
+   "currency": "EUR",
+   "got": 26200,
+   "truth": 26200,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "overdue",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Agent Studio tool",
+   "measure": "net outstanding",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "gross open",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "overdue",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "net outstanding",
+   "currency": "INR",
+   "got": 225000,
+   "truth": 225000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "gross open",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "overdue",
+   "currency": "JPY",
+   "got": 4000000,
+   "truth": 4000000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "net outstanding",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "gross open",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "overdue",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "net outstanding",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "gross open",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "overdue",
+   "currency": "KWD",
+   "got": 1000,
+   "truth": 1000,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "net outstanding",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "gross open",
+   "currency": "EUR",
+   "got": 27650.5,
+   "truth": 27650.5,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "overdue",
+   "currency": "EUR",
+   "got": 18450.5,
+   "truth": 18450.5,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "net outstanding",
+   "currency": "EUR",
+   "got": 26200,
+   "truth": 26200,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "gross open",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "overdue",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Read model",
+   "measure": "net outstanding",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (invoice grain)",
+   "measure": "gross open",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "gross open",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "overdue",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (invoice grain)",
+   "measure": "gross open",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "gross open",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "overdue",
+   "currency": "JPY",
+   "got": 4000000,
+   "truth": 4000000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (invoice grain)",
+   "measure": "gross open",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "gross open",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "overdue",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (invoice grain)",
+   "measure": "gross open",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "gross open",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "overdue",
+   "currency": "KWD",
+   "got": 1000,
+   "truth": 1000,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (invoice grain)",
+   "measure": "gross open",
+   "currency": "EUR",
+   "got": 27650.5,
+   "truth": 27650.5,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "gross open",
+   "currency": "EUR",
+   "got": 27650.5,
+   "truth": 27650.5,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "overdue",
+   "currency": "EUR",
+   "got": 18450.5,
+   "truth": 18450.5,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (invoice grain)",
+   "measure": "gross open",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "gross open",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Analytics facts (daily grain)",
+   "measure": "overdue",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "gross open",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "overdue",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "net outstanding",
+   "currency": "INR",
+   "got": 225000,
+   "truth": 225000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "gross open",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "overdue",
+   "currency": "JPY",
+   "got": 4000000,
+   "truth": 4000000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "net outstanding",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "gross open",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "overdue",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "net outstanding",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "gross open",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "overdue",
+   "currency": "KWD",
+   "got": 1000,
+   "truth": 1000,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "net outstanding",
+   "currency": "KWD",
+   "got": 1500.125,
+   "truth": 1500.125,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "gross open",
+   "currency": "EUR",
+   "got": 27650.5,
+   "truth": 27650.5,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "overdue",
+   "currency": "EUR",
+   "got": 18450.5,
+   "truth": 18450.5,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "net outstanding",
+   "currency": "EUR",
+   "got": 26200,
+   "truth": 26200,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "gross open",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "overdue",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Decision engine",
+   "measure": "net outstanding",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Retrieval customer card",
+   "measure": "Sharma Engineering Works net outstanding",
+   "currency": "INR",
+   "got": 200000,
+   "truth": 200000,
+   "agrees": true
+  },
+  {
+   "surface": "Retrieval customer card",
+   "measure": "Iyer & Sons net outstanding",
+   "currency": "INR",
+   "got": 25000,
+   "truth": 25000,
+   "agrees": true
+  },
+  {
+   "surface": "Retrieval customer card",
+   "measure": "Müller Antriebstechnik GmbH net outstanding",
+   "currency": "EUR",
+   "got": 17000,
+   "truth": 17000,
+   "agrees": true
+  },
+  {
+   "surface": "Today state",
+   "measure": "gross open",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  },
+  {
+   "surface": "Today state",
+   "measure": "overdue",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Today state",
+   "measure": "gross open",
+   "currency": "JPY",
+   "got": 5000000,
+   "truth": 5000000,
+   "agrees": true
+  },
+  {
+   "surface": "Today state",
+   "measure": "gross open",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Today state",
+   "measure": "gross open",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Missions preview",
+   "measure": "overdue target",
+   "currency": "INR",
+   "got": 190000,
+   "truth": 190000,
+   "agrees": true
+  },
+  {
+   "surface": "Missions preview",
+   "measure": "overdue target",
+   "currency": "JPY",
+   "got": 4000000,
+   "truth": 4000000,
+   "agrees": true
+  },
+  {
+   "surface": "Missions preview",
+   "measure": "overdue target",
+   "currency": "CNY",
+   "got": 10000,
+   "truth": 10000,
+   "agrees": true
+  },
+  {
+   "surface": "Missions preview",
+   "measure": "overdue target",
+   "currency": "KWD",
+   "got": 1000,
+   "truth": 1000,
+   "agrees": true
+  },
+  {
+   "surface": "Missions preview",
+   "measure": "overdue target",
+   "currency": "EUR",
+   "got": 18450.5,
+   "truth": 18450.5,
+   "agrees": true
+  },
+  {
+   "surface": "Missions preview",
+   "measure": "overdue target",
+   "currency": "USD",
+   "got": 600,
+   "truth": 600,
+   "agrees": true
+  },
+  {
+   "surface": "Customer intelligence",
+   "measure": "Sharma Engineering Works net outstanding",
+   "currency": "INR",
+   "got": 200000,
+   "truth": 200000,
+   "agrees": true
+  },
+  {
+   "surface": "Customer intelligence",
+   "measure": "Iyer & Sons net outstanding",
+   "currency": "INR",
+   "got": 25000,
+   "truth": 25000,
+   "agrees": true
+  },
+  {
+   "surface": "Customer intelligence",
+   "measure": "Müller Antriebstechnik GmbH net outstanding",
+   "currency": "EUR",
+   "got": 17000,
+   "truth": 17000,
+   "agrees": true
+  },
+  {
+   "surface": "ML briefing",
+   "measure": "open (INR bills)",
+   "currency": "INR",
+   "got": 240000,
+   "truth": 240000,
+   "agrees": true
+  }
+ ]
+}

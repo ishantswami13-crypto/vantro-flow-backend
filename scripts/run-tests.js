@@ -45,6 +45,10 @@ const hasDb = !!process.env.DATABASE_URL;
   const problem = require('../lib/db/testDatabaseGuard').testDatabaseProblem();
   if (problem) { console.error(`FATAL ${problem}`); process.exit(2); }
 }
+// The suites build their own .xlsx files to test Excel import, so the reader
+// (off by default while F12 is open; lib/import/xlsxGate.js) is switched on
+// for them. tests/xlsxGate.test.mjs checks the default-off behaviour itself.
+if (process.env.FEATURE_XLSX_IMPORT_ENABLED === undefined) process.env.FEATURE_XLSX_IMPORT_ENABLED = 'true';
 if (!process.env.JWT_SECRET) process.env.JWT_SECRET = require('crypto').randomBytes(32).toString('hex');
 
 const results = [];
@@ -56,7 +60,10 @@ for (const file of files) {
   const started = Date.now();
   const r = spawnSync(process.execPath, [file], { cwd: ROOT, env: process.env, encoding: 'utf8', timeout: TIMEOUT_MS });
   const output = `${r.stdout || ''}${r.stderr || ''}`;
-  const skips = (output.match(/^\s*SKIP\b/gm) || []).length;
+  // "SKIP ..." (house style), "[SKIP] ..." (supply-chain DB suites) and
+  // node:test's "# SKIP" directive all count; a file that skipped its checks
+  // must never read as a clean pass.
+  const skips = (output.match(/^\s*(?:\[SKIP\]|SKIP\b)|^\s*(?:not )?ok \d+ .*# SKIP\b/gm) || []).length;
   const ms = Date.now() - started;
   if (r.status === 0) results.push({ file, status: 'PASS', note: skips ? `${skips} check(s) skipped` : '', ms });
   else {

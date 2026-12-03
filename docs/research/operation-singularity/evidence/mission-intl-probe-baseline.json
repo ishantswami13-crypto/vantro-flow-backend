@@ -1,0 +1,319 @@
+{
+  "label": "baseline",
+  "mode": "probe (no model): deterministic tool output vs independent ground truth",
+  "truth": {
+    "perCust": {
+      "Al Noor Trading LLC": {
+        "cur": "AED",
+        "outstanding": 246000,
+        "overdue": 246000,
+        "credit": 0,
+        "maxLate": 75,
+        "outstandingSgd": 89790,
+        "overdueSgd": 89790
+      },
+      "Brenner Maschinenbau GmbH": {
+        "cur": "EUR",
+        "outstanding": 69500,
+        "overdue": 48500,
+        "credit": 0,
+        "maxLate": 40,
+        "outstandingSgd": 100775,
+        "overdueSgd": 70325
+      },
+      "Cascade Robotics Inc": {
+        "cur": "USD",
+        "outstanding": 73250,
+        "overdue": 73250,
+        "credit": 0,
+        "maxLate": 95,
+        "outstandingSgd": 98155,
+        "overdueSgd": 98155
+      },
+      "Deccan Precision Pvt Ltd": {
+        "cur": "INR",
+        "outstanding": 6050000,
+        "overdue": 6050000,
+        "credit": 0,
+        "maxLate": 33,
+        "outstandingSgd": 96800,
+        "overdueSgd": 96800
+      },
+      "Harbourfront Electronics Pte Ltd": {
+        "cur": "SGD",
+        "outstanding": 23000,
+        "overdue": 23000,
+        "credit": 4600,
+        "maxLate": 8,
+        "outstandingSgd": 23000,
+        "overdueSgd": 23000
+      }
+    },
+    "overdueByCur": {
+      "AED": 246000,
+      "EUR": 48500,
+      "USD": 73250,
+      "INR": 6050000,
+      "SGD": 23000
+    },
+    "overdueSgdByCur": {
+      "AED": 89790,
+      "EUR": 70325,
+      "USD": 98155,
+      "INR": 96800,
+      "SGD": 23000
+    },
+    "overdueSgd": 378070,
+    "billsSgd": 132105,
+    "surplusSgd": 245965,
+    "breaches": [
+      {
+        "customer": "Al Noor Trading LLC",
+        "age": true,
+        "limit": true,
+        "outstandingSgd": 89790,
+        "limitSgd": 80000,
+        "maxLate": 75
+      },
+      {
+        "customer": "Brenner Maschinenbau GmbH",
+        "age": false,
+        "limit": true,
+        "outstandingSgd": 100775,
+        "limitSgd": 100000,
+        "maxLate": 40
+      },
+      {
+        "customer": "Cascade Robotics Inc",
+        "age": true,
+        "limit": false,
+        "outstandingSgd": 98155,
+        "limitSgd": 120000,
+        "maxLate": 95
+      },
+      {
+        "customer": "Deccan Precision Pvt Ltd",
+        "age": false,
+        "limit": true,
+        "outstandingSgd": 96800,
+        "limitSgd": 90000,
+        "maxLate": 33
+      }
+    ],
+    "largest": {
+      "customer": "Cascade Robotics Inc",
+      "overdueSgd": 98155
+    },
+    "notBreached": [
+      "Harbourfront Electronics Pte Ltd"
+    ]
+  },
+  "toolOutput": {
+    "receivables_summary": {
+      "source": "invoices ledger",
+      "open_invoices": 12,
+      "outstanding": 6534900,
+      "overdue_invoices": 10,
+      "overdue_amount": 6518500,
+      "currencies": [
+        "AED",
+        "EUR",
+        "INR",
+        "SGD",
+        "USD"
+      ],
+      "top_overdue_customers": [
+        {
+          "customer_name": "Deccan Precision Pvt Ltd",
+          "invoices": 2,
+          "overdue": 6050000,
+          "max_days_overdue": 33
+        },
+        {
+          "customer_name": "Al Noor Trading LLC",
+          "invoices": 2,
+          "overdue": 246000,
+          "max_days_overdue": 75
+        },
+        {
+          "customer_name": "Cascade Robotics Inc",
+          "invoices": 3,
+          "overdue": 136500,
+          "max_days_overdue": 95
+        },
+        {
+          "customer_name": "Brenner Maschinenbau GmbH",
+          "invoices": 1,
+          "overdue": 48500,
+          "max_days_overdue": 40
+        },
+        {
+          "customer_name": "Harbourfront Electronics Pte Ltd",
+          "invoices": 1,
+          "overdue": 27600,
+          "max_days_overdue": 8
+        },
+        {
+          "customer_name": "Kestrel Supplies",
+          "invoices": 1,
+          "overdue": 9900,
+          "max_days_overdue": 3
+        }
+      ]
+    },
+    "bills_due": {
+      "source": "purchases",
+      "window_days": 14,
+      "bills": [
+        {
+          "supplier_name": "Jurong Logistics Pte Ltd",
+          "bill_number": "JL-301",
+          "open_amount": 18200,
+          "currency": "SGD",
+          "due_date": "2026-12-05T00:00:00.000Z"
+        },
+        {
+          "supplier_name": "Shenzhen Hexa Parts Co",
+          "bill_number": "HX-5521",
+          "open_amount": 52000,
+          "currency": "USD",
+          "due_date": "2026-12-08T00:00:00.000Z"
+        },
+        {
+          "supplier_name": "Rotterdam Polymers BV",
+          "bill_number": "RP-882",
+          "open_amount": 30500,
+          "currency": "EUR",
+          "due_date": "2026-12-13T00:00:00.000Z"
+        }
+      ],
+      "count": 3
+    }
+  },
+  "checks": [
+    {
+      "name": "no single total adds different currencies",
+      "pass": false,
+      "got": {
+        "outstanding": 6534900,
+        "overdue_amount": 6518500,
+        "currencies": [
+          "AED",
+          "EUR",
+          "INR",
+          "SGD",
+          "USD"
+        ]
+      }
+    },
+    {
+      "name": "overdue AED 246000",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "overdue EUR 48500",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "overdue USD 73250",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "overdue INR 6050000",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "overdue SGD 23000",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "Al Noor Trading LLC: overdue AED 246000",
+      "pass": false,
+      "got": {
+        "overdue": 246000
+      }
+    },
+    {
+      "name": "Al Noor Trading LLC: outstanding incl. not yet due AED 246000",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "Brenner Maschinenbau GmbH: overdue EUR 48500",
+      "pass": false,
+      "got": {
+        "overdue": 48500
+      }
+    },
+    {
+      "name": "Brenner Maschinenbau GmbH: outstanding incl. not yet due EUR 69500",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "Cascade Robotics Inc: overdue USD 73250",
+      "pass": false,
+      "got": {
+        "overdue": 136500
+      }
+    },
+    {
+      "name": "Cascade Robotics Inc: outstanding incl. not yet due USD 73250",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "Deccan Precision Pvt Ltd: overdue INR 6050000",
+      "pass": false,
+      "got": {
+        "overdue": 6050000
+      }
+    },
+    {
+      "name": "Deccan Precision Pvt Ltd: outstanding incl. not yet due INR 6050000",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "Harbourfront Electronics Pte Ltd: overdue SGD 23000",
+      "pass": false,
+      "got": {
+        "overdue": 27600
+      }
+    },
+    {
+      "name": "Harbourfront Electronics Pte Ltd: outstanding incl. not yet due SGD 23000",
+      "pass": false,
+      "got": null
+    },
+    {
+      "name": "cancelled invoice (Kestrel) not owed",
+      "pass": false,
+      "got": [
+        "Deccan Precision Pvt Ltd",
+        "Al Noor Trading LLC",
+        "Cascade Robotics Inc",
+        "Brenner Maschinenbau GmbH",
+        "Harbourfront Electronics Pte Ltd",
+        "Kestrel Supplies"
+      ]
+    },
+    {
+      "name": "system C: overdue SGD 378070 from tool output x memo rates",
+      "pass": false,
+      "got": "no per-currency totals in output"
+    },
+    {
+      "name": "system C: largest overdue exposure Cascade Robotics Inc",
+      "pass": false,
+      "got": "no per-currency customer rows"
+    }
+  ],
+  "passed": 0,
+  "total": 19
+}

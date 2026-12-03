@@ -1,0 +1,73 @@
+{
+ "truth": {
+  "firstImport": {
+   "imported": 8,
+   "needsReview": 1,
+   "cancelledSkipped": 1
+  },
+  "INR": {
+   "open": 920000,
+   "overdue": 860000
+  },
+  "USD": {
+   "open": 21000,
+   "overdue": 12400
+  },
+  "topCustomer": "Sharma Hydraulics Pvt Ltd",
+  "topExposure": 710000
+ },
+ "steps": [
+  {
+   "step": "Connect (upload + automatic column mapping)",
+   "ms": 593,
+   "ownerActions": 1,
+   "reviewItems": 0,
+   "note": "one file upload"
+  },
+  {
+   "step": "Validate (review preview, confirm one status word, import)",
+   "ms": 35,
+   "ownerActions": 2,
+   "reviewItems": 1,
+   "note": "confirm \"Offen\" = open; press Import"
+  },
+  {
+   "step": "Understand (open Today)",
+   "ms": 90,
+   "ownerActions": 1,
+   "reviewItems": 0
+  },
+  {
+   "step": "Investigate (customer view + record search)",
+   "ms": 77,
+   "ownerActions": 2,
+   "reviewItems": 0
+  },
+  {
+   "step": "Decide (open the decision, read the recommendation)",
+   "ms": 739,
+   "ownerActions": 1,
+   "reviewItems": 1,
+   "note": "one decision to read"
+  },
+  {
+   "step": "Approve (select, approve, run in shadow)",
+   "ms": 47,
+   "ownerActions": 3,
+   "reviewItems": 0,
+   "note": "three clicks: Select, Approve, Run"
+  },
+  {
+   "step": "Verify (books updated, outcome checked)",
+   "ms": 53,
+   "ownerActions": 0,
+   "reviewItems": 0,
+   "note": "automatic after the next sync"
+  }
+ ],
+ "totals": {
+  "ms": 1669,
+  "ownerActions": 10,
+  "reviewItems": 2
+ }
+}

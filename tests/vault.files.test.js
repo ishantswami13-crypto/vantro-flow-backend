@@ -5,7 +5,7 @@ const test = require('node:test');
 const assert = require('node:assert');
 const { vaultFiles } = require('../lib/domain/vault/files');
 
-test('builds three tenant-scoped folders from real rows', async () => {
+test('builds tenant-scoped folders from real rows', async () => {
   const calls = [];
   const pool = { query: async (sql, params) => {
     calls.push({ sql, params });

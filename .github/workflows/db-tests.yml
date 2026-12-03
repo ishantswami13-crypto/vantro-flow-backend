@@ -43,6 +43,14 @@ jobs:
         run: npx eslint . --quiet
       - name: Test suite
         run: npm test
+      - name: Seeded DB suites (isolated synthetic tenants; a SKIP fails here)
+        run: npm run test:seeded
+      - name: Receivables consistency matrix (every surface vs hand-worked ground truth; any disagreement fails)
+        env:
+          JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+        run: |
+          npm run -s eval:consistency -- --json /tmp/consistency-matrix.json | tee /tmp/consistency.txt
+          ! grep -q '^SKIP' /tmp/consistency.txt
       - name: Pilot readiness (fixture data, every check must PASS; FRONTEND is SKIPPED here)
         env:
           JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789

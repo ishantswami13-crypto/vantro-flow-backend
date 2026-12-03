@@ -253,7 +253,8 @@ test('golden automation loop: connect, scan, watch, simulate, prepare, approve, 
 
   // Partial failure: this customer's write fails twice; the run reports it
   // and hands the item to a person instead of dropping it silently.
-  const failKey = fourth.target.toLowerCase();
+  // The workflow keys customers with the app's one customer key (lib/identity/customer.js).
+  const failKey = require('../lib/domain/decisions/snapshot').normalizeName(fourth.target);
   const partial = await runWorkflow(env.pool, a.id, wfId, { actorId: a.id, failTargets: [failKey] });
   assert.equal(partial.run.counts.failed, 1);
   assert.equal(partial.run.status, partial.run.counts.created ? 'PARTIAL' : 'FAILED');
