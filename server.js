@@ -4963,7 +4963,7 @@ app.get('/api/ai-insights/:userId', requireOwner, async (req, res) => {
     const context = `
 Business Data Summary:
 - Total invoices: ${safeInv.length}, Paid: ${safeInv.filter(i=>i.payment_status==='Paid').length}, Pending: ${safeInv.filter(i=>i.payment_status!=='Paid').length}
-- Total outstanding: ₹${safeInv.filter(i=>i.payment_status!=='Paid').reduce((s,i)=>s+Number(i.invoice_amount),0).toLocaleString('en-IN')}
+- Total outstanding: ${receivablesHeadline(safeInv).text.outstanding} (receivables contract: cancelled, duplicate and unreviewed rows left out; each currency separate)
 - Total collected: ₹${safeInv.filter(i=>i.payment_status==='Paid').reduce((s,i)=>s+Number(i.payment_amount||i.invoice_amount),0).toLocaleString('en-IN')}
 
 Top customers by purchase value:
@@ -6878,6 +6878,7 @@ const { createModelRouter, ModelUnavailableError } = require('./lib/ai/modelRout
 const { makeResponsesChat } = require('./lib/ai/responsesChat');
 const { answerFromLedger } = require('./lib/ai/directAnswers');
 const { receivablesPosition, rowBalance, customerKey } = require('./lib/finance/receivables');
+const { openBills, splitByPrimary, headline: receivablesHeadline, money: fmtMoneyCur } = require('./lib/finance/openBills');
 
 // Every invoice row of one tenant, with what the balance calculation needs.
 async function invoiceRowsFor(userId) {
@@ -8585,14 +8586,19 @@ app.post('/api/ml/briefing', authMiddleware, async (req, res) => {
       { data: callsRaw },
       { data: userData },
     ] = await Promise.all([
-      supabase.from('invoices').select('id,customer_name,customer_phone,invoice_amount,payment_status,days_overdue,invoice_date').eq('user_id', userId).eq('payment_status', 'Pending').order('invoice_amount', { ascending: false }),
+      // Every row: the receivables contract decides what is open (see below).
+      supabase.from('invoices').select('id,customer_name,customer_phone,customer_id,invoice_number,invoice_amount,payment_amount,payment_status,days_overdue,invoice_date,due_date,currency').eq('user_id', userId),
       supabase.from('call_logs').select('customer_name,did_pick_up,promised_payment_date,created_at').eq('user_id', userId).order('created_at', { ascending: false }),
       supabase.from('users').select('business_name,plan').eq('id', userId).single(),
     ]);
 
     // Hide synthetic cortex-lab seed rows so AI Founder / Neural Engine never
     // surface "Cortex Test Customer" debtors in a real tenant's briefing.
-    const invoices = stripCortexTestRows(invoicesRaw || []);
+    // Open bills from the receivables contract (cancelled and unreviewed
+    // statuses out, duplicates once, part-payments off), in one currency;
+    // bills in other currencies are counted, never added in.
+    const split = splitByPrimary(openBills(stripCortexTestRows(invoicesRaw || [])).bills);
+    const invoices = split.bills.sort((a, b) => b.invoice_amount - a.invoice_amount);
     const calls = stripCortexTestRows(callsRaw || []);
     const businessName = userData?.business_name || 'Your Business';
 
@@ -8639,14 +8645,15 @@ app.post('/api/ml/briefing', authMiddleware, async (req, res) => {
       const briefingPrompt = `You are an AI CFO and business advisor for ${businessName}, an Indian MSME.
 
 Business data:
-- Total outstanding receivables: ₹${totalOutstanding.toLocaleString('en-IN')}
+- Total outstanding receivables (${split.primary}): ${fmtMoneyCur(totalOutstanding, split.primary)}${split.others.length ? `
+- Also ${split.others.length} open bills in other currencies, not included above and not to be added in` : ''}
 - Total debtors: ${scored.length}
 - High-priority debtors (likely to pay): ${highPriority.length}
-- Expected inflow this week: ₹${Math.round(expectedInflow7d).toLocaleString('en-IN')}
+- Expected inflow this week: ${fmtMoneyCur(expectedInflow7d, split.primary)}
 - Business health score: ${healthScore}/100
-- Top debtor: ${scored[0]?.customer_name || 'N/A'} — ₹${scored[0]?.invoice_amount?.toLocaleString('en-IN') || 0} (${scored[0]?.days_overdue || 0} days overdue)
+- Top debtor: ${scored[0]?.customer_name || 'N/A'} — ${fmtMoneyCur(scored[0]?.invoice_amount || 0, split.primary)} (${scored[0]?.days_overdue || 0} days overdue)
 
-Write a crisp 3-sentence morning briefing for the business owner. Be specific, use rupee amounts, and give one sharp action they should take first. Speak like a sharp co-founder, not a bot. Hinglish is fine.`;
+Write a crisp 3-sentence morning briefing for the business owner. Be specific, use the amounts exactly as given, and give one sharp action they should take first. Speak like a sharp co-founder, not a bot. Hinglish is fine.`;
 
       const groqRes = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
@@ -8661,7 +8668,7 @@ Write a crisp 3-sentence morning briefing for the business owner. Be specific, u
       const groqData = await groqRes.json();
       briefing = groqData.choices?.[0]?.message?.content?.trim() || '';
     } catch (_) {
-      briefing = `Aaj ${scored.length} customers se ₹${totalOutstanding.toLocaleString('en-IN')} outstanding hai. Sabse pehle ${scored[0]?.customer_name || 'top debtor'} ko call karein — unka payment probability ${scored[0]?.paymentProb || 0}% hai.`;
+      briefing = `Aaj ${scored.length} customers se ${fmtMoneyCur(totalOutstanding, split.primary)} outstanding hai. Sabse pehle ${scored[0]?.customer_name || 'top debtor'} ko call karein — unka payment probability ${scored[0]?.paymentProb || 0}% hai.`;
     }
 
     res.json({
@@ -8669,6 +8676,8 @@ Write a crisp 3-sentence morning briefing for the business owner. Be specific, u
       briefing,
       health_score: healthScore,
       total_outstanding: totalOutstanding,
+      currency: split.primary,
+      other_currency_bills: split.others.length,
       expected_inflow_7d: Math.round(expectedInflow7d),
       avg_payment_probability: avgPaymentProb,
       debtors: scored.slice(0, 15),
@@ -9427,39 +9436,40 @@ cron.schedule('30 2 * * *', async () => {
     for (const user of users) {
       try {
         // Get their overdue invoices (payment_status = 'Pending' and days_overdue > 0)
-        const { data: overdue } = await supabase
+        // Every row through the receivables contract: the count and total
+        // cover all overdue bills (not just the three largest), cancelled and
+        // duplicate rows are left out, and one currency is summed at a time.
+        const { data: allRows } = await supabase
           .from('invoices')
-          .select('id, customer_name, invoice_amount, days_overdue')
-          .eq('user_id', user.id)
-          .eq('payment_status', 'Pending')
-          .gt('days_overdue', 0)
-          .order('invoice_amount', { ascending: false })
-          .limit(3);
+          .select('id, customer_name, customer_id, invoice_number, invoice_amount, payment_amount, payment_status, due_date, days_overdue, currency')
+          .eq('user_id', user.id);
+        const odSplit = splitByPrimary(openBills(allRows || []).bills.filter((b) => b.days_overdue > 0));
+        const overdue = odSplit.bills.sort((x, y) => y.invoice_amount - x.invoice_amount);
 
         if (!overdue || overdue.length === 0) continue;
 
         const topDebtor = overdue[0];
         const totalOverdue = overdue.reduce((s, i) => s + Number(i.invoice_amount), 0);
+        const odCur = odSplit.primary;
 
         // Push notification
         await sendPushToUser(
           user.id,
           `Starlane: aaj ki briefing`,
-          `${overdue.length} overdue invoices. Top: ${topDebtor.customer_name} (Rs.${Number(topDebtor.invoice_amount).toLocaleString('en-IN')}). Total pending: Rs.${totalOverdue.toLocaleString('en-IN')}`,
-          { type: 'morning_briefing', count: overdue.length, total: totalOverdue }
+          `${overdue.length} overdue invoices. Top: ${topDebtor.customer_name} (${fmtMoneyCur(topDebtor.invoice_amount, odCur)}). Total overdue: ${fmtMoneyCur(totalOverdue, odCur)}${odSplit.others.length ? ` (+${odSplit.others.length} in other currencies)` : ''}`,
+          { type: 'morning_briefing', count: overdue.length, total: totalOverdue, currency: odCur }
         );
 
         // WhatsApp Morning Brief - the addiction trigger
         if (user.phone) {
           const top3 = (overdue || []).slice(0, 3).map((inv, i) => {
             const days = inv.days_overdue || 0;
-            const amt = Number(inv.invoice_amount).toLocaleString('en-IN');
             const tag = days > 30 ? '(urgent)' : days > 15 ? '(follow up)' : '(due)';
-            return `${i+1}. ${inv.customer_name} - Rs.${amt} ${tag}`;
+            return `${i+1}. ${inv.customer_name} - ${fmtMoneyCur(inv.invoice_amount, odCur)} ${tag}`;
           }).join('\n');
           const waMsg = `Starlane: aaj ka update
 
-Aaj collect karna hai: Rs.${totalOverdue.toLocaleString('en-IN')}
+Aaj collect karna hai: ${fmtMoneyCur(totalOverdue, odCur)}
 
 ${top3}
 
@@ -10541,7 +10551,7 @@ app.post('/api/ai/brain', authMiddleware, async (req, res) => {
       { data: vocab },
       { data: rules },
       { data: workers },
-      { data: topInvoices },
+      { data: topInvoicesAll },
       { data: todayOrders },
       { data: todayExpenses },
     ] = await Promise.all([
@@ -10549,7 +10559,8 @@ app.post('/api/ai/brain', authMiddleware, async (req, res) => {
       supabase.from('business_vocabulary').select('term,meaning,aliases').eq('user_id', userId).limit(50),
       supabase.from('brain_rules').select('rule,category').eq('user_id', userId).limit(30),
       supabase.from('workers').select('name,role,is_active').eq('user_id', userId),
-      supabase.from('invoices').select('customer_name,invoice_amount,due_date,payment_status').eq('user_id', userId).eq('payment_status','Pending').order('invoice_amount', { ascending: false }).limit(10),
+      // Every row: the receivables contract decides what is open.
+      supabase.from('invoices').select('id,customer_name,customer_id,invoice_number,invoice_amount,payment_amount,due_date,payment_status,currency').eq('user_id', userId),
       supabase.from('orders').select('customer_name,items,status,total_amount,delivery_time').eq('user_id', userId).eq('order_date', today),
       supabase.from('expenses').select('description,amount,category').eq('user_id', userId).eq('expense_date', today),
     ]);
@@ -10557,7 +10568,10 @@ app.post('/api/ai/brain', authMiddleware, async (req, res) => {
     // Build today's numbers for context
     const todayIncome = (todayOrders || []).filter(o => o.status !== 'cancelled').reduce((s, o) => s + Number(o.total_amount || 0), 0);
     const todaySpend = (todayExpenses || []).reduce((s, e) => s + Number(e.amount || 0), 0);
-    const pendingAmount = (topInvoices || []).reduce((s, i) => s + Number(i.invoice_amount || 0), 0);
+    // Per-currency totals over every open bill (not just the ten largest).
+    const rcvHead = receivablesHeadline(topInvoicesAll || []);
+    const topInvoices = openBills(topInvoicesAll || []).bills.sort((x, y) => y.invoice_amount - x.invoice_amount).slice(0, 10);
+    const openParties = new Set(openBills(topInvoicesAll || []).bills.map((x) => customerKey(x.customer_name))).size;
 
     // Vocabulary context
     const vocabText = (vocab || []).length > 0
@@ -10577,8 +10591,8 @@ LIVE BUSINESS SNAPSHOT (right now):
   - Orders today: ${(todayOrders || []).length} (income: ₹${todayIncome.toLocaleString('en-IN')})
   - Expenses today: ₹${todaySpend.toLocaleString('en-IN')}
   - Net today: ₹${(todayIncome - todaySpend).toLocaleString('en-IN')}
-• Outstanding receivables: ₹${pendingAmount.toLocaleString('en-IN')} from ${(topInvoices || []).length} parties
-• Top pending: ${(topInvoices || []).slice(0, 3).map(i => `${i.customer_name} ₹${Number(i.invoice_amount).toLocaleString('en-IN')}`).join(', ') || 'none'}
+• Outstanding receivables: ${rcvHead.text.outstanding} from ${openParties} parties${rcvHead.currencies.length > 1 ? ' (separate currencies, never added together)' : ''}
+• Top pending: ${(topInvoices || []).slice(0, 3).map(i => `${i.customer_name} ${fmtMoneyCur(i.invoice_amount, i.currency)}`).join(', ') || 'none'}
 • Today's orders: ${(todayOrders || []).map(o => `${o.customer_name}(${o.status})`).join(', ') || 'none'}
 • Team: ${(workers || []).filter(w => w.is_active).map(w => w.name).join(', ') || 'no workers yet'}`;
 
@@ -13566,7 +13580,10 @@ app.get('/api/customers/intelligence', authMiddleware, async (req, res) => {
         : supabase.from('ai_actions').select('action_type, title, priority, status, created_at').eq('user_id', userId).ilike('title', `%${name.split(' ')[0]}%`).neq('status', 'expired').limit(5),
 
       // Recent invoices
-      supabase.from('invoices').select('id, invoice_amount, payment_status, due_date, days_overdue, created_at').eq('user_id', userId).ilike('customer_name', `%${name}%`).order('created_at', { ascending: false }).limit(10),
+      // Narrowed in SQL by the longest word of the name (so spacing and case
+      // variants are found), then kept only for this exact customer (same
+      // Unicode-safe key), so "Mehta" never pulls in "Mehta Bros".
+      supabase.from('invoices').select('id, customer_name, customer_id, invoice_number, invoice_amount, payment_amount, payment_status, due_date, days_overdue, currency, created_at').eq('user_id', userId).ilike('customer_name', `%${(String(name).split(/[^\p{L}\p{M}\p{N}]+/u).sort((x, y) => y.length - x.length)[0] || String(name)).replace(/[%_\\]/g, (m) => `\\${m}`)}%`).order('created_at', { ascending: false }).limit(2000),
 
       // Business memory
       customerId
@@ -13587,7 +13604,7 @@ app.get('/api/customers/intelligence', authMiddleware, async (req, res) => {
     const score = scoreRes.data;
     const promises = promisesRes.data || [];
     const actions  = actionsRes.data  || [];
-    const invoices = invoicesRes.data  || [];
+    const invoices = (invoicesRes.data || []).filter((i) => customerKey(i.customer_name) === customerKey(name));
     const memories = memoryRes.data   || [];
     const scoreHistory = scoreHistoryRes.data || [];
     const riskEvents = riskEventsRes || [];
@@ -13597,8 +13614,12 @@ app.get('/api/customers/intelligence', authMiddleware, async (req, res) => {
     const tier = creditRiskScore >= 70 ? 'HIGH_RISK' : creditRiskScore >= 40 ? 'MEDIUM' : 'LOW';
 
     // Compute behavioral summary
-    const totalOutstanding = invoices.filter(i => i.payment_status === 'Pending').reduce((s, i) => s + parseFloat(i.invoice_amount || 0), 0);
-    const overdueCount = invoices.filter(i => i.payment_status === 'Pending' && i.days_overdue > 0).length;
+    // From the receivables contract, per currency; the single number is
+    // given only when this customer's open bills are all in one currency.
+    const custHead = receivablesHeadline(invoices);
+    const custOpen = openBills(invoices).bills;
+    const totalOutstanding = custHead.singleCurrency ? custHead.outstanding : 0;
+    const overdueCount = custOpen.filter((i) => i.days_overdue > 0).length;
     const activePromises = promises.filter(p => p.status === 'active');
     const brokenPromises = promises.filter(p => p.status === 'broken').length;
     const pendingActions = actions.filter(a => a.status === 'pending' || a.status === 'approved');
@@ -13645,6 +13666,8 @@ app.get('/api/customers/intelligence', authMiddleware, async (req, res) => {
       },
       summary: {
         total_outstanding: Math.round(totalOutstanding),
+        currency: custHead.singleCurrency,
+        outstanding_text: custHead.text.outstanding,
         overdue_count:     overdueCount,
         active_promises:   activePromises.length,
         broken_promises:   brokenPromises,

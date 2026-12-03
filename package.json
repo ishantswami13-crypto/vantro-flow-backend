@@ -64,6 +64,7 @@
     "security:audit-gate": "node scripts/check-dependency-audit.js",
     "security:schema-drift": "node scripts/check-schema-drift.js",
     "test:seeded": "node scripts/run-seeded-tests.js",
+    "eval:consistency": "node eval/consistency/receivables-surfaces.mjs",
     "test:inventory": "node lib/domain/inventory/stockLedger.test.mjs && node --test --test-concurrency=1 tests/inventory.reconcile.test.js",
     "test:operations": "node lib/domain/operations/operationalImport.test.mjs && node --test --test-concurrency=1 tests/operations.realData.test.js",
     "demo:supplier-delay": "node scripts/demo/seed-supplier-delay.js",
