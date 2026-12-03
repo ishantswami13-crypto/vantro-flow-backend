@@ -57,6 +57,14 @@ line, watch runway metric, metrics trend sales (cancelled excluded, per currency
 | Credit notes imported as credits (CSV importer) | LOCALLY VERIFIED | negative rows stored as a negative amount marked settled (no reminder path reads them as owed); receivables contract nets them (EUR 18,450.50 - 1,450.50 = 17,000 in the API test); collected-cash contract: not cash. The ledger importer still rejects credit notes with a reason (unchanged) |
 | Not done | — | frontend preview step for the collections import (backend preview carries everything); ledger importer status words stay English-only (unknown words are rejected with a reason) and amounts there keep 2 decimals |
 
+### P1 Allzone package refresh (3 Dec 2026)
+Refreshed copy: `/mnt/project-files/allzone-pilot/01-allzone-evaluation-package-2026-12-03.md` (the 24 Nov
+draft is kept). Demo proofs re-run on this branch: `meridian.js` 56/56, `meridian-demo-order.js` all
+checks, `reconcile-journey.js` (browser) 30/30; outputs in `allzone-pilot/evidence/refresh-2026-12-03/`.
+Corrections: Excel switched off on every import path (checked: all three refuse .xlsx with the Save-As-CSV
+message); recalculation fix now in the RC (still unmerged); migrations up to 099; MFA/passkeys/SSO exist
+in RC code with tests but are not offered. Nothing was sent to Allzone.
+
 ## Regression (this branch, local Postgres 16, Node 22.23.5)
 | Check | Result |
 |---|---|

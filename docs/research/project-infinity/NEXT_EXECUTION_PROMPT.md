@@ -32,17 +32,18 @@ credit notes as credits. Full suite 129/129, seeded 10/10. Details: STATE.md.
 3. XLSX: approve fetching SheetJS 0.20.3 from cdn.sheetjs.com in CI, or switching to exceljs.
 4. Pricing hypotheses (USD 1,500 evaluation, USD 1,000/month departmental) — not to be sent.
 
-## Highest-value next task (P1, no founder input needed)
-**Allzone package refresh** against current functionality (materials in /mnt/project-files/allzone-pilot):
-re-check every claim in the package against the code and evidence on this branch; mark anything
-not verified as UNKNOWN. Smaller follow-ups: a preview-and-confirm step in the collections import UI
-(backend `/api/import/preview` already returns columnsRead, unmappedHeaders, numberFormat, credits);
-ledger importer: credit notes as credits and three-decimal amounts.
+## Highest-value next task (P2, no founder input needed)
+**Unfamiliar-enterprise discovery vertical slice**, Postgres-first: schema/CSV profiling -> candidate
+entities and relationships with explicit uncertainty -> minimal clarification questions ->
+permission-aware context compiler (finance.view decides what finance context an agent may see).
+Reuse `lib/import/locale.js` for headers in other languages and `lib/domain/decisions/discovery.js`.
+P1 Allzone refresh is done (3 Dec): `/mnt/project-files/allzone-pilot/01-allzone-evaluation-package-2026-12-03.md`;
+demo proofs re-run on the RC: API 56/56, demo order pass, browser 30/30.
+Small follow-ups: preview-and-confirm step in the collections import UI; ledger importer credit
+notes as credits and three-decimal amounts.
 
 ## After that (directive order)
-P2 unfamiliar-enterprise discovery vertical slice (schema/CSV profiling → candidate entities and
-relationships with explicit uncertainty → minimal clarification questions → permission-aware
-context compiler), Postgres-first; P3 one app, one agent, one workflow on that shared context.
+P3 one app, one agent, one workflow on that shared context.
 
 ## Constraints to keep
 Exact money (integer thousandths), currencies never summed without a cited rate, tenant scoping on
