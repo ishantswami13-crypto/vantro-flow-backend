@@ -1,47 +1,39 @@
 # STATE — Operation Singularity checkpoint
 
-Updated: 2 Dec 2026 ~18:20 UTC.
-
-## Current phase
-Phase 8 (verification and report). Phases 1–3 done; Phase 4 real-model work BLOCKED; Phases 5–7
-documented from existing evidence (no new experiments).
+Updated: 3 Dec 2026 ~04:30 UTC (Singularity II + commercial directive).
 
 ## Where the work is
-- Backend branch `claude/project-thread-y6uern` (pushed to origin) = integration of all 13 open
-  backend PRs + pr86 token-cost patch + mission commits. Rebuild recipe: RELEASE_CANDIDATE.md.
-- Mission files: this folder. Raw evidence: `evidence/`.
-- Frontend: no branch pushed. Trial integration stopped at the Knowledge page conflict
-  (DEPENDENCY_MAP.md).
+- Backend: branch `claude/project-thread-y6uern`, draft PR #99 (do not merge as-is). Local worktree
+  was `rc-integration`. Latest commits this phase: 43c680c, 3f98160, 6e96c4c, 9895e65, 80d8179,
+  80b2a78 (legacy-key upgrade), 2e58a28 (customer journey) and the docs commit after it.
+- Frontend: branch `claude/project-thread-y6uern`, draft PR #104 (b693d3e), Knowledge page combines
+  FE #91 collections and FE #101 record search.
+- Pinned CyberForward demo: untouched.
+- Files: this folder, copied to `/mnt/project-files/operation-singularity/`.
 
-## Done
-- PR/branch refresh; RC assembled (5 additive conflicts); 73 migrations on fresh DB.
-- Fixed: Agent Studio receivables tool → shared contract; Unicode customer identity (receivables,
-  features/missions); 3-decimal money; no guessed dates; missing ≠ zero; missing currency disclosed.
-- New tests: `lib/finance/receivables.intl.test.mjs`, `tests/platform.receivablesTool.test.mjs`,
-  CJK checks in `lib/features/features.test.mjs`. New tools: mission probe scoring vs ground truth,
-  `eval/consistency/receivables-surfaces.mjs`.
+## Done (Singularity II)
+- P1 unified financial truth: F7 (read model, analytics facts) and F8 (Missions, Bridge) fixed;
+  11 surfaces = ground truth (102/102) on six currencies; the matrix runs in CI.
+- Reviewed localized statuses at import; credits never allocated; Unicode identity everywhere it
+  matters; upgrade-safe decision keys (F15).
+- P2 knowledge: team/personal/org scope enforced in the retrieval query; agents only narrow (12/12).
+  No new vector or graph store.
+- P3 frontend RC: tsc, lint, build, browser journeys 72/72 (4 roles + new org, existing org).
+- P4 F12 mitigated (XLSX gated off by default), `qs` fixed; Dependabot #79 reviewed (green).
+- P5 blocked: no `GEMINI_API_KEY`.
+- P6/commercial: CUSTOMER_PACKAGES.md (stages, minimum paid capability, acceptance criteria,
+  measured journey 21/21, costs, pricing hypotheses). Nothing sent.
+- P7: RELEASE_PLAN.md (order, migrations 072–098, reversibility, backups, staging checklist,
+  approval request). Fresh-DB rehearsal done.
 
 ## Remaining
-See NEXT_ACTIONS.md. Top: #93 read model on the contract; real-model eval once a key exists;
-Knowledge-page decision; xlsx advisory.
+NEXT_ACTIONS.md. Top: staging approval; model key; F13 collected-cash currencies; F14 decision.
 
-## Decisions made
-- Did not touch the pinned CyberForward demo SHAs or any other PR branch.
-- Kept `rowBalance` public units (hundredths) for backward compatibility; internal unit is thousandths.
-- Did not translate status words (Storniert etc.) in the calculation; belongs in import mapping.
-
-## Failed / blocked approaches
-- Real-model eval: `GEMINI_API_KEY` absent → runner prints BLOCKED. Not simulated.
-- Production health: proxy refused Railway and Vercel hosts (HTTP 000).
-- Frontend RC: genuine duplicate Knowledge page; needs a product choice.
+## Failed / blocked
+- Real-model evaluation (no key). Production health (proxy refuses Railway/Vercel hosts).
+- SheetJS CDN refused by the proxy (403); the supported XLSX fix must be fetched in CI.
 
 ## Exact next action
-With a key in the environment:
-```
-cd vantro-flow-backend && git fetch origin claude/project-thread-y6uern
-git worktree add ../rc origin/claude/project-thread-y6uern && cd ../rc && npm ci
-service postgresql start; su postgres -c "psql -c 'CREATE DATABASE starlane_eval'"
-export PGSSLMODE=disable DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/starlane_eval
-npm run db:migrate && node eval/ai-agents/run.mjs && node eval/ai-agents/mission-intl.mjs --runs=3
-```
-Without a key: engineering action 1 in NEXT_ACTIONS.md.
+Founder answers NEXT_ACTIONS decisions 1 and 3. Then, in a new session with the key present:
+`node eval/ai-agents/run.mjs && node eval/ai-agents/mission-intl.mjs --runs=3` on a local DB, and the
+staging checklist S1–S12 once staging is approved.

@@ -1,36 +1,46 @@
-# Next actions
+# Next actions (updated 3 Dec 2026)
 
 ## Founder decisions (nothing below has been done)
-1. **Merge order for the backend stack** (no conflicts beyond the additive ones in DEPENDENCY_MAP.md):
-   #86 → #88 → #87 → #89 → #90 → #91 → #92 → #95 → #97 → #93 → #94 → #96 → #98 → this mission's PR.
-   Each is a separate approval; merging is not authorised for this engineering session.
-2. **Production migrations 072–096** after merge (none applied to production from here).
-3. **Which Knowledge page** the product keeps (frontend #91 organization collections vs #101 RAG
-   Knowledge), or a merge of both. Blocks the integrated frontend build.
-4. **Model access for evaluation**: add a free-tier `GEMINI_API_KEY` to the cloud environment
-   (synthetic data only), or name another provider. Without it, Hypothesis B stays untested.
-5. **Allzone pricing frame** (existing costing framework awaits approval).
-6. **Read-only production access** for health checks (Railway/Vercel read token, or allow the hosts in
-   the environment's network policy).
+1. **Staging approval**: the request in RELEASE_PLAN.md §7 (staging only, snapshot first, S1–S12).
+2. **Merge shape**: merge backend #99 and frontend #104 as two reviewed release PRs, or the underlying
+   PRs one by one in the order in RELEASE_PLAN.md §2. Merging is not authorised for this session.
+3. **Model access**: add `GEMINI_API_KEY` (free tier, synthetic data only) as an environment variable
+   in Project settings → Cloud environment. A new session picks it up. Never paste a key in chat.
+4. **Finance read permission (F14)**: add `finance.view` defaulting to owner/admin, or restrict the
+   receivables tool to admins. Recommendation: `finance.view`.
+5. **XLSX (F12)**: keep XLSX off for evaluations (CSV only), or approve fetching SheetJS 0.20.3 from
+   cdn.sheetjs.com in CI, or switch to exceljs.
+6. **Dependabot #79 (`qs`)**: green; recommend merge.
+7. **Pricing hypotheses** in CUSTOMER_PACKAGES.md §7: approve, change or reject. Nothing was sent.
+8. **Read-only production access** for health checks (network policy or read-only token).
 
-## Engineering next actions (in order)
-1. Make the #93 read model reuse `lib/finance/receivables.js` (or add duplicate/credit handling in SQL)
-   and add `eval/consistency/receivables-surfaces.mjs` to CI so the surfaces cannot drift again.
-2. Collapse the four customer normalizers into one helper (Unicode-safe; `customer_id` first).
-3. Missions planner: per-currency targets; reuse the contract.
-4. Replace `xlsx@0.18.5` (high advisory) or sandbox XLSX parsing; merge dependabot #79 (`qs`).
-5. Status vocabulary: map localized statuses at import (e.g. Storniert/Annulé → cancelled) with a
-   preview, rather than guessing in the calculation.
-6. With a key: run `node eval/ai-agents/run.mjs` (29 cases), `--critical --repeat=3`, and
-   `mission-intl.mjs --runs=3`; then the A/B/C ablation (raw rows in prompt vs tools vs tools-only).
+## Three highest-leverage commercial engineering actions
+1. **Run the reference journey on staging with a prospect's real export** (after decisions 1 and 3
+   and the prospect's written consent). It converts "21/21 on synthetic data" into the A1–A2 acceptance
+   result a buyer pays for. Effort: half a day once staging exists.
+2. **Close the onboarding gaps that cost engineering hours per customer**: localized column headers
+   (e.g. "Kunde", "Montant"), credit-note import as credits rather than skipped rows, XLSX via a
+   supported parser. Each one removes a manual step from §6's 8–24 hour onboarding estimate.
+3. **Real-model evaluation of Agent Studio** (29 cases + international mission ×3) with tokens and
+   list-price cost per run. Without it, the departmental tier has no measured model cost and no
+   evidence that agents answer correctly.
+
+## Engineering backlog (in order)
+1. F13: collected-cash totals per currency (Today summary, weekly cron, cash forecast, metrics trend);
+   Missions progress (`missionContext`) on the contract. Add those surfaces to the matrix.
+2. F14 once decided.
+3. Header localization in `receivablesMapper` with a preview, like status words.
+4. Collapse remaining customer normalizers (`entityResolution.normalizeName`, F9).
+5. Real-model eval commands (with a key):
+   `node eval/ai-agents/run.mjs`, `--critical --repeat=3`, `node eval/ai-agents/mission-intl.mjs --runs=3`.
 
 ## Seven-day plan
 | Day | Work | Exit criterion |
 |---|---|---|
-| 1 | Founder decisions 1, 3, 4 | written answers |
-| 2 | Merge backend stack in the order above on a staging branch; CI green | all CI workflows pass |
-| 3 | Real-model eval (29 cases + mission ×3) on synthetic data | report with tokens and list-price cost; no fabricated runs |
-| 4 | Read model + Missions on the shared contract; consistency check in CI | E3 table all equal |
-| 5 | Frontend integration (Knowledge decision applied), `next build`, typecheck, journey | journey passes on integrated build |
-| 6 | Staging deploy (needs approval) + read-only health checks | health 200, migrations ledger matches |
-| 7 | Customer dry-run of the evaluation journey with one prospect's sample data (with consent) | control totals reconcile |
+| 1 | Decisions 1, 3, 4, 7 | written answers |
+| 2 | Staging deploy + migrations + S1–S12 | all twelve pass |
+| 3 | Real-model eval on synthetic data | report with tokens and cost |
+| 4 | F13 + F14 | matrix extended, green in CI |
+| 5 | Header localization + credit import | importer tests + journey still 21/21 |
+| 6 | Prospect export dry run (with consent) on staging | A1–A2 pass or every difference listed |
+| 7 | Evaluation proposal to one prospect **(founder sends, not this session)** | founder decision |

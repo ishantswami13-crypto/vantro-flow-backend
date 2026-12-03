@@ -70,3 +70,28 @@ Result: material inconsistency confirmed; not fixed in this mission (flag-gated 
 | System A (raw data to model) vs B (Starlane tools) | BLOCKED: same |
 | Phase 5 concurrent-change / duplicate-execution tests on the integrated build | covered by existing suites in RC (decisions.*, platform.engine); no new experiment |
 | Import-mapping accuracy on the three unseen datasets via the CSV importer | NOT TESTED (contract-level only) |
+
+## Singularity II (3 Dec 2026)
+
+### E4 — Eleven surfaces against independent ground truth
+Hypothesis: after moving every receivables surface onto contract v2, all surfaces equal a
+hand-worked truth on a six-currency ledger with credits, duplicates, void rows and German statuses.
+Method: `eval/consistency/receivables-surfaces.mjs` seeds the ledger, computes each surface through its
+own code path, compares per currency. First runs found three real disagreements (analytics overdue
+read from the wrong column; KWD rounding in the decision engine; a credit note missed under a name
+variant with double spaces and capitals). Result after fixes: 102/102. Added to CI.
+
+### E5 — Fresh-database upgrade rehearsal
+Hypothesis: the RC applies to an empty database and the existing test suite still passes.
+Result: migrations clean (1.45 s, rerun no-op); `os.goldenAutomation` failed, revealing that the new
+customer key would duplicate existing open decisions after deploy (F15). Fixed with in-place legacy-key
+adoption and a test that fails without it.
+
+### E6 — One customer journey with effort measurement
+Hypothesis: a new owner can go from a raw export to a verified outcome with ≤ 12 actions and every
+number equal to truth. Result: 10 owner actions, 2 review items, 1.7 s system time, 21/21 checks
+(`evidence/customer-journey.json`). Human reading time not measured.
+
+### E7 — Real-model evaluation
+Not run: `GEMINI_API_KEY` absent. The Google endpoint answers 403 without a key, so network access is
+not the blocker.

@@ -1,5 +1,9 @@
 # Customer evaluation readiness
 
+> Superseded in part on 3 Dec 2026 by CUSTOMER_PACKAGES.md (capability stages, minimum paid-evaluation
+> capability, acceptance criteria, measured journey, costs, pricing hypotheses). The per-customer notes
+> below still apply.
+
 These are prospective customers or collaborators, not deployments or paying accounts. Nothing here
 was sent to anyone. Figures about Starlane are limited to what EVIDENCE_LEDGER.md supports.
 

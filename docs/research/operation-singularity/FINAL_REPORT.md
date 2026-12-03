@@ -1,105 +1,112 @@
-# Operation Singularity — final report
+# Operation Singularity II + commercial directive — final report
 
-2 Dec 2026. Branch `claude/project-thread-y6uern` (backend). Synthetic data only. Nothing merged,
-deployed, migrated in production, billed or sent.
+3 Dec 2026. Synthetic data only. Nothing merged, deployed, migrated in production, billed or sent.
+The pinned CyberForward demo was not touched. Singularity I's report: FINAL_REPORT_SINGULARITY_I.md.
 
-## 1. Executive summary
-- The most serious defect found was in the intelligence layer's **inputs**, not the model: Agent
-  Studio's receivables tool returned one total adding five currencies, double-counted a duplicate,
-  counted a cancelled bill and ignored a credit note. On the international treasury mission it got
-  **0 of 19** required facts right. After routing it through the shared balance contract (and fixing
-  that contract for non-Latin names, 3-decimal currencies, ambiguous dates and missing values) it gets
-  **19 of 19**, and plain code (no model) on its output reproduces the correct SGD answer.
-- All 13 open backend PRs integrate into one build with only additive conflicts; 73 migrations apply
-  to a fresh database; **121/121** test files pass, and the 10 that skip a check on an empty DB pass
-  **10/10** seeded.
-- **Real-model intelligence is unmeasured**: no `GEMINI_API_KEY` in this environment. No model result
-  is claimed. Hypothesis B remains open.
-- Still wrong: the #93 data-layer read model disagrees with the contract (duplicates ×2, credits
-  ignored). It is flag-gated off; it must not be enabled for finance figures until fixed.
+## Outcome in one paragraph
+Every receivables surface now gives the same answer as independent ground truth on a six-currency
+ledger (102/102, enforced in CI). One complete customer journey (CSV export → reviewed import →
+Today → customer view → decision → shadow approval → outcome verified from later receipts) runs end to
+end in 10 owner actions with every figure correct (21/21). The integrated backend and frontend release
+candidates are green in CI and in browser journeys for four roles plus a new organization (72/72).
+Real-model evaluation is still blocked by a missing `GEMINI_API_KEY`.
 
-## 2. Architecture and dependency map
-DEPENDENCY_MAP.md (PR stacks, integration order, migrations, runtime dependencies) and
-ARCHITECTURE_AUDIT.md (inventory, ten-category findings).
+## 1. Consistency matrix
+Ground truth: INR 2,40,000 open / 1,90,000 overdue / 15,000 unallocated credit / 2,25,000 net;
+JPY 5,000,000 / 4,000,000; CNY 10,000 / 10,000; KWD 1,500.125 / 1,000; EUR 27,650.50 / 18,450.50 /
+credit 1,450.50 / net 26,200; USD 600 / 600. Includes a duplicate import, a void row, a German
+status word, a credit note under a name variant, and CJK customer names.
 
-## 3. What Starlane can verifiably do (local, synthetic)
-Per-currency receivables with duplicates, credits, partials, voids, Unicode customers and 0/2/3-decimal
-currencies (tests); supplier delay → affected orders → approval-gated drafts → reconciliation →
-outcome (prior pinned-demo proof 52/52 + 58/58); agent tool calls scoped to the organization owner's
-rows with another tenant invisible (one negative test); external/financial tools always approval-gated
-(code + existing suites).
-
-## 4. What it cannot yet do
-Answer with a real model under measurement; give one financial number across all surfaces (#93 read
-model, Missions); run as one integrated frontend; show live vendor connectors, real WhatsApp/email, or
-production health from this environment; claim any compliance certification.
-
-## 5. Engineering changes
-| Commit | Change |
-|---|---|
-| `da064fd` | Agent Studio receivables tool on the shared contract; contract: Unicode identity, `customer_id` first, thousandths, strict dates, `incomplete` / `undated` / `assumed_currency_rows`; 2 new test files |
-| `1867a21` | `lib/features/core.js` Unicode customer key; Missions empty-key guard; tests |
-| `f6dd820` | Mission probe scores tool output vs ground truth (works on old and new shape); `eval/consistency/receivables-surfaces.mjs` |
-| `f6511ce` + this report | mission files and evidence |
-
-## 6. Branches and commits
-Backend `claude/project-thread-y6uern`: base `origin/claude/project-thread-5pa8vf` @ b474020, merges of
-lhv1rt@696587c, vp27dd@fad52ca, td7noa@bd0fc8d, z28t8v@0bf4148, 8350n9@cddff2c, `git am` of
-pr86-agent-studio-token-cost.patch (2d9c242), then the commits above. Frontend: no branch pushed;
-trial base 5pa8vf@61e7405 + phkfk5@64dc7d3 merged clean; lhv1rt@c739824 conflicts.
-
-## 7–9. Experiments, measurements, failures
-EXPERIMENTS.md. Before → after: mission facts 0/19 → 19/19; unseen edge cases 1/8 → 8/8; unseen
-business tests 0/4 → 4/4; Missions CJK targeting wrong → right. Failed/blocked: real-model A/B/C
-(no key); frontend RC (duplicate Knowledge page); production health (network policy).
-Lesson: before measuring "AI accuracy", measure whether the tools hand the model correct facts —
-here they did not, and no model could have answered correctly.
-
-## 10. Security findings
-SECURITY_FINDINGS.md. Fixed P0: F1–F3. Fixed P1: F4–F6. Open P1: F7 (#93 read model), F8 (Missions
-currency), F12 (`xlsx` high advisory on customer uploads; `qs` moderate).
-
-## 11. Release-candidate status
-RELEASE_CANDIDATE.md. Backend RC verified locally; frontend RC not assembled.
-
-## 12–13. Demonstration and commercial proposals
-CUSTOMER_READINESS.md: plans for HHO Automation, Pneumatics India, CyberForward, Allzone Trading;
-8-minute demo = pinned CyberForward build (untouched) with its offline fallback.
-
-## Verdicts
-| Area | Verdict | Basis / limits |
+| Surface | Measures | Agrees |
 |---|---|---|
-| Integrated local development | **GO** | 121/121 + 10/10 seeded on fresh DB |
-| Synthetic-data demonstration | **GO** | pinned CyberForward build (prior proof); RC adds receivables fix |
-| Controlled customer evaluation | **CONDITIONAL GO** | shadow mode, non-production, after merge + F7/F12 handled, customer consent |
-| Real-model intelligence | **NOT TESTED** | no key |
-| Staging deployment readiness | **CONDITIONAL GO** | needs merge decisions + staging migrations 072–096 (founder approval) |
-| Production readiness | **NO-GO** | nothing merged; production not inspected; F7/F12 open |
-| Security readiness | **CONDITIONAL GO** for synthetic/pilot data | no pen test, no certification; xlsx advisory |
-| Commercial readiness | **CONDITIONAL GO** for evaluations | no live customer data run; pricing awaits founder |
+| Receivables contract | gross open, overdue, net | 18/18 |
+| Agent Studio tool | overdue, net | 12/12 |
+| Read model (F7) | gross open, overdue, net | 18/18 |
+| Analytics facts, invoice grain (F7) | gross open | 6/6 |
+| Analytics facts, daily grain | gross open, overdue | 12/12 |
+| Decision engine | gross open, overdue, net | 18/18 |
+| Retrieval customer card | net per customer | 3/3 |
+| Today | gross open, overdue | 5/5 |
+| Missions preview (F8) | overdue target | 6/6 |
+| Customer intelligence | net per customer | 3/3 |
+| ML briefing | open INR bills | 1/1 |
+| **Total** | | **102/102** |
 
-## 14. Production blockers
-Unmerged stack; production migrations; Knowledge page decision; F7; F12; no production visibility;
-`TWILIO_WHATSAPP_NUMBER` unset (sending stays off by design).
+Evidence: `evidence/consistency-matrix.json`; CI step "Receivables consistency matrix".
+Not yet on the contract: collected-cash totals (F13).
 
-## 15–17. Next actions, founder decisions, seven-day plan
-NEXT_ACTIONS.md.
+## 2. F7, F8, F12
+- **F7 fixed**: read model and analytics facts follow the contract (migrations 097, 098).
+- **F8 fixed**: Missions and Bridge use the contract per currency; Missions progress SQL remains (F13).
+- **F12 mitigated**: XLSX parsing off by default, capped and formula-free when on; CSV is the
+  supported path. The installed package still carries the advisory; the clean fix is SheetJS 0.20.3
+  from its CDN (refused by this container's proxy) or exceljs. `qs` fixed (same as Dependabot #79).
 
-## 18. Strongest evidence-supported differentiation hypothesis
-"Starlane makes an enterprise's numbers safe for a model to reason over": a single deterministic
-contract that refuses to add currencies, de-duplicates imports, applies credits, never invents dates
-or zeros, and says what it could not verify. Evidence: the same mission went from 0/19 to 19/19 facts
-available to any model, and plain code reproduced the correct answer from the output. Whether this
-makes a real model measurably better than raw data in a prompt (System A vs B) is **untested**.
+## 3. Branches
+| Repo | Branch | PR | Head |
+|---|---|---|---|
+| backend | `claude/project-thread-y6uern` | #99 draft | 6c7bbf2 + docs commit |
+| frontend | `claude/project-thread-y6uern` | #104 draft | b693d3e |
+| pinned demo | fixed SHAs | — | unchanged |
 
-## Scorecard (measured only)
-| Metric | Value |
+## 4. Exact test results
+| Check | Result |
 |---|---|
-| Real-model cases attempted / completed | 0 / 0 (blocked) |
-| Model tokens consumed / billed cost | 0 / $0 |
-| Unseen datasets evaluated (contract level) | 3 synthetic businesses + 1 international mission |
-| Mission facts correct (tool output) | 0/19 → 19/19 |
-| Tenant isolation negative checks run (new) | 1 passed |
-| Test files executed / passed / failed / skipped | 121 / 121 / 0 / 0 (+10 seeded: 10/10) |
-| Known open P1 defects | 3 (F7, F8, F12) |
-| Customer evaluation plans prepared | 4 |
+| `npm test`, fresh DB | 123/124 files; the failure was a random-port `EADDRINUSE`, re-run alone 25/25 |
+| `npm run test:seeded` | 10/10 |
+| CI on #99 head 6c7bbf2 | 12/12 check runs green |
+| CI on #104 | build-and-test + Vercel previews green |
+| Consistency matrix | 102/102 |
+| Customer journey | 21/21 |
+| Browser journeys (roles, orgs) | 72/72 |
+| New suites | receivablesMapper 32/32, fileImport 19/19, xlsxGate 10/10, knowledgeTeams 12/12, keyUpgrade 1/1 |
+
+## 5. Real-model evaluation
+**Blocked.** `GEMINI_API_KEY` is not set in this environment; the Google endpoint is reachable (403
+without a key). Fix: add the key as an environment variable in Project settings → Cloud environment;
+a new session picks it up. Commands in STATE.md. No model result is claimed.
+
+## 6. Security readiness
+Fixed: F7, F8, F10, F15 (upgrade would have duplicated open decisions), knowledge authorization at
+the retrieval query (12/12, including agents of another team). Open: **F14** (any member with
+`agents.run` can read the organization ledger through the finance tool: founder decision), F13,
+F12 residual, F9. Secret scan passes. Not done: penetration test, SSRF/rate-limit negative tests on
+the integrated build. No certification is claimed. Details: SECURITY_FINDINGS.md.
+
+## 7. Customer packages
+CUSTOMER_PACKAGES.md: capability by stage (implemented / tested / staged / deployed / proposed), the
+minimum paid-evaluation capability, acceptance criteria A1–A8, measured journey, packages for HHO
+Automation, Pneumatics India, CyberForward and Allzone, cost per evaluation, and the founder's
+pricing hypotheses marked unapproved. Nothing sent.
+
+## 8. Staging prerequisites
+RELEASE_PLAN.md: backend before frontend; migrations 072–098 (additive except four forward-only
+constraint relaxations); snapshot + `pg_dump` first; checklist S1–S12; approval request in §7.
+Production health not checked (hosts refused by the proxy).
+
+## 9. Founder decisions
+Staging approval; merge shape (#99/#104 as release PRs or the underlying PRs); model key; F14
+permission; XLSX route; Dependabot #79; pricing hypotheses; read-only production access.
+NEXT_ACTIONS.md lists them with recommendations.
+
+## 10. Differentiation hypothesis
+Owners will pay for **numbers they can reconcile to their own books on the first day**, not for an
+agent: Starlane accounts for every row (imported, held for review, or excluded with a reason), keeps
+currencies apart, and measures outcomes without crediting itself for cash that would have arrived
+anyway. Test: in each evaluation, criterion A2 (control totals equal the customer's own report) and
+A8 (one decision they would have acted on differently). Unproven until a real export is run.
+
+## 11. Exact next action
+Founder approves staging (RELEASE_PLAN §7) and adds `GEMINI_API_KEY`; then run checklist S1–S12 and
+`node eval/ai-agents/run.mjs` in a new session.
+
+## Commercial directive
+- **Demonstrated enterprise objective**: "Show me which customer exposure to act on today, and prove
+  afterwards what it was worth": `eval/journeys/customer-journey.mjs`, 21/21.
+- **Three highest-leverage commercial engineering actions** (NEXT_ACTIONS.md): (1) run the reference
+  journey on staging with one prospect's consented export; (2) remove onboarding hours (localized
+  headers, credit import, supported XLSX); (3) real-model evaluation with measured cost.
+- **Costs**: about USD 25–75/month for a shared non-production instance (list prices to verify),
+  USD 0 model cost for the minimum package, 8–24 engineering hours onboarding and 3–5 support
+  hours/month per evaluation.
+- Left to the other thread: IT services use case and partner distribution.

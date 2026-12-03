@@ -18,3 +18,18 @@
 | 14 | Pinned CyberForward demo untouched | its SHAs (#94 696587c, #95 995682e) unchanged on origin; no push to those branches |
 | 15 | Prior demo proof 52/52 journey, 58/58 missions | `/mnt/project-files/cyberforward-demo/README.md` (prior run, not re-run here) |
 | 16 | Frontend Knowledge page is implemented twice | merge conflict `app/knowledge/page.tsx` between FE #97 stack and #101 |
+
+## Singularity II and commercial directive (3 Dec 2026)
+
+| # | Claim | Evidence |
+|---|---|---|
+| 17 | 11 receivables surfaces equal independent ground truth on a six-currency ledger (INR, JPY, CNY, KWD, EUR, USD) with credits, duplicates, void and localized statuses | `eval/consistency/receivables-surfaces.mjs` 102/102; `evidence/consistency-matrix.json`; CI step "Receivables consistency matrix" in `db-tests.yml` |
+| 18 | One customer journey Connect → Verify matches hand-worked truth; 10 owner actions, 2 review items, 1.7 s system time | `eval/journeys/customer-journey.mjs` 21/21; `evidence/customer-journey.json` |
+| 19 | 12 pages × owner/admin/member/viewer/new-org owner render; viewer is not offered "New collection" | `eval/journeys/rc-roles.mjs` 72/72; `evidence/journeys/rc-roles.json` + screenshots |
+| 20 | Team-restricted knowledge never reaches another team's member or agent | `tests/platform.knowledgeTeams.test.mjs` 12/12 |
+| 21 | XLSX parsing off by default; on, capped at 5 MB with formulas off | `tests/xlsxGate.test.mjs` 10/10 |
+| 22 | Localized status words held for review, never guessed | `tests/fileImport.test.mjs` 19/19; `receivablesMapper.test.mjs` 32/32 |
+| 23 | Existing decisions keep their identity across the customer-key change | `tests/decisions.keyUpgrade.test.js` 1/1 |
+| 24 | Migrations 072–098 apply to an empty DB in 1.45 s; rerun is a no-op | fresh `starlane_final` run, 3 Dec |
+| 25 | Frontend RC: tsc, lint, build pass; Vercel previews green | FE PR #104 checks (build-and-test, two Vercel previews) |
+| 26 | Real-model evaluation still not run | `GEMINI_API_KEY` unset; Google endpoint reachable (403 without key) |

@@ -1,5 +1,25 @@
 # Integrated backend release candidate
 
+## Singularity II verification (3 Dec 2026, Node 22.23.5, Postgres 16, fresh database `starlane_final`)
+| Check | Result |
+|---|---|
+| `npm run db:migrate` on an empty DB | all files applied, 1.45 s; rerun applies nothing |
+| `npm test` | **123 of 124 files passed**; the one failure (`dataAnalytics.db`) was `EADDRINUSE` on its randomly chosen port, re-run alone **25/25** (`evidence/rc2-npm-test.log`, `evidence/rc2-dataAnalytics-rerun.log`) |
+| `npm run test:seeded` | **10/10** (`evidence/rc2-test-seeded.log`) |
+| Consistency matrix | **102/102**, 11 surfaces, 6 currencies; in CI |
+| Customer journey | **21/21** (`evidence/customer-journey.json`) |
+| Browser journeys (FE #104 + this RC) | **72/72** (`evidence/journeys/rc-roles.json`) |
+| CI on PR #99 head 6c7bbf2 | all 12 check runs green, incl. "Migrate empty Postgres, then npm test" |
+| CI on FE PR #104 head b693d3e | build-and-test + two Vercel previews green |
+| `npm audit --omit=dev` | `qs` fixed; `xlsx` high remains installed but gated off (F12) |
+| Real-model eval | **BLOCKED** (no `GEMINI_API_KEY`) |
+
+CI found one timing-dependent test on 6e96c4c/2e58a28 (`settingsAccount`: an old token minted in the
+same second as a password change); fixed in 6c7bbf2, then green. The earlier `os.goldenAutomation`
+CI failure was the customer-key upgrade risk (F15), fixed in 80b2a78.
+
+## Singularity I record (2 Dec)
+
 Branch: `claude/project-thread-y6uern` (vantro-flow-backend). Draft PR, **not for merge**: it exists so
 the integrated build is reproducible and reviewable. Merge the underlying PRs individually.
 
