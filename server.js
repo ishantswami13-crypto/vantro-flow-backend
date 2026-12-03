@@ -10477,7 +10477,10 @@ app.get('/api/today/summary', authMiddleware, async (req, res) => {
     // F13: only the base currency is added to today's income; payments in
     // other currencies are listed beside it, never summed into it.
     const baseCurrency = await baseCurrencyFor(userId);
-    const collectedToday = collectedCash(paidInvoices || [], { baseCurrency, from: date, to: date });
+    // The whole ledger goes in, windowed to the day, so a payment recorded on
+    // only one of two copies of a bill is judged against both copies (the
+    // contract keeps the copy with the least cash), as every other surface does.
+    const collectedToday = collectedCash(await invoiceRowsFor(userId), { baseCurrency, from: date, to: date });
     const invoiceIncome = collectedToday.base_collected;
 
     const salesIncome = (sales || [])
@@ -12550,7 +12553,8 @@ cron.schedule('30 12 * * 0', async () => {
           supabase.from('invoices').select('invoice_amount, customer_name, days_overdue').eq('user_id', user.id).eq('payment_status', 'Pending').order('days_overdue', { ascending: false }).limit(1),
           supabase.from('call_logs').select('id').eq('user_id', user.id).gte('called_at', weekAgo),
         ]);
-        const week = collectedCash(collected || [], { baseCurrency: await baseCurrencyFor(user.id), from: weekAgo });
+        // Whole ledger, windowed: copies of a bill are compared before the week filter.
+        const week = collectedCash(collected ? await invoiceRowsFor(user.id) : [], { baseCurrency: await baseCurrencyFor(user.id), from: weekAgo, to: new Date().toISOString().slice(0, 10) });
         const collectedAmt = week.currencies.length; // any cash at all this week (per-currency text below)
         const riskParty = pending?.[0]?.customer_name || null;
         const riskDays = pending?.[0]?.days_overdue || 0;
