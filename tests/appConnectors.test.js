@@ -158,9 +158,9 @@ test('every app connector stays Coming soon, with no connect action, until its f
     assert.ok(m.connect && m.access.length, id);
     assert.deepEqual(registry.validateManifest(m), [], id);
   }
-  // 45 before the wider catalog; it added 16 planned apps (apps/manifests.js
-  // MORE_PLANNED). Built connectors replace their planned entry, never add one.
-  assert.equal(registry.listManifests(off).length, 61);
+  // 45 before the wider catalog; apps/manifests.js MORE_PLANNED added the
+  // global list. Built connectors replace their planned entry, never add one.
+  assert.equal(registry.listManifests(off).length, 267);
 });
 
 test('app health is derived from the account and its sync runs only', () => {

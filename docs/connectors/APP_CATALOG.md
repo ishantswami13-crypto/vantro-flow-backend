@@ -35,13 +35,24 @@ Turn a flag on only after a real account has connected and a sync succeeded.
 | **Pipedrive** (new) | CRM | Read-only, flag `FEATURE_CONNECTOR_PIPEDRIVE_ENABLED` | Organizations → customers |
 | **Salesforce** (new) | CRM | Read-only, flag `FEATURE_CONNECTOR_SALESFORCE_ENABLED` | Accounts → customers |
 | **Zoho CRM** (new) | CRM | Read-only, flag `FEATURE_CONNECTOR_ZOHO_CRM_ENABLED` | Accounts → customers |
-| Outlook, Microsoft Teams, Google Drive, OneDrive, Dropbox, Notion, Google Calendar, Telegram | Email, chat, storage | Coming soon | — |
-| Xero, Sage, FreshBooks, Wave, BUSY, Marg ERP, Vyapar | Accounting | Coming soon (Xero is built on the release-candidate branch) | — |
-| SAP Business One, SAP S/4HANA, Oracle NetSuite, Oracle Fusion, Dynamics 365, Odoo | ERP | Coming soon | — |
-| Freshsales, LeadSquared | CRM | Coming soon | — |
-| PayPal, Square, Cashfree, PayU, Plaid, Open Banking | Payments, banking | Coming soon | — |
-| Shopify, WooCommerce, Amazon, Flipkart | E-commerce | Coming soon (Shopify and WooCommerce are built on the release-candidate branch) | — |
-| Zendesk, Intercom, Freshdesk, Gusto, ADP, ShipStation, Shiprocket, Airtable, Excel 365 | Other | Coming soon | — |
+| Everything else (about 250 apps) | 29 categories | Coming soon | — |
+
+The Coming soon list covers software companies use in any country and any
+industry: accounting (Xero, Sage, MYOB, DATEV, Exact, Fortnox, FreeAgent...),
+ERP (SAP S/4HANA and Business One, NetSuite, Dynamics 365, Oracle Fusion,
+Epicor, Sage Intacct, Acumatica, Odoo, ERPNext...), banks (Plaid, TrueLayer,
+Yodlee, Wise, Mercury...), payments (PayPal, Square, Adyen, GoCardless, Mollie,
+Paystack, Mercado Pago...), CRM (Dynamics 365 Sales, Close, Copper, Keap...),
+e-commerce (Shopify, BigCommerce, Magento, Amazon, eBay, Etsy, Walmart...),
+email and chat (Outlook, IMAP, Teams, Google Chat, Discord, Telegram, LINE...),
+phone and video, calendars, file storage, project management (Asana, Jira,
+monday.com, ClickUp...), marketing, analytics and BI, support, HR and payroll,
+expenses, procurement, tax, e-signature, logistics, developer tools, SSO,
+automation platforms (Zapier, Make, n8n, Power Automate) and industry software
+(Procore, ServiceTitan, AppFolio, Clio, athenahealth, Toast, Mindbody...).
+Full list: `lib/connectors/apps/manifests.js` `MORE_PLANNED` and
+`lib/connectors/registry.js` `PLANNED`. Any of them can already send data in
+through an Incoming webhook, or be called through Any REST API.
 
 CRM connectors write customers only, never invoices. They create a customer
 that is not in Starlane yet and only fill a missing phone, email or GSTIN on one
