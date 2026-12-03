@@ -6869,7 +6869,7 @@ async function receivablesFor(userId) { return receivablesPosition(await invoice
 function receivablesTotalsForTool(pos) {
   const t = pos.singleCurrency ? pos.totals[pos.singleCurrency] : null;
   const base = t
-    ? { currency: pos.singleCurrency, outstanding: t.outstanding, overdue: t.overdue, invoiced_still_open_before_credits: t.gross_open, customer_credits_applied: t.credit_applied, credit_owed_to_customers: t.owed_to_customers, overdue_invoices: t.overdue_invoices, customers_owing: t.customers_owing }
+    ? { currency: pos.singleCurrency, outstanding: t.outstanding, overdue: t.overdue, invoiced_still_open_before_credits: t.gross_open, customer_credits_unallocated: t.unallocated_credits, credit_owed_to_customers: t.owed_to_customers, overdue_invoices: t.overdue_invoices, customers_owing: t.customers_owing }
     : { by_currency: pos.totals, note_currencies: 'Several currencies: totals are per currency and are not added together.' };
   if (pos.conflicts.length) base.duplicate_invoice_conflicts = pos.conflicts.map((c) => ({ customer: c.customer, invoice_number: c.invoice_number, copies: c.copies }));
   if (pos.duplicates.length) base.duplicate_copies_counted_once = pos.duplicates.length;

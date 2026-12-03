@@ -44,8 +44,8 @@ try {
   check('USD overdue 1000 (duplicate counted once)', out.totals_by_currency.USD?.overdue === 1000, out.totals_by_currency.USD);
   check('duplicate reported', out.duplicates_counted_once.length === 1, out.duplicates_counted_once);
   check('cancelled bill absent', !out.customers.some((c) => /Kestrel/.test(c.customer)), out.customers.map((c) => c.customer));
-  // SGD: 2,000 - 300 credit = 1,700 overdue.
-  check('SGD overdue 1700 after credit note', out.totals_by_currency.SGD?.overdue === 1700, out.totals_by_currency.SGD);
+  // SGD: 2,000 overdue (gross); the 300 credit note is unallocated and nets the position to 1,700.
+  check('SGD overdue 2000 gross, credit 300 unallocated, net 1700', out.totals_by_currency.SGD?.overdue === 2000 && out.totals_by_currency.SGD?.unallocated_credits === 300 && out.totals_by_currency.SGD?.net_outstanding === 1700, out.totals_by_currency.SGD);
   check('two CJK customers kept apart', out.customers.filter((c) => c.currency === 'CNY').length === 2 && out.totals_by_currency.CNY?.outstanding === 10000, out.customers.filter((c) => c.currency === 'CNY'));
   check('Cascade row has currency and not-yet-due', (() => { const r = out.customers.find((c) => c.customer === 'Cascade Robotics Inc'); return r && r.currency === 'USD' && r.not_yet_due === 300 && r.overdue === 1000; })(), out.customers);
   check('other tenant invisible', !JSON.stringify(out).includes('Someone Else') && !JSON.stringify(out).includes('999999'));

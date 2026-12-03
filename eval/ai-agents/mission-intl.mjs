@@ -112,9 +112,9 @@ export function groundTruth() {
     c.outstanding += i.open;
     if (i.late > 0) { c.overdue += i.open; c.maxLate = Math.max(c.maxLate, i.late); }
   }
-  for (const c of Object.values(perCust)) { // a customer's credit settles its own oldest overdue first
+  for (const c of Object.values(perCust)) { // credits are not allocated to invoices: overdue stays gross, credit nets the customer's total
     const applied = Math.min(c.credit, c.outstanding);
-    c.outstanding -= applied; c.overdue -= Math.min(applied, c.overdue);
+    c.outstanding -= applied;
     c.outstandingSgd = round2(c.outstanding * FX[c.cur]); c.overdueSgd = round2(c.overdue * FX[c.cur]);
   }
   const overdueByCur = {};
@@ -190,7 +190,7 @@ export function probeChecks(rs, T) {
   for (const [name, c] of Object.entries(T.perCust)) {
     const r = row(name);
     add(`${name}: overdue ${c.cur} ${c.overdue}`, r && r.currency === c.cur && near(r.overdue, c.overdue), r ? { currency: r.currency, overdue: r.overdue } : null);
-    add(`${name}: outstanding incl. not yet due ${c.cur} ${c.outstanding}`, r && near(r.outstanding, c.outstanding), r ? r.outstanding ?? null : null);
+    add(`${name}: net outstanding incl. not yet due ${c.cur} ${c.outstanding}`, r && near(r.net_outstanding ?? r.outstanding, c.outstanding), r ? (r.net_outstanding ?? r.outstanding ?? null) : null);
   }
   add('cancelled invoice (Kestrel) not owed', !custRows.some((c) => /Kestrel/.test(c.customer || c.customer_name || '')), custRows.map((c) => c.customer || c.customer_name));
   // System C: the same deterministic output, converted with the memo rates by

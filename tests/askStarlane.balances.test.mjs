@@ -45,7 +45,10 @@ try {
   //   Rao     10000, paid 12000 (advance 2000)                   -> 0, 2000 owed to Rao
   //   Iyer    50000 Cancelled                                    -> 0
   //   Reddy   60000 not yet due                                  -> 60000 (not overdue)
-  // Outstanding 555000; overdue 495000.
+  // Outstanding (net of each customer's own credits) 555000. Overdue is
+  // invoice-level and gross (credits are not allocated to invoices):
+  // 180000 + 150000 + 95000 + 40000 + 30000 + 15000 = 510000.
+  // Unallocated credits: Gupta 15000 + Rao 2000 = 17000.
   await addInvoice(owner.id, { customer: 'Sharma Traders', number: 'MT-1041', amount: 180000, due: -45 });
   await addInvoice(owner.id, { customer: 'Patel Industries', number: 'MT-1003', amount: 250000, paid: 100000, due: -70, status: 'Partial' });
   await addInvoice(owner.id, { customer: 'Gupta Hardware', number: 'MT-1052', amount: 95000, due: -20 });
@@ -70,9 +73,9 @@ try {
   const total = await ask('What is my total outstanding?');
   check('answered from the ledger without a model', total.status === 200 && total.body.mode === 'ledger', total);
   check('outstanding is ₹5,55,000 (part-payment, credit note, duplicate, conflict, advance, cancelled all handled)', /₹5,55,000/.test(total.body.message), total.body.message);
-  check('overdue is ₹4,95,000 and excludes the not-yet-due bill despite its stale days_overdue', /₹4,95,000/.test(total.body.message), total.body.message);
+  check('overdue is ₹5,10,000 (gross, invoice-level) and excludes the not-yet-due bill despite its stale days_overdue', /₹5,10,000/.test(total.body.message), total.body.message);
   check('the conflicting copies of MT-9 are named', /MT-9/.test(total.body.message) && /more than once/.test(total.body.message), total.body.message);
-  check('credits taken off are stated', /credits and advances of ₹15,000/.test(total.body.message), total.body.message);
+  check('unallocated credits are stated and not taken off overdue', /credits and advances of ₹17,000 are not allocated/.test(total.body.message), total.body.message);
   check('another tenant\'s ₹7,77,000 is not included', !/7,77,000|13,32,000/.test(total.body.message));
 
   const top = await ask('Who owes me the most?');
@@ -109,7 +112,7 @@ try {
 
   const sum = (await tool('get_summary')).data;
   check('get_summary: outstanding 555000 as a number', sum.outstanding === 555000, sum);
-  check('get_summary: overdue 495000, credits 15000 applied', sum.overdue === 495000 && sum.customer_credits_applied === 15000, sum);
+  check('get_summary: overdue 510000 gross, credits 17000 unallocated, outstanding 555000 net', sum.overdue === 510000 && sum.customer_credits_unallocated === 17000 && sum.outstanding === 555000, sum);
   check('get_summary: names the conflicting MT-9 copies', JSON.stringify(sum.duplicate_invoice_conflicts || []).includes('MT-9'), sum);
   check('get_summary: recovered counts the part-payments (100000 + 5000 + 10000 capped at the bill)', sum.recovered === 115000, sum);
 
