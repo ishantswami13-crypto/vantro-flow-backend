@@ -135,13 +135,13 @@ try {
   check('other organization still cannot see it', (await api(outsider, 'GET', `/executions/${ra.executionId}`)).status === 404);
 
   // ── Delegation API ─────────────────────────────────────────────────────
-  check('member cannot delegate', (await api(member, 'POST', '/permission-grants', { userId: member.id, permission: 'finance.view' }, org)).status === 403);
-  check('unknown permission refused', (await api(admin, 'POST', '/permission-grants', { userId: member.id, permission: 'org.transfer' }, org)).status === 400);
-  check('admin already holds it by role', (await api(owner, 'POST', '/permission-grants', { userId: admin.id, permission: 'finance.view' })).code === 'ALREADY_BY_ROLE');
-  check('non-member cannot be granted', (await api(owner, 'POST', '/permission-grants', { userId: outsider.id, permission: 'finance.view' })).status === 404);
-  const g = await api(admin, 'POST', '/permission-grants', { userId: member.id, permission: 'finance.view', note: 'Month-end close' }, org);
+  check('member cannot delegate', (await api(member, 'POST', '/permission-grants', { memberUserId: member.id, permission: 'finance.view' }, org)).status === 403);
+  check('unknown permission refused', (await api(admin, 'POST', '/permission-grants', { memberUserId: member.id, permission: 'org.transfer' }, org)).status === 400);
+  check('admin already holds it by role', (await api(owner, 'POST', '/permission-grants', { memberUserId: admin.id, permission: 'finance.view' })).code === 'ALREADY_BY_ROLE');
+  check('non-member cannot be granted', (await api(owner, 'POST', '/permission-grants', { memberUserId: outsider.id, permission: 'finance.view' })).status === 404);
+  const g = await api(admin, 'POST', '/permission-grants', { memberUserId: member.id, permission: 'finance.view', note: 'Month-end close' }, org);
   check('admin delegates finance.view to the member', g.status === 200 && g.permission === 'finance.view', g);
-  check('second grant refused', (await api(admin, 'POST', '/permission-grants', { userId: member.id, permission: 'finance.view' }, org)).code === 'ALREADY_GRANTED');
+  check('second grant refused', (await api(admin, 'POST', '/permission-grants', { memberUserId: member.id, permission: 'finance.view' }, org)).code === 'ALREADY_GRANTED');
   const wsM1 = await api(member, 'GET', '/workspace', undefined, org);
   check('member workspace now lists finance.view as delegated', wsM1.permissions.includes('finance.view') && wsM1.delegated.includes('finance.view'));
   const grants = await api(owner, 'GET', '/permission-grants');
