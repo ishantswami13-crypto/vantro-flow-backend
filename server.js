@@ -13281,6 +13281,14 @@ app.use('/api', featuresApi);
 
 // Desktop + mobile client API: native sessions, bootstrap, Now, action
 // evidence/decisions, canonical notifications, push devices, telemetry.
+// Native app sessions (bearer + refresh tokens) are never issued through the
+// web proxy: a script on the page must not be able to mint a long-lived token
+// that outlives the browser session and logout. Native clients call the API
+// directly; signing out of one through the proxy stays allowed.
+app.use('/api/auth/native', (req, res, next) => {
+  if (req.viaBff && req.path !== '/logout') return res.status(403).json({ error: 'Not available in the browser.', code: 'NATIVE_ONLY' });
+  next();
+});
 const { clientApiRouter } = require('./lib/routes/clientApi');
 app.use('/api', clientApiRouter({ pool: getPool(), authMiddleware, executeApprovedAction }));
 const { authProvidersRouter } = require('./lib/routes/authProviders');
