@@ -6,9 +6,9 @@ All migrations are expand/contract: readers first, writers second, data third, r
 
 | Stage | What changes | Setting | Rollback | Evidence |
 |---|---|---|---|---|
-| **A. Readers** | Release reads both plain and `sl2` values; writes stay in the previous format; writes with a missing or malformed key are **refused** (never stored as plaintext) | `PROVIDER_SECRETS_WRITE_FORMAT=legacy` (default) | previous release | providerSecrets 88/88; static reader guard 5/5 (every read site goes through the opener; fails on pre-Aegis server.js) |
+| **A. Readers** | Release reads both plain and `sl2` values and writes only `sl2` (Phase IV removed the plaintext `legacy` write format: any other setting refuses writes); writes with a missing or malformed key are **refused** | `PROVIDER_SECRETS_WRITE_FORMAT` unset or `sealed` | redeploy an Aegis release (a pre-Aegis release fails closed on `sl2`, rehearsed 16/16) | providerSecrets 90/90; rollbackRehearsal 16/16 |
 | **B. Verify readers** | Confirm every process that reads these columns runs stage A (web, cron/workers — same `server.js` here; the Rust sidecar reads none of these columns) | — | — | `tests/aegis.secretReaders.test.mjs`; grep of the Rust workspace: no reads |
-| **C. Sealed writes** | New and changed secrets are written as `sl2` | `PROVIDER_SECRETS_WRITE_FORMAT=sealed` | set back to `legacy`: stage A still opens `sl2` and never rewrites it | rollback rehearsal 13/13 (A→C→A with real server processes) |
+| **C. Sealed writes** | Default since Phase IV (merged into stage A) | — | as stage A | rollbackRehearsal 16/16 |
 | **D. Migrate old rows** | `scripts/seal-provider-secrets.js` re-seals remaining plaintext rows: dry run (counts) → canary (`--users`) → all. Resumable, compare-and-swap per value, verifies before writing, never overwrites a value it cannot open. Production use needs **separate authorization** | `--apply --i-have-approval` | values stay readable while the key is configured | seal migration 10/10 (interrupt + resume, rotation, foreign values untouched) |
 | **E. Retire** | After the count-only inventory shows `legacy_plaintext = 0` for every provider: remove the plaintext read path in a later release. Keys are never destroyed; a previous key is removed only after a dry run shows no values under it | — | previous release | inventory 37/37 (counts) |
 
