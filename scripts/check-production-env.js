@@ -65,6 +65,15 @@ else add('OK', 'SUPABASE_SERVICE_ROLE_KEY', '');
   else add('OK', 'PROVIDER_SECRETS_WRITE_FORMAT', fmt === 'legacy' ? 'legacy (stage A)' : 'sealed (stage C)');
 }
 
+// ── Same-origin web proxy (lib/auth/bff.js) ──────────────────────────────
+{
+  const bffSecret = String(env.BFF_SHARED_SECRET || '');
+  if (!bffSecret) add('WARN', 'BFF_SHARED_SECRET', 'not set — the web proxy cannot authenticate; browsers keep using the cross-site API');
+  else if (bffSecret.length < 32) add('FAIL', 'BFF_SHARED_SECRET', `too short (${bffSecret.length} chars, need 32+) — proxy requests are refused`);
+  else add('OK', 'BFF_SHARED_SECRET', `${bffSecret.length} chars`);
+  if (env.WEB_AUTH_REQUIRE_BFF === 'true' && bffSecret.length < 32) add('FAIL', 'WEB_AUTH_REQUIRE_BFF', 'true without a valid BFF_SHARED_SECRET — every web sign-in would fail');
+}
+
 // ── Public URLs (links in emails, bridge pairing command, CORS) ──────────
 required('PUBLIC_APP_URL', { check: (v) => (strict && !isHttps(v) ? 'must be https in production' : isUrl(v) ? null : 'not a URL') });
 required('PUBLIC_API_URL', { check: (v) => (strict && !isHttps(v) ? 'must be https in production' : isUrl(v) ? null : 'not a URL') });

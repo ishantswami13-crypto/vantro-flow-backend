@@ -117,8 +117,11 @@ async function startWebSession(res, user, claims = {}) {
     userAgent: req.headers && req.headers['user-agent'], ip: req.ip,
   });
   if (wsid) extra.wsid = wsid;
-  const token = jwt.sign({ userId: user.id, email: user.email, ...extra }, JWT_SECRET, { expiresIn: '30d' });
-  return { token, csrf_token: setSessionCookies(res, token) };
+  // Through the web proxy the token is short-lived, lives only in a host-only
+  // HttpOnly cookie and is never returned to browser JavaScript.
+  const viaBff = req.viaBff === true;
+  const token = jwt.sign({ userId: user.id, email: user.email, ...extra }, JWT_SECRET, { expiresIn: viaBff ? `${bff.sessionHours()}h` : '30d' });
+  return { token: viaBff ? undefined : token, csrf_token: setSessionCookies(res, token) };
 }
 
 // Before any non-SSO sign-in issues a session: refuses it if the email's
@@ -185,6 +188,10 @@ function maskId(id) { const s = String(id == null ? '' : id); return s ? s.slice
 function maskPhone(p) { const d = String(p == null ? '' : p).replace(/\D/g, ''); return d.length >= 4 ? '***' + d.slice(-2) : '***'; }
 const app = express();
 app.set('trust proxy', 1); // Railway sits behind a proxy — needed for express-rate-limit to see real IP
+// Same-origin web proxy (lib/auth/bff.js): verified before anything else reads
+// the request, so its client-IP header is trusted only from the real proxy.
+const bff = require('./lib/auth/bff');
+app.use(bff.middleware({ log: (level, msg, meta) => console.warn(msg, meta) }));
 
 // Request ID & structured logging middleware
 app.use((req, res, next) => {
@@ -748,10 +755,17 @@ function parseCookies(req) {
 }
 
 function getAuthToken(req) {
+  if (req.viaBff) {
+    // Through the web proxy only the host-only session cookie counts: no bearer
+    // fallback, so a token copied out of a browser cannot be replayed here.
+    const bffToken = parseCookies(req)[bff.SESSION_COOKIE];
+    return bffToken ? { token: bffToken, source: 'cookie' } : { token: null, source: null };
+  }
   const header = req.headers.authorization;
   if (header?.startsWith('Bearer ')) return { token: header.slice(7), source: 'bearer' };
   const cookieToken = parseCookies(req)[ACCESS_COOKIE_NAME];
-  if (COOKIE_AUTH_ENABLED && cookieToken) return { token: cookieToken, source: 'cookie' };
+  // WEB_AUTH_REQUIRE_BFF: browser cookies are only honoured through the proxy.
+  if (COOKIE_AUTH_ENABLED && cookieToken && !bff.requireBffForCookies()) return { token: cookieToken, source: 'cookie' };
   return { token: null, source: null };
 }
 
@@ -778,6 +792,11 @@ function sessionCookieMaxAgeSeconds() {
 }
 
 function setSessionCookies(res, token) {
+  if (res.req && res.req.viaBff) {
+    const bffCsrf = crypto.randomBytes(24).toString('hex');
+    for (const c of bff.sessionCookies(token, bffCsrf)) appendSetCookie(res, c);
+    return bffCsrf;
+  }
   if (!COOKIE_AUTH_ENABLED) return null;
   const csrf = crypto.randomBytes(24).toString('hex');
   const cookieBase = {
@@ -792,6 +811,7 @@ function setSessionCookies(res, token) {
 }
 
 function clearSessionCookies(res) {
+  if (res.req && res.req.viaBff) for (const c of bff.clearCookies()) appendSetCookie(res, c);
   const cookieBase = {
     path: '/',
     secure: COOKIE_AUTH_SECURE,
@@ -805,7 +825,7 @@ function clearSessionCookies(res) {
 function requireCookieCsrf(req, res) {
   if (req.authSource !== 'cookie') return true;
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return true;
-  const csrfCookie = parseCookies(req)[CSRF_COOKIE_NAME];
+  const csrfCookie = parseCookies(req)[req.viaBff ? bff.CSRF_COOKIE : CSRF_COOKIE_NAME];
   const csrfHeader = req.headers['x-csrf-token'];
   if (csrfCookie && csrfHeader && timingSafeEqualString(csrfCookie, csrfHeader)) return true;
   res.status(403).json({ error: 'CSRF validation failed' });
@@ -832,7 +852,7 @@ function authMiddleware(req, res, next) {
     // request() picks this up and backfills localStorage the next time it
     // calls ANY authenticated endpoint — no re-login required. Read-only:
     // no new cookie is minted, just echoing the one already set.
-    if (req.authSource === 'cookie') {
+    if (req.authSource === 'cookie' && !req.viaBff) {
       const currentCsrf = parseCookies(req)[CSRF_COOKIE_NAME];
       if (currentCsrf) res.setHeader('X-CSRF-Token', currentCsrf);
     }
@@ -850,10 +870,22 @@ function authMiddleware(req, res, next) {
     // ------------------------------------------------------
     
     setNoStoreHeaders(res);
-    return continueIfSessionActive(req, res, next);
+    return continueIfSessionActive(req, res, () => { renewBffSession(req, res); next(); });
   } catch {
     res.status(401).json({ error: 'Invalid or expired token' });
   }
+}
+
+// A web-proxy session past half its life gets a fresh short-lived token for the
+// same session row (same wsid, same CSRF value), so active use keeps it alive
+// and idle sessions end. The row's absolute expiry still applies.
+function renewBffSession(req, res) {
+  if (!req.viaBff || req.authSource !== 'cookie' || !bff.shouldRenew(req.user)) return;
+  const { iat, exp, nbf, ...claims } = req.user; // eslint-disable-line no-unused-vars
+  const csrf = parseCookies(req)[bff.CSRF_COOKIE];
+  if (!csrf) return;
+  const token = jwt.sign(claims, JWT_SECRET, { expiresIn: `${bff.sessionHours()}h` });
+  for (const c of bff.sessionCookies(token, csrf)) appendSetCookie(res, c);
 }
 
 // Native-client access tokens carry a session id (sid); signing a device out
@@ -1584,6 +1616,12 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.post('/api/auth/logout', async (req, res) => {
   // Ends this browser's session row too, so a copied token stops working.
+  // A cookie session needs the CSRF header: another site cannot sign you out.
+  const { source: logoutSource } = getAuthToken(req);
+  if (logoutSource === 'cookie') {
+    req.authSource = 'cookie';
+    if (!requireCookieCsrf(req, res)) return;
+  }
   try {
     const { token } = getAuthToken(req);
     const claims = token ? verifyJWT(token) : null;
@@ -1591,6 +1629,21 @@ app.post('/api/auth/logout', async (req, res) => {
   } catch { /* an expired or invalid token has nothing to end */ }
   clearSessionCookies(res);
   res.json({ success: true });
+});
+
+// Platform admin: end every session of one account (web and app), e.g. after a
+// suspected compromise. Connector tokens and service credentials are untouched.
+app.post('/api/admin/users/:id/sign-out', requireAdmin, async (req, res) => {
+  const target = String(req.params.id || '');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target)) return res.status(400).json({ error: 'Invalid account id' });
+  try {
+    await require('./lib/auth/webSessions').revokeAll(getPool(), target);
+    safeLog('warn', '[admin] ended all sessions for an account', { target, by: req.user.userId || req.user.id });
+    res.json({ success: true });
+  } catch (err) {
+    safeLog('error', '[admin] sign-out failed', { code: err && err.code });
+    res.status(500).json({ error: 'Could not end the sessions' });
+  }
 });
 
 app.get('/api/auth/me', authMiddleware, async (req, res) => {
