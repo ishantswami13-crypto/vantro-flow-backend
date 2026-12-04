@@ -24,10 +24,10 @@ const providerSecrets = require('../lib/security/providerSecrets.js');
 const sealed = require('../lib/security/crypto/sealed.js');
 const { check, done } = makeChecker();
 
-const PRE_AEGIS = '75e1591';
+const PRE_AEGIS = '75e1591c5fb27f28d3e672ca90e2bdc232689ea8'; // pre-Aegis release (full sha: shallow CI clones can only fetch by full id)
 
 function preAegisTree() {
-  const dir = path.resolve(process.cwd(), '..', `aegis-pre-release-${PRE_AEGIS}`);
+  const dir = path.resolve(process.cwd(), '..', `aegis-pre-release-${PRE_AEGIS.slice(0, 7)}`);
   if (!fs.existsSync(path.join(dir, 'server.js'))) {
     try { execFileSync('git', ['cat-file', '-e', `${PRE_AEGIS}^{commit}`], { stdio: 'ignore' }); } catch {
       execFileSync('git', ['fetch', '--quiet', '--depth=1', 'origin', PRE_AEGIS], { stdio: 'ignore' });

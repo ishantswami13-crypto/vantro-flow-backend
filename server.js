@@ -1213,6 +1213,9 @@ function isAllowedUpload(file) {
   return ALLOWED_UPLOAD_EXTENSIONS.has(ext) && ALLOWED_UPLOAD_MIME_TYPES.has(mime);
 }
 
+// { uploadId } of a checked direct upload in place of a multipart file (lib/uploads).
+const uploadsFile = () => (req, res, next) => require('./lib/uploads/routes').fileFromUpload({ pool: getPool() })(req, res, next);
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
@@ -1866,7 +1869,7 @@ function parseCSVRow(row) {
   return fields;
 }
 
-app.post('/api/upload-csv', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/upload-csv', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   try {
     const userId = req.user.userId;
 
@@ -2244,7 +2247,7 @@ function importSummary(m) {
   };
 }
 
-app.post('/api/import/preview', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/import/preview', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
@@ -2259,7 +2262,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   }
 });
 
-app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/import/excel', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
@@ -12234,7 +12237,7 @@ app.post('/api/bank/match', authMiddleware, requireSafeSettlementMutation, async
 // Exact amount+reference matches auto-apply only when FEATURE_BANK_RECONCILIATION_ENABLED
 // is on; everything else is written as 'needs_review' with a requires_approval
 // ai_actions row (see lib/services/reconciliation.service.js for the full policy).
-app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     const ext = path.extname(req.file.originalname || '').toLowerCase();
@@ -13293,6 +13296,15 @@ app.use('/api', authProvidersRouter({
 
 // Connector platform — manifests (lib/connectors/registry.js) + live state
 // derived only from real rows (lib/connectors/state.js). See lib/routes/connectors.js.
+// Direct signed uploads to private storage (lib/uploads, Aegis IV).
+const uploadsModule = require('./lib/uploads/routes');
+app.use('/api', uploadsModule.uploadsRouter({ pool: getPool(), authMiddleware }));
+if (process.env.UPLOAD_STORAGE) {
+  cron.schedule('*/15 * * * *', async () => {
+    try { const r = await uploadsModule.cleanupAbandoned({ pool: getPool() }); if (r.expired) console.log(`[uploads] removed ${r.expired} abandoned upload(s)`); }
+    catch (err) { console.error('[uploads] cleanup failed', err && err.code); }
+  }, { name: 'uploads-cleanup', timezone: 'UTC' });
+}
 const { accountSecurityRouter } = require('./lib/routes/accountSecurity');
 app.use('/api', accountSecurityRouter({
   pool: getPool(),
