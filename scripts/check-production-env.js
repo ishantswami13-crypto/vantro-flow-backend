@@ -52,6 +52,19 @@ if (!has('SUPABASE_SERVICE_ROLE_KEY') && !has('SUPABASE_KEY')) add('FAIL', 'SUPA
 else if (PLACEHOLDER.test(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY)) add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'looks like a placeholder value');
 else add('OK', 'SUPABASE_SERVICE_ROLE_KEY', '');
 
+// ── Credential encryption (Project Aegis: fail closed, never plaintext) ──
+{
+  const st = require('../lib/security/credentialPolicy').status(env);
+  if (st.current.state === 'missing') add(strict ? 'FAIL' : 'WARN', 'OUTBOUND_CREDENTIALS_KEY', 'not set — every credential save is refused');
+  else if (st.current.state === 'malformed') add('FAIL', 'OUTBOUND_CREDENTIALS_KEY', 'not 64 hex characters or base64 of 32 bytes — every credential save is refused');
+  else add(st.current.canonical ? 'OK' : 'WARN', 'OUTBOUND_CREDENTIALS_KEY', st.current.canonical ? `key id ${st.current.keyId}` : `key id ${st.current.keyId}; non-canonical encoding`);
+  if (st.previous.state === 'malformed') add('FAIL', 'OUTBOUND_CREDENTIALS_KEY_PREVIOUS', 'set but malformed — values sealed under the previous key cannot be read');
+  else if (st.previous.state === 'ok') add('WARN', 'OUTBOUND_CREDENTIALS_KEY_PREVIOUS', `set (key id ${st.previous.keyId}) — a rotation is in progress; remove it after the re-seal dry run reports none left`);
+  const fmt = String(env.PROVIDER_SECRETS_WRITE_FORMAT || 'legacy').trim().toLowerCase();
+  if (!['legacy', 'sealed'].includes(fmt)) add('FAIL', 'PROVIDER_SECRETS_WRITE_FORMAT', 'must be legacy or sealed — every provider-secret save is refused');
+  else add('OK', 'PROVIDER_SECRETS_WRITE_FORMAT', fmt === 'legacy' ? 'legacy (stage A)' : 'sealed (stage C)');
+}
+
 // ── Public URLs (links in emails, bridge pairing command, CORS) ──────────
 required('PUBLIC_APP_URL', { check: (v) => (strict && !isHttps(v) ? 'must be https in production' : isUrl(v) ? null : 'not a URL') });
 required('PUBLIC_API_URL', { check: (v) => (strict && !isHttps(v) ? 'must be https in production' : isUrl(v) ? null : 'not a URL') });

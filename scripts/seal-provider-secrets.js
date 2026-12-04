@@ -36,9 +36,16 @@ function classify(userId, column, value, env) {
 }
 
 async function run({ connectionString = process.env.DATABASE_URL, apply = false, limit = Infinity, userIds = null, env = process.env, log = console.log } = {}) {
-  if (!sealed.keyring(env).currentId) throw new Error('OUTBOUND_CREDENTIALS_KEY is not set; nothing can be sealed.');
-  const db = new Client({ connectionString });
+  if (!sealed.keyring(env).currentId) throw new Error('OUTBOUND_CREDENTIALS_KEY is not set or malformed; nothing can be sealed.');
+  // Stage D only follows stage C: sealing existing rows while a release that
+  // cannot read sealed values might still be rolled back to would break it.
+  if (apply && providerSecrets.writeFormat(env) !== 'sealed') throw new Error('PROVIDER_SECRETS_WRITE_FORMAT is not "sealed" (stage C) on this environment; re-sealing existing rows is refused.');
+  const db = new Client({ connectionString, application_name: 'aegis-seal-provider-secrets' });
   await db.connect();
+  // Bounded waits: never hold a long lock on users, never run unbounded.
+  await db.query("SET statement_timeout = '30s'");
+  await db.query("SET lock_timeout = '2s'");
+  if (!apply) await db.query('SET default_transaction_read_only = on');
   const counts = { rows: 0, empty: 0, plaintext: 0, previous: 0, current: 0, unreadable: 0, written: 0, skippedChanged: 0 };
   try {
     const cols = providerSecrets.COLUMNS;

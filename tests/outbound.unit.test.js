@@ -180,7 +180,10 @@ test('gmail adapter: 429 carries Retry-After, tokens never leak into errors', as
 test('credentials: encrypted at rest, refused without a key, redaction', () => {
   const old = process.env.OUTBOUND_CREDENTIALS_KEY;
   delete process.env.OUTBOUND_CREDENTIALS_KEY;
-  assert.throws(() => creds.encrypt({ refreshToken: 'x' }), /OUTBOUND_CREDENTIALS_KEY/);
+  // Refused (fail closed) with the shared policy's code; the public message names no configuration.
+  assert.throws(() => creds.encrypt({ refreshToken: 'x' }), (e) => e.code === 'CREDENTIAL_STORAGE_UNAVAILABLE' && e.status === 503 && !/OUTBOUND|refreshToken/.test(e.message));
+  process.env.OUTBOUND_CREDENTIALS_KEY = 'not-a-key';
+  assert.throws(() => creds.encrypt({ refreshToken: 'x' }), (e) => e.code === 'CREDENTIAL_STORAGE_UNAVAILABLE' && e.reason === 'malformed');
   process.env.OUTBOUND_CREDENTIALS_KEY = 'a'.repeat(64);
   const enc = creds.encrypt({ refreshToken: '1//abc' });
   assert.ok(!enc.includes('1//abc'));

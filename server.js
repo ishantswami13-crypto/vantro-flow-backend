@@ -25,6 +25,7 @@ const rateLimit = require('express-rate-limit');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
 const providerSecrets = require('./lib/security/providerSecrets');
+const credentialPolicy = require('./lib/security/credentialPolicy');
 const { safeRequest, checkUrl: checkPublicUrl } = require('./lib/connectors/safeHttp');
 // A WATI API address (tenant-typed or WATI_API_URL): public https only, no
 // credentials in it, returned without a trailing slash.
@@ -61,6 +62,10 @@ function validateSecurityEnvironment() {
 }
 
 validateSecurityEnvironment();
+// Credential encryption is checked once at boot (key id only, never the key).
+// A missing or malformed key does not stop the server; every credential save
+// is refused until it is fixed (lib/security/credentialPolicy.js).
+require('./lib/security/credentialPolicy').validateAtStartup(process.env, console, { production: require('./lib/config/deployEnv').isProductionDeployment() });
 
 function getSecret(name) {
   // Centralized secret access - allows future migration to AWS Secrets Manager/Vault
@@ -8078,12 +8083,15 @@ app.patch('/api/settings', authMiddleware, async (req, res) => {
     if (updates.wati_api_url) {
       try { updates.wati_api_url = checkWatiUrl(updates.wati_api_url); } catch (e) { return res.status(400).json({ error: e.message }); }
     }
+    // Prepared before the single UPDATE: a refused secret means nothing in
+    // this request is written (no partial update).
     Object.assign(updates, providerSecrets.sealUpdates(req.user.userId, updates));
     updates.updated_at = new Date();
     const { data, error } = await supabase.from('users').update(updates).eq('id', req.user.userId).select('id, email, phone, business_name, gstin, plan');
     if (error) throw error;
     res.json({ success: true, settings: data[0] });
   } catch (error) {
+    if (credentialPolicy.respondIfUnavailable(res, error)) return;
     logRouteError(req, error);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8130,6 +8138,7 @@ app.post('/api/settings/twilio', authMiddleware, async (req, res) => {
     if (error) throw error;
     res.json({ success: true, message: 'Twilio credentials saved' });
   } catch (error) {
+    if (credentialPolicy.respondIfUnavailable(res, error)) return;
     logRouteError(req, error);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8238,6 +8247,7 @@ app.post('/api/settings/whatsapp', authMiddleware, async (req, res) => {
     if (error) throw error;
     res.json({ success: true, message: 'WhatsApp credentials saved' });
   } catch (err) {
+    if (credentialPolicy.respondIfUnavailable(res, err)) return;
     console.error('Save WA creds error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8275,6 +8285,8 @@ app.post('/api/settings/razorpay', authMiddleware, async (req, res) => {
   try {
     const { key_id, key_secret } = req.body;
     if (!key_id || !key_secret) return res.status(400).json({ error: 'key_id and key_secret required' });
+    // Refuse before the secret is sent anywhere if it could not be stored.
+    const sealedSecret = providerSecrets.sealFor(req.user.userId, 'razorpay_key_secret', key_secret.trim());
 
     // Validate by trying to fetch account details
     let valid = false;
@@ -8289,13 +8301,14 @@ app.post('/api/settings/razorpay', authMiddleware, async (req, res) => {
 
     const { error } = await supabase.from('users').update({
       razorpay_key_id:     key_id.trim(),
-      razorpay_key_secret: providerSecrets.sealFor(req.user.userId, 'razorpay_key_secret', key_secret.trim()),
+      razorpay_key_secret: sealedSecret,
       updated_at: new Date(),
     }).eq('id', req.user.userId);
     if (error) throw error;
 
     res.json({ success: true, valid, message: valid ? 'Razorpay connected ✅' : 'Keys saved — could not verify automatically. They will be validated on first use.' });
   } catch (err) {
+    if (credentialPolicy.respondIfUnavailable(res, err)) return;
     console.error('Save Razorpay creds error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   }

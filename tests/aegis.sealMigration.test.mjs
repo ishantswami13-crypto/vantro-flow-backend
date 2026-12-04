@@ -17,8 +17,8 @@ async function main() {
   const users = [];
   const OLD = crypto.randomBytes(32).toString('hex');
   const NEW = crypto.randomBytes(32).toString('hex');
-  const envOld = { OUTBOUND_CREDENTIALS_KEY: OLD };
-  const env = { OUTBOUND_CREDENTIALS_KEY: NEW, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: OLD };
+  const envOld = { OUTBOUND_CREDENTIALS_KEY: OLD, PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' };
+  const env = { OUTBOUND_CREDENTIALS_KEY: NEW, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: OLD, PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' };
   const quiet = () => {};
   try {
     // The job is scoped to this test's users (--users), so nothing else is touched.
@@ -54,6 +54,13 @@ async function main() {
     let refused = false;
     try { await run({ apply: true, userIds: users, env: {}, log: quiet }); } catch { refused = true; }
     check('without a key the job refuses to start', refused);
+    refused = false;
+    try { await run({ apply: true, userIds: users, env: { OUTBOUND_CREDENTIALS_KEY: NEW, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: OLD }, log: quiet }); } catch { refused = true; }
+    k = kinds(await scope());
+    check('while still in stage A (legacy writes) the job refuses to seal existing rows', refused && k.plaintext === 6);
+    refused = false;
+    try { await run({ apply: true, userIds: users, env: { OUTBOUND_CREDENTIALS_KEY: 'garbage', PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' }, log: quiet }); } catch { refused = true; }
+    check('with a malformed key the job refuses to start', refused);
 
     await run({ apply: true, limit: 3, userIds: users, env, log: quiet }); // interrupted after 3 writes
     k = kinds(await scope());
@@ -69,7 +76,7 @@ async function main() {
     check('a re-run is a no-op for done rows', second.written === 0, second);
 
     // Previous key removed: every migrated value still opens to the original secret.
-    const envNewOnly = { OUTBOUND_CREDENTIALS_KEY: NEW };
+    const envNewOnly = { OUTBOUND_CREDENTIALS_KEY: NEW, PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' };
     const rows = await scope();
     let all = true;
     for (const r of rows) {
