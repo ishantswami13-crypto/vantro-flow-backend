@@ -190,7 +190,10 @@ async function main() {
     const again = await preflight(c);
     check('every file is now fully present', again.files.every((f) => f.state === 'present' || f.state === 'n/a'), again.files.filter((f) => f.state !== 'present' && f.state !== 'n/a'));
     const after = new Map((await rlsOf()).map((x) => [x.relname, x.relrowsecurity]));
-    check('RLS is unchanged on every table that existed before', before.every((x) => after.get(x.relname) === x.relrowsecurity));
+    // The repair itself never toggles RLS (checked above). The migrations may
+    // only turn it on: 101 enables it on every table, deny by default.
+    check('no migration turns RLS off on a table that existed before', before.every((x) => !x.relrowsecurity || after.get(x.relname) === true));
+    check('after migrate every table has RLS on (migration 101)', [...after.values()].every(Boolean), [...after].filter(([, v]) => !v).map(([k]) => k));
     check('the unrelated schema_migrations table is untouched',
       await tableColumns(c, 'schema_migrations') === 'version,checksum,applied_at,applied_by'
       && (await c.query('SELECT COUNT(*)::int n FROM schema_migrations')).rows[0].n === 0);
