@@ -84,7 +84,7 @@ test('end to end: with the switch off no AI feature reaches a provider; unset, t
   const preload = path.resolve('tests/helpers/providerRecorder.cjs');
   const runs = {};
   try {
-    for (const [name, extra, port] of [['control', {}, 4871], ['off', { STARLANE_MODEL_PROVIDERS: 'off' }, 4872]]) {
+    for (const [name, extra, port] of [['control', {}, 0], ['off', { STARLANE_MODEL_PROVIDERS: 'off' }, 0]]) {
       const file = path.join(dir, `${name}.log`);
       fs.writeFileSync(file, '');
       const srv = await startServer(port, { ...FAKE_KEYS, ...extra, PROVIDER_RECORD_FILE: file, NODE_OPTIONS: `--require ${preload}` });

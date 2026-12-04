@@ -74,7 +74,7 @@ async function main() {
     check('a deleted product disappears', !(await search(a.id, 'modular switch', { pool })).some((r) => r.name.startsWith('Modular')));
 
     console.log('\nHTTP');
-    server = await startServer(46000 + Math.floor(Math.random() * 2000), { STARLANE_DATA_LAYER_ENABLED: 'true', READ_MODEL_SWEEP_MS: '600000' });
+    server = await startServer(0, { STARLANE_DATA_LAYER_ENABLED: 'true', READ_MODEL_SWEEP_MS: '600000' });
     const get = (path, token) => fetch(`${server.base}${path}`, { headers: { Authorization: `Bearer ${token}` } });
     const rb = await (await get('/api/data/search?q=sharma%20sons', b.token)).json();
     check('GET /api/data/search answers for the caller only', rb.results.length === 1 && rb.results[0].name === 'Sharma Sons Other Tenant', rb);
