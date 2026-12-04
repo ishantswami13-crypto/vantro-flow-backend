@@ -22,6 +22,7 @@ check('missing credential key fails production', run({ ...good, OUTBOUND_CREDENT
 check('malformed credential key fails production', run({ ...good, OUTBOUND_CREDENTIALS_KEY: 'abc' }).status === 1);
 check('malformed previous key fails production', run({ ...good, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: 'abc' }).status === 1);
 check('unknown provider-secret write format fails', run({ ...good, PROVIDER_SECRETS_WRITE_FORMAT: 'plaintext' }).status === 1);
+check('retired legacy (plaintext) write format fails', run({ ...good, PROVIDER_SECRETS_WRITE_FORMAT: 'legacy' }).status === 1);
 check('the credential key value is never printed', !run(good).stdout.includes('ab'.repeat(32)));
 check('OTP bypass flag fails production', run({ ...good, OTP_VERIFICATION_DISABLED: 'true' }).status === 1);
 check('demo reset flag fails production', run({ ...good, DEMO_RESET_ENABLED: 'true' }).status === 1);

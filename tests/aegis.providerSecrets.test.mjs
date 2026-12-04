@@ -20,7 +20,7 @@ const refusedCode = (fn) => { try { fn(); return null; } catch (e) { return e.co
 async function main() {
   // ── Unit: fail closed ────────────────────────────────────────────────
   const sealedEnv = { OUTBOUND_CREDENTIALS_KEY: KEY, PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' };
-  const legacyEnv = { OUTBOUND_CREDENTIALS_KEY: KEY };
+  const defaultEnv = { OUTBOUND_CREDENTIALS_KEY: KEY };
   for (const [name, env] of [
     ['missing key', {}],
     ['missing key, sealed format', { PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' }],
@@ -30,6 +30,7 @@ async function main() {
     ['malformed key (63 hex chars)', { OUTBOUND_CREDENTIALS_KEY: KEY.slice(1) }],
     ['previous key only', { OUTBOUND_CREDENTIALS_KEY_PREVIOUS: KEY }],
     ['unknown write format', { OUTBOUND_CREDENTIALS_KEY: KEY, PROVIDER_SECRETS_WRITE_FORMAT: 'plaintext' }],
+    ['retired legacy (plaintext) write format', { OUTBOUND_CREDENTIALS_KEY: KEY, PROVIDER_SECRETS_WRITE_FORMAT: 'legacy' }],
   ]) {
     check(`${name}: write refused (no plaintext fallback)`, refusedCode(() => providerSecrets.sealFor('biz-a', 'wati_token', 'tok', { env })) === 'CREDENTIAL_STORAGE_UNAVAILABLE');
     check(`${name}: mode reports refused`, providerSecrets.mode(env) === 'refused');
@@ -43,11 +44,16 @@ async function main() {
   check('empty values need no key (clearing a secret is allowed)', providerSecrets.sealFor('biz-a', 'wati_token', '', { env: {} }) === '');
 
   // ── Unit: expand and contract ────────────────────────────────────────
-  check('stage A (default, key valid): stored in the previous format', providerSecrets.sealFor('biz-a', 'wati_token', 'tok-1', { env: legacyEnv }) === 'tok-1' && providerSecrets.mode(legacyEnv) === 'legacy');
+  const d = providerSecrets.sealFor('biz-a', 'wati_token', 'tok-1', { env: defaultEnv });
+  check('default (format unset, key valid): sealed, never plaintext', sealed.isSealed(d) && !d.includes('tok-1') && providerSecrets.mode(defaultEnv) === 'sealed');
+  let plainEver = false;
+  for (const fmt of [undefined, '', 'sealed', 'SEALED', ' sealed ', 'legacy', 'plain', 'plaintext', 'none', 'off', 'false', '0', 'v1']) {
+    try { const out = providerSecrets.sealFor('biz-a', 'wati_token', 'tok-probe', { env: { OUTBOUND_CREDENTIALS_KEY: KEY, PROVIDER_SECRETS_WRITE_FORMAT: fmt } }); if (!sealed.isSealed(out) || out.includes('tok-probe')) plainEver = true; } catch { /* refused is fine */ }
+  }
+  check('no write-format setting can produce plaintext (13 values tried: sealed or refused)', !plainEver);
   const v = providerSecrets.sealFor('biz-a', 'wati_token', 'tok-123', { env: sealedEnv });
-  check('stage C: sealed', sealed.isSealed(v) && !v.includes('tok-123') && providerSecrets.mode(sealedEnv) === 'sealed');
-  check('stage A reader opens a stage C value (rollback C -> A keeps working)', providerSecrets.openFor('biz-a', 'wati_token', v, { env: legacyEnv }) === 'tok-123');
-  check('stage C reader opens a stage A value', providerSecrets.openFor('biz-a', 'wati_token', 'tok-1', { env: sealedEnv }) === 'tok-1');
+  check('explicit sealed: sealed', sealed.isSealed(v) && !v.includes('tok-123') && providerSecrets.mode(sealedEnv) === 'sealed');
+  check('reader opens a value stored before sealing (pre-Aegis rows keep working until stage D)', providerSecrets.openFor('biz-a', 'wati_token', 'tok-1', { env: sealedEnv }) === 'tok-1');
   check('copied to another business: not usable', providerSecrets.openFor('biz-b', 'wati_token', v, { env: sealedEnv, log: quiet }) === null);
   check('moved to another column: not usable', providerSecrets.openFor('biz-a', 'interakt_api_key', v, { env: sealedEnv, log: quiet }) === null);
   check('key removed: sealed value not usable (fails closed)', providerSecrets.openFor('biz-a', 'wati_token', v, { env: {}, log: quiet }) === null);
@@ -80,7 +86,7 @@ async function main() {
     const base = { FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED: 'false', TWILIO_ACCOUNT_SID: '', TWILIO_AUTH_TOKEN: '', OUTBOUND_CREDENTIALS_KEY_PREVIOUS: '' };
     const sealedSrv = await startServer(8947, { ...base, OUTBOUND_CREDENTIALS_KEY: KEY, PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' }); servers.push(sealedSrv);
     const nokeySrv = await startServer(8948, { ...base, OUTBOUND_CREDENTIALS_KEY: '', PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' }); servers.push(nokeySrv);
-    const badkeySrv = await startServer(8949, { ...base, OUTBOUND_CREDENTIALS_KEY: 'not-a-real-key', PROVIDER_SECRETS_WRITE_FORMAT: 'legacy' }); servers.push(badkeySrv);
+    const badkeySrv = await startServer(8949, { ...base, OUTBOUND_CREDENTIALS_KEY: 'not-a-real-key' }); servers.push(badkeySrv);
     const tok = (u) => jwt.sign({ userId: u.id, email: u.email, iat: Math.floor(Date.now() / 1000) - 60 }, process.env.JWT_SECRET, { expiresIn: '10m' });
     const call = (srv, u, path, body, method = 'POST') => fetch(srv.base + path, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${tok(u)}` }, body: body ? JSON.stringify(body) : undefined });
     const row = async (u) => (await pool.query('SELECT business_name, wati_api_url, wati_token, interakt_api_key, twilio_auth_token, twilio_account_sid, razorpay_key_id, razorpay_key_secret, whatsapp_token FROM users WHERE id = $1', [u.id])).rows[0];

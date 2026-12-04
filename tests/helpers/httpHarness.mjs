@@ -53,9 +53,9 @@ export async function deleteUsers(pool, ids) {
 
 const STARTUP_DONE = /\[migrate\] (Auto-migration|No DATABASE_URL)/;
 
-export async function startServer(port, extraEnv = {}) {
+export async function startServer(port, extraEnv = {}, { cwd = process.cwd() } = {}) {
   const child = spawn(process.execPath, ['server.js'], {
-    cwd: process.cwd(),
+    cwd,
     env: { ...process.env, PORT: String(port), ...extraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
   });

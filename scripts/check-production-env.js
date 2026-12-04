@@ -60,9 +60,10 @@ else add('OK', 'SUPABASE_SERVICE_ROLE_KEY', '');
   else add(st.current.canonical ? 'OK' : 'WARN', 'OUTBOUND_CREDENTIALS_KEY', st.current.canonical ? `key id ${st.current.keyId}` : `key id ${st.current.keyId}; non-canonical encoding`);
   if (st.previous.state === 'malformed') add('FAIL', 'OUTBOUND_CREDENTIALS_KEY_PREVIOUS', 'set but malformed — values sealed under the previous key cannot be read');
   else if (st.previous.state === 'ok') add('WARN', 'OUTBOUND_CREDENTIALS_KEY_PREVIOUS', `set (key id ${st.previous.keyId}) — a rotation is in progress; remove it after the re-seal dry run reports none left`);
-  const fmt = String(env.PROVIDER_SECRETS_WRITE_FORMAT || 'legacy').trim().toLowerCase();
-  if (!['legacy', 'sealed'].includes(fmt)) add('FAIL', 'PROVIDER_SECRETS_WRITE_FORMAT', 'must be legacy or sealed — every provider-secret save is refused');
-  else add('OK', 'PROVIDER_SECRETS_WRITE_FORMAT', fmt === 'legacy' ? 'legacy (stage A)' : 'sealed (stage C)');
+  const fmt = String(env.PROVIDER_SECRETS_WRITE_FORMAT || 'sealed').trim().toLowerCase();
+  if (fmt === 'legacy') add('FAIL', 'PROVIDER_SECRETS_WRITE_FORMAT', 'legacy (plaintext) writing was removed — unset it or set sealed; every provider-secret save is refused until then');
+  else if (fmt !== 'sealed') add('FAIL', 'PROVIDER_SECRETS_WRITE_FORMAT', 'must be unset or sealed — every provider-secret save is refused');
+  else add('OK', 'PROVIDER_SECRETS_WRITE_FORMAT', 'sealed');
 }
 
 // ── Same-origin web proxy (lib/auth/bff.js) ──────────────────────────────

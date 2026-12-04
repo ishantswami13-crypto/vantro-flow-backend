@@ -55,9 +55,9 @@ async function main() {
     try { await run({ apply: true, userIds: users, env: {}, log: quiet }); } catch { refused = true; }
     check('without a key the job refuses to start', refused);
     refused = false;
-    try { await run({ apply: true, userIds: users, env: { OUTBOUND_CREDENTIALS_KEY: NEW, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: OLD }, log: quiet }); } catch { refused = true; }
+    try { await run({ apply: true, userIds: users, env: { OUTBOUND_CREDENTIALS_KEY: NEW, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: OLD, PROVIDER_SECRETS_WRITE_FORMAT: 'legacy' }, log: quiet }); } catch { refused = true; }
     k = kinds(await scope());
-    check('while still in stage A (legacy writes) the job refuses to seal existing rows', refused && k.plaintext === 6);
+    check('with a stale or unknown write-format setting the job refuses to seal existing rows', refused && k.plaintext === 6);
     refused = false;
     try { await run({ apply: true, userIds: users, env: { OUTBOUND_CREDENTIALS_KEY: 'garbage', PROVIDER_SECRETS_WRITE_FORMAT: 'sealed' }, log: quiet }); } catch { refused = true; }
     check('with a malformed key the job refuses to start', refused);
