@@ -32,7 +32,7 @@ const fs = require('fs');
 const path = require('path');
 const jwt = require('jsonwebtoken');
 const { assertTestDatabase } = require('../../lib/db/testDatabaseGuard');
-const { plus, productsCsv, componentsCsv, purchaseCsv, ordersXlsx, PRODUCT_MAPPING, COMPONENT_MAPPING, PURCHASE_MAPPING, ORDER_MAPPING, EXPECTED } = require('../../tests/fixtures/realPilot');
+const { plus, productsCsv, componentsCsv, purchaseCsv, ordersCsv, PRODUCT_MAPPING, COMPONENT_MAPPING, PURCHASE_MAPPING, ORDER_MAPPING, EXPECTED } = require('../../tests/fixtures/realPilot');
 
 const EMAIL = 'owner@real-pilot-journey.invalid';
 const APP = process.env.APP_URL || 'http://localhost:3000';
@@ -86,12 +86,12 @@ async function main() {
     products: path.join(OUT, 'nirmal-item-master.csv'),
     components: path.join(OUT, 'nirmal-bill-of-materials.csv'),
     purchase_lines: path.join(OUT, 'nirmal-open-purchase-orders.csv'),
-    orders: path.join(OUT, 'nirmal-open-sales-orders.xlsx'),
+    orders: path.join(OUT, 'nirmal-open-sales-orders.csv'),
   };
   fs.writeFileSync(files.products, productsCsv());
   fs.writeFileSync(files.components, componentsCsv());
   fs.writeFileSync(files.purchase_lines, purchaseCsv(today));
-  fs.writeFileSync(files.orders, ordersXlsx(today));
+  fs.writeFileSync(files.orders, ordersCsv(today));
 
   const sent = async () => q1(`SELECT (SELECT COUNT(*) FROM execution_records WHERE user_id = $1)::int AS sends,
                                       (SELECT COUNT(*) FROM outbound_send_jobs WHERE user_id = $1)::int AS jobs,
@@ -271,7 +271,8 @@ async function main() {
     let s = await sent();
     check(s.drafts === 1 && s.drafts_moved === 0 && s.sends === 0 && s.jobs === 0, 'running writes one pending customer-update draft and sends nothing', JSON.stringify(s));
 
-    await page.goto(`${APP}/approvals`, { waitUntil: 'load', timeout: 240000 });
+    // Finance drafts wait in Control > Approvals (/approvals is the agent inbox).
+    await page.goto(`${APP}/control/approvals`, { waitUntil: 'load', timeout: 240000 });
     await page.getByText(/Delay update: Bharat Irrigation/).first().waitFor({ timeout: 120000 });
     await page.getByText(/Delay update: Bharat Irrigation/).first().click();
     await page.waitForTimeout(1500);

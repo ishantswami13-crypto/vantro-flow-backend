@@ -6,7 +6,7 @@
 // Writes files only; touches no database.
 const fs = require('fs');
 const path = require('path');
-const { productsCsv, componentsCsv, purchaseCsv, ordersXlsx } = require('../../tests/fixtures/realPilot');
+const { productsCsv, componentsCsv, purchaseCsv, ordersCsv } = require('../../tests/fixtures/realPilot');
 
 const out = path.resolve(process.argv[2] || 'pilot-demo-files');
 const today = new Date().toISOString().slice(0, 10);
@@ -15,7 +15,7 @@ const files = [
   ['1-nirmal-item-master.csv', productsCsv()],
   ['2-nirmal-bill-of-materials.csv', componentsCsv()],
   ['3-nirmal-open-purchase-orders.csv', purchaseCsv(today)],
-  ['4-nirmal-open-sales-orders.xlsx', ordersXlsx(today)],
+  ['4-nirmal-open-sales-orders.csv', ordersCsv(today)],
 ];
 for (const [name, buf] of files) fs.writeFileSync(path.join(out, name), buf);
 console.log(`Wrote ${files.length} files dated from ${today} to ${out}:\n${files.map(([f]) => `  ${f}`).join('\n')}`);

@@ -48,8 +48,8 @@ NEXT_PUBLIC_API_URL=http://localhost:4000 npm run build && npm start
 | Input | Status |
 |---|---|
 | CSV (comma, semicolon, tab or pipe), with a title block above the header | Supported |
-| Excel `.xlsx` / `.xls` (first sheet with a header row; real date cells) | Supported |
-| Tally outstanding / sales register exported to Excel or CSV | Supported (same importer; column names like "Party Name", "Bill No", "Voucher Date" are recognised) |
+| Excel `.xlsx` / `.xls` | **Switched off** until the spreadsheet-library security fix ships (FEATURE_XLSX_IMPORT_ENABLED). Save as CSV UTF-8. |
+| Tally outstanding / sales register exported to CSV | Supported (same importer; column names like "Party Name", "Bill No", "Voucher Date" are recognised) |
 | Live Tally sync via the desktop connector | Exists (`/api/import/tally`), not re-verified in this pass |
 | Up to 50,000 rows per file | Supported |
 | Purchases, inventory, suppliers, orders | **Not used by the decision loop yet.** Do not ask for them for this pilot. |
