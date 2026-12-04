@@ -50,7 +50,15 @@ if (env.PGSSLMODE === 'disable') add(strict ? 'FAIL' : 'WARN', 'PGSSLMODE', 'is 
 required('SUPABASE_URL', { check: (v) => (isHttps(v) ? null : 'must be an https URL') });
 if (!has('SUPABASE_SERVICE_ROLE_KEY') && !has('SUPABASE_KEY')) add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'not set (nor SUPABASE_KEY)');
 else if (PLACEHOLDER.test(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY)) add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'looks like a placeholder value');
-else add('OK', 'SUPABASE_SERVICE_ROLE_KEY', '');
+else {
+  // Role from the key's public claims only; the value is never printed.
+  const { keyRole } = require('../lib/config/supabaseKeyRole');
+  const used = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY;
+  const role = keyRole(used);
+  if (role === 'service_role') add('OK', 'SUPABASE_SERVICE_ROLE_KEY', 'service_role key');
+  else if (role === 'anon' || role === 'authenticated') add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', `the key the server uses is a public ${role} key; set the service-role key (row-level security would block a public key)`);
+  else add('WARN', 'SUPABASE_SERVICE_ROLE_KEY', 'cannot tell which role this key acts as');
+}
 
 // ── Credential encryption (Project Aegis: fail closed, never plaintext) ──
 {

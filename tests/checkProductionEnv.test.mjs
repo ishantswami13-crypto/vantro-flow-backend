@@ -21,6 +21,15 @@ check('no secret value appears in output', !ok.stdout.includes('S3CR3T') && !emp
 check('missing credential key fails production', run({ ...good, OUTBOUND_CREDENTIALS_KEY: '' }).status === 1);
 check('malformed credential key fails production', run({ ...good, OUTBOUND_CREDENTIALS_KEY: 'abc' }).status === 1);
 check('malformed previous key fails production', run({ ...good, OUTBOUND_CREDENTIALS_KEY_PREVIOUS: 'abc' }).status === 1);
+{
+  const jwtLike = (role) => `eyJhbGciOiJIUzI1NiJ9.${Buffer.from(JSON.stringify({ iss: 'supabase', role })).toString('base64url')}.S3CR3Tsig`;
+  const anonOnly = run({ ...good, SUPABASE_SERVICE_ROLE_KEY: '', SUPABASE_KEY: jwtLike('anon') });
+  check('a public anon key as the server key fails production', anonOnly.status === 1 && /public anon key/.test(anonOnly.stdout));
+  check('a publishable (new format) key as the server key fails production', run({ ...good, SUPABASE_SERVICE_ROLE_KEY: '', SUPABASE_KEY: 'sb_publishable_S3CR3T' }).status === 1);
+  const both = run({ ...good, SUPABASE_SERVICE_ROLE_KEY: jwtLike('service_role'), SUPABASE_KEY: jwtLike('anon') });
+  check('the service-role key wins over an anon SUPABASE_KEY', both.status === 0 && /service_role key/.test(both.stdout), both.stdout.split('\n').filter((l) => /SUPABASE|FAIL/.test(l)));
+  check('key values never printed', !anonOnly.stdout.includes('S3CR3T') && !both.stdout.includes('S3CR3T'));
+}
 check('unknown provider-secret write format fails', run({ ...good, PROVIDER_SECRETS_WRITE_FORMAT: 'plaintext' }).status === 1);
 check('retired legacy (plaintext) write format fails', run({ ...good, PROVIDER_SECRETS_WRITE_FORMAT: 'legacy' }).status === 1);
 check('the credential key value is never printed', !run(good).stdout.includes('ab'.repeat(32)));

@@ -49,6 +49,58 @@ try {
     } finally { client.release(); }
   }
 
+  // Functions: PUBLIC holds EXECUTE by default and anon inherits it.
+  const rpc = (await pool.query(`SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.prokind IN ('f', 'p')
+      AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = p.oid AND d.deptype = 'e')
+      AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon') AND has_function_privilege('anon', p.oid, 'EXECUTE')`)).rows.map((r) => r.proname);
+  check('no application function is callable by anon (RPC path closed)', rpc.length === 0, rpc);
+  const definer = (await pool.query(`SELECT p.proname FROM pg_proc p JOIN pg_namespace n ON n.oid = p.pronamespace
+    WHERE n.nspname = 'public' AND p.prosecdef AND (p.proconfig IS NULL OR NOT EXISTS (SELECT 1 FROM unnest(p.proconfig) c WHERE c LIKE 'search_path=%'))`)).rows.map((r) => r.proname);
+  check('every SECURITY DEFINER function pins its search_path', definer.length === 0, definer);
+  const views = (await pool.query(`SELECT c.relname FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+    WHERE n.nspname = 'public' AND c.relkind IN ('v', 'm') AND EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'anon')
+      AND has_table_privilege('anon', c.oid, 'SELECT')`)).rows.map((r) => r.relname);
+  check('no view is readable by anon (views skip the caller\'s RLS)', views.length === 0, views);
+
+  // Runtime roles, with synthetic rows only (needs a role that may switch).
+  const asRole = async (role, fn) => {
+    const c = await pool.connect();
+    try {
+      await c.query('BEGIN');
+      try { await c.query(`SET LOCAL ROLE ${role}`); } catch { await c.query('ROLLBACK'); return { skipped: true }; }
+      try { return { value: await fn(c) }; } catch (e) { return { error: e }; } finally { await c.query('ROLLBACK').catch(() => {}); }
+    } finally { c.release(); }
+  };
+  const tenants = [(await pool.query('SELECT gen_random_uuid() AS id')).rows[0].id, (await pool.query('SELECT gen_random_uuid() AS id')).rows[0].id];
+  const synthetic = async (c) => {
+    for (const t of tenants) {
+      await c.query(`INSERT INTO users (id, email, password_hash, business_name, created_at) VALUES ($1, $2, 'x', 'RLS probe', NOW())`, [t, `rls-probe-${t.slice(0, 8)}@test.starlane.invalid`]);
+      await c.query(`INSERT INTO invoices (user_id, customer_name) VALUES ($1, 'Synthetic RLS probe customer')`, [t]);
+    }
+  };
+  try {
+    await synthetic(pool);
+    const sr = await asRole('service_role', async (c) => (await c.query('SELECT count(*)::int AS n FROM users WHERE id = ANY($1)', [tenants])).rows[0].n);
+    if (sr.skipped) console.log('  (cannot switch to service_role: skipped)');
+    else if (sr.error && sr.error.code === '42501') console.log('  (service_role has no table grants on this plain Postgres; Supabase grants them)');
+    else check('service_role (server key) still reads through RLS', sr.value === 2, sr.error && sr.error.message);
+    const app = await asRole('starlane_app', async (c) => {
+      await c.query(`SELECT set_config('app.user_id', $1, true)`, [tenants[0]]);
+      const own = (await c.query('SELECT count(*)::int AS n FROM invoices WHERE user_id = $1', [tenants[0]])).rows[0].n;
+      const other = (await c.query('SELECT count(*)::int AS n FROM invoices WHERE user_id = $1', [tenants[1]])).rows[0].n;
+      let usersDenied = false; try { await c.query('SELECT 1 FROM users LIMIT 1'); } catch (e) { usersDenied = e.code === '42501'; }
+      return { own, other, usersDenied };
+    });
+    if (!app.skipped && !app.error) {
+      check('tenant role: its own invoices visible, another tenant\'s not (095 policy active)', app.value.own === 1 && app.value.other === 0, app.value);
+      check('tenant role: cannot read users at all', app.value.usersDenied === true, app.value);
+    }
+  } finally {
+    await pool.query('DELETE FROM invoices WHERE user_id = ANY($1)', [tenants]);
+    await pool.query('DELETE FROM users WHERE id = ANY($1)', [tenants]);
+  }
+
   // The tenant role from migration 095 keeps exactly its intended reach.
   const tenant = (await pool.query(`SELECT 1 FROM pg_roles WHERE rolname = 'starlane_app'`)).rows.length;
   if (tenant) {
