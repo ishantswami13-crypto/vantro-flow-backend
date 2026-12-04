@@ -1,0 +1,79 @@
+{
+  "runtime": {
+    "node": "v22.23.5",
+    "openssl": "3.5.9",
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "platform": "linux 6.18.44-fc-v1252"
+  },
+  "note": "Development container. Medians and tails in microseconds. Not a production capacity guarantee.",
+  "sealed_format": {
+    "seal_64B": {
+      "n": 5000,
+      "median_us": 14.6,
+      "p95_us": 41,
+      "p99_us": 134.3
+    },
+    "open_64B": {
+      "n": 5000,
+      "median_us": 13.5,
+      "p95_us": 22.2,
+      "p99_us": 50.9
+    },
+    "raw_aes256gcm_encrypt_64B_reference": {
+      "n": 5000,
+      "median_us": 1.7,
+      "p95_us": 3,
+      "p99_us": 9.1
+    },
+    "size_bytes": {
+      "plaintext": 64,
+      "sealed": 155,
+      "overhead": 91
+    }
+  },
+  "tls13_loopback_full_handshake": {
+    "X25519": {
+      "n": 300,
+      "median_us": 1157.8,
+      "p95_us": 1301,
+      "p99_us": 2104.9
+    },
+    "X25519MLKEM768": {
+      "n": 300,
+      "median_us": 1224.6,
+      "p95_us": 1784.9,
+      "p99_us": 2451.3
+    },
+    "SecP256r1MLKEM768": {
+      "n": 300,
+      "median_us": 1267.6,
+      "p95_us": 1680.3,
+      "p99_us": 2011.6
+    },
+    "SecP384r1MLKEM1024": {
+      "n": 300,
+      "median_us": 3343.9,
+      "p95_us": 3508.2,
+      "p99_us": 3998.7
+    },
+    "key_share_bytes_on_wire": {
+      "X25519": {
+        "client": 32,
+        "server": 32
+      },
+      "X25519MLKEM768": {
+        "client": 1216,
+        "server": 1120
+      },
+      "SecP256r1MLKEM768": {
+        "client": 1249,
+        "server": 1153
+      },
+      "SecP384r1MLKEM1024": {
+        "client": 1665,
+        "server": 1665
+      }
+    }
+  }
+}
