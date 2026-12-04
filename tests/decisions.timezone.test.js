@@ -32,8 +32,9 @@ test('pgDateDay reads a node-pg DATE as its calendar day in any timezone', () =>
 });
 
 for (const tz of ['Asia/Kolkata', 'Pacific/Kiritimati', 'America/Los_Angeles']) {
+  // TAP pinned: Node 23+ defaults to the spec reporter, which has no '# fail 0' line.
   test(`supplier-delay suites pass with the server in ${tz}`, { skip: !process.env.DATABASE_URL && 'needs DATABASE_URL' }, () => {
-    const r = spawnSync(process.execPath, ['--test', '--test-concurrency=1', 'tests/decisions.supplierDelay.test.js', 'tests/operations.realData.test.js', 'tests/decisions.delayReconcile.test.js'], {
+    const r = spawnSync(process.execPath, ['--test', '--test-reporter=tap', '--test-concurrency=1', 'tests/decisions.supplierDelay.test.js', 'tests/operations.realData.test.js', 'tests/decisions.delayReconcile.test.js'], {
       cwd: ROOT,
       env: { ...process.env, TZ: tz },
       encoding: 'utf8',
