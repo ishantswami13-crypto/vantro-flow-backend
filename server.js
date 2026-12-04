@@ -24,6 +24,15 @@ const cron = require('./lib/jobs/scheduler').createScheduler({
 const rateLimit = require('express-rate-limit');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
+const providerSecrets = require('./lib/security/providerSecrets');
+const { safeRequest, checkUrl: checkPublicUrl } = require('./lib/connectors/safeHttp');
+// A WATI API address (tenant-typed or WATI_API_URL): public https only, no
+// credentials in it, returned without a trailing slash.
+function checkWatiUrl(raw) {
+  const u = checkPublicUrl(String(raw || '').trim());
+  if (u.search || u.hash) throw Object.assign(new Error('Enter the WATI API address without ? or # parts.'), { status: 400, code: 'URL_REFUSED' });
+  return u.toString().replace(/\/+$/, '');
+}
 const { RELEASE } = require('./lib/release');
 const path = require('path');
 const webpush = require('web-push');
@@ -1238,12 +1247,16 @@ async function sendWhatsAppMessage(phone, message, creds = {}, opts = {}) {
       return { success: !!data.result, provider: 'interakt', data };
     }
     if (watiUrl && watiToken) {
-      const res = await fetch(`${watiUrl}/api/v1/sendSessionMessage/${digits}`, {
+      // safeRequest: the WATI address may be tenant-typed, so it must be a
+      // public https host (no private, loopback or metadata addresses, no
+      // redirects) before the bearer token goes anywhere.
+      const res = await safeRequest(`${checkWatiUrl(watiUrl)}/api/v1/sendSessionMessage/${digits}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${watiToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ messageText: message }),
+        timeoutMs: 15000,
       });
-      const data = await res.json();
+      const data = res.json || {};
       console.log(`[WA Wati] ${maskPhone(digits)}: ${data.result ? 'sent' : 'failed'}`);
       return { success: !!data.result, provider: 'wati', data };
     }
@@ -1938,7 +1951,7 @@ app.post('/api/invoices/create', authMiddleware, async (req, res) => {
     if (owner?.automation_enabled && data.customer_phone) {
       (async () => {
         try {
-          const waCreds = { interakt_api_key: owner.interakt_api_key, wati_api_url: owner.wati_api_url, wati_token: owner.wati_token };
+          const waCreds = providerSecrets.waCreds(userId, owner);
           const bizName = owner.business_name || 'Starlane';
           let payLink = null;
           let payLinkId = null;
@@ -2322,11 +2335,7 @@ app.post('/api/import/manual', authMiddleware, async (req, res) => {
         if (!owner?.automation_enabled) return; // automation off — skip
 
         const bizName = owner.business_name || 'Starlane';
-        const waCreds = {
-          interakt_api_key: owner.interakt_api_key,
-          wati_api_url:     owner.wati_api_url,
-          wati_token:       owner.wati_token,
-        };
+        const waCreds = providerSecrets.waCreds(userId, owner);
 
         for (const inv of data) {
           if (!inv.customer_phone || inv.payment_status !== 'Pending') continue;
@@ -7590,11 +7599,7 @@ app.post('/api/collections/send-reminder', authMiddleware, async (req, res) => {
       .eq('id', req.user.userId)
       .single();
 
-    const waCreds = {
-      interakt_api_key: owner?.interakt_api_key,
-      wati_api_url:     owner?.wati_api_url,
-      wati_token:       owner?.wati_token,
-    };
+    const waCreds = providerSecrets.waCreds(req.user.userId, owner);
 
     const bizName = owner?.business_name || 'Starlane';
 
@@ -8070,6 +8075,10 @@ app.patch('/api/settings', authMiddleware, async (req, res) => {
     const updates = {};
     allowed.forEach(k => { if (req.body[k] !== undefined) updates[k] = req.body[k]; });
     dropMaskedSecrets(updates);
+    if (updates.wati_api_url) {
+      try { updates.wati_api_url = checkWatiUrl(updates.wati_api_url); } catch (e) { return res.status(400).json({ error: e.message }); }
+    }
+    Object.assign(updates, providerSecrets.sealUpdates(req.user.userId, updates));
     updates.updated_at = new Date();
     const { data, error } = await supabase.from('users').update(updates).eq('id', req.user.userId).select('id, email, phone, business_name, gstin, plan');
     if (error) throw error;
@@ -8114,7 +8123,7 @@ app.post('/api/settings/twilio', authMiddleware, async (req, res) => {
     }
     const { error } = await supabase.from('users').update({
       twilio_account_sid: account_sid.trim(),
-      twilio_auth_token: auth_token.trim(),
+      twilio_auth_token: providerSecrets.sealFor(req.user.userId, 'twilio_auth_token', auth_token.trim()),
       twilio_phone_number: phone_number.trim(),
       updated_at: new Date(),
     }).eq('id', req.user.userId);
@@ -8214,11 +8223,13 @@ app.post('/api/settings/whatsapp', authMiddleware, async (req, res) => {
     const updates = { wa_provider: provider, updated_at: new Date() };
     if (provider === 'interakt') {
       if (!interakt_api_key) return res.status(400).json({ error: 'interakt_api_key required' });
-      updates.interakt_api_key = interakt_api_key.trim();
+      updates.interakt_api_key = providerSecrets.sealFor(req.user.userId, 'interakt_api_key', interakt_api_key.trim());
     } else if (provider === 'wati') {
       if (!wati_api_url || !wati_token) return res.status(400).json({ error: 'wati_api_url and wati_token required' });
-      updates.wati_api_url = wati_api_url.trim();
-      updates.wati_token   = wati_token.trim();
+      // The WATI address is a tenant-typed URL the server will call with the
+      // token: public https only (SSRF), checked here and again on every send.
+      try { updates.wati_api_url = checkWatiUrl(wati_api_url); } catch (e) { return res.status(400).json({ error: e.message }); }
+      updates.wati_token   = providerSecrets.sealFor(req.user.userId, 'wati_token', wati_token.trim());
     } else {
       return res.status(400).json({ error: 'provider must be interakt or wati' });
     }
@@ -8241,11 +8252,7 @@ app.post('/api/settings/whatsapp/test', authMiddleware, async (req, res) => {
 
     if (!user?.phone) return res.status(400).json({ error: 'No phone number on your profile. Add your phone number in Settings → Profile first.' });
 
-    const creds = {
-      interakt_api_key: user.interakt_api_key,
-      wati_api_url:     user.wati_api_url,
-      wati_token:       user.wati_token,
-    };
+    const creds = providerSecrets.waCreds(req.user.userId, user);
 
     const bizName = user.business_name || 'your business';
     const msg = `Starlane se test message.\n\nYeh confirm karta hai ki WhatsApp ${bizName} ke liye connect ho gaya hai.\n\n— Starlane`;
@@ -8282,7 +8289,7 @@ app.post('/api/settings/razorpay', authMiddleware, async (req, res) => {
 
     const { error } = await supabase.from('users').update({
       razorpay_key_id:     key_id.trim(),
-      razorpay_key_secret: key_secret.trim(),
+      razorpay_key_secret: providerSecrets.sealFor(req.user.userId, 'razorpay_key_secret', key_secret.trim()),
       updated_at: new Date(),
     }).eq('id', req.user.userId);
     if (error) throw error;
@@ -8502,11 +8509,7 @@ async function runDunningCycle() {
       for (const rule of rules) {
         if (!invoice.customer_phone) continue;
         const biz = user?.business_name || 'Collections Team';
-        const waCreds = {
-          interakt_api_key: user?.interakt_api_key,
-          wati_api_url:     user?.wati_api_url,
-          wati_token:       user?.wati_token,
-        };
+        const waCreds = providerSecrets.waCreds(invoice.user_id, user);
         const phone = String(invoice.customer_phone).replace(/\D/g, '');
         const amtFmt = Number(invoice.invoice_amount).toLocaleString('en-IN');
         const firstName = (invoice.customer_name || '').split(' ')[0];
@@ -9088,8 +9091,9 @@ async function getUserTwilioCreds(userId) {
   }
   if (!userId) return null;
   const { data } = await supabase.from('users').select('twilio_account_sid, twilio_auth_token, twilio_phone_number').eq('id', userId).single();
-  if (data?.twilio_account_sid && data?.twilio_auth_token) {
-    return { sid: data.twilio_account_sid, token: data.twilio_auth_token, phone: data.twilio_phone_number };
+  const twilioToken = providerSecrets.openFor(userId, 'twilio_auth_token', data?.twilio_auth_token);
+  if (data?.twilio_account_sid && twilioToken) {
+    return { sid: data.twilio_account_sid, token: twilioToken, phone: data.twilio_phone_number };
   }
   return null;
 }
@@ -14384,7 +14388,7 @@ async function notifyPendingAutoExecuteActions(userId) {
     if (!owner?.phone) return;
 
     const { buildApprovalLinks } = require('./lib/services/actionApproval.service');
-    const waCreds = { interakt_api_key: owner.interakt_api_key, wati_api_url: owner.wati_api_url, wati_token: owner.wati_token };
+    const waCreds = providerSecrets.waCreds(userId, owner);
 
     for (const action of pending) {
       const { approveUrl, rejectUrl } = buildApprovalLinks(action.id);
