@@ -1,4 +1,8 @@
-# Project Aegis — state (4 Dec 2026, iteration 1)
+# Project Aegis — state (4 Dec 2026, Phase III)
+
+Phase III checkpoint: P0 plaintext fallback eliminated; expand/contract stages A–E with rollback rehearsal; count-only inventory rehearsed; same-origin proxy + cookie-only web sessions (backend + frontend draft PR #108, off by default); one-time web sign-out script; report-only strict CSP; Node 22 vs 24 and third-party PQ matrix measured in CI. Staging blocked (isolation/backups unconfirmable from here). Report: `FINAL_REPORT.md`. Iteration 1 table below is kept for history; counts there are superseded by `EVIDENCE_LEDGER.md`.
+
+## Iteration 1 (history)
 
 Branch `claude/project-thread-hi9fww` in vantro-flow-backend, stacked on Project Infinity `claude/project-thread-nvtvxn` (75e1591, draft PR #102), which is stacked on the release candidate #99. Draft PR, not for merge. Frontend: unchanged this iteration.
 

@@ -1,66 +1,67 @@
-# Project Aegis — founder report, iteration 1 (4 Dec 2026)
+# Project Aegis — Phase III report (4 Dec 2026)
 
-Everything below is **implemented and locally tested on synthetic data** unless it says otherwise. Nothing is staged, deployed or merged.
+Labels: **implemented** (code on the branch), **locally tested** (synthetic data, this container or GitHub Actions), **verified on the wire** (bytes observed), **designed** (document only), **not done**. Nothing is merged, staged or deployed. No production key, session, role, function, runtime, DNS or data was touched.
 
-## 1. Executive assessment
-Starlane's cryptography is standard and sound where it exists (AES-256-GCM, HMAC-SHA256, bcrypt, SHA-256 chain, reviewed SAML/WebAuthn libraries). The real risks today are not quantum: they were plaintext provider secrets in the database, one unchecked tenant-typed URL called with a bearer token, small gaps in the SSRF filter, and a session token kept in `localStorage` under a permissive CSP. The first three are fixed on this branch; the fourth needs your decision. Quantum readiness: our outbound TLS is hybrid-capable **if** production runs Node 22 with OpenSSL ≥ 3.5, which we have not verified; everything signed (certificates, SSO, passkeys) stays classical until the ecosystem moves.
+## 1. Both P0 results
 
-## 2–3. Inventory and quantum-vulnerable dependencies
-20 assets in `cbom.json` / `CRYPTOGRAPHIC_INVENTORY.md`. Quantum-vulnerable, fixable by us: outbound TLS runtime version, Rust sidecar → Postgres (rustls with ring), SFTP key exchange. Fixable only by the ecosystem: passkeys, SAML/OIDC, Web Push, browser ↔ Vercel/Railway, certificates.
+**P0-1 Plaintext fallback eliminated — implemented, locally tested.** Every credential write (provider secrets and v1 connector credentials) goes through `lib/security/credentialPolicy.js`: a missing, malformed or unusable key, an unknown write format or an encryption failure refuses the write with a generic 503 (`CREDENTIAL_STORAGE_UNAVAILABLE`, "Nothing was changed"), all values are prepared before the single UPDATE (no partial updates), the server validates keys at startup (fails in production, logs the key id only), and no secret reaches logs. Tests: providerSecrets **88/88** (missing key, malformed key, unavailable provider, invalid key id, no partial update incl. unrelated fields, logs free of secrets, SSRF, sealed at rest, cross-tenant), outbound unit, env checker **16/16**.
 
-## 4. High-priority risks remaining
-T1 session token theft via XSS (localStorage + CSP), T2 existing plaintext secret rows until re-seal, T10 keys co-located with the app (no KMS), v1 credentials still movable between rows, xlsx (gated off).
+**P0-2 Rollback-safe expand/contract — implemented, rehearsed locally.** Stages A–E in `MIGRATION_PLAN.md`. Readers ship first (`PROVIDER_SECRETS_WRITE_FORMAT=legacy` default), every read site is guarded by a static test (**5/5**, fails on the pre-Aegis code), sealed writes are a setting (stage C), and a real-process rehearsal A→C→A (**13/13**) proves a rollback still reads sealed values and never rewrites them. Migration job: resumable, verified, **10/10**. Production re-encryption: not performed.
 
-## 5. Implemented this iteration
-| Change | Proof |
-|---|---|
-| Twilio/WATI/Interakt/WhatsApp/Razorpay secrets sealed at rest, bound to business + field; legacy rows still work; optional fail-closed `PROVIDER_SECRETS_REQUIRE_ENCRYPTION` | 37/37 |
-| WATI address SSRF closed (save + send) | in 37/37 |
-| SSRF filter: IPv6 transition ranges, full-length mapped forms, trailing-dot names | 64/64 (18 fail on old code) |
-| `sl2` versioned, context-bound format (allowlisted algorithm, key id, HKDF per-purpose keys) | 44/44 incl. NIST GCM + RFC 5869 vectors |
-| Resumable, verified re-seal/rotation job (dry run default, refuses without approval flag) | 8/8 incl. interrupt + resume |
-| Device-token JWT algorithm pinned | full suite |
-| Security posture: 3 new evidence-computed controls (secret sealing mode, format/key id, outbound PQ capability from the live OpenSSL version) | code |
+## 2. Branches and commits
 
-## 6–7. PQ feasibility and verified hybrid TLS
-Verified on the wire, locally only: Node 22.23.5/OpenSSL 3.5.9 offers X25519MLKEM768 first, falls back to X25519 for classical servers, and fails closed when hybrid is required. Not verified: Vercel, Railway, the database provider, model providers (no un-intercepted path from this environment). Hybrid key agreement ≠ PQ authentication.
+| Repo | Branch | Commits this phase | PR |
+|---|---|---|---|
+| backend | `claude/project-thread-hi9fww` | 5256935 (P0), 8c0b391 (inventory), a9d7c51 (proxy trust + sessions + sign-out), 1872a2d (CI runtime/PQ), 280a4f6 (Node 24 test fix + docs), docs commit | draft #103 (do not merge) |
+| frontend | `claude/project-thread-hi9fww` | f948616 (proxy, cookie-only browser sessions, CSP report-only) | draft #108, stacked on #106 (do not merge) |
 
-## 8–9. Agility and key management
-`sl2` format (CRYPTO_AGILITY.md). Keys still in Railway env; no KMS/HSM/BYOK, none claimed. KMS envelope design in KEY_MANAGEMENT.md, needs approval and small spend.
+## 3. Authentication architecture
+Same-origin proxy on Vercel → fixed Railway origin, host-only `__Host-` HttpOnly SameSite=Lax cookies, 12 h tokens renewed in use with a 30-day absolute cap, CSRF double-submit on writes and logout plus Origin/Sec-Fetch-Site at the proxy, no bearer through the proxy, server-side revocation, admin termination, desktop/mobile bearer unchanged. Full table and rollout: `SESSION_ARCHITECTURE.md`. Off by default (`NEXT_PUBLIC_SAME_ORIGIN_API`, `BFF_*`). Opaque server-side session ids were considered; the JWT is already bound to a revocable row (`wsid`) and never visible to scripts, so the remaining gain is small — not implemented.
 
-## 10–11. Authorization, AI and connectors
-F14 inherited from PR #102 and re-run green. Retrieval scoping re-checked in code (every query by user/org/team). All tenant URLs go through `safeHttp` now including WATI.
+## 4. Browser compatibility
+Chromium 158: **14/14** real-browser checks (sign-in, nothing in storage, cookie flags, no direct API contact, cross-site read/write refused, CSRF, logout). Firefox, Safari/WebKit, Edge, iOS, Android: **unverified** (not available here). Required before rollout.
 
-## 12–13. Correctness and performance
-Independent vectors match Node/OpenSSL. sl2 seal median 14.6 µs; hybrid handshake +0.07 ms median over X25519 on loopback; SecP384r1MLKEM1024 ~3× slower. Dev machine only.
+## 5. Legacy-session invalidation
+`scripts/aegis/web-signout-migration.js`, dry run by default, **13/13** locally: ends all web sessions and row-less web tokens; native sessions and their refresh, connector/OAuth/SSO/push tables and provider credentials byte-for-byte unchanged; refuses `--apply` without approval. Production plan and user message: `SESSION_MIGRATION.md`. **Not run** on staging or production.
 
-## 14. Security Center screenshots
-Not produced: the frontend was not changed this iteration; the new posture controls appear through the existing endpoint. Next iteration.
+## 6. Credential inventory security
+`inventory/01–03.sql`: expiring single-connection runner role with no table privileges, NOLOGIN owner with SELECT on six columns, argument-less SECURITY DEFINER function with pinned search_path, counts only, refuses under RLS. Rehearsal on an isolated throwaway database **37/37**; removing three controls makes 4 checks fail. Format ≠ decryptability (tampered and copied `sl2` counted as `sl2`). Production SQL and procedure for review: `inventory/README.md`. **Not created** in production.
 
-## 15. Customer trust documentation
-`CUSTOMER_TRUST_PACK.md` draft, every line labelled with its proof level. Internal until reviewed.
+## 7. Node 22 vs 24
+Both OpenSSL 3.5.9 bundled, both select X25519MLKEM768 by default (verified on the wire), only 24 exposes ML-KEM/ML-DSA in `crypto`, native modules build on both, start time equal, RSS +6 MB on 24, full suite **138/138 on both** after pinning one test's reporter. Recommendation Node 24. Production's actual runtime is **unknown** (Nixpacks, unpinned, system OpenSSL). `RUNTIME_COMPARISON.md`.
 
-## 16–17. Infrastructure and cost
-No new infrastructure. Pinning Node 22: free. Managed KMS: roughly USD 1 per key per month plus small request fees on public price lists (not re-checked). Independent crypto review / pen test: external quote needed.
+## 8. Third-party PQ matrix
+Measured on the wire from GitHub Actions: **hybrid** — Vercel, Railway edge (incl. our API domain), Supabase, OpenAI, Anthropic, Google Gemini, Twilio, Meta WhatsApp, Resend; **classical** — Microsoft Graph, Salesforce, Stripe, Slack, GitHub, Razorpay. All certificates classical. Unverified: backend → Postgres, production outbound client side, Supabase project host. `PQ_READINESS_MATRIX.md`.
 
-## 18. Branches and commits
-Backend `claude/project-thread-hi9fww`, stacked on `claude/project-thread-nvtvxn` (75e1591). Draft PR, do not merge. Frontend: no change.
+## 9. Staging
+**Blocked, not attempted.** Section 10 requires confirmed staging isolation and backups; this session has no Railway or Supabase access to confirm either, so nothing was deployed. The pinned CyberForward demo was not touched.
 
-## 19. Production blockers
-Approval for the re-seal run; production Node version unknown; migrations 072–099 not applied in production; no staging; RLS not applied; no independent review.
+## 10. Remaining vulnerabilities
+1. Until rollout: 30-day web tokens readable by JavaScript (current production).
+2. Existing plaintext provider-secret rows until stage D is authorized.
+3. Keys live in Railway env next to the app (no KMS).
+4. v1 connector credentials not yet context-bound (`sl2`).
+5. Enforced CSP still allows `unsafe-inline`/`unsafe-eval`; the strict policy cannot be enforced yet because static pages carry no nonce (28 report-only violations on /login).
+6. Uploads over 4 MB cannot go through the proxy (Vercel limit).
+7. Rust sidecar TLS has no PQ groups (rustls + ring).
+8. xlsx path still gated off (founder decision pending from before).
+9. RLS migration 006 not applied.
 
-## 20. Independent review needed before production
-The `sl2` format and HKDF labels, the re-seal job, and the safeHttp address rules — by a qualified cryptography/security reviewer.
+## 11. Independent verification required
+Crypto review of `sl2`/HKDF labels and the re-seal job; review of the proxy and cookie/CSRF design; inventory SQL review by a DBA; browser matrix on real devices; a penetration test of the proxy on staging (authorized, scoped).
 
-## 21. Founder decisions
-1. Approve a **dry run** (then, separately, the apply) of `scripts/seal-provider-secrets.js` on production.
-2. Pin production to **Node 22** (OpenSSL ≥ 3.5) for hybrid outbound TLS.
-3. Move sessions to **httpOnly cookies** + stricter CSP (staging first).
-4. Set `PROVIDER_SECRETS_REQUIRE_ENCRYPTION=true` once `OUTBOUND_CREDENTIALS_KEY` is confirmed in production.
-5. Still open from before: staging deploy, xlsx path, GEMINI_API_KEY.
+## 12. Exact production migration plan (each step separately approved)
+1. Runtime report on production (read-only) → pin Node 24 on staging, then production.
+2. Inventory: run `inventory/README.md` steps 1–4 → counts in the ledger.
+3. Provider secrets: confirm key in production (`check-production-env.js`) → stage C → stage D dry run → canary → all → re-run inventory.
+4. Sessions: staging in three browser engines → backend `BFF_SHARED_SECRET` → frontend same-origin → 24 h clean → one-time web sign-out → `WEB_AUTH_REQUIRE_BFF=true`.
+5. CSP: `CSP_REPORT_ONLY=1` in production, fix violations (dynamic rendering for nonces or hashes), then enforce.
 
-## 22. Three highest-value next improvements
-Session tokens out of localStorage; v1 credentials → sl2; KMS-held keys with a separate admin identity.
-
-## 23. Next execution prompt
-`NEXT_EXECUTION_PROMPT.md`.
+## 13. Founder decisions
+1. Confirm a staging environment that meets section 10 (isolated database with backups, no production credentials) or authorize creating one.
+2. Approve the production inventory run (`inventory/README.md`).
+3. Approve pinning Node 24 (staging first).
+4. Approve stage C, then the stage D dry run, for provider secrets.
+5. Approve the session rollout order and, separately, the one-time web sign-out.
+6. Decide large uploads under the proxy: direct signed upload URLs vs a 4 MB cap.
+7. Still open: xlsx path, GEMINI_API_KEY, KMS (small monthly cost).
