@@ -1,0 +1,98 @@
+---
+name: Aegis — Node 22 vs 24, hybrid TLS, third-party PQ readiness
+
+# Project Aegis Phase III. Compares the supported Node.js lines on the same
+# code and database, checks the TLS key-agreement groups on the wire, and
+# records which third-party endpoints negotiate hybrid post-quantum key
+# establishment (one ordinary handshake each; no requests, no credentials).
+# Production's runtime is NOT changed by this workflow.
+on:
+  push:
+    branches: ["claude/**"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  runtime:
+    name: "Node ${{ matrix.node }}: Aegis suites, full tests, TLS wire check, benchmarks"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: starlane_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      PGSSLMODE: disable
+      DATABASE_URL: postgres://postgres:postgres@127.0.0.1:5432/starlane_test
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else-0123456789
+      NODE_ENV: test
+      FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - name: Install (native modules built for this runtime)
+        run: npm ci 2>&1 | tee /tmp/npm-ci.txt
+      - run: npm run db:migrate
+      - name: Runtime report (OpenSSL, TLS defaults, hybrid group, ML-KEM API, native modules, start time, memory)
+        run: node scripts/aegis/runtime-report.js --server | tee runtime-${{ matrix.node }}.json
+      - name: Aegis security regression suites
+        run: |
+          set -e
+          node lib/security/crypto/sealed.test.mjs
+          node lib/connectors/safeHttp.aegis.test.mjs
+          node tests/outbound.unit.test.js
+          node tests/checkProductionEnv.test.mjs
+          for t in tests/aegis.*.test.mjs; do echo "== $t"; node "$t"; done
+      - name: Full test suite
+        run: npm test
+      - name: TLS key agreement on the wire (loopback)
+        run: |
+          openssl req -x509 -newkey ec -pkeyopt ec_paramgen_curve:P-256 -keyout k.pem -out c.pem -days 1 -nodes -subj /CN=localhost 2>/dev/null
+          node scripts/aegis/tls-hybrid-wire-check.js | tee tls-wire-${{ matrix.node }}.json
+          rm -f k.pem c.pem
+      - name: Benchmarks (sealing, TLS handshakes)
+        run: node scripts/aegis/bench.js > bench-${{ matrix.node }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-runtime-node${{ matrix.node }}
+          path: |
+            runtime-${{ matrix.node }}.json
+            tls-wire-${{ matrix.node }}.json
+            bench-${{ matrix.node }}.json
+            /tmp/npm-ci.txt
+
+  pq-readiness:
+    name: "Third-party PQ readiness (Node ${{ matrix.node }})"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        node: ["22", "24"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+      - name: One ordinary TLS handshake per public endpoint
+        run: node scripts/aegis/pq-readiness-probe.js --json pq-readiness-node${{ matrix.node }}.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: aegis-pq-readiness-node${{ matrix.node }}
+          path: pq-readiness-node${{ matrix.node }}.json
