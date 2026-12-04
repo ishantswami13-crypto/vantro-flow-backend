@@ -60,6 +60,15 @@ else {
   else add('WARN', 'SUPABASE_SERVICE_ROLE_KEY', 'cannot tell which role this key acts as');
 }
 
+// ── External model providers (AI_PROVIDER_AUDIT.md) ─────────────────────
+{
+  const gate = require('../lib/ai/providerGate');
+  const keys = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'XAI_API_KEY', 'PERPLEXITY_API_KEY', 'OPENROUTER_API_KEY', 'HUGGINGFACE_API_KEY', 'HF_TOKEN', 'OCR_SPACE_API_KEY', 'OCRSPACE_API_KEY'].filter(has);
+  if (gate.modelProvidersOff(env)) add('OK', 'STARLANE_MODEL_PROVIDERS', 'off — no request reaches any model provider');
+  else if (keys.length) add('WARN', 'STARLANE_MODEL_PROVIDERS', `not off and ${keys.length} provider key(s) set (${keys.join(', ')}) — customer data reaches those providers when AI features are used; needs disclosure, approved terms and customer authorisation, or set STARLANE_MODEL_PROVIDERS=off`);
+  else add('OK', 'STARLANE_MODEL_PROVIDERS', 'no provider key set');
+}
+
 // ── Credential encryption (Project Aegis: fail closed, never plaintext) ──
 {
   const st = require('../lib/security/credentialPolicy').status(env);

@@ -18,6 +18,28 @@ true or not yet verified, this summary says so.*
   labelled as assumptions.
 - **Every decision has a history:** who chose, approved and ran it, and when.
 
+## AI and external model providers
+- **The core flow needs no AI model.** Imports, exceptions, evidence,
+  decisions, approvals and outcome checks are deterministic code. This was
+  tested with every external model provider switched off: all journeys
+  passed, and no request reached a provider.
+- **Optional AI features send data to a provider.** They include chat,
+  document scanning and AI-written text. We list each feature, the data it
+  sends and the provider (AI_PROVIDER_AUDIT.md).
+- **Off for your pilot by default.** They are enabled only with your written
+  authorisation.
+- **No redaction yet.** We do **not** claim that data never leaves Starlane
+  when those features are on, and data is not redacted before it is sent.
+
+## Starlane staff access
+- **In the product:** staff cannot view your data. There is no
+  impersonation.
+- **At the infrastructure level:** database console access is limited to
+  named people. Support access happens only at your written request, for a
+  stated purpose and time, and is logged.
+- **No real customer data in development.** It is never used in
+  development, testing or AI tools.
+
 ## Access control
 - **Sign-in:**
   - passwords (stored as bcrypt hashes)

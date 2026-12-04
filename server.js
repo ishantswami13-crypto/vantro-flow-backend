@@ -5,6 +5,8 @@
 require('dotenv').config();
 // Before anything else can capture fetch: give outgoing calls a default time limit.
 require('./lib/http/fetchTimeout').installFetchTimeout();
+// STARLANE_MODEL_PROVIDERS=off: no request reaches any external model provider.
+require('./lib/ai/providerGate').installProviderGate();
 const express = require('express');
 // Groq shut down the Llama 3.x / 4 models on 16 Aug 2026 (console.groq.com/docs/deprecations);
 // GPT-OSS 120B is its listed replacement. GROQ_MODEL overrides it.
@@ -5442,6 +5444,7 @@ function validateScanImagePayload(image, mimeType = 'image/jpeg') {
 }
 
 function getConfiguredVisionProviders() {
+  if (require('./lib/ai/providerGate').modelProvidersOff()) return [];
   const rawOrder = cleanScanString(process.env.SCAN_AI_PROVIDERS);
   const order = rawOrder
     ? rawOrder.split(',').map(item => item.trim().toLowerCase()).filter(Boolean)

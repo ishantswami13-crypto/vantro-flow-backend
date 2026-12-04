@@ -29,6 +29,10 @@ check('malformed previous key fails production', run({ ...good, OUTBOUND_CREDENT
   const both = run({ ...good, SUPABASE_SERVICE_ROLE_KEY: jwtLike('service_role'), SUPABASE_KEY: jwtLike('anon') });
   check('the service-role key wins over an anon SUPABASE_KEY', both.status === 0 && /service_role key/.test(both.stdout), both.stdout.split('\n').filter((l) => /SUPABASE|FAIL/.test(l)));
   check('key values never printed', !anonOnly.stdout.includes('S3CR3T') && !both.stdout.includes('S3CR3T'));
+  const models = run({ ...good, ANTHROPIC_API_KEY: 'sk-ant-S3CR3T', GROQ_API_KEY: 'gsk_S3CR3T' });
+  check('model provider keys without the off switch are a visible warning', /WARN.*STARLANE_MODEL_PROVIDERS.*ANTHROPIC_API_KEY, GROQ_API_KEY/.test(models.stdout) && !models.stdout.includes('S3CR3T'), models.stdout.split('\n').filter((l) => /MODEL/.test(l)));
+  const modelsOff = run({ ...good, ANTHROPIC_API_KEY: 'sk-ant-S3CR3T', STARLANE_MODEL_PROVIDERS: 'off' });
+  check('the off switch is reported OK', /OK.*STARLANE_MODEL_PROVIDERS.*off/.test(modelsOff.stdout));
 }
 check('unknown provider-secret write format fails', run({ ...good, PROVIDER_SECRETS_WRITE_FORMAT: 'plaintext' }).status === 1);
 check('retired legacy (plaintext) write format fails', run({ ...good, PROVIDER_SECRETS_WRITE_FORMAT: 'legacy' }).status === 1);

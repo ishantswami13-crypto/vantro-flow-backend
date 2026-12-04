@@ -12,9 +12,13 @@
 -- variable to the service-role key first (or deploy e52d67a, which prefers
 -- SUPABASE_SERVICE_ROLE_KEY when both are set).
 --
--- Rollback: GRANT the previous privileges back (the "before" snapshot printed
--- by production-exposure-assessment.sql sections 3, 4, 7, 9). Seconds; no lock
--- beyond a catalog update.
+-- Rollback: run containment-rollback-snapshot.sql BEFORE this file and keep
+-- its output; it is the exact set of GRANT statements to restore. Seconds;
+-- no lock beyond a catalog update.
+-- Default privileges are per creating role: on Supabase, objects created by
+-- supabase_admin carry their own defaults. Run the FOR ROLE lines below as a
+-- role that may alter them (the SQL editor's postgres role can for postgres;
+-- supabase_admin defaults are reported by the assessment, section 9).
 BEGIN;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM anon, authenticated;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM anon, authenticated;

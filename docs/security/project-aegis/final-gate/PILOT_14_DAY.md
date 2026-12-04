@@ -1,15 +1,29 @@
 # Starlane 14-day paid pilot (first enterprise evaluation)
 
-**Who:** the buyer is the CFO, COO or MD. The daily users are finance and
-operations staff (2 to 5 people).
-**Commercial:** ₹50,000 for 14 days, invoiced on day 0 and payable by day 7.
-It is credited against the first annual subscription if they convert. Paid in
-advance, it is a commitment and not a free trial.
-**Precondition (ours):** the pilot runs only on an environment whose isolation
-and backups have been verified (see FINAL_REPORT.md, "Founder decisions"). If
-that is not done, the pilot runs on the local release candidate, which the
-founder operates from their own machine, with the customer's files. External
-messages stay off in both cases.
+## Commercial terms (founder's offer, 4 Dec 2026)
+| Term | Offer |
+|---|---|
+| Fee | **INR 50,000, plus applicable taxes**, fixed |
+| Duration | 14 days from the agreed onboarding date |
+| Scope | One department and one defined business problem, written into the letter (for example "overdue receivables, finance team" or "supplier delays against open orders, operations") |
+| Buyer | CFO, COO or Managing Director |
+| Daily users | The finance or operations team (2 to 5 people) |
+| Payment | Upfront, subject to the commercial agreement |
+| Expansion | Priced separately after a successful evaluation |
+| Deliverables | 1. Authorized data onboarding<br>2. Daily enterprise intelligence<br>3. Evidence-backed exception identification<br>4. Recommended actions<br>5. Governed approvals<br>6. Measurable outcome reporting<br>7. Final evaluation and expansion proposal (day 13 to 14) |
+
+**Where the pilot runs (precondition).** Customer data goes only into an
+environment that has passed the isolation and backup checks
+(STAGING_PLAN.md) and the production steps in FOUNDER_DECISIONS.md.
+
+**Customer data never goes** into a laptop, a development database, an AI
+chat or a coding-agent session (DATA_HANDLING.md §3). Until an environment
+qualifies, sell and demonstrate with the synthetic demos and schedule
+onboarding for after it qualifies.
+
+- External messages stay off.
+- Model providers are off (`STARLANE_MODEL_PROVIDERS=off`) unless the
+  customer authorises them in writing (AI_PROVIDER_AUDIT.md).
 
 ## What the customer gets: the 7-step flow, on their own data
 
@@ -68,16 +82,25 @@ this release candidate (results are at the end).
   SECURITY_SUMMARY.md).
 
 ## Data-processing note for the pilot letter
-- The customer chooses what to upload, and only records needed for
-  receivables and operations: no bank credentials and no personal data beyond
-  counterparty business names and contacts.
-- The data is used only to provide the pilot to that customer. *(The founder
-  confirms before signing whether any AI feature sends their data to a model
-  provider during the pilot. The decision engine itself is deterministic
-  code.)*
-- At the end, the customer can ask for deletion. We confirm in writing when it
-  is done.
-- Named people with access on our side: *(founder to fill in)*.
+- **What is uploaded.** The customer chooses what to upload: only records
+  needed for the defined problem. No bank credentials. Personal data is
+  limited to counterparty business names and contacts.
+- **Use.** The data is used only to provide the pilot to that customer, and
+  never for development or testing.
+- **AI.** The core pilot flow is deterministic code and needs no AI model.
+  External model providers are **switched off** for the pilot environment.
+  Turning on any AI feature needs the customer's written authorisation,
+  naming the feature and provider. The letter lists the providers and their
+  terms (AI_PROVIDER_AUDIT.md).
+- **Hosting and subprocessors.** DATA_HANDLING.md §1 to §2. The region is
+  confirmed in writing before upload.
+- **Access on our side.** Named people only *(founder to fill in)*. Support
+  access only at the customer's written request, for a stated purpose and
+  time, and logged.
+- **End of pilot.** Deletion on request, or after 30 days if the customer
+  does not convert, confirmed in writing. Backups age out under the
+  provider's retention (stated in the letter).
+- **Incidents.** We notify on confirmed facts (DATA_HANDLING.md §5).
 
 ## Repeatability: what to run before each pilot (about 20 minutes, local)
 ```
