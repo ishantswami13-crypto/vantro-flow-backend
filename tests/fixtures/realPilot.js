@@ -94,9 +94,9 @@ const PURCHASE_MAPPING = {
   quantity: 'Ordered Qty', received_quantity: 'Received Qty', expected_date: 'Expected Date', purchase_date: 'PO Date', unit_cost: 'Rate', currency: 'Currency',
 };
 
-function ordersXlsx(asOfDay, overrides = {}) {
+function orderRows(asOfDay, overrides = {}) {
   const d = (n) => plus(asOfDay, n);
-  const rows = [
+  return [
     ['Order No', 'Line', 'Customer', 'Item Code', 'Item', 'Ordered Qty', 'Pending Qty', 'Rate', 'Currency', 'Order Date', 'Promised Date', 'Status'],
     ['SO-1', 1, 'Arora Agro', 'PMP-A1', 'Pump A1', 10, 10, 9000, 'INR', d(-10), d(6), 'Confirmed'],
     ['SO-2', 1, 'Bharat Irrigation', 'PMP-A1', 'Pump A1', 20, overrides.so2Pending ?? 15, 9000, 'INR', d(-8), d(8), 'Partially delivered'],
@@ -107,11 +107,22 @@ function ordersXlsx(asOfDay, overrides = {}) {
     ['SO-7', 1, 'Ganga Traders', 'PMP-A1', 'Pump A1', 3, 3, 9000, 'INR', d(-2), '', 'Confirmed'],
     ['SO-8', 1, 'Horizon Exports', 'VLV-25', 'Valve 25mm', 10, 10, 12, 'USD', d(-2), d(25), 'Confirmed'],
   ];
+}
+const ORDERS_TITLE = 'Nirmal Pumps — Open sales orders (synthetic)';
+
+function ordersXlsx(asOfDay, overrides = {}) {
+  const rows = orderRows(asOfDay, overrides);
   const wb = XLSX.utils.book_new();
   // A title block above the header, as real exports have.
-  const ws = XLSX.utils.aoa_to_sheet([['Nirmal Pumps — Open sales orders (synthetic)'], [], ...rows]);
+  const ws = XLSX.utils.aoa_to_sheet([[ORDERS_TITLE], [], ...rows]);
   XLSX.utils.book_append_sheet(wb, ws, 'Orders');
   return XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+}
+
+// The same orders as a CSV export, title block included. Excel parsing is off
+// in this build (lib/import/xlsxGate.js), so CSV is the pilot path.
+function ordersCsv(asOfDay, overrides = {}) {
+  return toCsv([[ORDERS_TITLE], [], ...orderRows(asOfDay, overrides)]);
 }
 
 const ORDER_MAPPING = {
@@ -144,4 +155,4 @@ const EXPECTED = {
   afterPartialReceipt: { atRisk: ['Bharat Irrigation'], valueAtRisk: 135000 },
 };
 
-module.exports = { plus, seedProductMaster, productsCsv, componentsCsv, purchaseCsv, ordersXlsx, PRODUCT_MAPPING, COMPONENT_MAPPING, PURCHASE_MAPPING, ORDER_MAPPING, EXPECTED };
+module.exports = { plus, seedProductMaster, productsCsv, componentsCsv, purchaseCsv, ordersXlsx, ordersCsv, PRODUCT_MAPPING, COMPONENT_MAPPING, PURCHASE_MAPPING, ORDER_MAPPING, EXPECTED };

@@ -181,4 +181,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { run, orderedMigrationFiles, PRELUDE_FILES };
+module.exports = { run, orderedMigrationFiles, PRELUDE_FILES, PLATFORM_COMPAT_SQL };

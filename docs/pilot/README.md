@@ -25,7 +25,7 @@ The business is Nirmal Pumps (invented). It assembles Pump A1, which needs 1 mot
 | `1-nirmal-item-master.csv` | 9 | Creates 6 products with stock on hand: motors 4, impellers 30, valves 40. It refuses 3 rows: a second product on SKU GSK-1, a new product with no stock stated, and a negative stock. |
 | `2-nirmal-bill-of-materials.csv` | 3 | Links Pump A1 to 1 motor and 1 impeller. It refuses the nut, which is not in the product master. |
 | `3-nirmal-open-purchase-orders.csv` | 9 | Creates 5 open purchase lines. It refuses 3 bad rows: received is more than ordered, the quantity is "abc", and the date is 31 Feb. The unknown part UNK-9 is held until the owner answers, and is then skipped. 10 motors were already received in the source system, and they are not counted again. |
-| `4-nirmal-open-sales-orders.xlsx` | 8 | Creates 7 open order lines. The delivered order is skipped. The title block above the header is ignored. A missing pending quantity is shown as an assumption, and a missing promised date as missing. |
+| `4-nirmal-open-sales-orders.csv` | 8 | Creates 7 open order lines. The delivered order is skipped. The title block above the header is ignored. A missing pending quantity is shown as an assumption, and a missing promised date as missing. |
 
 Generate the files, dated relative to today, with `npm run demo:real-pilot:files [folder]`. Blank templates with example rows are downloadable from the import page. They live in the frontend's `public/templates`.
 
@@ -93,7 +93,7 @@ npm run demo:real-pilot:files ./pilot-demo-files
 
 ## Supported data sources (what is actually supported)
 
-- **CSV and Excel exports from any system.** Starlane reads `.csv` (comma, semicolon or tab separated), `.xlsx` and `.xls`. It skips title rows above the header. There are four kinds of record: products with stock on hand, bill of materials, open purchase orders, and open sales orders.
+- **CSV and Excel exports from any system.** Starlane reads `.csv` (comma, semicolon or tab separated) and skips title rows above the header. Excel `.xlsx`/`.xls` parsing is **switched off** in this build until the spreadsheet-library security fix ships (`lib/import/xlsxGate.js`); ask the customer to save each sheet as CSV UTF-8. There are four kinds of record: products with stock on hand, bill of materials, open purchase orders, and open sales orders.
 - **Column names.** The column-name suggestions know common Tally, Zoho, Busy and spreadsheet column names. However, **only the synthetic files above have been tested**. No real export from Tally, Zoho or Busy has been imported yet. Every mapping is shown to the owner for confirmation.
 - **Not supported.** There is no live connector for these records (no API sync), and no Google Sheets link for these four kinds.
 

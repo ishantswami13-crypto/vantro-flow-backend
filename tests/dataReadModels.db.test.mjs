@@ -90,7 +90,7 @@ async function main() {
     check('the sweep rebuilds tenants whose invoices changed without an event', sw.rebuilt >= 1 && bFresh && sw.failed.length === 0, sw);
 
     console.log('\nHTTP');
-    server = await startServer(40000 + Math.floor(Math.random() * 2000), { STARLANE_DATA_LAYER_ENABLED: 'true', READ_MODEL_SWEEP_MS: '600000' });
+    server = await startServer(0, { STARLANE_DATA_LAYER_ENABLED: 'true', READ_MODEL_SWEEP_MS: '600000' });
     const get = (path, token) => fetch(`${server.base}${path}`, { headers: token ? { Authorization: `Bearer ${token}` } : {} });
     check('no token gets 401', (await get('/api/data/receivables')).status === 401);
     const ra = await get('/api/data/receivables', a.token);
@@ -102,7 +102,7 @@ async function main() {
     const status = await (await get('/api/data/status', a.token)).json();
     check('the background data layer is running on the server', status.running === true, status);
     server.stop();
-    server = await startServer(42000 + Math.floor(Math.random() * 2000), {});
+    server = await startServer(0, {});
     check('with the flag off the endpoints are 404', (await fetch(`${server.base}/api/data/receivables`, { headers: { Authorization: `Bearer ${a.token}` } })).status === 404);
   } finally {
     if (server) server.stop();

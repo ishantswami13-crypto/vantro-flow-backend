@@ -5,6 +5,8 @@
 require('dotenv').config();
 // Before anything else can capture fetch: give outgoing calls a default time limit.
 require('./lib/http/fetchTimeout').installFetchTimeout();
+// STARLANE_MODEL_PROVIDERS=off: no request reaches any external model provider.
+require('./lib/ai/providerGate').installProviderGate();
 const express = require('express');
 // Groq shut down the Llama 3.x / 4 models on 16 Aug 2026 (console.groq.com/docs/deprecations);
 // GPT-OSS 120B is its listed replacement. GROQ_MODEL overrides it.
@@ -24,6 +26,16 @@ const cron = require('./lib/jobs/scheduler').createScheduler({
 const rateLimit = require('express-rate-limit');
 const Razorpay = require('razorpay');
 const crypto = require('crypto');
+const providerSecrets = require('./lib/security/providerSecrets');
+const credentialPolicy = require('./lib/security/credentialPolicy');
+const { safeRequest, checkUrl: checkPublicUrl } = require('./lib/connectors/safeHttp');
+// A WATI API address (tenant-typed or WATI_API_URL): public https only, no
+// credentials in it, returned without a trailing slash.
+function checkWatiUrl(raw) {
+  const u = checkPublicUrl(String(raw || '').trim());
+  if (u.search || u.hash) throw Object.assign(new Error('Enter the WATI API address without ? or # parts.'), { status: 400, code: 'URL_REFUSED' });
+  return u.toString().replace(/\/+$/, '');
+}
 const { RELEASE } = require('./lib/release');
 const path = require('path');
 const webpush = require('web-push');
@@ -52,6 +64,10 @@ function validateSecurityEnvironment() {
 }
 
 validateSecurityEnvironment();
+// Credential encryption is checked once at boot (key id only, never the key).
+// A missing or malformed key does not stop the server; every credential save
+// is refused until it is fixed (lib/security/credentialPolicy.js).
+require('./lib/security/credentialPolicy').validateAtStartup(process.env, console, { production: require('./lib/config/deployEnv').isProductionDeployment() });
 
 function getSecret(name) {
   // Centralized secret access - allows future migration to AWS Secrets Manager/Vault
@@ -103,8 +119,11 @@ async function startWebSession(res, user, claims = {}) {
     userAgent: req.headers && req.headers['user-agent'], ip: req.ip,
   });
   if (wsid) extra.wsid = wsid;
-  const token = jwt.sign({ userId: user.id, email: user.email, ...extra }, JWT_SECRET, { expiresIn: '30d' });
-  return { token, csrf_token: setSessionCookies(res, token) };
+  // Through the web proxy the token is short-lived, lives only in a host-only
+  // HttpOnly cookie and is never returned to browser JavaScript.
+  const viaBff = req.viaBff === true;
+  const token = jwt.sign({ userId: user.id, email: user.email, ...extra }, JWT_SECRET, { expiresIn: viaBff ? `${bff.sessionHours()}h` : '30d' });
+  return { token: viaBff ? undefined : token, csrf_token: setSessionCookies(res, token) };
 }
 
 // Before any non-SSO sign-in issues a session: refuses it if the email's
@@ -171,6 +190,10 @@ function maskId(id) { const s = String(id == null ? '' : id); return s ? s.slice
 function maskPhone(p) { const d = String(p == null ? '' : p).replace(/\D/g, ''); return d.length >= 4 ? '***' + d.slice(-2) : '***'; }
 const app = express();
 app.set('trust proxy', 1); // Railway sits behind a proxy — needed for express-rate-limit to see real IP
+// Same-origin web proxy (lib/auth/bff.js): verified before anything else reads
+// the request, so its client-IP header is trusted only from the real proxy.
+const bff = require('./lib/auth/bff');
+app.use(bff.middleware({ log: (level, msg, meta) => console.warn(msg, meta) }));
 
 // Request ID & structured logging middleware
 app.use((req, res, next) => {
@@ -734,10 +757,17 @@ function parseCookies(req) {
 }
 
 function getAuthToken(req) {
+  if (req.viaBff) {
+    // Through the web proxy only the host-only session cookie counts: no bearer
+    // fallback, so a token copied out of a browser cannot be replayed here.
+    const bffToken = parseCookies(req)[bff.SESSION_COOKIE];
+    return bffToken ? { token: bffToken, source: 'cookie' } : { token: null, source: null };
+  }
   const header = req.headers.authorization;
   if (header?.startsWith('Bearer ')) return { token: header.slice(7), source: 'bearer' };
   const cookieToken = parseCookies(req)[ACCESS_COOKIE_NAME];
-  if (COOKIE_AUTH_ENABLED && cookieToken) return { token: cookieToken, source: 'cookie' };
+  // WEB_AUTH_REQUIRE_BFF: browser cookies are only honoured through the proxy.
+  if (COOKIE_AUTH_ENABLED && cookieToken && !bff.requireBffForCookies()) return { token: cookieToken, source: 'cookie' };
   return { token: null, source: null };
 }
 
@@ -764,6 +794,11 @@ function sessionCookieMaxAgeSeconds() {
 }
 
 function setSessionCookies(res, token) {
+  if (res.req && res.req.viaBff) {
+    const bffCsrf = crypto.randomBytes(24).toString('hex');
+    for (const c of bff.sessionCookies(token, bffCsrf)) appendSetCookie(res, c);
+    return bffCsrf;
+  }
   if (!COOKIE_AUTH_ENABLED) return null;
   const csrf = crypto.randomBytes(24).toString('hex');
   const cookieBase = {
@@ -778,6 +813,7 @@ function setSessionCookies(res, token) {
 }
 
 function clearSessionCookies(res) {
+  if (res.req && res.req.viaBff) for (const c of bff.clearCookies()) appendSetCookie(res, c);
   const cookieBase = {
     path: '/',
     secure: COOKIE_AUTH_SECURE,
@@ -791,7 +827,7 @@ function clearSessionCookies(res) {
 function requireCookieCsrf(req, res) {
   if (req.authSource !== 'cookie') return true;
   if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) return true;
-  const csrfCookie = parseCookies(req)[CSRF_COOKIE_NAME];
+  const csrfCookie = parseCookies(req)[req.viaBff ? bff.CSRF_COOKIE : CSRF_COOKIE_NAME];
   const csrfHeader = req.headers['x-csrf-token'];
   if (csrfCookie && csrfHeader && timingSafeEqualString(csrfCookie, csrfHeader)) return true;
   res.status(403).json({ error: 'CSRF validation failed' });
@@ -818,7 +854,7 @@ function authMiddleware(req, res, next) {
     // request() picks this up and backfills localStorage the next time it
     // calls ANY authenticated endpoint — no re-login required. Read-only:
     // no new cookie is minted, just echoing the one already set.
-    if (req.authSource === 'cookie') {
+    if (req.authSource === 'cookie' && !req.viaBff) {
       const currentCsrf = parseCookies(req)[CSRF_COOKIE_NAME];
       if (currentCsrf) res.setHeader('X-CSRF-Token', currentCsrf);
     }
@@ -836,10 +872,22 @@ function authMiddleware(req, res, next) {
     // ------------------------------------------------------
     
     setNoStoreHeaders(res);
-    return continueIfSessionActive(req, res, next);
+    return continueIfSessionActive(req, res, () => { renewBffSession(req, res); next(); });
   } catch {
     res.status(401).json({ error: 'Invalid or expired token' });
   }
+}
+
+// A web-proxy session past half its life gets a fresh short-lived token for the
+// same session row (same wsid, same CSRF value), so active use keeps it alive
+// and idle sessions end. The row's absolute expiry still applies.
+function renewBffSession(req, res) {
+  if (!req.viaBff || req.authSource !== 'cookie' || !bff.shouldRenew(req.user)) return;
+  const { iat, exp, nbf, ...claims } = req.user; // eslint-disable-line no-unused-vars
+  const csrf = parseCookies(req)[bff.CSRF_COOKIE];
+  if (!csrf) return;
+  const token = jwt.sign(claims, JWT_SECRET, { expiresIn: `${bff.sessionHours()}h` });
+  for (const c of bff.sessionCookies(token, csrf)) appendSetCookie(res, c);
 }
 
 // Native-client access tokens carry a session id (sid); signing a device out
@@ -1167,6 +1215,9 @@ function isAllowedUpload(file) {
   return ALLOWED_UPLOAD_EXTENSIONS.has(ext) && ALLOWED_UPLOAD_MIME_TYPES.has(mime);
 }
 
+// { uploadId } of a checked direct upload in place of a multipart file (lib/uploads).
+const uploadsFile = () => (req, res, next) => require('./lib/uploads/routes').fileFromUpload({ pool: getPool() })(req, res, next);
+
 const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024, files: 1 },
@@ -1238,12 +1289,16 @@ async function sendWhatsAppMessage(phone, message, creds = {}, opts = {}) {
       return { success: !!data.result, provider: 'interakt', data };
     }
     if (watiUrl && watiToken) {
-      const res = await fetch(`${watiUrl}/api/v1/sendSessionMessage/${digits}`, {
+      // safeRequest: the WATI address may be tenant-typed, so it must be a
+      // public https host (no private, loopback or metadata addresses, no
+      // redirects) before the bearer token goes anywhere.
+      const res = await safeRequest(`${checkWatiUrl(watiUrl)}/api/v1/sendSessionMessage/${digits}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${watiToken}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({ messageText: message }),
+        timeoutMs: 15000,
       });
-      const data = await res.json();
+      const data = res.json || {};
       console.log(`[WA Wati] ${maskPhone(digits)}: ${data.result ? 'sent' : 'failed'}`);
       return { success: !!data.result, provider: 'wati', data };
     }
@@ -1566,6 +1621,12 @@ app.post('/api/auth/login', async (req, res) => {
 
 app.post('/api/auth/logout', async (req, res) => {
   // Ends this browser's session row too, so a copied token stops working.
+  // A cookie session needs the CSRF header: another site cannot sign you out.
+  const { source: logoutSource } = getAuthToken(req);
+  if (logoutSource === 'cookie') {
+    req.authSource = 'cookie';
+    if (!requireCookieCsrf(req, res)) return;
+  }
   try {
     const { token } = getAuthToken(req);
     const claims = token ? verifyJWT(token) : null;
@@ -1573,6 +1634,21 @@ app.post('/api/auth/logout', async (req, res) => {
   } catch { /* an expired or invalid token has nothing to end */ }
   clearSessionCookies(res);
   res.json({ success: true });
+});
+
+// Platform admin: end every session of one account (web and app), e.g. after a
+// suspected compromise. Connector tokens and service credentials are untouched.
+app.post('/api/admin/users/:id/sign-out', requireAdmin, async (req, res) => {
+  const target = String(req.params.id || '');
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(target)) return res.status(400).json({ error: 'Invalid account id' });
+  try {
+    await require('./lib/auth/webSessions').revokeAll(getPool(), target);
+    safeLog('warn', '[admin] ended all sessions for an account', { target, by: req.user.userId || req.user.id });
+    res.json({ success: true });
+  } catch (err) {
+    safeLog('error', '[admin] sign-out failed', { code: err && err.code });
+    res.status(500).json({ error: 'Could not end the sessions' });
+  }
 });
 
 app.get('/api/auth/me', authMiddleware, async (req, res) => {
@@ -1795,7 +1871,7 @@ function parseCSVRow(row) {
   return fields;
 }
 
-app.post('/api/upload-csv', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/upload-csv', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   try {
     const userId = req.user.userId;
 
@@ -1938,7 +2014,7 @@ app.post('/api/invoices/create', authMiddleware, async (req, res) => {
     if (owner?.automation_enabled && data.customer_phone) {
       (async () => {
         try {
-          const waCreds = { interakt_api_key: owner.interakt_api_key, wati_api_url: owner.wati_api_url, wati_token: owner.wati_token };
+          const waCreds = providerSecrets.waCreds(userId, owner);
           const bizName = owner.business_name || 'Starlane';
           let payLink = null;
           let payLinkId = null;
@@ -2173,7 +2249,7 @@ function importSummary(m) {
   };
 }
 
-app.post('/api/import/preview', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/import/preview', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
@@ -2188,7 +2264,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   }
 });
 
-app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/import/excel', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
@@ -2322,11 +2398,7 @@ app.post('/api/import/manual', authMiddleware, async (req, res) => {
         if (!owner?.automation_enabled) return; // automation off — skip
 
         const bizName = owner.business_name || 'Starlane';
-        const waCreds = {
-          interakt_api_key: owner.interakt_api_key,
-          wati_api_url:     owner.wati_api_url,
-          wati_token:       owner.wati_token,
-        };
+        const waCreds = providerSecrets.waCreds(userId, owner);
 
         for (const inv of data) {
           if (!inv.customer_phone || inv.payment_status !== 'Pending') continue;
@@ -5372,6 +5444,7 @@ function validateScanImagePayload(image, mimeType = 'image/jpeg') {
 }
 
 function getConfiguredVisionProviders() {
+  if (require('./lib/ai/providerGate').modelProvidersOff()) return [];
   const rawOrder = cleanScanString(process.env.SCAN_AI_PROVIDERS);
   const order = rawOrder
     ? rawOrder.split(',').map(item => item.trim().toLowerCase()).filter(Boolean)
@@ -7590,11 +7663,7 @@ app.post('/api/collections/send-reminder', authMiddleware, async (req, res) => {
       .eq('id', req.user.userId)
       .single();
 
-    const waCreds = {
-      interakt_api_key: owner?.interakt_api_key,
-      wati_api_url:     owner?.wati_api_url,
-      wati_token:       owner?.wati_token,
-    };
+    const waCreds = providerSecrets.waCreds(req.user.userId, owner);
 
     const bizName = owner?.business_name || 'Starlane';
 
@@ -8070,11 +8139,18 @@ app.patch('/api/settings', authMiddleware, async (req, res) => {
     const updates = {};
     allowed.forEach(k => { if (req.body[k] !== undefined) updates[k] = req.body[k]; });
     dropMaskedSecrets(updates);
+    if (updates.wati_api_url) {
+      try { updates.wati_api_url = checkWatiUrl(updates.wati_api_url); } catch (e) { return res.status(400).json({ error: e.message }); }
+    }
+    // Prepared before the single UPDATE: a refused secret means nothing in
+    // this request is written (no partial update).
+    Object.assign(updates, providerSecrets.sealUpdates(req.user.userId, updates));
     updates.updated_at = new Date();
     const { data, error } = await supabase.from('users').update(updates).eq('id', req.user.userId).select('id, email, phone, business_name, gstin, plan');
     if (error) throw error;
     res.json({ success: true, settings: data[0] });
   } catch (error) {
+    if (credentialPolicy.respondIfUnavailable(res, error)) return;
     logRouteError(req, error);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8114,13 +8190,14 @@ app.post('/api/settings/twilio', authMiddleware, async (req, res) => {
     }
     const { error } = await supabase.from('users').update({
       twilio_account_sid: account_sid.trim(),
-      twilio_auth_token: auth_token.trim(),
+      twilio_auth_token: providerSecrets.sealFor(req.user.userId, 'twilio_auth_token', auth_token.trim()),
       twilio_phone_number: phone_number.trim(),
       updated_at: new Date(),
     }).eq('id', req.user.userId);
     if (error) throw error;
     res.json({ success: true, message: 'Twilio credentials saved' });
   } catch (error) {
+    if (credentialPolicy.respondIfUnavailable(res, error)) return;
     logRouteError(req, error);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8214,11 +8291,13 @@ app.post('/api/settings/whatsapp', authMiddleware, async (req, res) => {
     const updates = { wa_provider: provider, updated_at: new Date() };
     if (provider === 'interakt') {
       if (!interakt_api_key) return res.status(400).json({ error: 'interakt_api_key required' });
-      updates.interakt_api_key = interakt_api_key.trim();
+      updates.interakt_api_key = providerSecrets.sealFor(req.user.userId, 'interakt_api_key', interakt_api_key.trim());
     } else if (provider === 'wati') {
       if (!wati_api_url || !wati_token) return res.status(400).json({ error: 'wati_api_url and wati_token required' });
-      updates.wati_api_url = wati_api_url.trim();
-      updates.wati_token   = wati_token.trim();
+      // The WATI address is a tenant-typed URL the server will call with the
+      // token: public https only (SSRF), checked here and again on every send.
+      try { updates.wati_api_url = checkWatiUrl(wati_api_url); } catch (e) { return res.status(400).json({ error: e.message }); }
+      updates.wati_token   = providerSecrets.sealFor(req.user.userId, 'wati_token', wati_token.trim());
     } else {
       return res.status(400).json({ error: 'provider must be interakt or wati' });
     }
@@ -8227,6 +8306,7 @@ app.post('/api/settings/whatsapp', authMiddleware, async (req, res) => {
     if (error) throw error;
     res.json({ success: true, message: 'WhatsApp credentials saved' });
   } catch (err) {
+    if (credentialPolicy.respondIfUnavailable(res, err)) return;
     console.error('Save WA creds error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8241,11 +8321,7 @@ app.post('/api/settings/whatsapp/test', authMiddleware, async (req, res) => {
 
     if (!user?.phone) return res.status(400).json({ error: 'No phone number on your profile. Add your phone number in Settings → Profile first.' });
 
-    const creds = {
-      interakt_api_key: user.interakt_api_key,
-      wati_api_url:     user.wati_api_url,
-      wati_token:       user.wati_token,
-    };
+    const creds = providerSecrets.waCreds(req.user.userId, user);
 
     const bizName = user.business_name || 'your business';
     const msg = `Starlane se test message.\n\nYeh confirm karta hai ki WhatsApp ${bizName} ke liye connect ho gaya hai.\n\n— Starlane`;
@@ -8268,6 +8344,8 @@ app.post('/api/settings/razorpay', authMiddleware, async (req, res) => {
   try {
     const { key_id, key_secret } = req.body;
     if (!key_id || !key_secret) return res.status(400).json({ error: 'key_id and key_secret required' });
+    // Refuse before the secret is sent anywhere if it could not be stored.
+    const sealedSecret = providerSecrets.sealFor(req.user.userId, 'razorpay_key_secret', key_secret.trim());
 
     // Validate by trying to fetch account details
     let valid = false;
@@ -8282,13 +8360,14 @@ app.post('/api/settings/razorpay', authMiddleware, async (req, res) => {
 
     const { error } = await supabase.from('users').update({
       razorpay_key_id:     key_id.trim(),
-      razorpay_key_secret: key_secret.trim(),
+      razorpay_key_secret: sealedSecret,
       updated_at: new Date(),
     }).eq('id', req.user.userId);
     if (error) throw error;
 
     res.json({ success: true, valid, message: valid ? 'Razorpay connected ✅' : 'Keys saved — could not verify automatically. They will be validated on first use.' });
   } catch (err) {
+    if (credentialPolicy.respondIfUnavailable(res, err)) return;
     console.error('Save Razorpay creds error:', err.message);
     res.status(500).json({ error: 'Internal server error' });
   }
@@ -8502,11 +8581,7 @@ async function runDunningCycle() {
       for (const rule of rules) {
         if (!invoice.customer_phone) continue;
         const biz = user?.business_name || 'Collections Team';
-        const waCreds = {
-          interakt_api_key: user?.interakt_api_key,
-          wati_api_url:     user?.wati_api_url,
-          wati_token:       user?.wati_token,
-        };
+        const waCreds = providerSecrets.waCreds(invoice.user_id, user);
         const phone = String(invoice.customer_phone).replace(/\D/g, '');
         const amtFmt = Number(invoice.invoice_amount).toLocaleString('en-IN');
         const firstName = (invoice.customer_name || '').split(' ')[0];
@@ -9088,8 +9163,9 @@ async function getUserTwilioCreds(userId) {
   }
   if (!userId) return null;
   const { data } = await supabase.from('users').select('twilio_account_sid, twilio_auth_token, twilio_phone_number').eq('id', userId).single();
-  if (data?.twilio_account_sid && data?.twilio_auth_token) {
-    return { sid: data.twilio_account_sid, token: data.twilio_auth_token, phone: data.twilio_phone_number };
+  const twilioToken = providerSecrets.openFor(userId, 'twilio_auth_token', data?.twilio_auth_token);
+  if (data?.twilio_account_sid && twilioToken) {
+    return { sid: data.twilio_account_sid, token: twilioToken, phone: data.twilio_phone_number };
   }
   return null;
 }
@@ -12164,7 +12240,7 @@ app.post('/api/bank/match', authMiddleware, requireSafeSettlementMutation, async
 // Exact amount+reference matches auto-apply only when FEATURE_BANK_RECONCILIATION_ENABLED
 // is on; everything else is written as 'needs_review' with a requires_approval
 // ai_actions row (see lib/services/reconciliation.service.js for the full policy).
-app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'), async (req, res) => {
+app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     const ext = path.extname(req.file.originalname || '').toLowerCase();
@@ -13208,6 +13284,14 @@ app.use('/api', featuresApi);
 
 // Desktop + mobile client API: native sessions, bootstrap, Now, action
 // evidence/decisions, canonical notifications, push devices, telemetry.
+// Native app sessions (bearer + refresh tokens) are never issued through the
+// web proxy: a script on the page must not be able to mint a long-lived token
+// that outlives the browser session and logout. Native clients call the API
+// directly; signing out of one through the proxy stays allowed.
+app.use('/api/auth/native', (req, res, next) => {
+  if (req.viaBff && req.path !== '/logout') return res.status(403).json({ error: 'Not available in the browser.', code: 'NATIVE_ONLY' });
+  next();
+});
 const { clientApiRouter } = require('./lib/routes/clientApi');
 app.use('/api', clientApiRouter({ pool: getPool(), authMiddleware, executeApprovedAction }));
 const { authProvidersRouter } = require('./lib/routes/authProviders');
@@ -13223,6 +13307,15 @@ app.use('/api', authProvidersRouter({
 
 // Connector platform — manifests (lib/connectors/registry.js) + live state
 // derived only from real rows (lib/connectors/state.js). See lib/routes/connectors.js.
+// Direct signed uploads to private storage (lib/uploads, Aegis IV).
+const uploadsModule = require('./lib/uploads/routes');
+app.use('/api', uploadsModule.uploadsRouter({ pool: getPool(), authMiddleware }));
+if (process.env.UPLOAD_STORAGE) {
+  cron.schedule('*/15 * * * *', async () => {
+    try { const r = await uploadsModule.cleanupAbandoned({ pool: getPool() }); if (r.expired) console.log(`[uploads] removed ${r.expired} abandoned upload(s)`); }
+    catch (err) { console.error('[uploads] cleanup failed', err && err.code); }
+  }, { name: 'uploads-cleanup', timezone: 'UTC' });
+}
 const { accountSecurityRouter } = require('./lib/routes/accountSecurity');
 app.use('/api', accountSecurityRouter({
   pool: getPool(),
@@ -14384,7 +14477,7 @@ async function notifyPendingAutoExecuteActions(userId) {
     if (!owner?.phone) return;
 
     const { buildApprovalLinks } = require('./lib/services/actionApproval.service');
-    const waCreds = { interakt_api_key: owner.interakt_api_key, wati_api_url: owner.wati_api_url, wati_token: owner.wati_token };
+    const waCreds = providerSecrets.waCreds(userId, owner);
 
     for (const action of pending) {
       const { approveUrl, rejectUrl } = buildApprovalLinks(action.id);

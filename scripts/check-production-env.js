@@ -50,7 +50,47 @@ if (env.PGSSLMODE === 'disable') add(strict ? 'FAIL' : 'WARN', 'PGSSLMODE', 'is 
 required('SUPABASE_URL', { check: (v) => (isHttps(v) ? null : 'must be an https URL') });
 if (!has('SUPABASE_SERVICE_ROLE_KEY') && !has('SUPABASE_KEY')) add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'not set (nor SUPABASE_KEY)');
 else if (PLACEHOLDER.test(env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY)) add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', 'looks like a placeholder value');
-else add('OK', 'SUPABASE_SERVICE_ROLE_KEY', '');
+else {
+  // Role from the key's public claims only; the value is never printed.
+  const { keyRole } = require('../lib/config/supabaseKeyRole');
+  const used = env.SUPABASE_SERVICE_ROLE_KEY || env.SUPABASE_KEY;
+  const role = keyRole(used);
+  if (role === 'service_role') add('OK', 'SUPABASE_SERVICE_ROLE_KEY', 'service_role key');
+  else if (role === 'anon' || role === 'authenticated') add('FAIL', 'SUPABASE_SERVICE_ROLE_KEY', `the key the server uses is a public ${role} key; set the service-role key (row-level security would block a public key)`);
+  else add('WARN', 'SUPABASE_SERVICE_ROLE_KEY', 'cannot tell which role this key acts as');
+}
+
+// ── External model providers (AI_PROVIDER_AUDIT.md) ─────────────────────
+{
+  const gate = require('../lib/ai/providerGate');
+  const keys = ['ANTHROPIC_API_KEY', 'OPENAI_API_KEY', 'GROQ_API_KEY', 'GEMINI_API_KEY', 'GOOGLE_API_KEY', 'XAI_API_KEY', 'PERPLEXITY_API_KEY', 'OPENROUTER_API_KEY', 'HUGGINGFACE_API_KEY', 'HF_TOKEN', 'OCR_SPACE_API_KEY', 'OCRSPACE_API_KEY'].filter(has);
+  if (gate.modelProvidersOff(env)) add('OK', 'STARLANE_MODEL_PROVIDERS', 'off — no request reaches any model provider');
+  else if (keys.length) add('WARN', 'STARLANE_MODEL_PROVIDERS', `not off and ${keys.length} provider key(s) set (${keys.join(', ')}) — customer data reaches those providers when AI features are used; needs disclosure, approved terms and customer authorisation, or set STARLANE_MODEL_PROVIDERS=off`);
+  else add('OK', 'STARLANE_MODEL_PROVIDERS', 'no provider key set');
+}
+
+// ── Credential encryption (Project Aegis: fail closed, never plaintext) ──
+{
+  const st = require('../lib/security/credentialPolicy').status(env);
+  if (st.current.state === 'missing') add(strict ? 'FAIL' : 'WARN', 'OUTBOUND_CREDENTIALS_KEY', 'not set — every credential save is refused');
+  else if (st.current.state === 'malformed') add('FAIL', 'OUTBOUND_CREDENTIALS_KEY', 'not 64 hex characters or base64 of 32 bytes — every credential save is refused');
+  else add(st.current.canonical ? 'OK' : 'WARN', 'OUTBOUND_CREDENTIALS_KEY', st.current.canonical ? `key id ${st.current.keyId}` : `key id ${st.current.keyId}; non-canonical encoding`);
+  if (st.previous.state === 'malformed') add('FAIL', 'OUTBOUND_CREDENTIALS_KEY_PREVIOUS', 'set but malformed — values sealed under the previous key cannot be read');
+  else if (st.previous.state === 'ok') add('WARN', 'OUTBOUND_CREDENTIALS_KEY_PREVIOUS', `set (key id ${st.previous.keyId}) — a rotation is in progress; remove it after the re-seal dry run reports none left`);
+  const fmt = String(env.PROVIDER_SECRETS_WRITE_FORMAT || 'sealed').trim().toLowerCase();
+  if (fmt === 'legacy') add('FAIL', 'PROVIDER_SECRETS_WRITE_FORMAT', 'legacy (plaintext) writing was removed — unset it or set sealed; every provider-secret save is refused until then');
+  else if (fmt !== 'sealed') add('FAIL', 'PROVIDER_SECRETS_WRITE_FORMAT', 'must be unset or sealed — every provider-secret save is refused');
+  else add('OK', 'PROVIDER_SECRETS_WRITE_FORMAT', 'sealed');
+}
+
+// ── Same-origin web proxy (lib/auth/bff.js) ──────────────────────────────
+{
+  const bffSecret = String(env.BFF_SHARED_SECRET || '');
+  if (!bffSecret) add('WARN', 'BFF_SHARED_SECRET', 'not set — the web proxy cannot authenticate; browsers keep using the cross-site API');
+  else if (bffSecret.length < 32) add('FAIL', 'BFF_SHARED_SECRET', `too short (${bffSecret.length} chars, need 32+) — proxy requests are refused`);
+  else add('OK', 'BFF_SHARED_SECRET', `${bffSecret.length} chars`);
+  if (env.WEB_AUTH_REQUIRE_BFF === 'true' && bffSecret.length < 32) add('FAIL', 'WEB_AUTH_REQUIRE_BFF', 'true without a valid BFF_SHARED_SECRET — every web sign-in would fail');
+}
 
 // ── Public URLs (links in emails, bridge pairing command, CORS) ──────────
 required('PUBLIC_APP_URL', { check: (v) => (strict && !isHttps(v) ? 'must be https in production' : isUrl(v) ? null : 'not a URL') });

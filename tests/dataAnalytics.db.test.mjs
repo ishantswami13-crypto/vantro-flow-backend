@@ -92,7 +92,7 @@ async function main() {
     check('the analytics sweep finds nothing to do for an up-to-date tenant', !sw.failed.length);
 
     console.log('\nHTTP');
-    server = await startServer(44000 + Math.floor(Math.random() * 2000), { STARLANE_DATA_LAYER_ENABLED: 'true', READ_MODEL_SWEEP_MS: '600000' });
+    server = await startServer(0, { STARLANE_DATA_LAYER_ENABLED: 'true', READ_MODEL_SWEEP_MS: '600000' });
     const get = (path, token) => fetch(`${server.base}${path}`, { headers: { Authorization: `Bearer ${token}` } });
     const r1 = await get('/api/data/cube?fact=invoices&measures=invoiced&by=customer', b.token);
     const j1 = await r1.json();

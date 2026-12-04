@@ -1,0 +1,120 @@
+[
+ {
+  "label": "node-defaults(client+server)",
+  "protocol": "TLSv1.3",
+  "wire": [
+   {
+    "type": "ClientHello",
+    "supported_groups": [
+     "X25519MLKEM768",
+     "x25519",
+     "secp256r1",
+     "0x1e",
+     "secp384r1",
+     "0x19",
+     "0x100",
+     "0x101"
+    ],
+    "key_shares": [
+     "X25519MLKEM768(1216B)",
+     "x25519(32B)"
+    ]
+   },
+   {
+    "type": "ServerHello",
+    "selected_group": "X25519MLKEM768",
+    "key_share_bytes": 1120
+   }
+  ]
+ },
+ {
+  "label": "server classical-only (X25519:P-256)",
+  "protocol": "TLSv1.3",
+  "wire": [
+   {
+    "type": "ClientHello",
+    "supported_groups": [
+     "X25519MLKEM768",
+     "x25519",
+     "secp256r1",
+     "0x1e",
+     "secp384r1",
+     "0x19",
+     "0x100",
+     "0x101"
+    ],
+    "key_shares": [
+     "X25519MLKEM768(1216B)",
+     "x25519(32B)"
+    ]
+   },
+   {
+    "type": "ServerHello",
+    "selected_group": "x25519",
+    "key_share_bytes": 32
+   }
+  ]
+ },
+ {
+  "label": "client requires hybrid, server classical",
+  "error": "80C8878BF07F0000:error:0A000410:SSL routines:ssl3_read_bytes:ssl/tls alert handshake failure:../deps/openssl/openssl/ssl/record/rec_layer_s3.c:918:SSL alert number 40",
+  "wire": [
+   {
+    "type": "ClientHello",
+    "supported_groups": [
+     "X25519MLKEM768"
+    ],
+    "key_shares": [
+     "X25519MLKEM768(1216B)"
+    ]
+   },
+   null
+  ]
+ },
+ {
+  "label": "SecP256r1MLKEM768 both",
+  "protocol": "TLSv1.3",
+  "wire": [
+   {
+    "type": "ClientHello",
+    "supported_groups": [
+     "SecP256r1MLKEM768"
+    ],
+    "key_shares": [
+     "SecP256r1MLKEM768(1249B)"
+    ]
+   },
+   {
+    "type": "ServerHello",
+    "selected_group": "SecP256r1MLKEM768",
+    "key_share_bytes": 1153
+   }
+  ]
+ },
+ {
+  "label": "SecP384r1MLKEM1024 both",
+  "protocol": "TLSv1.3",
+  "wire": [
+   {
+    "type": "ClientHello",
+    "supported_groups": [
+     "SecP384r1MLKEM1024"
+    ],
+    "key_shares": [
+     "SecP384r1MLKEM1024(1665B)"
+    ]
+   },
+   {
+    "type": "ServerHello",
+    "selected_group": "SecP384r1MLKEM1024",
+    "key_share_bytes": 1665
+   }
+  ]
+ },
+ {
+  "runtime": {
+   "node": "v22.23.5",
+   "openssl": "3.5.9"
+  }
+ }
+]

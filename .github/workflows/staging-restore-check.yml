@@ -1,0 +1,54 @@
+name: Staging backup and restore check (manual)
+
+# Proves the STAGING database can be dumped and restored completely, with RLS
+# intact. Manual only. Needs the repository secret STAGING_DATABASE_URL (set
+# by the founder in GitHub > Settings > Secrets; never pasted in chat). The
+# script refuses the production project. The dump lives only on the runner,
+# which is destroyed after the job; it is never uploaded as an artifact.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  restore:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      scratch:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: scratch
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Postgres 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsS -o /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list >/dev/null
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+          echo "/usr/lib/postgresql/17/bin" >> "$GITHUB_PATH"
+      - run: npm ci --omit=dev --ignore-scripts
+      - name: Dump staging, restore into scratch, compare
+        env:
+          SOURCE_DATABASE_URL: ${{ secrets.STAGING_DATABASE_URL }}
+          RESTORE_DATABASE_URL: postgres://postgres:scratch@127.0.0.1:5432/postgres
+        run: |
+          test -n "$SOURCE_DATABASE_URL" || { echo "STAGING_DATABASE_URL secret is not set"; exit 1; }
+          node scripts/aegis/backup-restore-check.js --dump-file "$RUNNER_TEMP/staging.dump"
+      - name: Restored copy is still locked down
+        env:
+          DATABASE_URL: postgres://postgres:scratch@127.0.0.1:5432/postgres
+          PGSSLMODE: disable
+          JWT_SECRET: restore-check-only-0123456789abcdef
+        run: node tests/aegis.rlsCoverage.test.mjs
+      - name: Remove the dump
+        if: always()
+        run: rm -f "$RUNNER_TEMP/staging.dump" "$RUNNER_TEMP/staging.dump.list"

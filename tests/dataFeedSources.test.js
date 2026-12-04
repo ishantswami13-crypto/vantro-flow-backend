@@ -395,8 +395,15 @@ test('end to end: Tally bridge, Xero, an SFTP folder and an emailed report feed 
 
   // ── SFTP ──────────────────────────────────────────────────────────────
   const { utils } = require('ssh2');
-  const key1 = utils.generateKeyPairSync('ed25519').private;
-  const key2 = utils.generateKeyPairSync('ed25519').private;
+  // ssh2's own generator emits an ed25519 key that its own parser rejects
+  // about 1 time in 300 ("Malformed OpenSSH private key"; 11 of 3,000 on
+  // ssh2 1.17). That made this test fail about 1 run in 150 in CI. The test is
+  // about the feed, not ssh2's key generator: keep only keys ssh2 can read.
+  const sshKey = () => {
+    for (;;) { const k = utils.generateKeyPairSync('ed25519').private; if (!(utils.parseKey(k) instanceof Error)) return k; }
+  };
+  const key1 = sshKey();
+  const key2 = sshKey();
   const files = {
     'stock-2026-11-01.csv': { data: Buffer.from('Item Code,Item Name,Closing Stock\r\nVLV-25,Valve 25mm,40\r\n'), mtime: 1761955200 },
     'stock-2026-11-02.csv': { data: Buffer.from('Item Code,Item Name,Closing Stock\r\nVLV-25,Valve 25mm,38\r\nVLV-32,Valve 32mm,12\r\n'), mtime: 1762041600 },

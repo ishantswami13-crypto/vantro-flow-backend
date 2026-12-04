@@ -164,7 +164,8 @@ async function main() {
     s = await state();
     check(s.drafts === 2 && s.approved_drafts === 0 && nothingSent(s), 'live run writes 2 pending drafts and sends nothing', JSON.stringify(s));
 
-    await page.goto(`${APP}/approvals`, { waitUntil: 'load', timeout: 240000 });
+    // Finance drafts wait in Control > Approvals (/approvals is the agent inbox).
+    await page.goto(`${APP}/control/approvals`, { waitUntil: 'load', timeout: 240000 });
     await page.getByText(/Delay update: Brightwater Stores/).first().waitFor({ timeout: 120000 });
     await page.getByText(/Delay update: Brightwater Stores/).first().click();
     await page.waitForTimeout(1500);

@@ -7,6 +7,7 @@
 import { createRequire } from 'node:module';
 import { spawn } from 'node:child_process';
 import { randomUUID } from 'node:crypto';
+import net from 'node:net';
 
 const require = createRequire(import.meta.url);
 require('dotenv').config();
@@ -53,9 +54,31 @@ export async function deleteUsers(pool, ids) {
 
 const STARTUP_DONE = /\[migrate\] (Auto-migration|No DATABASE_URL)/;
 
-export async function startServer(port, extraEnv = {}) {
+// A port the OS says is free right now. Random ports in 40000-48000 sit in
+// Linux's ephemeral range, where outgoing sockets (the test's own Postgres
+// pool) can already hold them: EADDRINUSE about once in a few hundred runs.
+export function freePort() {
+  return new Promise((resolve, reject) => {
+    const srv = net.createServer();
+    srv.unref();
+    srv.on('error', reject);
+    srv.listen(0, '127.0.0.1', () => { const { port } = srv.address(); srv.close(() => resolve(port)); });
+  });
+}
+
+// port 0: pick a free port, and retry on a new one if another process took it
+// in the moment between picking and listening.
+export async function startServer(port, extraEnv = {}, opts = {}) {
+  if (port !== 0) return startServerOn(port, extraEnv, opts);
+  for (let attempt = 1; ; attempt += 1) {
+    try { return await startServerOn(await freePort(), extraEnv, opts); }
+    catch (err) { if (attempt >= 3 || !/EADDRINUSE/.test(err.message)) throw err; }
+  }
+}
+
+async function startServerOn(port, extraEnv = {}, { cwd = process.cwd() } = {}) {
   const child = spawn(process.execPath, ['server.js'], {
-    cwd: process.cwd(),
+    cwd,
     env: { ...process.env, PORT: String(port), ...extraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
   });
