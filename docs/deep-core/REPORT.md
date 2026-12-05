@@ -131,7 +131,7 @@ Code volume, feature count or a custom model are not the moat. The compounding a
 
 ## 10. Branches and commits
 
-Backend `claude/project-thread-dzwcia`, stacked on #97 (`claude/project-thread-vp27dd`, the supplier-delay stack tip). Commits are listed in the draft PR. Frontend unchanged. Website PR #116 untouched.
+Backend `claude/project-thread-dzwcia`, stacked on #97 (`claude/project-thread-vp27dd`, the supplier-delay stack tip). Draft PR [#106](https://github.com/ishantswami13-crypto/vantro-flow-backend/pull/106). Commits: a000ebc (code, frozen before held-out), 1da2d24 (tests, held-out results), then this report. Frontend unchanged. Website PR #116 untouched.
 
 ## 11. Next highest-value execution prompt
 
