@@ -1,0 +1,812 @@
+{
+  "generatedBy": "bench/deep-core/run.js",
+  "node": "v22.23.5",
+  "aggregate": {
+    "enterprises": 9,
+    "leakage": {
+      "heldoutTermsInLexicon": []
+    },
+    "existing": {
+      "fieldAccuracy": 0.014492753623188406,
+      "actions": 240,
+      "silentWrong": 0,
+      "tablesBlockedUntilMapped": 32
+    },
+    "proposed": {
+      "fieldAccuracyBeforeAnswers": 0.9420289855072463,
+      "roleAccuracy": 1,
+      "relationshipRecall": 1,
+      "relationshipPrecision": 1,
+      "questions": 34,
+      "corrections": 11,
+      "silentWrong": 0,
+      "completedEndToEnd": 9,
+      "delayRecall": 1,
+      "delayFalsePositives": 0,
+      "valueAtRiskExact": 9,
+      "belowCostRecall": 1,
+      "belowCostFalsePositives": 0,
+      "leakageExact": 9,
+      "overdueRecall": 1,
+      "overdueFalsePositives": 0,
+      "evidenceComplete": 9,
+      "permissions": {
+        "passed": 90,
+        "total": 90
+      },
+      "simulatedOutcomesMatched": 9,
+      "msMedian": 9.292403,
+      "modelCalls": 0,
+      "costUsd": 0
+    },
+    "llmRaw": "NOT RUN (requires approved model spend; protocol in bench/deep-core/LLM_BASELINE.md)",
+    "rag": "NOT RUN (requires approved model spend; protocol in bench/deep-core/LLM_BASELINE.md)"
+  },
+  "enterprises": [
+    {
+      "id": "electronics_assembly-heldout-5001",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MDY",
+      "moneyStyle": "PLAIN",
+      "files": 4,
+      "rows": 47,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 1,
+        "accuracy": 0.041666666666666664,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 1,
+        "manualMappings": 23,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 23,
+        "accuracyBeforeAnswers": 0.9583333333333334,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 32.677052,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 45118.86,
+            "want": 45118.86,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 1,
+            "found": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 10659.34,
+            "want": 10659.34,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 4,
+          "recommendation": "EXPEDITE",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "electronics_assembly-heldout-5002",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MON",
+      "moneyStyle": "PLAIN",
+      "files": 4,
+      "rows": 44,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 1,
+        "accuracy": 0.041666666666666664,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 1,
+        "manualMappings": 23,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 3
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 23,
+        "accuracyBeforeAnswers": 0.9583333333333334,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 19.366679,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 310493.41,
+            "want": 310493.41,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 14759.08,
+            "want": 14759.08,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 5,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "electronics_assembly-coded-5003",
+      "split": "heldout",
+      "headerStyle": "coded",
+      "dateStyle": "MDY",
+      "moneyStyle": "PLAIN",
+      "files": 4,
+      "rows": 44,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 0,
+        "manualMappings": 24,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 23,
+        "accuracyBeforeAnswers": 0.9583333333333334,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 7.716796,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 225821.4,
+            "want": 225821.4,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 10429.82,
+            "want": 10429.82,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 5,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "fmcg_distribution-heldout-5004",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "ISO",
+      "moneyStyle": "RUPEE",
+      "files": 3,
+      "rows": 32,
+      "existing": {
+        "fieldsTotal": 21,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 24,
+        "kindChoices": 3,
+        "confirmations": 0,
+        "manualMappings": 21,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 3
+      },
+      "proposed": {
+        "fieldsTotal": 21,
+        "fieldsCorrectBeforeAnswers": 19,
+        "accuracyBeforeAnswers": 0.9047619047619048,
+        "rolesCorrect": 3,
+        "tables": 3,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 2,
+          "found": 2,
+          "correct": 2,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 3,
+        "answers": 3,
+        "corrections": 2,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 10.180311,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 9422,
+            "want": 9422,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 5625.56,
+            "want": 5625.56,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 5,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "fmcg_distribution-heldout-5005",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MON",
+      "moneyStyle": "INDIAN",
+      "files": 3,
+      "rows": 34,
+      "existing": {
+        "fieldsTotal": 21,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 24,
+        "kindChoices": 3,
+        "confirmations": 0,
+        "manualMappings": 21,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 3
+      },
+      "proposed": {
+        "fieldsTotal": 21,
+        "fieldsCorrectBeforeAnswers": 21,
+        "accuracyBeforeAnswers": 1,
+        "rolesCorrect": 3,
+        "tables": 3,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 2,
+          "found": 2,
+          "correct": 2,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 2,
+        "answers": 2,
+        "corrections": 0,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 6.401117,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 1,
+            "found": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 6712.95,
+            "want": 6712.95,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 1,
+            "found": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 5227.44,
+            "want": 5227.44,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 4,
+          "recommendation": "REALLOCATE",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "fmcg_distribution-coded-5006",
+      "split": "heldout",
+      "headerStyle": "coded",
+      "dateStyle": "DMY",
+      "moneyStyle": "INDIAN",
+      "files": 3,
+      "rows": 28,
+      "existing": {
+        "fieldsTotal": 21,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 24,
+        "kindChoices": 3,
+        "confirmations": 0,
+        "manualMappings": 21,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 3
+      },
+      "proposed": {
+        "fieldsTotal": 21,
+        "fieldsCorrectBeforeAnswers": 20,
+        "accuracyBeforeAnswers": 0.9523809523809523,
+        "rolesCorrect": 3,
+        "tables": 3,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 2,
+          "found": 2,
+          "correct": 2,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 6.314311,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 23048.04,
+            "want": 23048.04,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 1,
+            "found": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 7485.8,
+            "want": 7485.8,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 4,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "auto_components-heldout-5007",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MON",
+      "moneyStyle": "PLAIN",
+      "files": 4,
+      "rows": 48,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 0,
+        "manualMappings": 24,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 22,
+        "accuracyBeforeAnswers": 0.9166666666666666,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 9.292403,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 70730.4,
+            "want": 70730.4,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 3097.23,
+            "want": 3097.23,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 5,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "auto_components-heldout-5008",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "ISO",
+      "moneyStyle": "RUPEE",
+      "files": 4,
+      "rows": 47,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 1,
+        "accuracy": 0.041666666666666664,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 1,
+        "manualMappings": 23,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 22,
+        "accuracyBeforeAnswers": 0.9166666666666666,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 2,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 12.518823,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 6,
+            "found": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 309995.7,
+            "want": 309995.7,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 3465.79,
+            "want": 3465.79,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 6,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "auto_components-coded-5009",
+      "split": "heldout",
+      "headerStyle": "coded",
+      "dateStyle": "MDY",
+      "moneyStyle": "RUPEE",
+      "files": 4,
+      "rows": 42,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 0,
+        "manualMappings": 24,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 22,
+        "accuracyBeforeAnswers": 0.9166666666666666,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 5,
+        "answers": 5,
+        "corrections": 2,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 8.238772,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 93526.16,
+            "want": 93526.16,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 1541.52,
+            "want": 1541.52,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 6,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    }
+  ]
+}
