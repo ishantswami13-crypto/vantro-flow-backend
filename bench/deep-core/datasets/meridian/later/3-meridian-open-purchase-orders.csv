@@ -1,0 +1,5 @@
+PO,Ln,Supplier,Item Code,Ordered,Received,ETA,Rate,Ccy
+PO-A1,1,Lumen Imports,LED-40W,300,0,2026-12-02,900,INR
+PO-A2,1,Volta Components,DRV-24V,200,50,2026-11-26,300,INR
+PO-A3,1,Lumen Imports,CBL-2.5,500,,2026-12-03,20,INR
+PO-A4,1,Lumen Imports,LED-40W,-5,,2026-12-03,20,INR
