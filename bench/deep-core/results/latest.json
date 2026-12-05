@@ -7,18 +7,18 @@
       "heldoutTermsInLexicon": []
     },
     "existing": {
-      "fieldAccuracy": 0.6666666666666666,
-      "actions": 96,
+      "fieldAccuracy": 0.014492753623188406,
+      "actions": 240,
       "silentWrong": 0,
-      "tablesBlockedUntilMapped": 10
+      "tablesBlockedUntilMapped": 32
     },
     "proposed": {
-      "fieldAccuracyBeforeAnswers": 0.98989898989899,
+      "fieldAccuracyBeforeAnswers": 0.9420289855072463,
       "roleAccuracy": 1,
       "relationshipRecall": 1,
       "relationshipPrecision": 1,
-      "questions": 12,
-      "corrections": 2,
+      "questions": 34,
+      "corrections": 11,
       "silentWrong": 0,
       "completedEndToEnd": 9,
       "delayRecall": 1,
@@ -35,7 +35,7 @@
         "total": 90
       },
       "simulatedOutcomesMatched": 9,
-      "msMedian": 8.05413,
+      "msMedian": 9.292403,
       "modelCalls": 0,
       "costUsd": 0
     },
@@ -44,28 +44,28 @@
   },
   "enterprises": [
     {
-      "id": "pumps-dev-11",
-      "split": "dev",
-      "headerStyle": "dev",
-      "dateStyle": "MON",
-      "moneyStyle": "INDIAN",
+      "id": "electronics_assembly-heldout-5001",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MDY",
+      "moneyStyle": "PLAIN",
       "files": 4,
-      "rows": 45,
+      "rows": 47,
       "existing": {
         "fieldsTotal": 24,
-        "fieldsCorrect": 24,
-        "accuracy": 1,
-        "actions": 4,
+        "fieldsCorrect": 1,
+        "accuracy": 0.041666666666666664,
+        "actions": 28,
         "kindChoices": 4,
-        "confirmations": 0,
-        "manualMappings": 0,
+        "confirmations": 1,
+        "manualMappings": 23,
         "silentWrong": 0,
-        "tablesBlockedUntilMapped": 0
+        "tablesBlockedUntilMapped": 4
       },
       "proposed": {
         "fieldsTotal": 24,
-        "fieldsCorrectBeforeAnswers": 24,
-        "accuracyBeforeAnswers": 1,
+        "fieldsCorrectBeforeAnswers": 23,
+        "accuracyBeforeAnswers": 0.9583333333333334,
         "rolesCorrect": 4,
         "tables": 4,
         "silentWrong": 0,
@@ -76,13 +76,13 @@
           "recall": 1,
           "precision": 1
         },
-        "questions": 0,
-        "answers": 0,
-        "corrections": 0,
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
         "blocked": 0,
         "ok": true,
         "stoppedAt": null,
-        "ms": 37.739728,
+        "ms": 32.677052,
         "endToEnd": {
           "delayAtRisk": {
             "truth": 3,
@@ -92,8 +92,8 @@
             "fn": 0
           },
           "valueAtRisk": {
-            "got": 85499.21,
-            "want": 85499.21,
+            "got": 45118.86,
+            "want": 45118.86,
             "exact": true
           },
           "belowCost": {
@@ -104,8 +104,8 @@
             "fn": 0
           },
           "leakage": {
-            "got": 6551.44,
-            "want": 6551.44,
+            "got": 10659.34,
+            "want": 10659.34,
             "exact": true
           },
           "overdue": {
@@ -117,7 +117,7 @@
           },
           "evidenceComplete": true,
           "findings": 4,
-          "recommendation": "NOTIFY",
+          "recommendation": "EXPEDITE",
           "simulatedOutcome": "MATCHED",
           "ledgerVerified": true
         },
@@ -129,28 +129,28 @@
       }
     },
     {
-      "id": "pumps-dev-12",
-      "split": "dev",
-      "headerStyle": "dev",
-      "dateStyle": "ISO",
+      "id": "electronics_assembly-heldout-5002",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MON",
       "moneyStyle": "PLAIN",
       "files": 4,
-      "rows": 53,
+      "rows": 44,
       "existing": {
         "fieldsTotal": 24,
-        "fieldsCorrect": 24,
-        "accuracy": 1,
-        "actions": 4,
+        "fieldsCorrect": 1,
+        "accuracy": 0.041666666666666664,
+        "actions": 28,
         "kindChoices": 4,
-        "confirmations": 0,
-        "manualMappings": 0,
+        "confirmations": 1,
+        "manualMappings": 23,
         "silentWrong": 0,
-        "tablesBlockedUntilMapped": 0
+        "tablesBlockedUntilMapped": 3
       },
       "proposed": {
         "fieldsTotal": 24,
-        "fieldsCorrectBeforeAnswers": 24,
-        "accuracyBeforeAnswers": 1,
+        "fieldsCorrectBeforeAnswers": 23,
+        "accuracyBeforeAnswers": 0.9583333333333334,
         "rolesCorrect": 4,
         "tables": 4,
         "silentWrong": 0,
@@ -161,24 +161,24 @@
           "recall": 1,
           "precision": 1
         },
-        "questions": 1,
-        "answers": 1,
-        "corrections": 0,
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
         "blocked": 0,
         "ok": true,
         "stoppedAt": null,
-        "ms": 9.182616,
+        "ms": 19.366679,
         "endToEnd": {
           "delayAtRisk": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
             "fp": 0,
             "fn": 0
           },
           "valueAtRisk": {
-            "got": 3681.72,
-            "want": 3681.72,
+            "got": 310493.41,
+            "want": 310493.41,
             "exact": true
           },
           "belowCost": {
@@ -189,8 +189,8 @@
             "fn": 0
           },
           "leakage": {
-            "got": 2102.3,
-            "want": 2102.3,
+            "got": 14759.08,
+            "want": 14759.08,
             "exact": true
           },
           "overdue": {
@@ -214,13 +214,13 @@
       }
     },
     {
-      "id": "pumps-opaque-13",
-      "split": "dev",
-      "headerStyle": "opaque",
-      "dateStyle": "MON",
-      "moneyStyle": "INDIAN",
+      "id": "electronics_assembly-coded-5003",
+      "split": "heldout",
+      "headerStyle": "coded",
+      "dateStyle": "MDY",
+      "moneyStyle": "PLAIN",
       "files": 4,
-      "rows": 42,
+      "rows": 44,
       "existing": {
         "fieldsTotal": 24,
         "fieldsCorrect": 0,
@@ -252,41 +252,41 @@
         "blocked": 0,
         "ok": true,
         "stoppedAt": null,
-        "ms": 8.05413,
+        "ms": 7.716796,
         "endToEnd": {
           "delayAtRisk": {
-            "truth": 3,
-            "found": 3,
-            "tp": 3,
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
             "fp": 0,
             "fn": 0
           },
           "valueAtRisk": {
-            "got": 38835.2,
-            "want": 38835.2,
+            "got": 225821.4,
+            "want": 225821.4,
             "exact": true
           },
           "belowCost": {
-            "truth": 1,
-            "found": 1,
-            "tp": 1,
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
             "fp": 0,
             "fn": 0
           },
           "leakage": {
-            "got": 6118.47,
-            "want": 6118.47,
+            "got": 10429.82,
+            "want": 10429.82,
             "exact": true
           },
           "overdue": {
-            "truth": 1,
-            "found": 1,
-            "tp": 1,
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
             "fp": 0,
             "fn": 0
           },
           "evidenceComplete": true,
-          "findings": 3,
+          "findings": 5,
           "recommendation": "NOTIFY",
           "simulatedOutcome": "MATCHED",
           "ledgerVerified": true
@@ -299,28 +299,28 @@
       }
     },
     {
-      "id": "pharma_distribution-dev-14",
-      "split": "dev",
-      "headerStyle": "dev",
+      "id": "fmcg_distribution-heldout-5004",
+      "split": "heldout",
+      "headerStyle": "heldout",
       "dateStyle": "ISO",
-      "moneyStyle": "INDIAN",
+      "moneyStyle": "RUPEE",
       "files": 3,
-      "rows": 33,
+      "rows": 32,
       "existing": {
         "fieldsTotal": 21,
-        "fieldsCorrect": 21,
-        "accuracy": 1,
-        "actions": 3,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 24,
         "kindChoices": 3,
         "confirmations": 0,
-        "manualMappings": 0,
+        "manualMappings": 21,
         "silentWrong": 0,
-        "tablesBlockedUntilMapped": 0
+        "tablesBlockedUntilMapped": 3
       },
       "proposed": {
         "fieldsTotal": 21,
-        "fieldsCorrectBeforeAnswers": 21,
-        "accuracyBeforeAnswers": 1,
+        "fieldsCorrectBeforeAnswers": 19,
+        "accuracyBeforeAnswers": 0.9047619047619048,
         "rolesCorrect": 3,
         "tables": 3,
         "silentWrong": 0,
@@ -331,24 +331,24 @@
           "recall": 1,
           "precision": 1
         },
-        "questions": 0,
-        "answers": 0,
-        "corrections": 0,
+        "questions": 3,
+        "answers": 3,
+        "corrections": 2,
         "blocked": 0,
         "ok": true,
         "stoppedAt": null,
-        "ms": 6.126808,
+        "ms": 10.180311,
         "endToEnd": {
           "delayAtRisk": {
-            "truth": 3,
-            "found": 3,
-            "tp": 3,
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
             "fp": 0,
             "fn": 0
           },
           "valueAtRisk": {
-            "got": 21043.47,
-            "want": 21043.47,
+            "got": 9422,
+            "want": 9422,
             "exact": true
           },
           "belowCost": {
@@ -359,19 +359,19 @@
             "fn": 0
           },
           "leakage": {
-            "got": 5746.32,
-            "want": 5746.32,
+            "got": 5625.56,
+            "want": 5625.56,
             "exact": true
           },
           "overdue": {
-            "truth": 3,
-            "found": 3,
-            "tp": 3,
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
             "fp": 0,
             "fn": 0
           },
           "evidenceComplete": true,
-          "findings": 6,
+          "findings": 5,
           "recommendation": "NOTIFY",
           "simulatedOutcome": "MATCHED",
           "ledgerVerified": true
@@ -384,98 +384,13 @@
       }
     },
     {
-      "id": "pharma_distribution-dev-15",
-      "split": "dev",
-      "headerStyle": "dev",
-      "dateStyle": "DMY",
-      "moneyStyle": "INDIAN",
-      "files": 3,
-      "rows": 30,
-      "existing": {
-        "fieldsTotal": 21,
-        "fieldsCorrect": 21,
-        "accuracy": 1,
-        "actions": 3,
-        "kindChoices": 3,
-        "confirmations": 0,
-        "manualMappings": 0,
-        "silentWrong": 0,
-        "tablesBlockedUntilMapped": 0
-      },
-      "proposed": {
-        "fieldsTotal": 21,
-        "fieldsCorrectBeforeAnswers": 21,
-        "accuracyBeforeAnswers": 1,
-        "rolesCorrect": 3,
-        "tables": 3,
-        "silentWrong": 0,
-        "relationships": {
-          "truth": 2,
-          "found": 2,
-          "correct": 2,
-          "recall": 1,
-          "precision": 1
-        },
-        "questions": 0,
-        "answers": 0,
-        "corrections": 0,
-        "blocked": 0,
-        "ok": true,
-        "stoppedAt": null,
-        "ms": 6.063564,
-        "endToEnd": {
-          "delayAtRisk": {
-            "truth": 3,
-            "found": 3,
-            "tp": 3,
-            "fp": 0,
-            "fn": 0
-          },
-          "valueAtRisk": {
-            "got": 106466.36,
-            "want": 106466.36,
-            "exact": true
-          },
-          "belowCost": {
-            "truth": 1,
-            "found": 1,
-            "tp": 1,
-            "fp": 0,
-            "fn": 0
-          },
-          "leakage": {
-            "got": 14810.06,
-            "want": 14810.06,
-            "exact": true
-          },
-          "overdue": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "evidenceComplete": true,
-          "findings": 4,
-          "recommendation": "NOTIFY",
-          "simulatedOutcome": "MATCHED",
-          "ledgerVerified": true
-        },
-        "permissions": {
-          "passed": 10,
-          "total": 10,
-          "failed": []
-        }
-      }
-    },
-    {
-      "id": "pharma_distribution-opaque-16",
-      "split": "dev",
-      "headerStyle": "opaque",
+      "id": "fmcg_distribution-heldout-5005",
+      "split": "heldout",
+      "headerStyle": "heldout",
       "dateStyle": "MON",
-      "moneyStyle": "PLAIN",
+      "moneyStyle": "INDIAN",
       "files": 3,
-      "rows": 33,
+      "rows": 34,
       "existing": {
         "fieldsTotal": 21,
         "fieldsCorrect": 0,
@@ -501,133 +416,48 @@
           "recall": 1,
           "precision": 1
         },
-        "questions": 3,
-        "answers": 3,
+        "questions": 2,
+        "answers": 2,
         "corrections": 0,
         "blocked": 0,
         "ok": true,
         "stoppedAt": null,
-        "ms": 8.910309,
+        "ms": 6.401117,
         "endToEnd": {
           "delayAtRisk": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "valueAtRisk": {
-            "got": 141283.05,
-            "want": 141283.05,
-            "exact": true
-          },
-          "belowCost": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "leakage": {
-            "got": 8986.88,
-            "want": 8986.88,
-            "exact": true
-          },
-          "overdue": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "evidenceComplete": true,
-          "findings": 5,
-          "recommendation": "NOTIFY",
-          "simulatedOutcome": "MATCHED",
-          "ledgerVerified": true
-        },
-        "permissions": {
-          "passed": 10,
-          "total": 10,
-          "failed": []
-        }
-      }
-    },
-    {
-      "id": "textiles-dev-17",
-      "split": "dev",
-      "headerStyle": "dev",
-      "dateStyle": "MON",
-      "moneyStyle": "PLAIN",
-      "files": 3,
-      "rows": 32,
-      "existing": {
-        "fieldsTotal": 21,
-        "fieldsCorrect": 21,
-        "accuracy": 1,
-        "actions": 3,
-        "kindChoices": 3,
-        "confirmations": 0,
-        "manualMappings": 0,
-        "silentWrong": 0,
-        "tablesBlockedUntilMapped": 0
-      },
-      "proposed": {
-        "fieldsTotal": 21,
-        "fieldsCorrectBeforeAnswers": 21,
-        "accuracyBeforeAnswers": 1,
-        "rolesCorrect": 3,
-        "tables": 3,
-        "silentWrong": 0,
-        "relationships": {
-          "truth": 2,
-          "found": 2,
-          "correct": 2,
-          "recall": 1,
-          "precision": 1
-        },
-        "questions": 1,
-        "answers": 1,
-        "corrections": 0,
-        "blocked": 0,
-        "ok": true,
-        "stoppedAt": null,
-        "ms": 7.987534,
-        "endToEnd": {
-          "delayAtRisk": {
-            "truth": 3,
-            "found": 3,
-            "tp": 3,
-            "fp": 0,
-            "fn": 0
-          },
-          "valueAtRisk": {
-            "got": 79819.08,
-            "want": 79819.08,
-            "exact": true
-          },
-          "belowCost": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "leakage": {
-            "got": 18736.7,
-            "want": 18736.7,
-            "exact": true
-          },
-          "overdue": {
             "truth": 1,
             "found": 1,
             "tp": 1,
             "fp": 0,
             "fn": 0
           },
+          "valueAtRisk": {
+            "got": 6712.95,
+            "want": 6712.95,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 1,
+            "found": 1,
+            "tp": 1,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 5227.44,
+            "want": 5227.44,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
           "evidenceComplete": true,
           "findings": 4,
-          "recommendation": "NOTIFY",
+          "recommendation": "REALLOCATE",
           "simulatedOutcome": "MATCHED",
           "ledgerVerified": true
         },
@@ -639,98 +469,13 @@
       }
     },
     {
-      "id": "textiles-dev-18",
-      "split": "dev",
-      "headerStyle": "dev",
-      "dateStyle": "ISO",
+      "id": "fmcg_distribution-coded-5006",
+      "split": "heldout",
+      "headerStyle": "coded",
+      "dateStyle": "DMY",
       "moneyStyle": "INDIAN",
       "files": 3,
-      "rows": 33,
-      "existing": {
-        "fieldsTotal": 21,
-        "fieldsCorrect": 21,
-        "accuracy": 1,
-        "actions": 3,
-        "kindChoices": 3,
-        "confirmations": 0,
-        "manualMappings": 0,
-        "silentWrong": 0,
-        "tablesBlockedUntilMapped": 0
-      },
-      "proposed": {
-        "fieldsTotal": 21,
-        "fieldsCorrectBeforeAnswers": 21,
-        "accuracyBeforeAnswers": 1,
-        "rolesCorrect": 3,
-        "tables": 3,
-        "silentWrong": 0,
-        "relationships": {
-          "truth": 2,
-          "found": 2,
-          "correct": 2,
-          "recall": 1,
-          "precision": 1
-        },
-        "questions": 0,
-        "answers": 0,
-        "corrections": 0,
-        "blocked": 0,
-        "ok": true,
-        "stoppedAt": null,
-        "ms": 9.208134,
-        "endToEnd": {
-          "delayAtRisk": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "valueAtRisk": {
-            "got": 30510.24,
-            "want": 30510.24,
-            "exact": true
-          },
-          "belowCost": {
-            "truth": 1,
-            "found": 1,
-            "tp": 1,
-            "fp": 0,
-            "fn": 0
-          },
-          "leakage": {
-            "got": 13020.8,
-            "want": 13020.8,
-            "exact": true
-          },
-          "overdue": {
-            "truth": 2,
-            "found": 2,
-            "tp": 2,
-            "fp": 0,
-            "fn": 0
-          },
-          "evidenceComplete": true,
-          "findings": 4,
-          "recommendation": "NOTIFY",
-          "simulatedOutcome": "MATCHED",
-          "ledgerVerified": true
-        },
-        "permissions": {
-          "passed": 10,
-          "total": 10,
-          "failed": []
-        }
-      }
-    },
-    {
-      "id": "textiles-opaque-19",
-      "split": "dev",
-      "headerStyle": "opaque",
-      "dateStyle": "DMY",
-      "moneyStyle": "PLAIN",
-      "files": 3,
-      "rows": 35,
+      "rows": 28,
       "existing": {
         "fieldsTotal": 21,
         "fieldsCorrect": 0,
@@ -756,13 +501,13 @@
           "recall": 1,
           "precision": 1
         },
-        "questions": 3,
-        "answers": 3,
+        "questions": 4,
+        "answers": 4,
         "corrections": 1,
         "blocked": 0,
         "ok": true,
         "stoppedAt": null,
-        "ms": 7.450327,
+        "ms": 6.314311,
         "endToEnd": {
           "delayAtRisk": {
             "truth": 2,
@@ -772,8 +517,8 @@
             "fn": 0
           },
           "valueAtRisk": {
-            "got": 251514.5,
-            "want": 251514.5,
+            "got": 23048.04,
+            "want": 23048.04,
             "exact": true
           },
           "belowCost": {
@@ -784,8 +529,8 @@
             "fn": 0
           },
           "leakage": {
-            "got": 249.97,
-            "want": 249.97,
+            "got": 7485.8,
+            "want": 7485.8,
             "exact": true
           },
           "overdue": {
@@ -797,6 +542,261 @@
           },
           "evidenceComplete": true,
           "findings": 4,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "auto_components-heldout-5007",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "MON",
+      "moneyStyle": "PLAIN",
+      "files": 4,
+      "rows": 48,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 0,
+        "manualMappings": 24,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 22,
+        "accuracyBeforeAnswers": 0.9166666666666666,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 1,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 9.292403,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 70730.4,
+            "want": 70730.4,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 3097.23,
+            "want": 3097.23,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 5,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "auto_components-heldout-5008",
+      "split": "heldout",
+      "headerStyle": "heldout",
+      "dateStyle": "ISO",
+      "moneyStyle": "RUPEE",
+      "files": 4,
+      "rows": 47,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 1,
+        "accuracy": 0.041666666666666664,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 1,
+        "manualMappings": 23,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 22,
+        "accuracyBeforeAnswers": 0.9166666666666666,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 4,
+        "answers": 4,
+        "corrections": 2,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 12.518823,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 6,
+            "found": 6,
+            "tp": 6,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 309995.7,
+            "want": 309995.7,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 3465.79,
+            "want": 3465.79,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 6,
+          "recommendation": "NOTIFY",
+          "simulatedOutcome": "MATCHED",
+          "ledgerVerified": true
+        },
+        "permissions": {
+          "passed": 10,
+          "total": 10,
+          "failed": []
+        }
+      }
+    },
+    {
+      "id": "auto_components-coded-5009",
+      "split": "heldout",
+      "headerStyle": "coded",
+      "dateStyle": "MDY",
+      "moneyStyle": "RUPEE",
+      "files": 4,
+      "rows": 42,
+      "existing": {
+        "fieldsTotal": 24,
+        "fieldsCorrect": 0,
+        "accuracy": 0,
+        "actions": 28,
+        "kindChoices": 4,
+        "confirmations": 0,
+        "manualMappings": 24,
+        "silentWrong": 0,
+        "tablesBlockedUntilMapped": 4
+      },
+      "proposed": {
+        "fieldsTotal": 24,
+        "fieldsCorrectBeforeAnswers": 22,
+        "accuracyBeforeAnswers": 0.9166666666666666,
+        "rolesCorrect": 4,
+        "tables": 4,
+        "silentWrong": 0,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "correct": 4,
+          "recall": 1,
+          "precision": 1
+        },
+        "questions": 5,
+        "answers": 5,
+        "corrections": 2,
+        "blocked": 0,
+        "ok": true,
+        "stoppedAt": null,
+        "ms": 8.238772,
+        "endToEnd": {
+          "delayAtRisk": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "valueAtRisk": {
+            "got": 93526.16,
+            "want": 93526.16,
+            "exact": true
+          },
+          "belowCost": {
+            "truth": 2,
+            "found": 2,
+            "tp": 2,
+            "fp": 0,
+            "fn": 0
+          },
+          "leakage": {
+            "got": 1541.52,
+            "want": 1541.52,
+            "exact": true
+          },
+          "overdue": {
+            "truth": 3,
+            "found": 3,
+            "tp": 3,
+            "fp": 0,
+            "fn": 0
+          },
+          "evidenceComplete": true,
+          "findings": 6,
           "recommendation": "NOTIFY",
           "simulatedOutcome": "MATCHED",
           "ledgerVerified": true

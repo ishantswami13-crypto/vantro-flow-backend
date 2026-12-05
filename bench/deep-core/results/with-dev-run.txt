@@ -1,0 +1,59 @@
+{
+  "enterprises": 18,
+  "leakage": {
+    "heldoutTermsInLexicon": []
+  },
+  "existing": {
+    "fieldAccuracy": 0.3333333333333333,
+    "actions": 336,
+    "silentWrong": 0,
+    "tablesBlockedUntilMapped": 42
+  },
+  "proposed": {
+    "fieldAccuracyBeforeAnswers": 0.9654320987654321,
+    "roleAccuracy": 1,
+    "relationshipRecall": 1,
+    "relationshipPrecision": 1,
+    "questions": 46,
+    "corrections": 13,
+    "silentWrong": 0,
+    "completedEndToEnd": 18,
+    "delayRecall": 1,
+    "delayFalsePositives": 0,
+    "valueAtRiskExact": 18,
+    "belowCostRecall": 1,
+    "belowCostFalsePositives": 0,
+    "leakageExact": 18,
+    "overdueRecall": 1,
+    "overdueFalsePositives": 0,
+    "evidenceComplete": 18,
+    "permissions": {
+      "passed": 180,
+      "total": 180
+    },
+    "simulatedOutcomesMatched": 18,
+    "msMedian": 7.043224,
+    "modelCalls": 0,
+    "costUsd": 0
+  },
+  "llmRaw": "NOT RUN (requires approved model spend; protocol in bench/deep-core/LLM_BASELINE.md)",
+  "rag": "NOT RUN (requires approved model spend; protocol in bench/deep-core/LLM_BASELINE.md)"
+}
+pumps-dev-11                       existing acc 100% actions 4 silent 0 | proposed acc 100% q 0 silent 0 ok true atRisk 3/3 fp 0 value exact 41ms
+pumps-dev-12                       existing acc 100% actions 4 silent 0 | proposed acc 100% q 1 silent 0 ok true atRisk 2/2 fp 0 value exact 11ms
+pumps-opaque-13                    existing acc 0% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 9ms
+pharma_distribution-dev-14         existing acc 100% actions 3 silent 0 | proposed acc 100% q 0 silent 0 ok true atRisk 3/3 fp 0 value exact 7ms
+pharma_distribution-dev-15         existing acc 100% actions 3 silent 0 | proposed acc 100% q 0 silent 0 ok true atRisk 3/3 fp 0 value exact 6ms
+pharma_distribution-opaque-16      existing acc 0% actions 24 silent 0 | proposed acc 100% q 3 silent 0 ok true atRisk 2/2 fp 0 value exact 7ms
+textiles-dev-17                    existing acc 100% actions 3 silent 0 | proposed acc 100% q 1 silent 0 ok true atRisk 3/3 fp 0 value exact 7ms
+textiles-dev-18                    existing acc 100% actions 3 silent 0 | proposed acc 100% q 0 silent 0 ok true atRisk 2/2 fp 0 value exact 7ms
+textiles-opaque-19                 existing acc 0% actions 24 silent 0 | proposed acc 95% q 3 silent 0 ok true atRisk 2/2 fp 0 value exact 6ms
+electronics_assembly-heldout-5001  existing acc 4% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 7ms
+electronics_assembly-heldout-5002  existing acc 4% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 8ms
+electronics_assembly-coded-5003    existing acc 0% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 2/2 fp 0 value exact 6ms
+fmcg_distribution-heldout-5004     existing acc 0% actions 24 silent 0 | proposed acc 90% q 3 silent 0 ok true atRisk 2/2 fp 0 value exact 7ms
+fmcg_distribution-heldout-5005     existing acc 0% actions 24 silent 0 | proposed acc 100% q 2 silent 0 ok true atRisk 1/1 fp 0 value exact 5ms
+fmcg_distribution-coded-5006       existing acc 0% actions 24 silent 0 | proposed acc 95% q 4 silent 0 ok true atRisk 2/2 fp 0 value exact 4ms
+auto_components-heldout-5007       existing acc 0% actions 28 silent 0 | proposed acc 92% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 7ms
+auto_components-heldout-5008       existing acc 4% actions 28 silent 0 | proposed acc 92% q 4 silent 0 ok true atRisk 6/6 fp 0 value exact 9ms
+auto_components-coded-5009         existing acc 0% actions 28 silent 0 | proposed acc 92% q 5 silent 0 ok true atRisk 3/3 fp 0 value exact 7ms
