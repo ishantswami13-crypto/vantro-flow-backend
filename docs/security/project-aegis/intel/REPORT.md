@@ -63,7 +63,7 @@ See `CUSTOMER_DISCOVERY.md`. In short: ship the review as part of Starlane's Sec
 ## 6. Branches and commits
 | Repo | Branch | Base | PR |
 |---|---|---|---|
-| backend | `claude/project-thread-q2h5bh` | `claude/project-thread-hi9fww` (#103) | draft, see thread |
+| backend | `claude/project-thread-q2h5bh` | `claude/project-thread-hi9fww` (#103) | #105 (draft) |
 | frontend | unchanged | — | — |
 Commits: see `git log claude/project-thread-hi9fww..claude/project-thread-q2h5bh`.
 PR #104 (Operation First Revenue), #109 and `main` were not touched.
