@@ -19,7 +19,7 @@ Legend: **prod?** = unknown unless stated; nothing here could be verified on sta
 | Auth: JWT, MFA, passkeys, SSO (OIDC/SAML), BFF cookie sessions | `lib/auth`, frontend PR #108 | implemented, locally tested; real IdP not verified |
 | Tenant isolation | `organization_id`/`user_id` in every query | implemented; relies on query discipline |
 | RLS deny-by-default (migration 101) | `migrations/101_rls_deny_by_default.sql` | written and tested locally; **production exposure UNKNOWN** |
-| Agent authorization | `lib/platform/engine.js`, `tools.js`, `permissions.js` | tool grants, schema validation, approval for external tools, F14 finance permission at call time. **Agents run as the requesting human; `apps.*` tools reach every connection** |
+| Agent authorization | `lib/platform/engine.js`, `tools.js`, `permissions.js` | tool grants, schema validation, approval for external tools, F14 finance permission at call time. 5 Dec: agents ran as the requesting human and `apps.*` reached every connection. **6 Dec (iteration 2): agent principal on behalf of the person; connector tools limited to granted connections** |
 | Connector Factory (OpenAPI, catalog, MCP; OAuth PKCE; SSRF-safe HTTP) | `lib/platform/connectors`, `lib/connectors/safeHttp.js` | implemented, tested; catalog entries marked unverified |
 | Security Center | frontend `app/security-center`, backend `posture.js`, `auditChain.js`, `retention.js`, `privacy.js` | implemented (posture computed, not asserted) |
 | Enterprise knowledge (permission-aware retrieval) | `lib/platform/knowledge.js` | implemented |
@@ -70,11 +70,14 @@ PR #104 (Operation First Revenue), #109 and `main` were not touched.
 
 ## 7. Remaining blockers
 1. **P0 unchanged:** production RLS exposure (Supabase project) and staging isolation are still unverified; need Supabase read access and Railway staging access.
-2. Platform agents still execute as the requesting human, and `apps.*` reach every connection (findings R7/R8 fire on every real agent). Fix designed (ARCHITECTURE §3 gaps 1–2), not built.
+2. **Done 6 Dec:** agents run as their own principal on behalf of the person and are limited to granted connections. Remaining: existing agents keep reaching every connection until each has its connections chosen or `FEATURE_AGENT_CONNECTION_SCOPING_STRICT` is turned on (founder decision), and Agent Studio has no connection picker yet (frontend).
 3. GitHub integration is mock-only. Field names follow GitHub's REST docs as remembered; docs.github.com was not reachable from this session, so verify before a live connection. Needs a GitHub App with organization "Personal access tokens" read permission on a test org.
 4. Findings, proposals and approvals are in memory; durable tables with RLS needed.
 5. Accuracy is circular (see RESULTS); needs an independently labelled export.
 6. No UI yet; Security Center panel is P4.
 
+## 7a. Iteration 2 (6 December)
+Built: agent execution principal, per-agent connection scoping with a strict switch, refusal before approval, audit and call-log attribution (migration 102), factory scoping, edit carry-over, publish checks; review rules updated. Tests: `aegis.agentPrincipal` 19/19, full suite 150/150. Commit on the same branch and PR #105.
+
 ## 8. Next highest-value execution prompt
-> Project Aegis Intelligence, iteration 2 (backend + frontend, draft PRs stacked on this branch). P1 first: give every Starlane platform agent its own execution principal (agent id + published version, granted tools, granted connection ids), make `apps.read`/`apps.act`/`connections.http_request` refuse connections not granted to the agent, record principal and requesting human on every connector call and audit event, and migrate existing agents with a default of "no connections" plus a one-click grant per connection shown in Agent Studio. Persist findings, proposals and approvals in RLS-protected tables. Then add an "Agents and credentials" panel to the existing Security Center (findings with priority factors, coverage and last-updated, approval queue), using existing Starlane components. Verify with the existing broker and review tests plus new engine tests; keep the GitHub integration mock-only until a test GitHub App is approved. No merges, deploys, production access or real keys.
+> Project Aegis Intelligence, iteration 3 (backend + frontend, draft PRs stacked on #105). Add a connection picker to Agent Studio (frontend PR on top of #108) that writes `definition.connections`, with a banner on agents that still reach every connection. Persist findings, proposals and approvals in RLS-protected tables. Then add an "Agents and credentials" panel to the existing Security Center (findings with priority factors, coverage and last-updated, approval queue), using existing Starlane components. Verify with the existing broker and review tests plus new engine tests; keep the GitHub integration mock-only until a test GitHub App is approved. No merges, deploys, production access or real keys.

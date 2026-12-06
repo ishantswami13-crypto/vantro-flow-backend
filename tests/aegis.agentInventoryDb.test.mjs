@@ -74,7 +74,7 @@ try {
   const rules = findings.map((f) => `${f.rule}|${f.asset.name}`).sort();
   check('CRM API: overdue rotation and unused write', rules.includes('rotation.overdue|CRM API') && rules.includes('scope.unused_write|CRM API'), rules);
   check('rotated read-only connection: no rotation finding', !rules.includes('rotation.overdue|CRM read-only'), rules);
-  check('agent: shared human identity and unscoped reach (high, approval-gated)', rules.includes('agent.shared_human_identity|Ops copilot') && findings.some((f) => f.rule === 'agent.unscoped_connector_reach' && f.severity === 'high' && f.priority.factors.some((x) => /approval gate/.test(x.factor))), rules);
+  check('agent runs as its own principal (no shared-identity finding); unscoped reach fires (high, approval-gated)', agIdn.runsAs === `agent:${ag.id}` && !rules.includes('agent.shared_human_identity|Ops copilot') && findings.some((f) => f.rule === 'agent.unscoped_connector_reach' && f.severity === 'high' && f.priority.factors.some((x) => /approval gate/.test(x.factor))), rules);
   check('no gaps for Starlane identities (usage is known)', gaps.length === 0, gaps);
 } finally {
   await deleteUsers(pool, users);

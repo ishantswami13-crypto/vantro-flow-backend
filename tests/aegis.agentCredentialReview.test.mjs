@@ -59,7 +59,7 @@ try {
   const ms = performance.now() - t0;
   const got = new Set(r.findings.map((f) => keyOf(env, f)));
   const expected = new Set(F.EXPECTED);
-  check(`inventory: ${r.inventory.length} identities from 2 sources`, r.inventory.length === 21 && r.coverage.sources.every((s) => s.status === 'scanned'), r.coverage.sources);
+  check(`inventory: ${r.inventory.length} identities from 2 sources`, r.inventory.length === 22 && r.coverage.sources.every((s) => s.status === 'scanned'), r.coverage.sources);
   check(`every expected finding found (${expected.size})`, [...expected].every((k) => got.has(k)), [...expected].filter((k) => !got.has(k)));
   check('no finding outside the expected set', [...got].every((k) => expected.has(k)), [...got].filter((k) => !expected.has(k)));
   check('no finding on the clean identities', !r.findings.some((f) => F.CLEAN.includes(f.asset.id)));

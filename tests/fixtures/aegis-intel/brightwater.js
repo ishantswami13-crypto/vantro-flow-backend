@@ -1,6 +1,6 @@
 'use strict';
 // Synthetic review fixture: "Brightwater Supply (synthetic)" with 10 GitHub
-// fine-grained PATs, 6 Starlane connector identities and 5 Starlane agents,
+// fine-grained PATs, 6 Starlane connector identities and 6 Starlane agents,
 // plus a second tenant for isolation tests. All names, logins and values are
 // invented; no real organization, person or credential.
 //
@@ -60,6 +60,8 @@ const AGENTS = [
   { row: { id: uuid(13), name: 'Lookup helper', status: 'active', owner_user_id: uuid(91) }, definition: { tools: [{ key: 'apps.read' }] } },
   { row: { id: uuid(14), name: 'Draft agent', status: 'draft', owner_user_id: uuid(91) }, definition: { tools: [{ key: 'apps.act', requires_approval: true }] } },
   { row: { id: uuid(15), name: 'Archived bot', status: 'archived', owner_user_id: uuid(91) }, definition: { tools: [{ key: 'apps.act', requires_approval: true }] } },
+  // Limited to one connection (definition.connections): scoped by design.
+  { row: { id: uuid(16), name: 'CRM assistant', status: 'active', owner_user_id: uuid(90) }, definition: { tools: [{ key: 'apps.list' }, { key: 'apps.read' }, { key: 'apps.act', requires_approval: true }], connections: [uuid(2)] } },
 ];
 
 const g = (id) => `github_pat:${ORG}:${id}`;
@@ -72,12 +74,11 @@ const EXPECTED = [
   ['rotation.long_lived', g(104)], ['rotation.long_lived', g(109)],
   ['identity.dormant', g(105)], ['identity.dormant', g(108)], ['identity.dormant', c(4)],
   ['scope.unused_write', c(2)],
-  ['agent.shared_human_identity', a(11)], ['agent.shared_human_identity', a(12)], ['agent.shared_human_identity', a(13)],
   ['agent.unscoped_connector_reach', a(12)], ['agent.unscoped_connector_reach', a(13)],
 ].map(([rule, asset]) => `${rule}|${asset}`);
 
 /** Identities that should raise nothing (for false-positive counting). */
-const CLEAN = [g(101), g(102), g(106), g(107), g(110), c(1), c(3), c(6), a(14), a(15)];
+const CLEAN = [g(101), g(102), g(106), g(107), g(110), c(1), c(3), c(6), a(11), a(14), a(15), a(16)];
 
 // Synthetic credential values: random per run, never real.
 function secrets() {
