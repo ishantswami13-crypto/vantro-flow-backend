@@ -8,6 +8,8 @@
     "dev": "nodemon server.js",
     "check": "node --check server.js",
     "test": "node scripts/run-tests.js",
+    "aegis:intel:test": "node tests/aegis.agentCredentialReview.test.mjs",
+    "aegis:intel:bench": "node scripts/aegis/agent-credential-review-bench.js --out docs/security/project-aegis/intel/evidence/bench.json",
     "db:migrate": "node scripts/migrate.js",
     "db:migrate:status": "node scripts/migrate.js --status",
     "data:rebuild": "node scripts/data-rebuild.js",

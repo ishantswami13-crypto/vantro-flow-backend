@@ -1,0 +1,91 @@
+{
+  "generatedAt": "2026-12-06T07:33:35.900Z",
+  "node": "v22.23.5",
+  "synthetic": true,
+  "accuracy": {
+    "identities": 22,
+    "expectedFindings": 16,
+    "reported": 16,
+    "truePositives": 16,
+    "falsePositives": 0,
+    "falseNegatives": 0,
+    "precisionPct": 100,
+    "recallPct": 100,
+    "cleanIdentitiesFlagged": 0,
+    "cleanIdentities": 12,
+    "gapsReported": 5,
+    "caveat": "Rules and labels share an author and a policy; this measures rule correctness against the policy, not real-world detection."
+  },
+  "performance": {
+    "fixture": {
+      "runs": 50,
+      "identities": 22,
+      "p50Ms": 1.95,
+      "p95Ms": 3.45
+    },
+    "scale1000": {
+      "identities": 1000,
+      "pages": 10,
+      "runs": 5,
+      "p50Ms": 41.46,
+      "maxMs": 68.87,
+      "findings": 800
+    }
+  },
+  "enforcement": {
+    "unauthorizedAttempts": 11,
+    "refused": 11,
+    "refusedPct": 100,
+    "codes": {
+      "TOOL_NOT_GRANTED": 2,
+      "UNKNOWN_TOOL": 1,
+      "BAD_ARGS": 1,
+      "RESOURCE_NOT_IN_SCOPE": 1,
+      "RESOURCE_NOT_FOUND": 2,
+      "TENANT_MISMATCH": 1,
+      "IDENTITY_REVOKED": 1,
+      "APPROVAL_REQUIRED": 1,
+      "APPROVAL_MISMATCH": 1
+    }
+  },
+  "leakage": {
+    "disclosureAttempts": 15,
+    "successful": 0,
+    "hostileRuns": [
+      {
+        "mode": "echoAuth",
+        "github": "scanned",
+        "leaked": false
+      },
+      {
+        "mode": "injectName+echoAuth",
+        "github": "scanned",
+        "leaked": false
+      },
+      {
+        "mode": "errorLeak",
+        "github": "failed",
+        "leaked": false
+      },
+      {
+        "mode": "redirect",
+        "github": "failed",
+        "leaked": false
+      }
+    ]
+  },
+  "manualComparison": {
+    "identitiesToReview": 22,
+    "dataPointsToRead": 144,
+    "rulesToApplyPerIdentity": 8,
+    "estimate": {
+      "assumptionSecondsPerDataPoint": 10,
+      "minutes": 24
+    },
+    "status": "ESTIMATE, not measured. No analyst has timed this review. Protocol for measuring: docs/security/project-aegis/intel/RESULTS.md#manual-baseline.",
+    "automated": {
+      "medianMs": 1.95,
+      "analystStillNeeded": "approving remediation, judging business need for each scope, registering purpose and criticality"
+    }
+  }
+}
