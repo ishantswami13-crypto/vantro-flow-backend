@@ -172,7 +172,7 @@ Pricing to test, in order: fixed-fee intelligence assessment (₹25,000 replay; 
 
 ## 12. Branches, commits and draft PR
 
-Backend branch `claude/project-thread-onsdmk`, stacked on #108 (`claude/project-thread-pfraww` @ `7fb9d58`). Draft PR: see the thread. Do not merge; it inherits the #106 → #107 → #108 stack. Frontend: unchanged.
+Backend branch `claude/project-thread-onsdmk`, stacked on #108 (`claude/project-thread-pfraww` @ `7fb9d58`). Draft PR [#109](https://github.com/ishantswami13-crypto/vantro-flow-backend/pull/109). Commits: `918d34c` (discovery fix above 2,000 rows), `26a8f4b` (kernel, MCP server, benchmark, docs). Do not merge; it inherits the #106 → #107 → #108 stack. Frontend: unchanged.
 
 ## 13. Prioritised 30-day roadmap (10 Dec → 9 Jan)
 
