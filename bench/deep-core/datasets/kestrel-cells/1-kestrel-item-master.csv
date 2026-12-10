@@ -1,0 +1,9 @@
+Part No,Description,UoM,On Hand,Std Cost
+CELL-MT6,"Machine-tending cell, 6-axis, twin CNC",set,0,"2,450,000.00"
+CELL-CL3,"Compact loading cell, single CNC",set,0,"1,380,000.00"
+STN-VIS,Vision inspection station,set,0,"610,000.00"
+ROB-6A,6-axis robot arm 12 kg with controller,ea,1,"620,000.00"
+GRP-DUAL,Dual pneumatic gripper,ea,6,"38,000.00"
+CAM-2D,2D vision camera kit,ea,3,"48,000.00"
+FEN-SAF,Safety fence and light curtain kit,ea,4,"85,000.00"
+PLC-01,Cell PLC and HMI,ea,2,"72,000.00"

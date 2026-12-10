@@ -1,0 +1,74 @@
+{
+  "name": "Kestrel Automation Co. (SYNTHETIC manufacturing demo)",
+  "note": "Fictional robotic machine-tending cell builder, invented for the HHO meeting. It is NOT HHO Automation and contains no HHO data. Every company, person, price and date is synthetic. A later PO export moves PO-26-2611 (Arcwell Robotics, 4 robot arms) from 18 Dec 2026 to 15 Jan 2027.",
+  "asOfDay": "2026-12-10",
+  "snapshot": {
+    "of": "3-kestrel-open-po.csv",
+    "day": "2026-12-11",
+    "file": "later/3-kestrel-open-po.csv"
+  },
+  "baseCurrency": "TWD",
+  "answers": {
+    "field:3-kestrel-open-po.csv:line_ref": {
+      "decision": "CONFIRM",
+      "reason": "Line is the PO line number"
+    },
+    "field:3-kestrel-open-po.csv:expected_date": {
+      "decision": "CONFIRM",
+      "reason": "Vendor Promise is the date the supplier committed to deliver"
+    },
+    "role:4-kestrel-open-so.csv": {
+      "decision": "CONFIRM",
+      "reason": "It is the open sales order (project) list"
+    },
+    "field:4-kestrel-open-so.csv:line_ref": {
+      "decision": "CONFIRM",
+      "reason": "Line is the SO line number"
+    },
+    "ref:3-kestrel-open-po.csv:Unit Cost": {
+      "decision": "REJECT",
+      "reason": "Unit Cost is the PO price; it only happens to equal the standard cost"
+    }
+  },
+  "buildDays": {
+    "CELL-MT6": {
+      "days": 21,
+      "source": "STATED by the production planner (synthetic): assembly, wiring, robot teaching and factory acceptance test, calendar days after the last part arrives"
+    },
+    "CELL-CL3": {
+      "days": 14,
+      "source": "STATED by the production planner (synthetic)"
+    },
+    "STN-VIS": {
+      "days": 7,
+      "source": "STATED by the production planner (synthetic)"
+    }
+  },
+  "assumptions": {
+    "expedite": {
+      "available": true,
+      "newDay": "2026-12-28",
+      "cost": 60000,
+      "note": "ILLUSTRATIVE quote: Arcwell air-freights the 4 arms from its regional hub for NT$60,000"
+    },
+    "altSource": {
+      "available": true,
+      "leadDays": 10,
+      "unitPremium": 95000,
+      "supplier": "a local distributor (different robot brand)",
+      "note": "ILLUSTRATIVE: NT$95,000 per arm above the Arcwell price; a different brand also means re-teaching and a new safety check, not priced"
+    },
+    "costOfMoneyPctPerYear": {
+      "low": 2,
+      "base": 4,
+      "high": 8,
+      "note": "ASSUMPTION for a Taiwan manufacturer's working-capital cost; replace with the company's own rate"
+    },
+    "latePenaltyPctPerWeek": {
+      "low": 0,
+      "base": 0.5,
+      "high": 2,
+      "note": "ASSUMPTION: liquidated damages per week late, % of the late line value; replace with the actual contract terms"
+    }
+  }
+}
