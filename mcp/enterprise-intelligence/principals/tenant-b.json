@@ -1,0 +1,1 @@
+{ "agent_id": "agent:halvorsen-assistant", "on_behalf_of": "owner@halvorsen.example", "tenant_id": "tenant_halvorsen", "scopes": ["enterprise:read", "sales:values", "purchasing:costs", "receivables:read", "decisions:prepare"] }

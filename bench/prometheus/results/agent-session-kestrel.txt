@@ -1,0 +1,53 @@
+Connected over stdio in 228 ms. Server: starlane-enterprise-intelligence 0.1.0-stage1. 11 read-only tools (8954 bytes of tool definitions).
+
+AGENT: What is in this enterprise?
+  -> enterprise_describe({})  4 ms, 2797 bytes
+  Kestrel Automation Co. (SYNTHETIC manufacturing demo); as of 2026-12-11; 8 item, 4 supplier, 4 purchase_line, 5 customer, 6 order_line; 5 meanings asked, 0 open
+
+AGENT: Is anything financially important going wrong?
+  -> enterprise_detect_exceptions({"limit":3})  2 ms, 697 bytes
+  [COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY] Arcwell Robotics moved PO-26-2611 by 28 days: 2 customer order line(s) that were on time are now late  TWD 10210000
+  (1 exceptions in total)
+
+AGENT: Which supplier is that, exactly?
+  -> enterprise_search({"query":"Arcwell Robotics","types":["supplier"]})  1 ms, 267 bytes
+AGENT: What does that supplier feed into?
+  -> enterprise_get_relationships({"entity_id":"sup_b84d480d60","depth":3,"limit":60})  1 ms, 1127 bytes
+  5 connected entities, 4 relationships (SUPPLIES, DELIVERS, BUILT_FROM)
+
+AGENT: How much is exposed, exactly, and to whom?
+  -> enterprise_assess_exposure({"exception_id":"exc_3258f1c44d"})  2 ms, 2092 bytes
+  Arcwell Robotics PO-26-2611: 2026-12-18 -> 2027-01-15 (OBSERVED)
+  Gross exposure TWD 10210000.00 (equals the Deep Core figure exactly (to 0.01))
+    SO-26-7001 Precision Shafts Co: 1 x Machine-tending cell, 6-axis, twin CNC, promised 2027-01-20, now ready 2027-02-05  = 3450000
+    SO-26-7002 Northgate Valve: 2 x Machine-tending cell, 6-axis, twin CNC, promised 2027-01-29, now ready 2027-02-05  = 6760000
+  Realised: NOT OBSERVED: no outcome data yet
+
+AGENT: Why is that order late? Show the chain.
+  -> enterprise_explain({"exception_id":"exc_3258f1c44d"})  1 ms, 2091 bytes
+  1. [OBSERVED] Arcwell Robotics's expected date for PO-26-2611 (6-axis robot arm 12 kg with controller) moved from 2026-12-18 to 2027-01-15.
+  2. [OBSERVED (bill of materials)] 6-axis robot arm 12 kg with controller is used in 2 assemblies: Machine-tending cell, 6-axis, twin CNC, Compact loading cell, single CNC.
+  3. [DERIVED (deterministic plan, commitments.planFulfilment)] Re-planning all open order lines (earliest promised first, all-or-nothing) with the new date: 2 line(s) that were on time are now late; 0 were already late and are not attributed to this event.
+  4. [DERIVED] SO-26-7001 for Precision Shafts Co: promised 2027-01-20, ready 2027-01-08 before the move, 2027-02-05 after.
+  Not claimed: Why the supplier moved the date.
+
+AGENT: Show me the source rows.
+  -> enterprise_get_evidence({"refs":[{"file":"3-kestrel-open-po.csv","row":2},{"file":"3-kestrel-open-po.csv@2026-12-11","row":2}]})  1 ms, 1389 bytes
+  3-kestrel-open-po.csv row 2: po_ref=PO-26-2611, line_ref=1, supplier_name=Arcwell Robotics, sku=ROB-6A, quantity=4, expected_date=2026-12-18, currency=TWD
+  3-kestrel-open-po.csv@2026-12-11 row 2: po_ref=PO-26-2611, line_ref=1, supplier_name=Arcwell Robotics, sku=ROB-6A, quantity=4, expected_date=2027-01-15, currency=TWD
+
+AGENT: What could we do, and what does each cost?
+  -> enterprise_compare_interventions({"exception_id":"exc_3258f1c44d"})  6 ms, 3309 bytes
+  DO_NOTHING  late lines 2, modelled cost 84463.64
+  NOTIFY      late lines 2, modelled cost 84463.64
+  EXPEDITE    late lines 0, modelled cost 60000 (direct 60000)
+  REALLOCATE  late lines 3, modelled cost 118720.35
+  ALT_SOURCE  late lines 0, modelled cost 285000 (direct 285000)
+  Recommendation: EXPEDITE. EXPEDITE stays cheapest for any penalty from 0.5 to 10% per week.
+
+AGENT: Prepare the decision for the managing director (do not execute).
+  -> enterprise_prepare_decision({"exception_id":"exc_3258f1c44d"})  2 ms, 2652 bytes
+  prp_0b3b56fcfa PROPOSED_NOT_AUTHORISED: EXPEDITE; approvals: ; executes: NOTHING
+  4 evidence references, digest 753cb1dd10b05020
+
+Total: 6344 tokens (ESTIMATE, bytes/4) crossed into the agent's context, including tool definitions. No raw export was sent. 256 ms end to end.
