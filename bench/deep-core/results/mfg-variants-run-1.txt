@@ -1,0 +1,41 @@
+Kestrel manufacturing demo: independent variants (SYNTHETIC)
+
+base (demo files)
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 5, corrections 0, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:Recv Qty (received_quantity)
+  29.3 ms
+
+shuffled columns + noise columns
+  outcome: STOPPED at step 2: meaning not confirmed for a table the workflow needs
+  at risk: none (expected SO-26-7001, SO-26-7002), value 0 (expected 10210000)
+  questions 7, corrections 0, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:Recv Qty (received_quantity)
+  blocked: 3-kestrel-open-po.csv: role:3-kestrel-open-po.csv
+  still open: Is "3-kestrel-open-po.csv" a list of open purchase order lines?
+  answers refused as contradicted: Is "3-kestrel-open-po.csv" a list of open purchase order lines? | Is "3-kestrel-open-po.csv" a list of open purchase order lines?
+  4 ms
+
+Traditional Chinese headers (Taiwan ERP style)
+  outcome: STOPPED at step 2: meaning not confirmed for a table the workflow needs
+  at risk: none (expected SO-26-7001, SO-26-7002), value 0 (expected 10210000)
+  questions 15, corrections 10, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:序號 (line_ref); 3-kestrel-open-po.csv:採購數量 (quantity); 3-kestrel-open-po.csv:已交數量 (received_quantity); 4-kestrel-open-so.csv:序號 (line_ref); 4-kestrel-open-so.csv:訂單數量 (quantity); 4-kestrel-open-so.csv:未交數量 (outstanding_quantity)
+  blocked: 3-kestrel-open-po.csv:  errors ["unknown field \"order_ref\"","choose the supplier name column","choose the purchase order number column"] | 4-kestrel-open-so.csv:  errors ["unknown field \"supplier_name\"","choose the customer name column","choose the order number column"]
+  4.4 ms
+
+ROC calendar dates (115/12/18)
+  outcome: STOPPED at step 3: no exception found
+  at risk: none (expected SO-26-7001, SO-26-7002), value 0 (expected 10210000)
+  questions 7, corrections 2, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:Recv Qty (received_quantity); 3-kestrel-open-po.csv:Vendor Promise (expected_date); 4-kestrel-open-so.csv:Ship By (promised_date)
+  3.8 ms
+
+partial receipt recorded in Recv Qty
+  outcome: CORRECT
+  at risk: SO-26-7002 (expected SO-26-7002), value 6760000 (expected 6760000)
+  questions 5, corrections 0, silent wrong meanings 0
+  16.5 ms
+
+2 of 5 variants correct.
