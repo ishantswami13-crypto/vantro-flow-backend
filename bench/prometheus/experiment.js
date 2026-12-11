@@ -35,6 +35,7 @@ const { createGate } = require('../../lib/intelligence/aegis');
 const { createKernel } = require('../../lib/intelligence/tools');
 const { TOOLS } = require('../../lib/intelligence/contracts');
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
+const { atRiskLines } = require('./strong-sql');
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
 const MODE = arg('mode', 'protocol');
@@ -241,16 +242,23 @@ function protocolC(sys, t) {
 }
 // Expert SQL analyst: how a competent person with SQL and no planner answers.
 // Written once from the notes and headers; not tuned against truth.
-function protocolA(sys, t, e) {
+function protocolA(sys, t, e, strong = false) {
   const q = []; const run = (sql) => { const r = sys.exec('run_sql', { sql }); q.push({ sql, chars: JSON.stringify(r).length, ok: r.ok }); if (!r.ok) throw new Error(r.error); return r.rows; };
   const num = (c) => `CAST(REPLACE("${c}", ',', '') AS REAL)`;
   const iso3 = (c) => `(('20' || substr("${c}", 8, 2)) || '-' || CASE substr("${c}", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr("${c}", 1, 2))`;
   const before = 'vmc_supply'; const after = t.change ? sys.info[sys.info.length - 1].table : tname(`${e.snapshot.of.replace('.csv', '')}@${e.snapshot.day}.csv`);
   // Step 1: which supply line moved?
-  const moved = run(`SELECT a."Supply Agreement" po, a."Article Ident" sku, a."Provider Org" sup, ${iso3('Arrival Due').replace(/"Arrival Due"/g, 'b."Arrival Due"')} was, ${iso3('Arrival Due').replace(/"Arrival Due"/g, 'a."Arrival Due"')} now FROM "${after}" a JOIN "${before}" b ON a."Supply Agreement" = b."Supply Agreement" WHERE a."Arrival Due" <> b."Arrival Due"`)[0];
+  let moved; let lines;
+  if (strong) {
+    // Prometheus IV stronger baseline: a real allocation plan written from the fulfilment rule.
+    const r = atRiskLines(sys, before, after, e.asOfDay); q.push(...r.calls); moved = r.moved; lines = r.lines.sort((a, b) => (a.ref < b.ref ? -1 : 1));
+    if (!moved) throw new Error('no supply line moved');
+  } else {
+  moved = run(`SELECT a."Supply Agreement" po, a."Article Ident" sku, a."Provider Org" sup, ${iso3('Arrival Due').replace(/"Arrival Due"/g, 'b."Arrival Due"')} was, ${iso3('Arrival Due').replace(/"Arrival Due"/g, 'a."Arrival Due"')} now FROM "${after}" a JOIN "${before}" b ON a."Supply Agreement" = b."Supply Agreement" WHERE a."Arrival Due" <> b."Arrival Due"`)[0];
   // Step 2 (analyst heuristic, no allocation plan): open lines of the item or any
   // assembly using it, promised between the old and the new arrival date.
-  const lines = run(`SELECT c."Contract No" ref, c."Account Holder" cust, c."Article Ident" sku, ${num('Units Remaining')} qty, ${num('Contract Tariff')} price, c."Ccy" ccy, REPLACE(c."Handover Due", '/', '-') promised FROM vmc_contracts c WHERE (c."Article Ident" = '${moved.sku}' OR c."Article Ident" IN (SELECT "Parent Article" FROM vmc_structure WHERE "Child Article" = '${moved.sku}')) AND ${num('Units Remaining')} > 0 AND REPLACE(c."Handover Due", '/', '-') >= '${moved.was}' AND REPLACE(c."Handover Due", '/', '-') < '${moved.now}' ORDER BY ref`);
+  lines = run(`SELECT c."Contract No" ref, c."Account Holder" cust, c."Article Ident" sku, ${num('Units Remaining')} qty, ${num('Contract Tariff')} price, c."Ccy" ccy, REPLACE(c."Handover Due", '/', '-') promised FROM vmc_contracts c WHERE (c."Article Ident" = '${moved.sku}' OR c."Article Ident" IN (SELECT "Parent Article" FROM vmc_structure WHERE "Child Article" = '${moved.sku}')) AND ${num('Units Remaining')} > 0 AND REPLACE(c."Handover Due", '/', '-') >= '${moved.was}' AND REPLACE(c."Handover Due", '/', '-') < '${moved.now}' ORDER BY ref`);
+  }
   const inrLines = lines.filter((l) => l.ccy === 'INR');
   const value = inrLines.reduce((s, l) => s + Math.round(l.qty * l.price * 100), 0) / 100;
   const custs = [...new Set(lines.map((l) => l.cust))];
@@ -301,11 +309,11 @@ async function main() {
   if (MODE === 'protocol') {
     out.label = 'DETERMINISTIC PROTOCOL: no language model. Scripted Starlane tool calls vs an expert-written SQL analyst over the raw exports.';
     for (const t of tasks) {
-      for (const [sysName, sys, fn] of [['A_sql', t.change ? A7 : A0, protocolA], ['B_starlane', t.change ? B7 : B0, protocolB], ['C_packet', t.change ? B7 : B0, protocolC]]) {
+      for (const [sysName, sys, fn] of [['A_sql', t.change ? A7 : A0, protocolA], ['A2_sql_planner', t.change ? A7 : A0, (x, y, z) => protocolA(x, y, z, true)], ['B_starlane', t.change ? B7 : B0, protocolB], ['C_packet', t.change ? B7 : B0, protocolC]]) {
         const ts = Date.now();
         let r; try { r = fn(sys, t, e); } catch (err) { r = { answer: `FAILED: ${err.message}`, calls: [] }; }
         const s = score(t, r.answer, allNames);
-        out.runs.push({ system: sysName, ...s, calls: r.calls.length, result_chars: r.calls.reduce((x, c) => x + c.chars, 0), est_tokens: Math.round(r.calls.reduce((x, c) => x + c.chars, 0) / 4), ms: Date.now() - ts, answer: r.answer.slice(0, 1200), ...(sysName === 'A_sql' ? { sql: r.calls.map((c) => c.sql) } : {}) });
+        out.runs.push({ system: sysName, ...s, calls: r.calls.length, result_chars: r.calls.filter((c) => !c.note).reduce((x, c) => x + c.chars, 0), est_tokens: Math.round(r.calls.filter((c) => !c.note).reduce((x, c) => x + c.chars, 0) / 4), ...(r.calls.some((c) => c.note) ? { bulk_extract_chars_not_shown_to_agent: r.calls.filter((c) => c.note).reduce((x, c) => x + c.chars, 0) } : {}), ms: Date.now() - ts, answer: r.answer.slice(0, 1200), ...(sysName === 'A_sql' ? { sql: r.calls.map((c) => c.sql) } : {}) });
       }
     }
   } else {

@@ -1,0 +1,85 @@
+{
+ "experiment": "prometheus-ii-decisive",
+ "mode": "protocol",
+ "dataset": "veyra-dev-100k",
+ "records": 91023,
+ "frozen_manifest_verified": false,
+ "started": "2026-12-11T08:47:32.811Z",
+ "runs": [
+  {
+   "system": "A_sql",
+   "task": 2,
+   "correct": false,
+   "calls": 2,
+   "result_chars": 907,
+   "est_tokens": 227,
+   "ms": 12,
+   "answer": "Exposure 1536479.00 INR.",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC3800' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC3800')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 2,
+   "correct": true,
+   "calls": 6,
+   "result_chars": 64,
+   "est_tokens": 16,
+   "bulk_extract_chars_not_shown_to_agent": 9776280,
+   "ms": 612,
+   "answer": "Exposure 1174307.00 INR."
+  },
+  {
+   "system": "B_starlane",
+   "task": 2,
+   "correct": true,
+   "calls": 2,
+   "result_chars": 5369,
+   "est_tokens": 1342,
+   "ms": 74,
+   "answer": "Exposure 1174307.00 INR."
+  },
+  {
+   "system": "C_packet",
+   "task": 2,
+   "correct": true,
+   "calls": 1,
+   "result_chars": 9408,
+   "est_tokens": 2352,
+   "ms": 90,
+   "answer": "Exposure 1174307.00 INR."
+  }
+ ],
+ "starlane_compile_ms": 10626,
+ "setup_ms": 10823,
+ "label": "DETERMINISTIC PROTOCOL: no language model. Scripted Starlane tool calls vs an expert-written SQL analyst over the raw exports.",
+ "summary": {
+  "A_sql": {
+   "runs": 1,
+   "correct": 0,
+   "tokens": 227,
+   "calls": 2
+  },
+  "A2_sql_planner": {
+   "runs": 1,
+   "correct": 1,
+   "tokens": 16,
+   "calls": 6
+  },
+  "B_starlane": {
+   "runs": 1,
+   "correct": 1,
+   "tokens": 1342,
+   "calls": 2
+  },
+  "C_packet": {
+   "runs": 1,
+   "correct": 1,
+   "tokens": 2352,
+   "calls": 1
+  }
+ },
+ "finished": "2026-12-11T08:47:44.423Z"
+}
