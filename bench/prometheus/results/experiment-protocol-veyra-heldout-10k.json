@@ -4,7 +4,7 @@
  "dataset": "veyra-heldout-10k",
  "records": 9104,
  "frozen_manifest_verified": true,
- "started": "2026-12-11T03:14:01.710Z",
+ "started": "2026-12-11T03:21:24.741Z",
  "runs": [
   {
    "system": "A_sql",
@@ -16,7 +16,7 @@
    "calls": 2,
    "result_chars": 895,
    "est_tokens": 224,
-   "ms": 5,
+   "ms": 8,
    "answer": "Belgaum CNC Retrofits 2 Pvt Ltd; Coimbatore Printing Machinery 6 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd; Pune Packaging Machines Pvt Ltd; Ludhiana Conveyor Works 2 Pvt Ltd. Orders: VC-88100, VC-88101, VC-88102, VC-88103, VC-88104. Exposure 1158149.00 INR.",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -31,9 +31,9 @@
    "wrong_customers": 0,
    "order_recall": 1,
    "calls": 2,
-   "result_chars": 4670,
-   "est_tokens": 1168,
-   "ms": 11,
+   "result_chars": 5223,
+   "est_tokens": 1306,
+   "ms": 12,
    "answer": "Coimbatore Printing Machinery 6 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd; Pune Packaging Machines Pvt Ltd; Ludhiana Conveyor Works 2 Pvt Ltd. Orders: VC-88101, VC-88102, VC-88103, VC-88104. Exposure 828293.00 INR."
   },
   {
@@ -43,7 +43,7 @@
    "calls": 2,
    "result_chars": 895,
    "est_tokens": 224,
-   "ms": 2,
+   "ms": 1,
    "answer": "Exposure 1158149.00 INR.",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -55,9 +55,9 @@
    "task": 2,
    "correct": true,
    "calls": 2,
-   "result_chars": 4670,
-   "est_tokens": 1168,
-   "ms": 3,
+   "result_chars": 5223,
+   "est_tokens": 1306,
+   "ms": 8,
    "answer": "Exposure 828293.00 INR."
   },
   {
@@ -68,7 +68,7 @@
    "calls": 7,
    "result_chars": 1457,
    "est_tokens": 364,
-   "ms": 5,
+   "ms": 4,
    "answer": "Overdue total 168500.00 INR. Belgaum CNC Retrofits 2 Pvt Ltd: 34300.00; Coimbatore Printing Machinery 6 Pvt Ltd: 14500.00; Indore Robotics Cell 3 Pvt Ltd: 56200.00; Pune Packaging Machines Pvt Ltd: 62750.00; Ludhiana Conveyor Works 2 Pvt Ltd: 750.00",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -86,9 +86,9 @@
    "correct": true,
    "per_customer_hits": 4,
    "calls": 2,
-   "result_chars": 4670,
-   "est_tokens": 1168,
-   "ms": 2,
+   "result_chars": 5223,
+   "est_tokens": 1306,
+   "ms": 6,
    "answer": "Overdue total 134200.00 INR. Coimbatore Printing Machinery 6 Pvt Ltd: 14500.00; Indore Robotics Cell 3 Pvt Ltd: 56200.00; Pune Packaging Machines Pvt Ltd: 62750.00; Ludhiana Conveyor Works 2 Pvt Ltd: 750.00"
   },
   {
@@ -119,7 +119,7 @@
    "calls": 2,
    "result_chars": 3857,
    "est_tokens": 964,
-   "ms": 425,
+   "ms": 401,
    "answer": "DO_NOTHING: direct 0, total 6803.64; NOTIFY: direct 0, total 6803.64; EXPEDITE: direct 93024, total 93024; REALLOCATE: direct 0, total 10281.65; ALT_SOURCE: direct 36244, total 36244. Recommend NOTIFY. Assumptions: {\"latePenaltyPctPerWeek\":{\"low\":0,\"base\":1,\"high\":2,\"source\":\"POLICY VMC-LATE\",\"note\":\"liquidated damages or discount per week late, % of the late line value; replace with the contract terms\",\"basis\":\"ASSUMED\"},\"penaltyCapPct\":{\"base\":8,\"source\":\"POLICY VMC-LATE\",\"note\":\"maximum penalty, % of the late line value\",\"basis\":\"ASSUMED\"},\"costOfMoneyPctPerYear\":{\"low\":9,\"base\":12,\"high\":18,\"source\":\"ASS"
   },
   {
@@ -161,7 +161,7 @@
    "calls": 2,
    "result_chars": 2404,
    "est_tokens": 601,
-   "ms": 1,
+   "ms": 0,
    "answer": "ROW_REFUSED:  SKU VM-CON2005 appears again with different values (first at row 7)\nORDER_LINE_WITHOUT_PROMISED_DATE: VC-88105 no promised date: cannot be planned or judged late; excluded from delay consequences\nOTHER_CURRENCY_NOT_SUMMED: USD order lines in USD are listed but never added into INR totals (no exchange rate was supplied)\nCONFLICTING_BILL: VMC/30013 the same bill number appears with different values; excluded from receivables totals until a person says which is right"
   },
   {
@@ -198,9 +198,9 @@
    ],
    "correct": true,
    "calls": 3,
-   "result_chars": 7294,
-   "est_tokens": 1824,
-   "ms": 3,
+   "result_chars": 7847,
+   "est_tokens": 1962,
+   "ms": 8,
    "answer": "Rohtak Sensorics's expected date for VSA-5501 (Absolute encoder 23-bit rev E, VM-ENC2040) moved from 2026-12-17 to 2026-12-28.\nAbsolute encoder 23-bit rev E is used in 3 assemblies: Servo drive dual axis g1 (VM-SDR716), Axis kit 2kW g3 (VM-AXS755), Motion controller safety g3 (VM-MCU765).\nRe-planning all open order lines (earliest promised first, all-or-nothing) with the new date: 4 line(s) that were on time are now late; 1 were already late and are not attributed to this event.\nVC-88101 (VM-AXS755) for Coimbatore Printing Machinery 6 Pvt Ltd: promised 2026-12-23, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88102 (VM-MCU765) for Indore Robotics Cell 3 Pvt Ltd: promised 2026-12-19, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88103 (VM-SDR716) for Pune Packaging Machines Pvt Ltd: promised 2026-12-24, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88104 (VM-AXS755) for Ludhiana Conveyor Works 2 Pvt Ltd: promised 2026-12-27, ready 2026-12-17 before the move, 2026-12-28 after.\nLines: VC-88101 Axis kit 2kW g3; VC-88102 Motion controller safety g3; VC-88103 Servo drive dual axis g1; VC-88104 Axis kit 2kW g3"
   },
   {
@@ -212,7 +212,7 @@
    "calls": 2,
    "result_chars": 476,
    "est_tokens": 119,
-   "ms": 4,
+   "ms": 3,
    "answer": "Belgaum CNC Retrofits 2 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd. Orders: VC-88100, VC-88102. Exposure 489878.00 INR.",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_12\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -226,14 +226,14 @@
    "recall": 1,
    "wrong_customers": 0,
    "calls": 2,
-   "result_chars": 2910,
-   "est_tokens": 728,
+   "result_chars": 3045,
+   "est_tokens": 761,
    "ms": 4,
    "answer": "Indore Robotics Cell 3 Pvt Ltd. Orders: VC-88102. Exposure 160022.00 INR."
   }
  ],
- "starlane_compile_ms": 1078,
- "setup_ms": 1099,
+ "starlane_compile_ms": 1008,
+ "setup_ms": 1028,
  "label": "DETERMINISTIC PROTOCOL: no language model. Scripted Starlane tool calls vs an expert-written SQL analyst over the raw exports.",
  "summary": {
   "A_sql": {
@@ -245,9 +245,9 @@
   "B_starlane": {
    "runs": 7,
    "correct": 7,
-   "tokens": 7621,
+   "tokens": 8206,
    "calls": 15
   }
  },
- "finished": "2026-12-11T03:14:03.280Z"
+ "finished": "2026-12-11T03:21:26.230Z"
 }

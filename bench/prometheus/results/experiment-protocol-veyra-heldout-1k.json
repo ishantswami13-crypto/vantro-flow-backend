@@ -4,7 +4,7 @@
  "dataset": "veyra-heldout-1k",
  "records": 908,
  "frozen_manifest_verified": true,
- "started": "2026-12-11T03:14:01.276Z",
+ "started": "2026-12-11T03:21:24.322Z",
  "runs": [
   {
    "system": "A_sql",
@@ -31,9 +31,9 @@
    "wrong_customers": 0,
    "order_recall": 1,
    "calls": 2,
-   "result_chars": 5359,
-   "est_tokens": 1340,
-   "ms": 3,
+   "result_chars": 6030,
+   "est_tokens": 1508,
+   "ms": 5,
    "answer": "Indore Textile Looms Pvt Ltd; Coimbatore Textile Looms Pvt Ltd; Vapi CNC Retrofits Pvt Ltd; Belgaum Packaging Machines Pvt Ltd; Pune CNC Retrofits Pvt Ltd. Orders: VC-88100, VC-88101, VC-88102, VC-88103, VC-88104. Exposure 1085133.00 INR."
   },
   {
@@ -43,7 +43,7 @@
    "calls": 2,
    "result_chars": 877,
    "est_tokens": 219,
-   "ms": 1,
+   "ms": 0,
    "answer": "Exposure 1085133.00 INR.",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -55,9 +55,9 @@
    "task": 2,
    "correct": true,
    "calls": 2,
-   "result_chars": 5359,
-   "est_tokens": 1340,
-   "ms": 1,
+   "result_chars": 6030,
+   "est_tokens": 1508,
+   "ms": 2,
    "answer": "Exposure 1085133.00 INR."
   },
   {
@@ -86,9 +86,9 @@
    "correct": true,
    "per_customer_hits": 5,
    "calls": 2,
-   "result_chars": 5359,
-   "est_tokens": 1340,
-   "ms": 0,
+   "result_chars": 6030,
+   "est_tokens": 1508,
+   "ms": 2,
    "answer": "Overdue total 185967.00 INR. Indore Textile Looms Pvt Ltd: 7128.00; Coimbatore Textile Looms Pvt Ltd: 36350.00; Vapi CNC Retrofits Pvt Ltd: 72400.00; Belgaum Packaging Machines Pvt Ltd: 57989.00; Pune CNC Retrofits Pvt Ltd: 12100.00"
   },
   {
@@ -119,7 +119,7 @@
    "calls": 2,
    "result_chars": 3834,
    "est_tokens": 959,
-   "ms": 19,
+   "ms": 16,
    "answer": "DO_NOTHING: direct 0, total 11113.02; NOTIFY: direct 0, total 11113.02; EXPEDITE: direct 61968, total 61968; REALLOCATE: direct 0, total 11113.02; ALT_SOURCE: direct 32660, total 32660. Recommend NOTIFY. Assumptions: {\"latePenaltyPctPerWeek\":{\"low\":0,\"base\":1,\"high\":2,\"source\":\"POLICY VMC-LATE\",\"note\":\"liquidated damages or discount per week late, % of the late line value; replace with the contract terms\",\"basis\":\"ASSUMED\"},\"penaltyCapPct\":{\"base\":8,\"source\":\"POLICY VMC-LATE\",\"note\":\"maximum penalty, % of the late line value\",\"basis\":\"ASSUMED\"},\"costOfMoneyPctPerYear\":{\"low\":9,\"base\":12,\"high\":18,\"source\":\"ASS"
   },
   {
@@ -136,7 +136,7 @@
    "calls": 6,
    "result_chars": 1176,
    "est_tokens": 294,
-   "ms": 0,
+   "ms": 1,
    "answer": "Duplicate item codes: VM-CON2005. Undated sales lines: VC-88105. Invoice numbers with different amounts: VMC/30013. Lines in other currencies: USD 6.",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -161,7 +161,7 @@
    "calls": 2,
    "result_chars": 2441,
    "est_tokens": 610,
-   "ms": 1,
+   "ms": 0,
    "answer": "ROW_REFUSED:  SKU VM-CON2005 appears again with different values (first at row 7)\nORDER_LINE_WITHOUT_PROMISED_DATE: VC-88105 no promised date: cannot be planned or judged late; excluded from delay consequences\nOTHER_CURRENCY_NOT_SUMMED: USD order lines in USD are listed but never added into INR totals (no exchange rate was supplied)\nCONFLICTING_BILL: VMC/30013 the same bill number appears with different values; excluded from receivables totals until a person says which is right"
   },
   {
@@ -178,7 +178,7 @@
    "calls": 3,
    "result_chars": 1001,
    "est_tokens": 250,
-   "ms": 0,
+   "ms": 1,
    "answer": "Rohtak Sensorics moved VSA-5501 (VM-ENC2020) from 2026-12-17 to 2026-12-28. Used in VM-SDR700, VM-MCU701, VM-HMI702, VM-HMI710. Lines: VC-88100 VM-SDR700 Indore Textile Looms Pvt Ltd; VC-88101 VM-MCU701 Coimbatore Textile Looms Pvt Ltd; VC-88102 VM-HMI702 Vapi CNC Retrofits Pvt Ltd; VC-88103 VM-HMI710 Belgaum Packaging Machines Pvt Ltd; VC-88104 VM-SDR700 Pune CNC Retrofits Pvt Ltd",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -198,8 +198,8 @@
    ],
    "correct": true,
    "calls": 3,
-   "result_chars": 8227,
-   "est_tokens": 2057,
+   "result_chars": 8898,
+   "est_tokens": 2225,
    "ms": 1,
    "answer": "Rohtak Sensorics's expected date for VSA-5501 (Absolute encoder 23-bit rev C, VM-ENC2020) moved from 2026-12-17 to 2026-12-28.\nAbsolute encoder 23-bit rev C is used in 4 assemblies: Servo drive 1kW g1 (VM-SDR700), Motion controller 2kW g1 (VM-MCU701), Operator panel 4kW g1 (VM-HMI702), Operator panel dual axis g1 (VM-HMI710).\nRe-planning all open order lines (earliest promised first, all-or-nothing) with the new date: 5 line(s) that were on time are now late; 1 were already late and are not attributed to this event.\nVC-88100 (VM-SDR700) for Indore Textile Looms Pvt Ltd: promised 2026-12-20, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88101 (VM-MCU701) for Coimbatore Textile Looms Pvt Ltd: promised 2026-12-21, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88102 (VM-HMI702) for Vapi CNC Retrofits Pvt Ltd: promised 2026-12-21, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88103 (VM-HMI710) for Belgaum Packaging Machines Pvt Ltd: promised 2026-12-25, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88104 (VM-SDR700) for Pune CNC Retrofits Pvt Ltd: promised 2026-12-24, ready 2026-12-17 before the move, 2026-12-28 after.\nLines: VC-88100 Servo drive 1kW "
   },
@@ -212,7 +212,7 @@
    "calls": 2,
    "result_chars": 338,
    "est_tokens": 85,
-   "ms": 0,
+   "ms": 1,
    "answer": "Indore Textile Looms Pvt Ltd. Orders: VC-88100. Exposure 335358.00 INR.",
    "sql": [
     "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_12\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
@@ -226,14 +226,14 @@
    "recall": 1,
    "wrong_customers": 0,
    "calls": 2,
-   "result_chars": 2929,
-   "est_tokens": 732,
+   "result_chars": 3062,
+   "est_tokens": 766,
    "ms": 0,
    "answer": "Indore Textile Looms Pvt Ltd. Orders: VC-88100. Exposure 335358.00 INR."
   }
  ],
- "starlane_compile_ms": 142,
- "setup_ms": 145,
+ "starlane_compile_ms": 137,
+ "setup_ms": 140,
  "label": "DETERMINISTIC PROTOCOL: no language model. Scripted Starlane tool calls vs an expert-written SQL analyst over the raw exports.",
  "summary": {
   "A_sql": {
@@ -245,9 +245,9 @@
   "B_starlane": {
    "runs": 7,
    "correct": 7,
-   "tokens": 8378,
+   "tokens": 9084,
    "calls": 15
   }
  },
- "finished": "2026-12-11T03:14:01.452Z"
+ "finished": "2026-12-11T03:21:24.494Z"
 }
