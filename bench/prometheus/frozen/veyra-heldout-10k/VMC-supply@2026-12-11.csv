@@ -1,0 +1,1001 @@
+Supply Agreement,Provider Org,Buyer Desk,Article Ident,Units Agreed,Units In,Provider Tariff,Ccy,Agreement Date,Arrival Due
+VSA-5501,Rohtak Sensorics,Electronics,VM-ENC2040,80,0,"9,690.00",INR,14 Nov 26,28 Dec 26
+VSA-5502,Palghar Metalworks,Mechanical,VM-ENC2000,180,0,"3,195.00",INR,01 Nov 26,18 Jan 27
+VSA-5503,Palghar Metalworks,Mechanical,VM-SVM2001,60,0,"8,665.00",INR,03 Nov 26,21 Jan 27
+VSA-5504,Kumaon Circuits,Mechanical,VM-PCB2002,280,0,"9,915.00",INR,25 Nov 26,14 Jan 27
+VSA-5505,Sunderban Magnetics,Mechanical,VM-CTL2003,80,0,"5,110.00",INR,01 Dec 26,13 Dec 26
+VSA-5506,Palghar Metalworks,Electronics,VM-HSK2004,220,80,"11,615.00",INR,30 Oct 26,15 Dec 26
+VSA-5507,Sunderban Magnetics,Electronics,VM-CON2005,160,0,"4,535.00",INR,30 Nov 26,14 Dec 26
+VSA-5508,Palghar Metalworks,Electronics,VM-CAB2006,60,0,"4,870.00",INR,20 Oct 26,17 Dec 26
+VSA-5509,Kumaon Circuits,Electronics,VM-ENX2007,150,0,"7,575.00",INR,29 Nov 26,22 Jan 27
+VSA-5510,Palghar Metalworks,Mechanical,VM-FAN2008,50,0,"10,690.00",INR,29 Oct 26,21 Dec 26
+VSA-5511,Nashik Enclosures,Electronics,VM-DSP2009,50,0,"5,545.00",INR,01 Nov 26,29 Dec 26
+VSA-5512,Sunderban Magnetics,Mechanical,VM-ENC2010,150,0,"11,290.00",INR,22 Nov 26,16 Jan 27
+VSA-5513,Kumaon Circuits,Mechanical,VM-SVM2011,40,0,"10,010.00",INR,29 Nov 26,24 Dec 26
+VSA-5514,Sunderban Magnetics,Mechanical,VM-PCB2012,70,20,"7,545.00",INR,25 Oct 26,14 Jan 27
+VSA-5515,Nashik Enclosures,Mechanical,VM-CTL2013,230,0,"2,405.00",INR,30 Oct 26,05 Jan 27
+VSA-5516,Nashik Enclosures,Electronics,VM-HSK2014,160,0,"11,835.00",INR,26 Nov 26,31 Dec 26
+VSA-5517,Palghar Metalworks,Electronics,VM-CON2015,70,0,"3,160.00",INR,24 Oct 26,14 Dec 26
+VSA-5518,Sunderban Magnetics,Mechanical,VM-CAB2016,60,0,"3,660.00",INR,27 Nov 26,15 Dec 26
+VSA-5519,Nashik Enclosures,Electronics,VM-ENX2017,270,0,"5,130.00",INR,09 Nov 26,01 Jan 27
+VSA-5520,Palghar Metalworks,Electronics,VM-FAN2018,60,40,"4,130.00",INR,03 Nov 26,09 Jan 27
+VSA-5521,Bastar Cable Co,Electronics,VM-DSP2019,170,0,"7,955.00",INR,27 Oct 26,23 Jan 27
+VSA-5522,Palghar Metalworks,Electronics,VM-ENC2020,250,0,"6,455.00",INR,27 Oct 26,19 Jan 27
+VSA-5523,Kumaon Circuits,Mechanical,VM-SVM2021,210,110,"11,545.00",INR,28 Nov 26,31 Dec 26
+VSA-5524,Palghar Metalworks,Mechanical,VM-PCB2022,150,0,"3,825.00",INR,01 Dec 26,15 Dec 26
+VSA-5525,Bastar Cable Co,Electronics,VM-CTL2023,270,0,"11,390.00",INR,02 Nov 26,30 Dec 26
+VSA-5526,Hampi Displays,Mechanical,VM-HSK2024,70,60,"9,525.00",INR,14 Nov 26,20 Dec 26
+VSA-5527,Sunderban Magnetics,Electronics,VM-CON2025,40,30,"6,545.00",INR,30 Nov 26,13 Jan 27
+VSA-5528,Nashik Enclosures,Electronics,VM-CAB2026,200,160,545.00,INR,24 Oct 26,12 Jan 27
+VSA-5529,Kumaon Circuits,Electronics,VM-ENX2027,280,210,455.00,INR,06 Nov 26,14 Jan 27
+VSA-5530,Nashik Enclosures,Mechanical,VM-FAN2028,190,0,"7,880.00",INR,18 Nov 26,16 Dec 26
+VSA-5531,Kumaon Circuits,Electronics,VM-DSP2029,230,0,"5,825.00",INR,09 Nov 26,26 Dec 26
+VSA-5532,Palghar Metalworks,Mechanical,VM-ENC2030,40,0,"11,660.00",INR,20 Oct 26,30 Dec 26
+VSA-5533,Palghar Metalworks,Mechanical,VM-SVM2031,190,0,"3,555.00",INR,15 Nov 26,21 Jan 27
+VSA-5534,Bastar Cable Co,Mechanical,VM-PCB2032,170,0,"1,470.00",INR,14 Nov 26,22 Jan 27
+VSA-5535,Kumaon Circuits,Mechanical,VM-CTL2033,140,50,"4,375.00",INR,04 Dec 26,31 Dec 26
+VSA-5536,Bastar Cable Co,Mechanical,VM-HSK2034,160,0,"6,310.00",INR,27 Oct 26,29 Dec 26
+VSA-5537,Nashik Enclosures,Mechanical,VM-CON2035,170,0,"6,095.00",INR,16 Nov 26,10 Jan 27
+VSA-5538,Palghar Metalworks,Mechanical,VM-CAB2036,210,0,"6,685.00",INR,27 Oct 26,15 Jan 27
+VSA-5539,Nashik Enclosures,Mechanical,VM-ENX2037,170,130,"9,200.00",INR,27 Nov 26,21 Dec 26
+VSA-5540,Palghar Metalworks,Mechanical,VM-FAN2038,100,0,"11,875.00",INR,15 Nov 26,19 Jan 27
+VSA-5541,Nashik Enclosures,Mechanical,VM-DSP2039,100,0,"8,385.00",INR,06 Dec 26,09 Jan 27
+VSA-5542,Kumaon Circuits,Mechanical,VM-SVM2041,120,0,"7,845.00",INR,08 Nov 26,20 Jan 27
+VSA-5543,Kumaon Circuits,Mechanical,VM-PCB2042,120,0,"2,630.00",INR,30 Nov 26,01 Jan 27
+VSA-5544,Nashik Enclosures,Mechanical,VM-CTL2043,230,180,"10,550.00",INR,25 Nov 26,06 Jan 27
+VSA-5545,Hampi Displays,Mechanical,VM-HSK2044,300,10,"9,975.00",INR,03 Dec 26,12 Dec 26
+VSA-5546,Nashik Enclosures,Mechanical,VM-CON2045,160,0,"2,780.00",INR,30 Nov 26,01 Jan 27
+VSA-5547,Palghar Metalworks,Mechanical,VM-CAB2046,300,0,"8,115.00",INR,16 Nov 26,21 Dec 26
+VSA-5548,Bastar Cable Co,Electronics,VM-ENX2047,220,200,"7,265.00",INR,21 Nov 26,22 Dec 26
+VSA-5549,Kumaon Circuits,Electronics,VM-FAN2048,120,0,"3,050.00",INR,09 Nov 26,21 Jan 27
+VSA-5550,Hampi Displays,Electronics,VM-DSP2049,230,0,580.00,INR,04 Dec 26,10 Jan 27
+VSA-5551,Nashik Enclosures,Mechanical,VM-ENC2050,280,0,"7,335.00",INR,23 Oct 26,07 Jan 27
+VSA-5552,Bastar Cable Co,Mechanical,VM-SVM2051,110,0,"6,900.00",INR,03 Dec 26,22 Dec 26
+VSA-5553,Palghar Metalworks,Electronics,VM-PCB2052,50,0,"4,555.00",INR,27 Oct 26,06 Jan 27
+VSA-5554,Kumaon Circuits,Mechanical,VM-CTL2053,140,0,"1,570.00",INR,04 Nov 26,28 Dec 26
+VSA-5555,Hampi Displays,Electronics,VM-HSK2054,50,0,"6,490.00",INR,25 Nov 26,17 Jan 27
+VSA-5556,Bastar Cable Co,Electronics,VM-CON2055,300,40,"6,685.00",INR,25 Nov 26,26 Dec 26
+VSA-5557,Sunderban Magnetics,Mechanical,VM-CAB2056,90,40,"5,445.00",INR,04 Dec 26,02 Jan 27
+VSA-5558,Bastar Cable Co,Electronics,VM-ENX2057,240,0,"6,340.00",INR,19 Nov 26,17 Dec 26
+VSA-5559,Nashik Enclosures,Mechanical,VM-FAN2058,60,0,"4,360.00",INR,29 Oct 26,01 Jan 27
+VSA-5560,Kumaon Circuits,Electronics,VM-DSP2059,200,0,"2,415.00",INR,17 Nov 26,19 Dec 26
+VSA-5561,Sunderban Magnetics,Mechanical,VM-ENC2060,230,210,"7,665.00",INR,01 Dec 26,24 Dec 26
+VSA-5562,Sunderban Magnetics,Mechanical,VM-SVM2061,270,0,"10,770.00",INR,22 Oct 26,05 Jan 27
+VSA-5563,Nashik Enclosures,Electronics,VM-PCB2062,150,0,"5,570.00",INR,03 Nov 26,20 Dec 26
+VSA-5564,Nashik Enclosures,Electronics,VM-CTL2063,290,0,"1,270.00",INR,28 Nov 26,12 Jan 27
+VSA-5565,Nashik Enclosures,Mechanical,VM-HSK2064,250,0,375.00,INR,23 Nov 26,27 Dec 26
+VSA-5566,Palghar Metalworks,Electronics,VM-CON2065,110,0,"10,215.00",INR,03 Nov 26,04 Jan 27
+VSA-5567,Bastar Cable Co,Electronics,VM-CAB2066,180,0,"3,715.00",INR,21 Nov 26,14 Dec 26
+VSA-5568,Kumaon Circuits,Mechanical,VM-ENX2067,250,0,"1,825.00",INR,14 Nov 26,18 Dec 26
+VSA-5569,Sunderban Magnetics,Mechanical,VM-FAN2068,80,70,"1,325.00",INR,22 Oct 26,25 Dec 26
+VSA-5570,Sunderban Magnetics,Electronics,VM-DSP2069,110,0,"6,300.00",INR,07 Nov 26,03 Jan 27
+VSA-5571,Hampi Displays,Electronics,VM-ENC2070,110,90,"1,615.00",INR,27 Oct 26,11 Jan 27
+VSA-5572,Palghar Metalworks,Mechanical,VM-SVM2071,140,0,315.00,INR,10 Nov 26,25 Dec 26
+VSA-5573,Palghar Metalworks,Electronics,VM-PCB2072,160,0,"8,410.00",INR,20 Nov 26,13 Dec 26
+VSA-5574,Palghar Metalworks,Mechanical,VM-CTL2073,250,0,"10,605.00",INR,23 Oct 26,23 Jan 27
+VSA-5575,Nashik Enclosures,Mechanical,VM-HSK2074,130,90,"11,040.00",INR,15 Nov 26,21 Dec 26
+VSA-5576,Nashik Enclosures,Electronics,VM-CON2075,130,0,"8,870.00",INR,21 Nov 26,09 Jan 27
+VSA-5577,Nashik Enclosures,Electronics,VM-CAB2076,220,0,"1,195.00",INR,07 Nov 26,21 Jan 27
+VSA-5578,Sunderban Magnetics,Electronics,VM-ENX2077,220,0,"8,050.00",INR,10 Nov 26,01 Jan 27
+VSA-5579,Hampi Displays,Electronics,VM-FAN2078,80,0,"4,440.00",INR,22 Nov 26,23 Jan 27
+VSA-5580,Nashik Enclosures,Mechanical,VM-DSP2079,260,140,"6,420.00",INR,03 Nov 26,14 Dec 26
+VSA-5581,Bastar Cable Co,Mechanical,VM-ENC2080,290,0,"5,505.00",INR,03 Dec 26,12 Dec 26
+VSA-5582,Bastar Cable Co,Mechanical,VM-SVM2081,160,0,"1,635.00",INR,03 Nov 26,15 Dec 26
+VSA-5583,Hampi Displays,Electronics,VM-PCB2082,90,0,"5,085.00",INR,25 Oct 26,28 Dec 26
+VSA-5584,Sunderban Magnetics,Electronics,VM-CTL2083,300,0,"11,755.00",INR,09 Nov 26,11 Jan 27
+VSA-5585,Hampi Displays,Mechanical,VM-HSK2084,220,0,"3,620.00",INR,06 Dec 26,16 Jan 27
+VSA-5586,Sunderban Magnetics,Electronics,VM-CON2085,280,90,"6,965.00",INR,26 Nov 26,28 Dec 26
+VSA-5587,Nashik Enclosures,Mechanical,VM-CAB2086,180,0,"2,375.00",INR,08 Nov 26,12 Dec 26
+VSA-5588,Sunderban Magnetics,Mechanical,VM-ENX2087,70,0,"7,305.00",INR,23 Nov 26,19 Dec 26
+VSA-5589,Bastar Cable Co,Mechanical,VM-FAN2088,100,0,"10,480.00",INR,29 Nov 26,16 Dec 26
+VSA-5590,Hampi Displays,Electronics,VM-DSP2089,180,0,"10,575.00",INR,31 Oct 26,03 Jan 27
+VSA-5591,Palghar Metalworks,Mechanical,VM-ENC2090,40,20,"1,600.00",INR,28 Oct 26,20 Jan 27
+VSA-5592,Palghar Metalworks,Mechanical,VM-SVM2091,70,0,"1,260.00",INR,11 Nov 26,06 Jan 27
+VSA-5593,Kumaon Circuits,Mechanical,VM-PCB2092,260,240,"3,260.00",INR,24 Oct 26,10 Jan 27
+VSA-5594,Hampi Displays,Electronics,VM-CTL2093,80,0,"11,280.00",INR,05 Dec 26,29 Dec 26
+VSA-5595,Kumaon Circuits,Electronics,VM-HSK2094,210,30,"9,290.00",INR,28 Nov 26,13 Dec 26
+VSA-5596,Kumaon Circuits,Electronics,VM-CON2095,300,0,"1,020.00",INR,14 Nov 26,18 Dec 26
+VSA-5597,Bastar Cable Co,Mechanical,VM-CAB2096,100,0,"11,665.00",INR,31 Oct 26,20 Dec 26
+VSA-5598,Palghar Metalworks,Electronics,VM-ENX2097,200,40,"3,395.00",INR,01 Nov 26,02 Jan 27
+VSA-5599,Palghar Metalworks,Electronics,VM-FAN2098,90,20,"9,085.00",INR,19 Nov 26,22 Dec 26
+VSA-5600,Nashik Enclosures,Electronics,VM-DSP2099,100,0,"11,155.00",INR,31 Oct 26,19 Jan 27
+VSA-5601,Bastar Cable Co,Mechanical,VM-ENC2100,190,50,"5,060.00",INR,13 Nov 26,05 Jan 27
+VSA-5602,Kumaon Circuits,Electronics,VM-SVM2101,110,80,"9,985.00",INR,13 Nov 26,24 Dec 26
+VSA-5603,Hampi Displays,Mechanical,VM-PCB2102,150,0,"1,645.00",INR,23 Oct 26,29 Dec 26
+VSA-5604,Kumaon Circuits,Electronics,VM-CTL2103,160,0,"3,455.00",INR,08 Nov 26,14 Dec 26
+VSA-5605,Sunderban Magnetics,Mechanical,VM-HSK2104,290,0,"10,415.00",INR,11 Nov 26,22 Dec 26
+VSA-5606,Sunderban Magnetics,Electronics,VM-CON2105,130,0,"11,190.00",INR,29 Nov 26,22 Jan 27
+VSA-5607,Hampi Displays,Electronics,VM-CAB2106,120,0,"4,170.00",INR,01 Nov 26,08 Jan 27
+VSA-5608,Sunderban Magnetics,Electronics,VM-ENX2107,120,90,"5,630.00",INR,24 Nov 26,06 Jan 27
+VSA-5609,Palghar Metalworks,Mechanical,VM-FAN2108,160,0,"11,380.00",INR,28 Oct 26,05 Jan 27
+VSA-5610,Sunderban Magnetics,Mechanical,VM-DSP2109,270,250,"11,360.00",INR,07 Nov 26,15 Dec 26
+VSA-5611,Hampi Displays,Mechanical,VM-ENC2110,70,50,"2,890.00",INR,02 Nov 26,27 Dec 26
+VSA-5612,Sunderban Magnetics,Mechanical,VM-SVM2111,130,0,"9,510.00",INR,15 Nov 26,20 Dec 26
+VSA-5613,Hampi Displays,Mechanical,VM-PCB2112,60,0,"4,385.00",INR,15 Nov 26,18 Jan 27
+VSA-5614,Bastar Cable Co,Electronics,VM-CTL2113,70,0,"7,225.00",INR,09 Nov 26,11 Dec 26
+VSA-5615,Hampi Displays,Mechanical,VM-HSK2114,100,90,"10,065.00",INR,24 Oct 26,16 Jan 27
+VSA-5616,Kumaon Circuits,Mechanical,VM-CON2115,120,0,"11,860.00",INR,26 Nov 26,21 Jan 27
+VSA-5617,Sunderban Magnetics,Electronics,VM-CAB2116,240,60,"7,465.00",INR,26 Oct 26,20 Jan 27
+VSA-5618,Nashik Enclosures,Electronics,VM-ENX2117,240,0,"5,275.00",INR,27 Nov 26,14 Dec 26
+VSA-5619,Nashik Enclosures,Mechanical,VM-FAN2118,300,0,"3,425.00",INR,22 Nov 26,22 Dec 26
+VSA-5620,Palghar Metalworks,Mechanical,VM-DSP2119,80,0,"7,535.00",INR,02 Dec 26,21 Dec 26
+VSA-5621,Bastar Cable Co,Mechanical,VM-ENC2120,290,250,"7,820.00",INR,17 Nov 26,14 Jan 27
+VSA-5622,Palghar Metalworks,Mechanical,VM-SVM2121,260,20,"1,690.00",INR,03 Nov 26,01 Jan 27
+VSA-5623,Nashik Enclosures,Mechanical,VM-PCB2122,190,0,"5,325.00",INR,20 Oct 26,20 Dec 26
+VSA-5624,Hampi Displays,Mechanical,VM-CTL2123,160,0,"10,350.00",INR,28 Oct 26,14 Jan 27
+VSA-5625,Nashik Enclosures,Mechanical,VM-HSK2124,300,0,"5,875.00",INR,10 Nov 26,13 Dec 26
+VSA-5626,Palghar Metalworks,Mechanical,VM-CON2125,40,0,"2,960.00",INR,05 Nov 26,07 Jan 27
+VSA-5627,Hampi Displays,Mechanical,VM-CAB2126,190,120,655.00,INR,04 Nov 26,03 Jan 27
+VSA-5628,Palghar Metalworks,Mechanical,VM-ENX2127,220,0,"2,440.00",INR,23 Nov 26,11 Dec 26
+VSA-5629,Palghar Metalworks,Electronics,VM-FAN2128,220,0,"10,220.00",INR,24 Nov 26,27 Dec 26
+VSA-5630,Palghar Metalworks,Mechanical,VM-DSP2129,100,0,"11,870.00",INR,27 Oct 26,03 Jan 27
+VSA-5631,Bastar Cable Co,Mechanical,VM-ENC2130,240,0,"4,280.00",INR,23 Nov 26,13 Dec 26
+VSA-5632,Nashik Enclosures,Electronics,VM-SVM2131,280,80,"6,755.00",INR,25 Oct 26,15 Dec 26
+VSA-5633,Bastar Cable Co,Mechanical,VM-PCB2132,50,0,"2,460.00",INR,10 Nov 26,06 Jan 27
+VSA-5634,Nashik Enclosures,Electronics,VM-CTL2133,300,0,"2,585.00",INR,22 Oct 26,23 Jan 27
+VSA-5635,Kumaon Circuits,Electronics,VM-HSK2134,270,0,"10,260.00",INR,21 Oct 26,06 Jan 27
+VSA-5636,Hampi Displays,Electronics,VM-CON2135,200,0,"8,565.00",INR,27 Oct 26,13 Jan 27
+VSA-5637,Nashik Enclosures,Electronics,VM-CAB2136,280,0,"5,310.00",INR,04 Dec 26,09 Jan 27
+VSA-5638,Bastar Cable Co,Mechanical,VM-ENX2137,190,0,"9,395.00",INR,17 Nov 26,13 Jan 27
+VSA-5639,Palghar Metalworks,Mechanical,VM-FAN2138,150,0,"4,030.00",INR,29 Nov 26,30 Dec 26
+VSA-5640,Palghar Metalworks,Mechanical,VM-DSP2139,160,0,"5,385.00",INR,09 Nov 26,01 Jan 27
+VSA-5641,Palghar Metalworks,Electronics,VM-ENC2140,240,180,"8,220.00",INR,30 Nov 26,20 Jan 27
+VSA-5642,Hampi Displays,Mechanical,VM-SVM2141,140,0,"4,910.00",INR,24 Oct 26,22 Jan 27
+VSA-5643,Bastar Cable Co,Electronics,VM-PCB2142,140,0,"9,085.00",INR,26 Nov 26,15 Jan 27
+VSA-5644,Bastar Cable Co,Mechanical,VM-CTL2143,180,120,"1,285.00",INR,15 Nov 26,26 Dec 26
+VSA-5645,Bastar Cable Co,Electronics,VM-HSK2144,250,0,"1,100.00",INR,29 Nov 26,23 Dec 26
+VSA-5646,Sunderban Magnetics,Mechanical,VM-CON2145,180,0,"3,455.00",INR,27 Nov 26,19 Dec 26
+VSA-5647,Hampi Displays,Electronics,VM-CAB2146,240,0,"3,160.00",INR,09 Nov 26,12 Dec 26
+VSA-5648,Kumaon Circuits,Mechanical,VM-ENX2147,280,0,"2,240.00",INR,11 Nov 26,10 Jan 27
+VSA-5649,Hampi Displays,Mechanical,VM-FAN2148,90,20,"3,465.00",INR,03 Dec 26,12 Jan 27
+VSA-5650,Nashik Enclosures,Mechanical,VM-DSP2149,50,0,"2,325.00",INR,12 Nov 26,23 Jan 27
+VSA-5651,Bastar Cable Co,Electronics,VM-ENC2150,300,0,"3,725.00",INR,18 Nov 26,24 Dec 26
+VSA-5652,Bastar Cable Co,Mechanical,VM-SVM2151,240,0,"5,345.00",INR,25 Nov 26,03 Jan 27
+VSA-5653,Nashik Enclosures,Electronics,VM-PCB2152,180,100,"7,350.00",INR,16 Nov 26,18 Dec 26
+VSA-5654,Nashik Enclosures,Electronics,VM-CTL2153,270,0,"7,630.00",INR,22 Oct 26,13 Dec 26
+VSA-5655,Bastar Cable Co,Electronics,VM-HSK2154,210,0,"1,255.00",INR,02 Dec 26,14 Dec 26
+VSA-5656,Palghar Metalworks,Mechanical,VM-CON2155,230,0,"10,805.00",INR,06 Dec 26,01 Jan 27
+VSA-5657,Nashik Enclosures,Mechanical,VM-CAB2156,140,70,"2,440.00",INR,10 Nov 26,23 Dec 26
+VSA-5658,Sunderban Magnetics,Mechanical,VM-ENX2157,60,0,"6,930.00",INR,24 Oct 26,23 Dec 26
+VSA-5659,Sunderban Magnetics,Mechanical,VM-FAN2158,160,0,"3,805.00",INR,07 Nov 26,18 Dec 26
+VSA-5660,Palghar Metalworks,Mechanical,VM-DSP2159,240,0,"3,860.00",INR,18 Nov 26,14 Dec 26
+VSA-5661,Palghar Metalworks,Mechanical,VM-ENC2160,190,0,"5,980.00",INR,15 Nov 26,02 Jan 27
+VSA-5662,Bastar Cable Co,Electronics,VM-SVM2161,280,0,"11,075.00",INR,26 Nov 26,05 Jan 27
+VSA-5663,Palghar Metalworks,Mechanical,VM-PCB2162,240,0,"2,075.00",INR,02 Nov 26,27 Dec 26
+VSA-5664,Palghar Metalworks,Mechanical,VM-CTL2163,40,0,"4,735.00",INR,06 Dec 26,16 Dec 26
+VSA-5665,Hampi Displays,Mechanical,VM-HSK2164,300,0,"3,455.00",INR,22 Oct 26,18 Jan 27
+VSA-5666,Palghar Metalworks,Electronics,VM-CON2165,190,0,"7,710.00",INR,06 Nov 26,04 Jan 27
+VSA-5667,Bastar Cable Co,Mechanical,VM-CAB2166,40,0,"7,320.00",INR,03 Nov 26,19 Jan 27
+VSA-5668,Sunderban Magnetics,Mechanical,VM-ENX2167,90,0,"2,980.00",INR,07 Nov 26,13 Dec 26
+VSA-5669,Palghar Metalworks,Mechanical,VM-FAN2168,140,110,"9,940.00",INR,28 Oct 26,11 Dec 26
+VSA-5670,Kumaon Circuits,Mechanical,VM-DSP2169,50,20,"4,070.00",INR,16 Nov 26,07 Jan 27
+VSA-5671,Kumaon Circuits,Mechanical,VM-ENC2170,240,10,"4,065.00",INR,05 Nov 26,20 Dec 26
+VSA-5672,Bastar Cable Co,Electronics,VM-SVM2171,80,0,"2,005.00",INR,21 Nov 26,01 Jan 27
+VSA-5673,Palghar Metalworks,Mechanical,VM-PCB2172,220,0,"5,860.00",INR,04 Dec 26,18 Dec 26
+VSA-5674,Sunderban Magnetics,Electronics,VM-CTL2173,180,0,"1,975.00",INR,29 Nov 26,12 Dec 26
+VSA-5675,Kumaon Circuits,Electronics,VM-HSK2174,210,190,"7,705.00",INR,04 Nov 26,19 Dec 26
+VSA-5676,Hampi Displays,Electronics,VM-CON2175,120,0,160.00,INR,23 Nov 26,05 Jan 27
+VSA-5677,Bastar Cable Co,Mechanical,VM-CAB2176,210,0,"11,565.00",INR,18 Nov 26,06 Jan 27
+VSA-5678,Sunderban Magnetics,Electronics,VM-ENX2177,180,0,"10,100.00",INR,22 Oct 26,30 Dec 26
+VSA-5679,Kumaon Circuits,Electronics,VM-FAN2178,250,0,175.00,INR,25 Nov 26,01 Jan 27
+VSA-5680,Bastar Cable Co,Electronics,VM-DSP2179,200,0,"4,680.00",INR,28 Nov 26,01 Jan 27
+VSA-5681,Kumaon Circuits,Electronics,VM-ENC2180,80,0,"4,375.00",INR,29 Oct 26,30 Dec 26
+VSA-5682,Kumaon Circuits,Electronics,VM-SVM2181,180,0,"9,985.00",INR,27 Oct 26,09 Jan 27
+VSA-5683,Nashik Enclosures,Mechanical,VM-PCB2182,60,0,500.00,INR,27 Oct 26,05 Jan 27
+VSA-5684,Nashik Enclosures,Electronics,VM-CTL2183,120,0,"7,095.00",INR,18 Nov 26,25 Dec 26
+VSA-5685,Nashik Enclosures,Electronics,VM-HSK2184,90,40,"2,610.00",INR,06 Nov 26,17 Dec 26
+VSA-5686,Bastar Cable Co,Mechanical,VM-CON2185,260,0,"4,575.00",INR,30 Oct 26,12 Dec 26
+VSA-5687,Kumaon Circuits,Mechanical,VM-CAB2186,260,150,"1,270.00",INR,22 Oct 26,01 Jan 27
+VSA-5688,Kumaon Circuits,Electronics,VM-ENX2187,60,0,160.00,INR,06 Nov 26,11 Jan 27
+VSA-5689,Nashik Enclosures,Electronics,VM-FAN2188,70,0,"4,315.00",INR,09 Nov 26,11 Dec 26
+VSA-5690,Bastar Cable Co,Mechanical,VM-DSP2189,250,0,"11,480.00",INR,07 Nov 26,11 Dec 26
+VSA-5691,Palghar Metalworks,Mechanical,VM-ENC2190,160,40,"2,345.00",INR,20 Oct 26,13 Jan 27
+VSA-5692,Sunderban Magnetics,Mechanical,VM-SVM2191,230,40,"10,105.00",INR,02 Dec 26,28 Dec 26
+VSA-5693,Kumaon Circuits,Mechanical,VM-PCB2192,190,0,"4,870.00",INR,01 Nov 26,12 Dec 26
+VSA-5694,Nashik Enclosures,Mechanical,VM-CTL2193,120,30,"7,600.00",INR,20 Nov 26,11 Dec 26
+VSA-5695,Bastar Cable Co,Electronics,VM-HSK2194,140,0,"8,720.00",INR,05 Dec 26,31 Dec 26
+VSA-5696,Hampi Displays,Mechanical,VM-CON2195,70,50,"7,515.00",INR,05 Nov 26,24 Dec 26
+VSA-5697,Kumaon Circuits,Electronics,VM-CAB2196,200,130,"5,465.00",INR,26 Nov 26,26 Dec 26
+VSA-5698,Kumaon Circuits,Mechanical,VM-ENX2197,240,30,"6,000.00",INR,03 Nov 26,19 Jan 27
+VSA-5699,Palghar Metalworks,Mechanical,VM-FAN2198,250,0,"11,975.00",INR,16 Nov 26,12 Dec 26
+VSA-5700,Hampi Displays,Mechanical,VM-DSP2199,300,0,"8,195.00",INR,31 Oct 26,04 Jan 27
+VSA-5701,Nashik Enclosures,Mechanical,VM-ENC2200,280,0,"7,635.00",INR,31 Oct 26,20 Jan 27
+VSA-5702,Hampi Displays,Electronics,VM-SVM2201,120,0,"3,390.00",INR,06 Dec 26,18 Dec 26
+VSA-5703,Bastar Cable Co,Mechanical,VM-PCB2202,190,0,"7,490.00",INR,03 Dec 26,26 Dec 26
+VSA-5704,Nashik Enclosures,Electronics,VM-CTL2203,300,0,"7,315.00",INR,17 Nov 26,28 Dec 26
+VSA-5705,Sunderban Magnetics,Mechanical,VM-HSK2204,300,0,"10,005.00",INR,04 Nov 26,21 Dec 26
+VSA-5706,Palghar Metalworks,Mechanical,VM-CON2205,180,60,"5,210.00",INR,12 Nov 26,14 Jan 27
+VSA-5707,Nashik Enclosures,Mechanical,VM-CAB2206,40,0,755.00,INR,22 Oct 26,18 Jan 27
+VSA-5708,Kumaon Circuits,Mechanical,VM-ENX2207,50,0,"3,450.00",INR,03 Dec 26,30 Dec 26
+VSA-5709,Kumaon Circuits,Mechanical,VM-FAN2208,60,0,265.00,INR,01 Dec 26,22 Jan 27
+VSA-5710,Sunderban Magnetics,Electronics,VM-DSP2209,70,0,"8,280.00",INR,20 Oct 26,20 Dec 26
+VSA-5711,Bastar Cable Co,Mechanical,VM-ENC2210,260,0,"6,605.00",INR,20 Oct 26,27 Dec 26
+VSA-5712,Sunderban Magnetics,Electronics,VM-SVM2211,270,0,"4,135.00",INR,23 Nov 26,11 Dec 26
+VSA-5713,Nashik Enclosures,Electronics,VM-PCB2212,250,0,"11,250.00",INR,14 Nov 26,19 Dec 26
+VSA-5714,Kumaon Circuits,Electronics,VM-CTL2213,80,60,"5,885.00",INR,31 Oct 26,18 Dec 26
+VSA-5715,Palghar Metalworks,Electronics,VM-HSK2214,100,0,"7,725.00",INR,24 Nov 26,16 Dec 26
+VSA-5716,Bastar Cable Co,Electronics,VM-CON2215,210,0,"1,270.00",INR,06 Dec 26,23 Jan 27
+VSA-5717,Sunderban Magnetics,Electronics,VM-CAB2216,230,0,"10,025.00",INR,28 Oct 26,07 Jan 27
+VSA-5718,Hampi Displays,Electronics,VM-ENX2217,170,0,"11,965.00",INR,26 Oct 26,11 Dec 26
+VSA-5719,Hampi Displays,Electronics,VM-FAN2218,90,20,"1,625.00",INR,04 Nov 26,09 Jan 27
+VSA-5720,Palghar Metalworks,Mechanical,VM-DSP2219,270,160,510.00,INR,07 Nov 26,11 Jan 27
+VSA-5721,Sunderban Magnetics,Mechanical,VM-ENC2220,230,0,"8,390.00",INR,29 Oct 26,21 Jan 27
+VSA-5722,Sunderban Magnetics,Mechanical,VM-SVM2221,130,0,"8,295.00",INR,20 Nov 26,15 Jan 27
+VSA-5723,Hampi Displays,Electronics,VM-PCB2222,120,0,"2,170.00",INR,09 Nov 26,27 Dec 26
+VSA-5724,Bastar Cable Co,Mechanical,VM-CTL2223,230,0,"2,975.00",INR,01 Dec 26,22 Dec 26
+VSA-5725,Nashik Enclosures,Mechanical,VM-HSK2224,60,0,720.00,INR,14 Nov 26,09 Jan 27
+VSA-5726,Bastar Cable Co,Mechanical,VM-CON2225,70,0,"10,610.00",INR,30 Nov 26,27 Dec 26
+VSA-5727,Palghar Metalworks,Mechanical,VM-CAB2226,80,0,"5,805.00",INR,29 Oct 26,16 Dec 26
+VSA-5728,Sunderban Magnetics,Electronics,VM-ENX2227,100,80,"5,680.00",INR,27 Nov 26,15 Jan 27
+VSA-5729,Sunderban Magnetics,Electronics,VM-FAN2228,100,80,"9,610.00",INR,14 Nov 26,05 Jan 27
+VSA-5730,Hampi Displays,Electronics,VM-DSP2229,160,0,265.00,INR,01 Nov 26,04 Jan 27
+VSA-5731,Palghar Metalworks,Electronics,VM-ENC2230,280,0,"9,390.00",INR,11 Nov 26,21 Dec 26
+VSA-5732,Sunderban Magnetics,Mechanical,VM-SVM2231,210,0,"11,565.00",INR,23 Nov 26,05 Jan 27
+VSA-5733,Nashik Enclosures,Electronics,VM-PCB2232,230,0,"6,680.00",INR,03 Nov 26,24 Dec 26
+VSA-5734,Kumaon Circuits,Mechanical,VM-CTL2233,250,0,"11,390.00",INR,24 Oct 26,09 Jan 27
+VSA-5735,Kumaon Circuits,Mechanical,VM-HSK2234,270,0,"2,985.00",INR,02 Nov 26,21 Jan 27
+VSA-5736,Hampi Displays,Electronics,VM-CON2235,180,0,"4,465.00",INR,30 Oct 26,24 Dec 26
+VSA-5737,Bastar Cable Co,Electronics,VM-CAB2236,140,0,"10,350.00",INR,01 Dec 26,07 Jan 27
+VSA-5738,Palghar Metalworks,Mechanical,VM-ENX2237,150,0,"11,855.00",INR,14 Nov 26,16 Jan 27
+VSA-5739,Bastar Cable Co,Electronics,VM-FAN2238,80,0,560.00,INR,09 Nov 26,31 Dec 26
+VSA-5740,Sunderban Magnetics,Mechanical,VM-DSP2239,270,170,"4,275.00",INR,26 Oct 26,11 Jan 27
+VSA-5741,Palghar Metalworks,Mechanical,VM-ENC2240,210,0,"1,740.00",INR,07 Nov 26,18 Jan 27
+VSA-5742,Nashik Enclosures,Electronics,VM-SVM2241,130,20,"11,920.00",INR,08 Nov 26,27 Dec 26
+VSA-5743,Kumaon Circuits,Mechanical,VM-PCB2242,80,0,"9,730.00",INR,27 Nov 26,13 Dec 26
+VSA-5744,Sunderban Magnetics,Electronics,VM-CTL2243,250,0,"9,075.00",INR,27 Oct 26,23 Dec 26
+VSA-5745,Nashik Enclosures,Electronics,VM-HSK2244,300,0,"3,245.00",INR,25 Nov 26,20 Jan 27
+VSA-5746,Kumaon Circuits,Mechanical,VM-CON2245,210,0,"7,115.00",INR,27 Nov 26,10 Jan 27
+VSA-5747,Palghar Metalworks,Electronics,VM-CAB2246,250,0,"5,400.00",INR,24 Nov 26,07 Jan 27
+VSA-5748,Hampi Displays,Electronics,VM-ENX2247,70,0,"2,890.00",INR,30 Oct 26,13 Dec 26
+VSA-5749,Kumaon Circuits,Mechanical,VM-FAN2248,100,0,"6,215.00",INR,26 Oct 26,12 Jan 27
+VSA-5750,Bastar Cable Co,Mechanical,VM-DSP2249,150,0,890.00,INR,04 Nov 26,22 Dec 26
+VSA-5751,Hampi Displays,Electronics,VM-ENC2250,60,0,"4,020.00",INR,01 Nov 26,29 Dec 26
+VSA-5752,Bastar Cable Co,Mechanical,VM-SVM2251,190,0,"1,625.00",INR,28 Oct 26,21 Dec 26
+VSA-5753,Kumaon Circuits,Electronics,VM-PCB2252,150,0,"10,185.00",INR,02 Nov 26,21 Jan 27
+VSA-5754,Hampi Displays,Mechanical,VM-CTL2253,250,0,"11,285.00",INR,03 Nov 26,19 Dec 26
+VSA-5755,Hampi Displays,Electronics,VM-HSK2254,250,50,"7,350.00",INR,06 Nov 26,21 Dec 26
+VSA-5756,Sunderban Magnetics,Mechanical,VM-CON2255,180,0,"9,340.00",INR,24 Oct 26,31 Dec 26
+VSA-5757,Hampi Displays,Mechanical,VM-CAB2256,60,0,"3,645.00",INR,27 Oct 26,17 Dec 26
+VSA-5758,Palghar Metalworks,Mechanical,VM-ENX2257,100,0,"3,120.00",INR,22 Oct 26,19 Jan 27
+VSA-5759,Kumaon Circuits,Mechanical,VM-FAN2258,250,160,"2,275.00",INR,29 Nov 26,20 Jan 27
+VSA-5760,Palghar Metalworks,Electronics,VM-DSP2259,110,0,"9,565.00",INR,15 Nov 26,17 Dec 26
+VSA-5761,Nashik Enclosures,Mechanical,VM-ENC2260,160,0,"4,940.00",INR,09 Nov 26,09 Jan 27
+VSA-5762,Nashik Enclosures,Electronics,VM-SVM2261,50,0,"3,785.00",INR,05 Dec 26,12 Dec 26
+VSA-5763,Nashik Enclosures,Mechanical,VM-PCB2262,90,0,"5,475.00",INR,06 Dec 26,11 Jan 27
+VSA-5764,Palghar Metalworks,Mechanical,VM-CTL2263,220,0,"8,910.00",INR,30 Oct 26,12 Dec 26
+VSA-5765,Nashik Enclosures,Mechanical,VM-HSK2264,150,0,"7,190.00",INR,08 Nov 26,17 Dec 26
+VSA-5766,Hampi Displays,Electronics,VM-CON2265,280,0,"6,850.00",INR,15 Nov 26,20 Dec 26
+VSA-5767,Nashik Enclosures,Mechanical,VM-CAB2266,250,0,"9,860.00",INR,15 Nov 26,09 Jan 27
+VSA-5768,Kumaon Circuits,Mechanical,VM-ENX2267,70,20,"8,740.00",INR,22 Nov 26,13 Jan 27
+VSA-5769,Palghar Metalworks,Electronics,VM-FAN2268,170,0,"5,970.00",INR,06 Dec 26,16 Dec 26
+VSA-5770,Sunderban Magnetics,Electronics,VM-DSP2269,90,0,"6,415.00",INR,26 Nov 26,01 Jan 27
+VSA-5771,Sunderban Magnetics,Mechanical,VM-ENC2270,80,0,"8,685.00",INR,10 Nov 26,29 Dec 26
+VSA-5772,Bastar Cable Co,Electronics,VM-SVM2271,200,0,"5,925.00",INR,24 Nov 26,04 Jan 27
+VSA-5773,Hampi Displays,Mechanical,VM-PCB2272,280,0,"2,110.00",INR,11 Nov 26,26 Dec 26
+VSA-5774,Nashik Enclosures,Electronics,VM-CTL2273,110,0,"8,375.00",INR,22 Oct 26,31 Dec 26
+VSA-5775,Palghar Metalworks,Electronics,VM-HSK2274,220,0,"6,090.00",INR,15 Nov 26,21 Jan 27
+VSA-5776,Palghar Metalworks,Electronics,VM-CON2275,90,10,"1,825.00",INR,19 Nov 26,13 Jan 27
+VSA-5777,Nashik Enclosures,Electronics,VM-CAB2276,100,0,"11,430.00",INR,21 Oct 26,13 Dec 26
+VSA-5778,Hampi Displays,Mechanical,VM-ENX2277,210,0,"11,035.00",INR,01 Dec 26,11 Jan 27
+VSA-5779,Kumaon Circuits,Mechanical,VM-FAN2278,80,0,"8,490.00",INR,26 Nov 26,24 Dec 26
+VSA-5780,Nashik Enclosures,Mechanical,VM-DSP2279,140,20,"10,560.00",INR,10 Nov 26,14 Jan 27
+VSA-5781,Bastar Cable Co,Electronics,VM-ENC2280,230,190,645.00,INR,08 Nov 26,15 Jan 27
+VSA-5782,Nashik Enclosures,Electronics,VM-SVM2281,240,110,"2,290.00",INR,04 Dec 26,29 Dec 26
+VSA-5783,Sunderban Magnetics,Electronics,VM-PCB2282,190,0,"9,385.00",INR,11 Nov 26,21 Dec 26
+VSA-5784,Bastar Cable Co,Mechanical,VM-CTL2283,250,0,"4,625.00",INR,09 Nov 26,09 Jan 27
+VSA-5785,Palghar Metalworks,Electronics,VM-HSK2284,180,0,"6,520.00",INR,02 Dec 26,13 Jan 27
+VSA-5786,Kumaon Circuits,Mechanical,VM-CON2285,150,0,"8,875.00",INR,29 Nov 26,28 Dec 26
+VSA-5787,Nashik Enclosures,Mechanical,VM-CAB2286,160,0,"1,300.00",INR,30 Oct 26,31 Dec 26
+VSA-5788,Hampi Displays,Mechanical,VM-ENX2287,130,0,"1,375.00",INR,22 Nov 26,02 Jan 27
+VSA-5789,Sunderban Magnetics,Mechanical,VM-FAN2288,260,0,"4,845.00",INR,03 Nov 26,21 Jan 27
+VSA-5790,Bastar Cable Co,Mechanical,VM-DSP2289,80,0,"5,455.00",INR,11 Nov 26,21 Dec 26
+VSA-5791,Sunderban Magnetics,Electronics,VM-ENC2290,250,0,"1,890.00",INR,09 Nov 26,28 Dec 26
+VSA-5792,Hampi Displays,Electronics,VM-SVM2291,260,0,"3,660.00",INR,21 Oct 26,31 Dec 26
+VSA-5793,Hampi Displays,Electronics,VM-PCB2292,240,0,"11,950.00",INR,01 Dec 26,10 Jan 27
+VSA-5794,Palghar Metalworks,Electronics,VM-CTL2293,100,0,"7,515.00",INR,07 Nov 26,13 Jan 27
+VSA-5795,Bastar Cable Co,Mechanical,VM-HSK2294,140,0,"2,180.00",INR,17 Nov 26,15 Jan 27
+VSA-5796,Bastar Cable Co,Mechanical,VM-CON2295,70,0,260.00,INR,27 Nov 26,13 Jan 27
+VSA-5797,Kumaon Circuits,Mechanical,VM-CAB2296,290,0,"7,900.00",INR,23 Nov 26,11 Jan 27
+VSA-5798,Kumaon Circuits,Electronics,VM-ENX2297,60,0,810.00,INR,17 Nov 26,31 Dec 26
+VSA-5799,Hampi Displays,Electronics,VM-FAN2298,170,0,"9,845.00",INR,16 Nov 26,16 Dec 26
+VSA-5800,Sunderban Magnetics,Mechanical,VM-DSP2299,140,70,"2,845.00",INR,22 Nov 26,23 Dec 26
+VSA-5801,Palghar Metalworks,Mechanical,VM-ENC2000,230,0,"3,195.00",INR,26 Oct 26,04 Jan 27
+VSA-5802,Palghar Metalworks,Electronics,VM-SVM2001,170,100,"8,665.00",INR,02 Nov 26,29 Dec 26
+VSA-5803,Kumaon Circuits,Electronics,VM-PCB2002,150,0,"9,915.00",INR,03 Nov 26,15 Dec 26
+VSA-5804,Sunderban Magnetics,Mechanical,VM-CTL2003,180,0,"5,110.00",INR,16 Nov 26,15 Dec 26
+VSA-5805,Palghar Metalworks,Electronics,VM-HSK2004,170,0,"11,615.00",INR,24 Oct 26,12 Jan 27
+VSA-5806,Sunderban Magnetics,Electronics,VM-CON2005,270,0,"4,535.00",INR,13 Nov 26,11 Jan 27
+VSA-5807,Palghar Metalworks,Electronics,VM-CAB2006,230,0,"4,870.00",INR,26 Oct 26,01 Jan 27
+VSA-5808,Kumaon Circuits,Mechanical,VM-ENX2007,210,0,"7,575.00",INR,31 Oct 26,07 Jan 27
+VSA-5809,Palghar Metalworks,Electronics,VM-FAN2008,210,0,"10,690.00",INR,01 Nov 26,29 Dec 26
+VSA-5810,Nashik Enclosures,Electronics,VM-DSP2009,70,20,"5,545.00",INR,30 Oct 26,17 Jan 27
+VSA-5811,Sunderban Magnetics,Mechanical,VM-ENC2010,220,120,"11,290.00",INR,12 Nov 26,12 Dec 26
+VSA-5812,Kumaon Circuits,Electronics,VM-SVM2011,290,0,"10,010.00",INR,28 Oct 26,15 Dec 26
+VSA-5813,Sunderban Magnetics,Mechanical,VM-PCB2012,230,0,"7,545.00",INR,21 Nov 26,21 Dec 26
+VSA-5814,Nashik Enclosures,Mechanical,VM-CTL2013,160,0,"2,405.00",INR,26 Nov 26,11 Jan 27
+VSA-5815,Nashik Enclosures,Mechanical,VM-HSK2014,90,40,"11,835.00",INR,29 Nov 26,15 Dec 26
+VSA-5816,Palghar Metalworks,Mechanical,VM-CON2015,180,100,"3,160.00",INR,26 Nov 26,12 Jan 27
+VSA-5817,Sunderban Magnetics,Electronics,VM-CAB2016,180,0,"3,660.00",INR,02 Dec 26,26 Dec 26
+VSA-5818,Nashik Enclosures,Electronics,VM-ENX2017,210,20,"5,130.00",INR,28 Nov 26,09 Jan 27
+VSA-5819,Palghar Metalworks,Electronics,VM-FAN2018,200,80,"4,130.00",INR,08 Nov 26,14 Jan 27
+VSA-5820,Bastar Cable Co,Electronics,VM-DSP2019,160,0,"7,955.00",INR,28 Nov 26,02 Jan 27
+VSA-5821,Palghar Metalworks,Electronics,VM-ENC2020,180,0,"6,455.00",INR,28 Oct 26,12 Dec 26
+VSA-5822,Kumaon Circuits,Mechanical,VM-SVM2021,170,0,"11,545.00",INR,21 Oct 26,13 Dec 26
+VSA-5823,Palghar Metalworks,Electronics,VM-PCB2022,50,0,"3,825.00",INR,27 Oct 26,06 Jan 27
+VSA-5824,Bastar Cable Co,Mechanical,VM-CTL2023,190,0,"11,390.00",INR,29 Oct 26,09 Jan 27
+VSA-5825,Hampi Displays,Electronics,VM-HSK2024,300,0,"9,525.00",INR,21 Nov 26,18 Jan 27
+VSA-5826,Sunderban Magnetics,Mechanical,VM-CON2025,180,0,"6,545.00",INR,14 Nov 26,06 Jan 27
+VSA-5827,Nashik Enclosures,Mechanical,VM-CAB2026,120,0,545.00,INR,07 Nov 26,04 Jan 27
+VSA-5828,Kumaon Circuits,Mechanical,VM-ENX2027,150,0,455.00,INR,02 Nov 26,04 Jan 27
+VSA-5829,Nashik Enclosures,Electronics,VM-FAN2028,120,0,"7,880.00",INR,03 Dec 26,19 Jan 27
+VSA-5830,Kumaon Circuits,Mechanical,VM-DSP2029,140,0,"5,825.00",INR,25 Oct 26,12 Dec 26
+VSA-5831,Palghar Metalworks,Electronics,VM-ENC2030,70,20,"11,660.00",INR,04 Nov 26,19 Dec 26
+VSA-5832,Palghar Metalworks,Mechanical,VM-SVM2031,60,0,"3,555.00",INR,03 Nov 26,02 Jan 27
+VSA-5833,Bastar Cable Co,Mechanical,VM-PCB2032,130,20,"1,470.00",INR,03 Nov 26,14 Jan 27
+VSA-5834,Kumaon Circuits,Mechanical,VM-CTL2033,80,0,"4,375.00",INR,18 Nov 26,29 Dec 26
+VSA-5835,Bastar Cable Co,Mechanical,VM-HSK2034,150,0,"6,310.00",INR,21 Oct 26,30 Dec 26
+VSA-5836,Nashik Enclosures,Mechanical,VM-CON2035,280,0,"6,095.00",INR,21 Nov 26,14 Dec 26
+VSA-5837,Palghar Metalworks,Mechanical,VM-CAB2036,300,0,"6,685.00",INR,06 Nov 26,16 Jan 27
+VSA-5838,Nashik Enclosures,Electronics,VM-ENX2037,100,0,"9,200.00",INR,15 Nov 26,09 Jan 27
+VSA-5839,Palghar Metalworks,Electronics,VM-FAN2038,140,0,"11,875.00",INR,30 Oct 26,09 Jan 27
+VSA-5840,Nashik Enclosures,Mechanical,VM-DSP2039,70,0,"8,385.00",INR,28 Nov 26,12 Jan 27
+VSA-5841,Kumaon Circuits,Electronics,VM-SVM2041,170,0,"7,845.00",INR,02 Dec 26,12 Jan 27
+VSA-5842,Kumaon Circuits,Mechanical,VM-PCB2042,50,0,"2,630.00",INR,09 Nov 26,25 Dec 26
+VSA-5843,Nashik Enclosures,Electronics,VM-CTL2043,160,0,"10,550.00",INR,12 Nov 26,06 Jan 27
+VSA-5844,Hampi Displays,Electronics,VM-HSK2044,60,0,"9,975.00",INR,26 Nov 26,13 Jan 27
+VSA-5845,Nashik Enclosures,Electronics,VM-CON2045,60,0,"2,780.00",INR,23 Nov 26,05 Jan 27
+VSA-5846,Palghar Metalworks,Mechanical,VM-CAB2046,280,240,"8,115.00",INR,05 Dec 26,07 Jan 27
+VSA-5847,Bastar Cable Co,Mechanical,VM-ENX2047,90,0,"7,265.00",INR,07 Nov 26,10 Jan 27
+VSA-5848,Kumaon Circuits,Mechanical,VM-FAN2048,210,0,"3,050.00",INR,23 Nov 26,11 Jan 27
+VSA-5849,Hampi Displays,Electronics,VM-DSP2049,280,0,580.00,INR,19 Nov 26,29 Dec 26
+VSA-5850,Nashik Enclosures,Mechanical,VM-ENC2050,50,0,"7,335.00",INR,25 Nov 26,04 Jan 27
+VSA-5851,Bastar Cable Co,Mechanical,VM-SVM2051,130,0,"6,900.00",INR,18 Nov 26,19 Dec 26
+VSA-5852,Palghar Metalworks,Electronics,VM-PCB2052,170,0,"4,555.00",INR,11 Nov 26,31 Dec 26
+VSA-5853,Kumaon Circuits,Mechanical,VM-CTL2053,270,0,"1,570.00",INR,24 Nov 26,30 Dec 26
+VSA-5854,Hampi Displays,Electronics,VM-HSK2054,190,0,"6,490.00",INR,25 Nov 26,10 Jan 27
+VSA-5855,Bastar Cable Co,Electronics,VM-CON2055,160,0,"6,685.00",INR,03 Dec 26,25 Dec 26
+VSA-5856,Sunderban Magnetics,Mechanical,VM-CAB2056,150,0,"5,445.00",INR,05 Dec 26,13 Jan 27
+VSA-5857,Bastar Cable Co,Electronics,VM-ENX2057,270,0,"6,340.00",INR,28 Oct 26,20 Dec 26
+VSA-5858,Nashik Enclosures,Mechanical,VM-FAN2058,240,210,"4,360.00",INR,27 Oct 26,11 Jan 27
+VSA-5859,Kumaon Circuits,Mechanical,VM-DSP2059,110,0,"2,415.00",INR,02 Nov 26,14 Jan 27
+VSA-5860,Sunderban Magnetics,Electronics,VM-ENC2060,110,50,"7,665.00",INR,01 Dec 26,20 Jan 27
+VSA-5861,Sunderban Magnetics,Electronics,VM-SVM2061,70,0,"10,770.00",INR,01 Dec 26,06 Jan 27
+VSA-5862,Nashik Enclosures,Electronics,VM-PCB2062,150,0,"5,570.00",INR,13 Nov 26,21 Jan 27
+VSA-5863,Nashik Enclosures,Electronics,VM-CTL2063,230,0,"1,270.00",INR,07 Nov 26,28 Dec 26
+VSA-5864,Nashik Enclosures,Electronics,VM-HSK2064,110,0,375.00,INR,29 Oct 26,28 Dec 26
+VSA-5865,Palghar Metalworks,Mechanical,VM-CON2065,90,0,"10,215.00",INR,13 Nov 26,29 Dec 26
+VSA-5866,Bastar Cable Co,Mechanical,VM-CAB2066,270,0,"3,715.00",INR,02 Dec 26,03 Jan 27
+VSA-5867,Kumaon Circuits,Mechanical,VM-ENX2067,230,70,"1,825.00",INR,25 Nov 26,21 Jan 27
+VSA-5868,Sunderban Magnetics,Electronics,VM-FAN2068,120,0,"1,325.00",INR,12 Nov 26,08 Jan 27
+VSA-5869,Sunderban Magnetics,Electronics,VM-DSP2069,210,0,"6,300.00",INR,22 Oct 26,16 Dec 26
+VSA-5870,Hampi Displays,Mechanical,VM-ENC2070,180,0,"1,615.00",INR,22 Nov 26,03 Jan 27
+VSA-5871,Palghar Metalworks,Mechanical,VM-SVM2071,270,0,315.00,INR,28 Oct 26,18 Dec 26
+VSA-5872,Palghar Metalworks,Electronics,VM-PCB2072,240,0,"8,410.00",INR,05 Dec 26,08 Jan 27
+VSA-5873,Palghar Metalworks,Electronics,VM-CTL2073,290,0,"10,605.00",INR,04 Nov 26,26 Dec 26
+VSA-5874,Nashik Enclosures,Mechanical,VM-HSK2074,190,0,"11,040.00",INR,21 Oct 26,21 Jan 27
+VSA-5875,Nashik Enclosures,Electronics,VM-CON2075,150,0,"8,870.00",INR,06 Nov 26,14 Jan 27
+VSA-5876,Nashik Enclosures,Mechanical,VM-CAB2076,280,0,"1,195.00",INR,25 Oct 26,07 Jan 27
+VSA-5877,Sunderban Magnetics,Mechanical,VM-ENX2077,210,0,"8,050.00",INR,21 Oct 26,23 Jan 27
+VSA-5878,Hampi Displays,Mechanical,VM-FAN2078,290,0,"4,440.00",INR,23 Oct 26,05 Jan 27
+VSA-5879,Nashik Enclosures,Electronics,VM-DSP2079,230,0,"6,420.00",INR,10 Nov 26,22 Jan 27
+VSA-5880,Bastar Cable Co,Mechanical,VM-ENC2080,260,0,"5,505.00",INR,15 Nov 26,21 Dec 26
+VSA-5881,Bastar Cable Co,Electronics,VM-SVM2081,290,140,"1,635.00",INR,23 Nov 26,30 Dec 26
+VSA-5882,Hampi Displays,Mechanical,VM-PCB2082,280,0,"5,085.00",INR,26 Nov 26,25 Dec 26
+VSA-5883,Sunderban Magnetics,Mechanical,VM-CTL2083,260,0,"11,755.00",INR,17 Nov 26,14 Jan 27
+VSA-5884,Hampi Displays,Mechanical,VM-HSK2084,300,0,"3,620.00",INR,16 Nov 26,18 Dec 26
+VSA-5885,Sunderban Magnetics,Mechanical,VM-CON2085,220,0,"6,965.00",INR,22 Oct 26,21 Jan 27
+VSA-5886,Nashik Enclosures,Electronics,VM-CAB2086,140,0,"2,375.00",INR,01 Dec 26,20 Jan 27
+VSA-5887,Sunderban Magnetics,Electronics,VM-ENX2087,280,190,"7,305.00",INR,01 Dec 26,15 Dec 26
+VSA-5888,Bastar Cable Co,Electronics,VM-FAN2088,220,0,"10,480.00",INR,29 Nov 26,17 Jan 27
+VSA-5889,Hampi Displays,Mechanical,VM-DSP2089,290,0,"10,575.00",INR,31 Oct 26,17 Dec 26
+VSA-5890,Palghar Metalworks,Electronics,VM-ENC2090,120,0,"1,600.00",INR,26 Oct 26,05 Jan 27
+VSA-5891,Palghar Metalworks,Mechanical,VM-SVM2091,220,0,"1,260.00",INR,31 Oct 26,18 Dec 26
+VSA-5892,Kumaon Circuits,Mechanical,VM-PCB2092,80,0,"3,260.00",INR,03 Dec 26,22 Dec 26
+VSA-5893,Hampi Displays,Mechanical,VM-CTL2093,80,0,"11,280.00",INR,08 Nov 26,27 Dec 26
+VSA-5894,Kumaon Circuits,Mechanical,VM-HSK2094,170,50,"9,290.00",INR,05 Nov 26,16 Jan 27
+VSA-5895,Kumaon Circuits,Electronics,VM-CON2095,180,0,"1,020.00",INR,06 Nov 26,18 Jan 27
+VSA-5896,Bastar Cable Co,Mechanical,VM-CAB2096,250,0,"11,665.00",INR,03 Nov 26,30 Dec 26
+VSA-5897,Palghar Metalworks,Mechanical,VM-ENX2097,230,0,"3,395.00",INR,06 Dec 26,27 Dec 26
+VSA-5898,Palghar Metalworks,Electronics,VM-FAN2098,70,0,"9,085.00",INR,17 Nov 26,15 Dec 26
+VSA-5899,Nashik Enclosures,Mechanical,VM-DSP2099,240,0,"11,155.00",INR,11 Nov 26,15 Dec 26
+VSA-5900,Bastar Cable Co,Mechanical,VM-ENC2100,120,60,"5,060.00",INR,24 Oct 26,28 Dec 26
+VSA-5901,Kumaon Circuits,Mechanical,VM-SVM2101,110,0,"9,985.00",INR,31 Oct 26,11 Jan 27
+VSA-5902,Hampi Displays,Mechanical,VM-PCB2102,130,90,"1,645.00",INR,22 Oct 26,22 Dec 26
+VSA-5903,Kumaon Circuits,Electronics,VM-CTL2103,100,0,"3,455.00",INR,05 Nov 26,27 Dec 26
+VSA-5904,Sunderban Magnetics,Electronics,VM-HSK2104,190,0,"10,415.00",INR,21 Oct 26,21 Jan 27
+VSA-5905,Sunderban Magnetics,Mechanical,VM-CON2105,220,0,"11,190.00",INR,04 Nov 26,01 Jan 27
+VSA-5906,Hampi Displays,Mechanical,VM-CAB2106,130,0,"4,170.00",INR,02 Nov 26,25 Dec 26
+VSA-5907,Sunderban Magnetics,Mechanical,VM-ENX2107,110,60,"5,630.00",INR,01 Dec 26,16 Jan 27
+VSA-5908,Palghar Metalworks,Electronics,VM-FAN2108,100,70,"11,380.00",INR,18 Nov 26,16 Dec 26
+VSA-5909,Sunderban Magnetics,Electronics,VM-DSP2109,140,0,"11,360.00",INR,17 Nov 26,18 Dec 26
+VSA-5910,Hampi Displays,Electronics,VM-ENC2110,190,110,"2,890.00",INR,15 Nov 26,01 Jan 27
+VSA-5911,Sunderban Magnetics,Electronics,VM-SVM2111,270,0,"9,510.00",INR,18 Nov 26,12 Dec 26
+VSA-5912,Hampi Displays,Electronics,VM-PCB2112,210,40,"4,385.00",INR,02 Nov 26,08 Jan 27
+VSA-5913,Bastar Cable Co,Mechanical,VM-CTL2113,270,0,"7,225.00",INR,28 Nov 26,19 Jan 27
+VSA-5914,Hampi Displays,Mechanical,VM-HSK2114,50,0,"10,065.00",INR,25 Nov 26,13 Dec 26
+VSA-5915,Kumaon Circuits,Mechanical,VM-CON2115,240,140,"11,860.00",INR,06 Nov 26,25 Dec 26
+VSA-5916,Sunderban Magnetics,Mechanical,VM-CAB2116,170,0,"7,465.00",INR,08 Nov 26,22 Dec 26
+VSA-5917,Nashik Enclosures,Mechanical,VM-ENX2117,100,0,"5,275.00",INR,01 Dec 26,12 Dec 26
+VSA-5918,Nashik Enclosures,Mechanical,VM-FAN2118,200,0,"3,425.00",INR,01 Nov 26,21 Jan 27
+VSA-5919,Palghar Metalworks,Mechanical,VM-DSP2119,290,0,"7,535.00",INR,06 Nov 26,13 Jan 27
+VSA-5920,Bastar Cable Co,Electronics,VM-ENC2120,190,60,"7,820.00",INR,08 Nov 26,17 Jan 27
+VSA-5921,Palghar Metalworks,Mechanical,VM-SVM2121,210,0,"1,690.00",INR,18 Nov 26,24 Dec 26
+VSA-5922,Nashik Enclosures,Mechanical,VM-PCB2122,50,0,"5,325.00",INR,29 Nov 26,19 Jan 27
+VSA-5923,Hampi Displays,Mechanical,VM-CTL2123,250,120,"10,350.00",INR,28 Oct 26,16 Dec 26
+VSA-5924,Nashik Enclosures,Mechanical,VM-HSK2124,300,170,"5,875.00",INR,24 Nov 26,17 Jan 27
+VSA-5925,Palghar Metalworks,Electronics,VM-CON2125,130,0,"2,960.00",INR,23 Oct 26,06 Jan 27
+VSA-5926,Hampi Displays,Mechanical,VM-CAB2126,220,0,655.00,INR,03 Dec 26,31 Dec 26
+VSA-5927,Palghar Metalworks,Electronics,VM-ENX2127,60,10,"2,440.00",INR,30 Oct 26,13 Dec 26
+VSA-5928,Palghar Metalworks,Electronics,VM-FAN2128,230,0,"10,220.00",INR,30 Nov 26,15 Jan 27
+VSA-5929,Palghar Metalworks,Mechanical,VM-DSP2129,40,0,"11,870.00",INR,17 Nov 26,13 Dec 26
+VSA-5930,Bastar Cable Co,Mechanical,VM-ENC2130,240,180,"4,280.00",INR,19 Nov 26,08 Jan 27
+VSA-5931,Nashik Enclosures,Electronics,VM-SVM2131,150,0,"6,755.00",INR,01 Dec 26,11 Dec 26
+VSA-5932,Bastar Cable Co,Mechanical,VM-PCB2132,210,0,"2,460.00",INR,23 Nov 26,23 Dec 26
+VSA-5933,Nashik Enclosures,Mechanical,VM-CTL2133,210,0,"2,585.00",INR,06 Dec 26,07 Jan 27
+VSA-5934,Kumaon Circuits,Mechanical,VM-HSK2134,300,0,"10,260.00",INR,29 Oct 26,04 Jan 27
+VSA-5935,Hampi Displays,Mechanical,VM-CON2135,270,0,"8,565.00",INR,21 Oct 26,07 Jan 27
+VSA-5936,Nashik Enclosures,Electronics,VM-CAB2136,110,0,"5,310.00",INR,15 Nov 26,14 Dec 26
+VSA-5937,Bastar Cable Co,Mechanical,VM-ENX2137,280,0,"9,395.00",INR,17 Nov 26,26 Dec 26
+VSA-5938,Palghar Metalworks,Mechanical,VM-FAN2138,60,0,"4,030.00",INR,19 Nov 26,31 Dec 26
+VSA-5939,Palghar Metalworks,Mechanical,VM-DSP2139,300,0,"5,385.00",INR,21 Nov 26,13 Dec 26
+VSA-5940,Palghar Metalworks,Electronics,VM-ENC2140,300,0,"8,220.00",INR,28 Oct 26,12 Dec 26
+VSA-5941,Hampi Displays,Electronics,VM-SVM2141,260,0,"4,910.00",INR,24 Nov 26,11 Dec 26
+VSA-5942,Bastar Cable Co,Mechanical,VM-PCB2142,220,0,"9,085.00",INR,26 Oct 26,09 Jan 27
+VSA-5943,Bastar Cable Co,Mechanical,VM-CTL2143,200,0,"1,285.00",INR,26 Nov 26,21 Dec 26
+VSA-5944,Bastar Cable Co,Mechanical,VM-HSK2144,110,0,"1,100.00",INR,04 Dec 26,21 Jan 27
+VSA-5945,Sunderban Magnetics,Electronics,VM-CON2145,260,0,"3,455.00",INR,04 Nov 26,29 Dec 26
+VSA-5946,Hampi Displays,Mechanical,VM-CAB2146,200,0,"3,160.00",INR,17 Nov 26,01 Jan 27
+VSA-5947,Kumaon Circuits,Mechanical,VM-ENX2147,50,0,"2,240.00",INR,31 Oct 26,31 Dec 26
+VSA-5948,Hampi Displays,Mechanical,VM-FAN2148,210,0,"3,465.00",INR,06 Dec 26,10 Jan 27
+VSA-5949,Nashik Enclosures,Mechanical,VM-DSP2149,140,0,"2,325.00",INR,13 Nov 26,23 Dec 26
+VSA-5950,Bastar Cable Co,Mechanical,VM-ENC2150,70,0,"3,725.00",INR,26 Nov 26,16 Dec 26
+VSA-5951,Bastar Cable Co,Mechanical,VM-SVM2151,110,0,"5,345.00",INR,15 Nov 26,20 Dec 26
+VSA-5952,Nashik Enclosures,Mechanical,VM-PCB2152,290,0,"7,350.00",INR,29 Nov 26,01 Jan 27
+VSA-5953,Nashik Enclosures,Electronics,VM-CTL2153,230,0,"7,630.00",INR,15 Nov 26,17 Dec 26
+VSA-5954,Bastar Cable Co,Electronics,VM-HSK2154,200,60,"1,255.00",INR,14 Nov 26,11 Dec 26
+VSA-5955,Palghar Metalworks,Mechanical,VM-CON2155,100,0,"10,805.00",INR,11 Nov 26,14 Dec 26
+VSA-5956,Nashik Enclosures,Electronics,VM-CAB2156,190,120,"2,440.00",INR,09 Nov 26,11 Jan 27
+VSA-5957,Sunderban Magnetics,Electronics,VM-ENX2157,210,0,"6,930.00",INR,16 Nov 26,16 Jan 27
+VSA-5958,Sunderban Magnetics,Mechanical,VM-FAN2158,300,0,"3,805.00",INR,24 Nov 26,12 Jan 27
+VSA-5959,Palghar Metalworks,Mechanical,VM-DSP2159,130,0,"3,860.00",INR,28 Oct 26,13 Jan 27
+VSA-5960,Palghar Metalworks,Electronics,VM-ENC2160,100,10,"5,980.00",INR,25 Oct 26,21 Dec 26
+VSA-5961,Bastar Cable Co,Mechanical,VM-SVM2161,260,0,"11,075.00",INR,03 Nov 26,13 Dec 26
+VSA-5962,Palghar Metalworks,Mechanical,VM-PCB2162,200,0,"2,075.00",INR,25 Oct 26,20 Jan 27
+VSA-5963,Palghar Metalworks,Electronics,VM-CTL2163,60,30,"4,735.00",INR,19 Nov 26,10 Jan 27
+VSA-5964,Hampi Displays,Mechanical,VM-HSK2164,90,0,"3,455.00",INR,05 Nov 26,05 Jan 27
+VSA-5965,Palghar Metalworks,Mechanical,VM-CON2165,260,190,"7,710.00",INR,29 Oct 26,03 Jan 27
+VSA-5966,Bastar Cable Co,Electronics,VM-CAB2166,160,0,"7,320.00",INR,09 Nov 26,11 Jan 27
+VSA-5967,Sunderban Magnetics,Electronics,VM-ENX2167,260,90,"2,980.00",INR,04 Nov 26,16 Jan 27
+VSA-5968,Palghar Metalworks,Electronics,VM-FAN2168,200,20,"9,940.00",INR,24 Oct 26,14 Jan 27
+VSA-5969,Kumaon Circuits,Mechanical,VM-DSP2169,250,0,"4,070.00",INR,26 Nov 26,22 Dec 26
+VSA-5970,Kumaon Circuits,Mechanical,VM-ENC2170,220,50,"4,065.00",INR,23 Oct 26,30 Dec 26
+VSA-5971,Bastar Cable Co,Mechanical,VM-SVM2171,100,0,"2,005.00",INR,02 Dec 26,16 Jan 27
+VSA-5972,Palghar Metalworks,Electronics,VM-PCB2172,220,100,"5,860.00",INR,23 Nov 26,03 Jan 27
+VSA-5973,Sunderban Magnetics,Mechanical,VM-CTL2173,150,0,"1,975.00",INR,28 Oct 26,21 Jan 27
+VSA-5974,Kumaon Circuits,Electronics,VM-HSK2174,160,150,"7,705.00",INR,01 Dec 26,20 Dec 26
+VSA-5975,Hampi Displays,Electronics,VM-CON2175,190,0,160.00,INR,22 Oct 26,03 Jan 27
+VSA-5976,Bastar Cable Co,Electronics,VM-CAB2176,260,0,"11,565.00",INR,02 Dec 26,23 Jan 27
+VSA-5977,Sunderban Magnetics,Electronics,VM-ENX2177,40,0,"10,100.00",INR,29 Nov 26,06 Jan 27
+VSA-5978,Kumaon Circuits,Electronics,VM-FAN2178,60,0,175.00,INR,04 Dec 26,03 Jan 27
+VSA-5979,Bastar Cable Co,Mechanical,VM-DSP2179,110,0,"4,680.00",INR,20 Oct 26,19 Jan 27
+VSA-5980,Kumaon Circuits,Electronics,VM-ENC2180,40,30,"4,375.00",INR,21 Nov 26,13 Dec 26
+VSA-5981,Kumaon Circuits,Electronics,VM-SVM2181,70,0,"9,985.00",INR,22 Nov 26,24 Dec 26
+VSA-5982,Nashik Enclosures,Electronics,VM-PCB2182,100,10,500.00,INR,20 Nov 26,16 Jan 27
+VSA-5983,Nashik Enclosures,Mechanical,VM-CTL2183,230,0,"7,095.00",INR,02 Dec 26,14 Jan 27
+VSA-5984,Nashik Enclosures,Electronics,VM-HSK2184,90,0,"2,610.00",INR,29 Oct 26,16 Dec 26
+VSA-5985,Bastar Cable Co,Mechanical,VM-CON2185,200,0,"4,575.00",INR,01 Nov 26,23 Dec 26
+VSA-5986,Kumaon Circuits,Electronics,VM-CAB2186,100,0,"1,270.00",INR,21 Oct 26,12 Dec 26
+VSA-5987,Kumaon Circuits,Mechanical,VM-ENX2187,250,50,160.00,INR,29 Nov 26,18 Dec 26
+VSA-5988,Nashik Enclosures,Mechanical,VM-FAN2188,290,0,"4,315.00",INR,26 Nov 26,16 Dec 26
+VSA-5989,Bastar Cable Co,Mechanical,VM-DSP2189,70,40,"11,480.00",INR,31 Oct 26,11 Dec 26
+VSA-5990,Palghar Metalworks,Electronics,VM-ENC2190,170,0,"2,345.00",INR,12 Nov 26,29 Dec 26
+VSA-5991,Sunderban Magnetics,Mechanical,VM-SVM2191,190,0,"10,105.00",INR,18 Nov 26,18 Jan 27
+VSA-5992,Kumaon Circuits,Mechanical,VM-PCB2192,210,0,"4,870.00",INR,21 Oct 26,08 Jan 27
+VSA-5993,Nashik Enclosures,Mechanical,VM-CTL2193,70,0,"7,600.00",INR,04 Dec 26,05 Jan 27
+VSA-5994,Bastar Cable Co,Electronics,VM-HSK2194,160,0,"8,720.00",INR,21 Oct 26,14 Dec 26
+VSA-5995,Hampi Displays,Mechanical,VM-CON2195,150,0,"7,515.00",INR,03 Dec 26,28 Dec 26
+VSA-5996,Kumaon Circuits,Electronics,VM-CAB2196,260,240,"5,465.00",INR,29 Nov 26,23 Jan 27
+VSA-5997,Kumaon Circuits,Electronics,VM-ENX2197,160,0,"6,000.00",INR,08 Nov 26,17 Jan 27
+VSA-5998,Palghar Metalworks,Electronics,VM-FAN2198,110,0,"11,975.00",INR,30 Nov 26,17 Dec 26
+VSA-5999,Hampi Displays,Mechanical,VM-DSP2199,160,0,"8,195.00",INR,25 Nov 26,23 Jan 27
+VSA-6000,Nashik Enclosures,Electronics,VM-ENC2200,270,0,"7,635.00",INR,31 Oct 26,02 Jan 27
+VSA-6001,Hampi Displays,Mechanical,VM-SVM2201,60,0,"3,390.00",INR,08 Nov 26,03 Jan 27
+VSA-6002,Bastar Cable Co,Mechanical,VM-PCB2202,220,0,"7,490.00",INR,23 Nov 26,21 Jan 27
+VSA-6003,Nashik Enclosures,Mechanical,VM-CTL2203,60,0,"7,315.00",INR,08 Nov 26,12 Jan 27
+VSA-6004,Sunderban Magnetics,Mechanical,VM-HSK2204,130,0,"10,005.00",INR,02 Nov 26,07 Jan 27
+VSA-6005,Palghar Metalworks,Electronics,VM-CON2205,230,0,"5,210.00",INR,20 Oct 26,21 Dec 26
+VSA-6006,Nashik Enclosures,Mechanical,VM-CAB2206,240,0,755.00,INR,05 Nov 26,06 Jan 27
+VSA-6007,Kumaon Circuits,Mechanical,VM-ENX2207,90,60,"3,450.00",INR,25 Oct 26,27 Dec 26
+VSA-6008,Kumaon Circuits,Mechanical,VM-FAN2208,60,0,265.00,INR,29 Nov 26,07 Jan 27
+VSA-6009,Sunderban Magnetics,Electronics,VM-DSP2209,250,0,"8,280.00",INR,28 Nov 26,23 Dec 26
+VSA-6010,Bastar Cable Co,Electronics,VM-ENC2210,210,0,"6,605.00",INR,21 Nov 26,21 Dec 26
+VSA-6011,Sunderban Magnetics,Electronics,VM-SVM2211,190,0,"4,135.00",INR,03 Nov 26,21 Dec 26
+VSA-6012,Nashik Enclosures,Mechanical,VM-PCB2212,80,0,"11,250.00",INR,04 Dec 26,18 Dec 26
+VSA-6013,Kumaon Circuits,Electronics,VM-CTL2213,130,0,"5,885.00",INR,21 Nov 26,14 Dec 26
+VSA-6014,Palghar Metalworks,Electronics,VM-HSK2214,70,0,"7,725.00",INR,04 Nov 26,21 Dec 26
+VSA-6015,Bastar Cable Co,Mechanical,VM-CON2215,300,0,"1,270.00",INR,14 Nov 26,31 Dec 26
+VSA-6016,Sunderban Magnetics,Mechanical,VM-CAB2216,120,0,"10,025.00",INR,28 Oct 26,16 Jan 27
+VSA-6017,Hampi Displays,Electronics,VM-ENX2217,250,0,"11,965.00",INR,03 Dec 26,29 Dec 26
+VSA-6018,Hampi Displays,Electronics,VM-FAN2218,270,0,"1,625.00",INR,25 Nov 26,21 Jan 27
+VSA-6019,Palghar Metalworks,Mechanical,VM-DSP2219,140,0,510.00,INR,08 Nov 26,18 Jan 27
+VSA-6020,Sunderban Magnetics,Mechanical,VM-ENC2220,270,0,"8,390.00",INR,13 Nov 26,24 Dec 26
+VSA-6021,Sunderban Magnetics,Mechanical,VM-SVM2221,270,0,"8,295.00",INR,18 Nov 26,13 Jan 27
+VSA-6022,Hampi Displays,Electronics,VM-PCB2222,290,10,"2,170.00",INR,25 Nov 26,20 Jan 27
+VSA-6023,Bastar Cable Co,Mechanical,VM-CTL2223,200,0,"2,975.00",INR,12 Nov 26,22 Jan 27
+VSA-6024,Nashik Enclosures,Electronics,VM-HSK2224,200,0,720.00,INR,15 Nov 26,27 Dec 26
+VSA-6025,Bastar Cable Co,Electronics,VM-CON2225,250,0,"10,610.00",INR,01 Nov 26,27 Dec 26
+VSA-6026,Palghar Metalworks,Electronics,VM-CAB2226,40,0,"5,805.00",INR,18 Nov 26,18 Dec 26
+VSA-6027,Sunderban Magnetics,Electronics,VM-ENX2227,120,0,"5,680.00",INR,01 Nov 26,21 Dec 26
+VSA-6028,Sunderban Magnetics,Mechanical,VM-FAN2228,280,0,"9,610.00",INR,26 Oct 26,17 Jan 27
+VSA-6029,Hampi Displays,Electronics,VM-DSP2229,100,0,265.00,INR,14 Nov 26,23 Dec 26
+VSA-6030,Palghar Metalworks,Electronics,VM-ENC2230,270,0,"9,390.00",INR,09 Nov 26,14 Dec 26
+VSA-6031,Sunderban Magnetics,Mechanical,VM-SVM2231,300,0,"11,565.00",INR,15 Nov 26,18 Dec 26
+VSA-6032,Nashik Enclosures,Electronics,VM-PCB2232,130,0,"6,680.00",INR,14 Nov 26,02 Jan 27
+VSA-6033,Kumaon Circuits,Mechanical,VM-CTL2233,240,0,"11,390.00",INR,19 Nov 26,23 Dec 26
+VSA-6034,Kumaon Circuits,Electronics,VM-HSK2234,200,170,"2,985.00",INR,23 Nov 26,17 Dec 26
+VSA-6035,Hampi Displays,Mechanical,VM-CON2235,190,0,"4,465.00",INR,21 Nov 26,30 Dec 26
+VSA-6036,Bastar Cable Co,Mechanical,VM-CAB2236,180,0,"10,350.00",INR,22 Nov 26,29 Dec 26
+VSA-6037,Palghar Metalworks,Mechanical,VM-ENX2237,270,0,"11,855.00",INR,02 Nov 26,27 Dec 26
+VSA-6038,Bastar Cable Co,Mechanical,VM-FAN2238,290,0,560.00,INR,02 Nov 26,19 Jan 27
+VSA-6039,Sunderban Magnetics,Mechanical,VM-DSP2239,60,0,"4,275.00",INR,06 Nov 26,03 Jan 27
+VSA-6040,Palghar Metalworks,Electronics,VM-ENC2240,190,0,"1,740.00",INR,13 Nov 26,31 Dec 26
+VSA-6041,Nashik Enclosures,Mechanical,VM-SVM2241,220,0,"11,920.00",INR,22 Oct 26,21 Jan 27
+VSA-6042,Kumaon Circuits,Mechanical,VM-PCB2242,160,50,"9,730.00",INR,24 Nov 26,10 Jan 27
+VSA-6043,Sunderban Magnetics,Electronics,VM-CTL2243,40,10,"9,075.00",INR,26 Nov 26,14 Dec 26
+VSA-6044,Nashik Enclosures,Mechanical,VM-HSK2244,140,0,"3,245.00",INR,31 Oct 26,21 Dec 26
+VSA-6045,Kumaon Circuits,Mechanical,VM-CON2245,60,0,"7,115.00",INR,28 Oct 26,15 Jan 27
+VSA-6046,Palghar Metalworks,Mechanical,VM-CAB2246,270,0,"5,400.00",INR,06 Dec 26,02 Jan 27
+VSA-6047,Hampi Displays,Mechanical,VM-ENX2247,290,0,"2,890.00",INR,09 Nov 26,16 Jan 27
+VSA-6048,Kumaon Circuits,Electronics,VM-FAN2248,130,0,"6,215.00",INR,01 Dec 26,19 Jan 27
+VSA-6049,Bastar Cable Co,Mechanical,VM-DSP2249,160,0,890.00,INR,02 Dec 26,15 Jan 27
+VSA-6050,Hampi Displays,Electronics,VM-ENC2250,110,0,"4,020.00",INR,30 Nov 26,09 Jan 27
+VSA-6051,Bastar Cable Co,Mechanical,VM-SVM2251,160,40,"1,625.00",INR,11 Nov 26,14 Dec 26
+VSA-6052,Kumaon Circuits,Mechanical,VM-PCB2252,180,0,"10,185.00",INR,08 Nov 26,14 Dec 26
+VSA-6053,Hampi Displays,Mechanical,VM-CTL2253,250,0,"11,285.00",INR,01 Nov 26,21 Dec 26
+VSA-6054,Hampi Displays,Mechanical,VM-HSK2254,190,0,"7,350.00",INR,20 Oct 26,18 Jan 27
+VSA-6055,Sunderban Magnetics,Electronics,VM-CON2255,290,0,"9,340.00",INR,22 Nov 26,24 Dec 26
+VSA-6056,Hampi Displays,Electronics,VM-CAB2256,70,40,"3,645.00",INR,28 Nov 26,11 Jan 27
+VSA-6057,Palghar Metalworks,Mechanical,VM-ENX2257,200,0,"3,120.00",INR,25 Nov 26,17 Dec 26
+VSA-6058,Kumaon Circuits,Mechanical,VM-FAN2258,60,0,"2,275.00",INR,09 Nov 26,18 Jan 27
+VSA-6059,Palghar Metalworks,Electronics,VM-DSP2259,80,0,"9,565.00",INR,21 Nov 26,18 Dec 26
+VSA-6060,Nashik Enclosures,Electronics,VM-ENC2260,280,180,"4,940.00",INR,17 Nov 26,15 Dec 26
+VSA-6061,Nashik Enclosures,Electronics,VM-SVM2261,250,0,"3,785.00",INR,15 Nov 26,29 Dec 26
+VSA-6062,Nashik Enclosures,Electronics,VM-PCB2262,140,0,"5,475.00",INR,29 Nov 26,26 Dec 26
+VSA-6063,Palghar Metalworks,Electronics,VM-CTL2263,40,0,"8,910.00",INR,29 Nov 26,23 Dec 26
+VSA-6064,Nashik Enclosures,Mechanical,VM-HSK2264,190,0,"7,190.00",INR,20 Nov 26,22 Jan 27
+VSA-6065,Hampi Displays,Mechanical,VM-CON2265,270,240,"6,850.00",INR,30 Oct 26,13 Dec 26
+VSA-6066,Nashik Enclosures,Electronics,VM-CAB2266,290,0,"9,860.00",INR,30 Nov 26,13 Dec 26
+VSA-6067,Kumaon Circuits,Electronics,VM-ENX2267,250,0,"8,740.00",INR,21 Oct 26,18 Jan 27
+VSA-6068,Palghar Metalworks,Mechanical,VM-FAN2268,200,0,"5,970.00",INR,13 Nov 26,15 Dec 26
+VSA-6069,Sunderban Magnetics,Electronics,VM-DSP2269,140,0,"6,415.00",INR,01 Dec 26,08 Jan 27
+VSA-6070,Sunderban Magnetics,Mechanical,VM-ENC2270,60,0,"8,685.00",INR,31 Oct 26,13 Jan 27
+VSA-6071,Bastar Cable Co,Electronics,VM-SVM2271,40,0,"5,925.00",INR,01 Dec 26,11 Jan 27
+VSA-6072,Hampi Displays,Electronics,VM-PCB2272,80,0,"2,110.00",INR,08 Nov 26,11 Dec 26
+VSA-6073,Nashik Enclosures,Mechanical,VM-CTL2273,90,0,"8,375.00",INR,15 Nov 26,15 Jan 27
+VSA-6074,Palghar Metalworks,Mechanical,VM-HSK2274,230,0,"6,090.00",INR,26 Nov 26,17 Dec 26
+VSA-6075,Palghar Metalworks,Mechanical,VM-CON2275,240,130,"1,825.00",INR,15 Nov 26,20 Jan 27
+VSA-6076,Nashik Enclosures,Mechanical,VM-CAB2276,80,0,"11,430.00",INR,04 Nov 26,21 Jan 27
+VSA-6077,Hampi Displays,Electronics,VM-ENX2277,130,0,"11,035.00",INR,22 Nov 26,16 Dec 26
+VSA-6078,Kumaon Circuits,Mechanical,VM-FAN2278,80,0,"8,490.00",INR,18 Nov 26,06 Jan 27
+VSA-6079,Nashik Enclosures,Mechanical,VM-DSP2279,250,0,"10,560.00",INR,12 Nov 26,13 Jan 27
+VSA-6080,Bastar Cable Co,Electronics,VM-ENC2280,50,0,645.00,INR,15 Nov 26,09 Jan 27
+VSA-6081,Nashik Enclosures,Mechanical,VM-SVM2281,200,0,"2,290.00",INR,12 Nov 26,07 Jan 27
+VSA-6082,Sunderban Magnetics,Mechanical,VM-PCB2282,90,0,"9,385.00",INR,29 Oct 26,21 Jan 27
+VSA-6083,Bastar Cable Co,Mechanical,VM-CTL2283,100,0,"4,625.00",INR,15 Nov 26,12 Jan 27
+VSA-6084,Palghar Metalworks,Mechanical,VM-HSK2284,110,90,"6,520.00",INR,05 Dec 26,16 Dec 26
+VSA-6085,Kumaon Circuits,Electronics,VM-CON2285,170,0,"8,875.00",INR,10 Nov 26,09 Jan 27
+VSA-6086,Nashik Enclosures,Mechanical,VM-CAB2286,200,0,"1,300.00",INR,22 Oct 26,16 Jan 27
+VSA-6087,Hampi Displays,Electronics,VM-ENX2287,230,0,"1,375.00",INR,02 Dec 26,16 Dec 26
+VSA-6088,Sunderban Magnetics,Electronics,VM-FAN2288,140,0,"4,845.00",INR,29 Oct 26,15 Dec 26
+VSA-6089,Bastar Cable Co,Mechanical,VM-DSP2289,70,0,"5,455.00",INR,01 Dec 26,18 Dec 26
+VSA-6090,Sunderban Magnetics,Mechanical,VM-ENC2290,210,0,"1,890.00",INR,24 Oct 26,06 Jan 27
+VSA-6091,Hampi Displays,Mechanical,VM-SVM2291,200,0,"3,660.00",INR,02 Dec 26,21 Dec 26
+VSA-6092,Hampi Displays,Electronics,VM-PCB2292,290,0,"11,950.00",INR,11 Nov 26,23 Dec 26
+VSA-6093,Palghar Metalworks,Mechanical,VM-CTL2293,180,0,"7,515.00",INR,21 Oct 26,11 Dec 26
+VSA-6094,Bastar Cable Co,Electronics,VM-HSK2294,270,0,"2,180.00",INR,20 Oct 26,31 Dec 26
+VSA-6095,Bastar Cable Co,Electronics,VM-CON2295,80,0,260.00,INR,27 Oct 26,19 Dec 26
+VSA-6096,Kumaon Circuits,Electronics,VM-CAB2296,120,0,"7,900.00",INR,29 Nov 26,22 Jan 27
+VSA-6097,Kumaon Circuits,Mechanical,VM-ENX2297,250,0,810.00,INR,15 Nov 26,07 Jan 27
+VSA-6098,Hampi Displays,Electronics,VM-FAN2298,130,0,"9,845.00",INR,22 Nov 26,14 Jan 27
+VSA-6099,Sunderban Magnetics,Mechanical,VM-DSP2299,150,0,"2,845.00",INR,27 Oct 26,23 Dec 26
+VSA-6100,Palghar Metalworks,Mechanical,VM-ENC2000,60,20,"3,195.00",INR,06 Dec 26,17 Dec 26
+VSA-6101,Palghar Metalworks,Mechanical,VM-SVM2001,120,0,"8,665.00",INR,07 Nov 26,22 Dec 26
+VSA-6102,Kumaon Circuits,Electronics,VM-PCB2002,170,0,"9,915.00",INR,23 Oct 26,04 Jan 27
+VSA-6103,Sunderban Magnetics,Mechanical,VM-CTL2003,40,0,"5,110.00",INR,29 Oct 26,24 Dec 26
+VSA-6104,Palghar Metalworks,Mechanical,VM-HSK2004,270,0,"11,615.00",INR,03 Dec 26,13 Dec 26
+VSA-6105,Sunderban Magnetics,Electronics,VM-CON2005,260,0,"4,535.00",INR,23 Oct 26,31 Dec 26
+VSA-6106,Palghar Metalworks,Mechanical,VM-CAB2006,150,0,"4,870.00",INR,08 Nov 26,20 Jan 27
+VSA-6107,Kumaon Circuits,Electronics,VM-ENX2007,140,0,"7,575.00",INR,16 Nov 26,03 Jan 27
+VSA-6108,Palghar Metalworks,Mechanical,VM-FAN2008,170,80,"10,690.00",INR,19 Nov 26,04 Jan 27
+VSA-6109,Nashik Enclosures,Mechanical,VM-DSP2009,50,0,"5,545.00",INR,16 Nov 26,15 Jan 27
+VSA-6110,Sunderban Magnetics,Mechanical,VM-ENC2010,300,40,"11,290.00",INR,24 Nov 26,29 Dec 26
+VSA-6111,Kumaon Circuits,Mechanical,VM-SVM2011,70,0,"10,010.00",INR,01 Nov 26,14 Dec 26
+VSA-6112,Sunderban Magnetics,Mechanical,VM-PCB2012,180,0,"7,545.00",INR,21 Oct 26,15 Dec 26
+VSA-6113,Nashik Enclosures,Electronics,VM-CTL2013,140,0,"2,405.00",INR,28 Oct 26,29 Dec 26
+VSA-6114,Nashik Enclosures,Mechanical,VM-HSK2014,200,0,"11,835.00",INR,01 Dec 26,11 Jan 27
+VSA-6115,Palghar Metalworks,Electronics,VM-CON2015,150,40,"3,160.00",INR,22 Oct 26,05 Jan 27
+VSA-6116,Sunderban Magnetics,Mechanical,VM-CAB2016,90,0,"3,660.00",INR,23 Oct 26,07 Jan 27
+VSA-6117,Nashik Enclosures,Mechanical,VM-ENX2017,70,40,"5,130.00",INR,03 Nov 26,13 Jan 27
+VSA-6118,Palghar Metalworks,Mechanical,VM-FAN2018,60,0,"4,130.00",INR,23 Nov 26,27 Dec 26
+VSA-6119,Bastar Cable Co,Mechanical,VM-DSP2019,270,160,"7,955.00",INR,30 Nov 26,21 Jan 27
+VSA-6120,Palghar Metalworks,Mechanical,VM-ENC2020,110,0,"6,455.00",INR,05 Nov 26,12 Jan 27
+VSA-6121,Kumaon Circuits,Mechanical,VM-SVM2021,210,0,"11,545.00",INR,01 Dec 26,13 Dec 26
+VSA-6122,Palghar Metalworks,Mechanical,VM-PCB2022,270,0,"3,825.00",INR,13 Nov 26,07 Jan 27
+VSA-6123,Bastar Cable Co,Mechanical,VM-CTL2023,160,0,"11,390.00",INR,05 Dec 26,18 Jan 27
+VSA-6124,Hampi Displays,Electronics,VM-HSK2024,140,0,"9,525.00",INR,28 Oct 26,01 Jan 27
+VSA-6125,Sunderban Magnetics,Mechanical,VM-CON2025,210,0,"6,545.00",INR,28 Oct 26,16 Jan 27
+VSA-6126,Nashik Enclosures,Electronics,VM-CAB2026,260,0,545.00,INR,04 Nov 26,06 Jan 27
+VSA-6127,Kumaon Circuits,Electronics,VM-ENX2027,300,0,455.00,INR,06 Nov 26,23 Jan 27
+VSA-6128,Nashik Enclosures,Mechanical,VM-FAN2028,250,0,"7,880.00",INR,25 Oct 26,08 Jan 27
+VSA-6129,Kumaon Circuits,Electronics,VM-DSP2029,130,0,"5,825.00",INR,14 Nov 26,20 Dec 26
+VSA-6130,Palghar Metalworks,Mechanical,VM-ENC2030,170,150,"11,660.00",INR,21 Oct 26,22 Jan 27
+VSA-6131,Palghar Metalworks,Electronics,VM-SVM2031,290,280,"3,555.00",INR,25 Nov 26,08 Jan 27
+VSA-6132,Bastar Cable Co,Electronics,VM-PCB2032,270,0,"1,470.00",INR,16 Nov 26,25 Dec 26
+VSA-6133,Kumaon Circuits,Mechanical,VM-CTL2033,280,0,"4,375.00",INR,05 Dec 26,17 Jan 27
+VSA-6134,Bastar Cable Co,Mechanical,VM-HSK2034,270,130,"6,310.00",INR,29 Oct 26,20 Jan 27
+VSA-6135,Nashik Enclosures,Electronics,VM-CON2035,250,0,"6,095.00",INR,30 Nov 26,03 Jan 27
+VSA-6136,Palghar Metalworks,Electronics,VM-CAB2036,250,0,"6,685.00",INR,23 Nov 26,05 Jan 27
+VSA-6137,Nashik Enclosures,Electronics,VM-ENX2037,170,0,"9,200.00",INR,22 Nov 26,21 Dec 26
+VSA-6138,Palghar Metalworks,Mechanical,VM-FAN2038,140,0,"11,875.00",INR,14 Nov 26,10 Jan 27
+VSA-6139,Nashik Enclosures,Mechanical,VM-DSP2039,190,0,"8,385.00",INR,04 Nov 26,19 Dec 26
+VSA-6140,Kumaon Circuits,Electronics,VM-SVM2041,100,90,"7,845.00",INR,28 Oct 26,14 Jan 27
+VSA-6141,Kumaon Circuits,Mechanical,VM-PCB2042,160,0,"2,630.00",INR,05 Nov 26,01 Jan 27
+VSA-6142,Nashik Enclosures,Electronics,VM-CTL2043,280,10,"10,550.00",INR,31 Oct 26,03 Jan 27
+VSA-6143,Hampi Displays,Electronics,VM-HSK2044,110,0,"9,975.00",INR,25 Nov 26,23 Jan 27
+VSA-6144,Nashik Enclosures,Electronics,VM-CON2045,60,0,"2,780.00",INR,20 Oct 26,17 Dec 26
+VSA-6145,Palghar Metalworks,Mechanical,VM-CAB2046,40,0,"8,115.00",INR,19 Nov 26,11 Dec 26
+VSA-6146,Bastar Cable Co,Mechanical,VM-ENX2047,300,0,"7,265.00",INR,20 Oct 26,14 Dec 26
+VSA-6147,Kumaon Circuits,Electronics,VM-FAN2048,230,0,"3,050.00",INR,30 Nov 26,19 Dec 26
+VSA-6148,Hampi Displays,Electronics,VM-DSP2049,290,0,580.00,INR,24 Nov 26,29 Dec 26
+VSA-6149,Nashik Enclosures,Electronics,VM-ENC2050,180,0,"7,335.00",INR,22 Oct 26,01 Jan 27
+VSA-6150,Bastar Cable Co,Mechanical,VM-SVM2051,190,0,"6,900.00",INR,25 Oct 26,10 Jan 27
+VSA-6151,Palghar Metalworks,Electronics,VM-PCB2052,240,0,"4,555.00",INR,21 Oct 26,15 Jan 27
+VSA-6152,Kumaon Circuits,Electronics,VM-CTL2053,180,0,"1,570.00",INR,09 Nov 26,19 Jan 27
+VSA-6153,Hampi Displays,Mechanical,VM-HSK2054,80,0,"6,490.00",INR,02 Nov 26,19 Dec 26
+VSA-6154,Bastar Cable Co,Electronics,VM-CON2055,240,40,"6,685.00",INR,30 Oct 26,16 Jan 27
+VSA-6155,Sunderban Magnetics,Electronics,VM-CAB2056,220,0,"5,445.00",INR,31 Oct 26,12 Jan 27
+VSA-6156,Bastar Cable Co,Mechanical,VM-ENX2057,150,0,"6,340.00",INR,06 Dec 26,13 Dec 26
+VSA-6157,Nashik Enclosures,Mechanical,VM-FAN2058,280,0,"4,360.00",INR,02 Dec 26,23 Jan 27
+VSA-6158,Kumaon Circuits,Mechanical,VM-DSP2059,290,0,"2,415.00",INR,15 Nov 26,14 Dec 26
+VSA-6159,Sunderban Magnetics,Mechanical,VM-ENC2060,110,0,"7,665.00",INR,04 Nov 26,08 Jan 27
+VSA-6160,Sunderban Magnetics,Electronics,VM-SVM2061,140,40,"10,770.00",INR,22 Oct 26,24 Dec 26
+VSA-6161,Nashik Enclosures,Mechanical,VM-PCB2062,90,0,"5,570.00",INR,28 Nov 26,28 Dec 26
+VSA-6162,Nashik Enclosures,Electronics,VM-CTL2063,60,0,"1,270.00",INR,30 Nov 26,21 Dec 26
+VSA-6163,Nashik Enclosures,Mechanical,VM-HSK2064,110,0,375.00,INR,05 Nov 26,25 Dec 26
+VSA-6164,Palghar Metalworks,Electronics,VM-CON2065,80,50,"10,215.00",INR,24 Oct 26,13 Dec 26
+VSA-6165,Bastar Cable Co,Mechanical,VM-CAB2066,110,0,"3,715.00",INR,01 Nov 26,16 Jan 27
+VSA-6166,Kumaon Circuits,Mechanical,VM-ENX2067,70,0,"1,825.00",INR,04 Nov 26,29 Dec 26
+VSA-6167,Sunderban Magnetics,Electronics,VM-FAN2068,100,60,"1,325.00",INR,20 Oct 26,11 Jan 27
+VSA-6168,Sunderban Magnetics,Electronics,VM-DSP2069,80,0,"6,300.00",INR,25 Nov 26,20 Dec 26
+VSA-6169,Hampi Displays,Mechanical,VM-ENC2070,280,0,"1,615.00",INR,02 Nov 26,24 Dec 26
+VSA-6170,Palghar Metalworks,Electronics,VM-SVM2071,250,0,315.00,INR,24 Oct 26,28 Dec 26
+VSA-6171,Palghar Metalworks,Mechanical,VM-PCB2072,210,0,"8,410.00",INR,27 Oct 26,04 Jan 27
+VSA-6172,Palghar Metalworks,Electronics,VM-CTL2073,70,0,"10,605.00",INR,22 Oct 26,10 Jan 27
+VSA-6173,Nashik Enclosures,Electronics,VM-HSK2074,270,0,"11,040.00",INR,27 Nov 26,12 Dec 26
+VSA-6174,Nashik Enclosures,Electronics,VM-CON2075,50,0,"8,870.00",INR,21 Oct 26,25 Dec 26
+VSA-6175,Nashik Enclosures,Mechanical,VM-CAB2076,70,0,"1,195.00",INR,20 Nov 26,17 Dec 26
+VSA-6176,Sunderban Magnetics,Electronics,VM-ENX2077,170,0,"8,050.00",INR,22 Nov 26,17 Dec 26
+VSA-6177,Hampi Displays,Mechanical,VM-FAN2078,210,0,"4,440.00",INR,27 Nov 26,30 Dec 26
+VSA-6178,Nashik Enclosures,Electronics,VM-DSP2079,190,0,"6,420.00",INR,29 Nov 26,05 Jan 27
+VSA-6179,Bastar Cable Co,Mechanical,VM-ENC2080,120,0,"5,505.00",INR,25 Nov 26,24 Dec 26
+VSA-6180,Bastar Cable Co,Mechanical,VM-SVM2081,230,180,"1,635.00",INR,20 Oct 26,19 Jan 27
+VSA-6181,Hampi Displays,Electronics,VM-PCB2082,40,0,"5,085.00",INR,22 Nov 26,11 Dec 26
+VSA-6182,Sunderban Magnetics,Mechanical,VM-CTL2083,200,0,"11,755.00",INR,28 Nov 26,21 Jan 27
+VSA-6183,Hampi Displays,Electronics,VM-HSK2084,70,40,"3,620.00",INR,09 Nov 26,19 Jan 27
+VSA-6184,Sunderban Magnetics,Mechanical,VM-CON2085,280,0,"6,965.00",INR,28 Nov 26,21 Jan 27
+VSA-6185,Nashik Enclosures,Mechanical,VM-CAB2086,200,0,"2,375.00",INR,22 Nov 26,16 Jan 27
+VSA-6186,Sunderban Magnetics,Electronics,VM-ENX2087,200,0,"7,305.00",INR,16 Nov 26,30 Dec 26
+VSA-6187,Bastar Cable Co,Electronics,VM-FAN2088,50,0,"10,480.00",INR,03 Nov 26,25 Dec 26
+VSA-6188,Hampi Displays,Mechanical,VM-DSP2089,180,170,"10,575.00",INR,10 Nov 26,16 Dec 26
+VSA-6189,Palghar Metalworks,Electronics,VM-ENC2090,80,0,"1,600.00",INR,20 Nov 26,31 Dec 26
+VSA-6190,Palghar Metalworks,Electronics,VM-SVM2091,270,220,"1,260.00",INR,29 Oct 26,22 Jan 27
+VSA-6191,Kumaon Circuits,Electronics,VM-PCB2092,170,100,"3,260.00",INR,23 Nov 26,16 Dec 26
+VSA-6192,Hampi Displays,Electronics,VM-CTL2093,230,0,"11,280.00",INR,26 Oct 26,09 Jan 27
+VSA-6193,Kumaon Circuits,Mechanical,VM-HSK2094,40,0,"9,290.00",INR,09 Nov 26,06 Jan 27
+VSA-6194,Kumaon Circuits,Mechanical,VM-CON2095,150,70,"1,020.00",INR,02 Dec 26,04 Jan 27
+VSA-6195,Bastar Cable Co,Mechanical,VM-CAB2096,80,0,"11,665.00",INR,13 Nov 26,16 Jan 27
+VSA-6196,Palghar Metalworks,Electronics,VM-ENX2097,140,0,"3,395.00",INR,02 Nov 26,26 Dec 26
+VSA-6197,Palghar Metalworks,Mechanical,VM-FAN2098,130,0,"9,085.00",INR,21 Nov 26,13 Jan 27
+VSA-6198,Nashik Enclosures,Mechanical,VM-DSP2099,100,0,"11,155.00",INR,27 Nov 26,17 Dec 26
+VSA-6199,Bastar Cable Co,Electronics,VM-ENC2100,220,0,"5,060.00",INR,29 Oct 26,06 Jan 27
+VSA-6200,Kumaon Circuits,Mechanical,VM-SVM2101,260,0,"9,985.00",INR,21 Oct 26,15 Dec 26
+VSA-6201,Hampi Displays,Mechanical,VM-PCB2102,190,0,"1,645.00",INR,01 Dec 26,11 Dec 26
+VSA-6202,Kumaon Circuits,Electronics,VM-CTL2103,140,0,"3,455.00",INR,28 Oct 26,20 Jan 27
+VSA-6203,Sunderban Magnetics,Mechanical,VM-HSK2104,220,0,"10,415.00",INR,24 Nov 26,14 Dec 26
+VSA-6204,Sunderban Magnetics,Mechanical,VM-CON2105,230,0,"11,190.00",INR,30 Oct 26,13 Jan 27
+VSA-6205,Hampi Displays,Electronics,VM-CAB2106,250,0,"4,170.00",INR,10 Nov 26,21 Jan 27
+VSA-6206,Sunderban Magnetics,Electronics,VM-ENX2107,240,0,"5,630.00",INR,22 Nov 26,22 Dec 26
+VSA-6207,Palghar Metalworks,Mechanical,VM-FAN2108,110,0,"11,380.00",INR,05 Nov 26,12 Jan 27
+VSA-6208,Sunderban Magnetics,Mechanical,VM-DSP2109,180,0,"11,360.00",INR,26 Nov 26,27 Dec 26
+VSA-6209,Hampi Displays,Electronics,VM-ENC2110,60,30,"2,890.00",INR,08 Nov 26,12 Dec 26
+VSA-6210,Sunderban Magnetics,Electronics,VM-SVM2111,210,0,"9,510.00",INR,27 Nov 26,13 Jan 27
+VSA-6211,Hampi Displays,Electronics,VM-PCB2112,40,0,"4,385.00",INR,20 Oct 26,24 Dec 26
+VSA-6212,Bastar Cable Co,Mechanical,VM-CTL2113,240,220,"7,225.00",INR,23 Oct 26,12 Jan 27
+VSA-6213,Hampi Displays,Mechanical,VM-HSK2114,260,0,"10,065.00",INR,21 Oct 26,21 Dec 26
+VSA-6214,Kumaon Circuits,Mechanical,VM-CON2115,120,0,"11,860.00",INR,10 Nov 26,15 Jan 27
+VSA-6215,Sunderban Magnetics,Mechanical,VM-CAB2116,210,0,"7,465.00",INR,24 Nov 26,19 Dec 26
+VSA-6216,Nashik Enclosures,Mechanical,VM-ENX2117,230,0,"5,275.00",INR,24 Oct 26,17 Jan 27
+VSA-6217,Nashik Enclosures,Electronics,VM-FAN2118,110,0,"3,425.00",INR,23 Oct 26,13 Dec 26
+VSA-6218,Palghar Metalworks,Mechanical,VM-DSP2119,290,30,"7,535.00",INR,30 Nov 26,11 Dec 26
+VSA-6219,Bastar Cable Co,Electronics,VM-ENC2120,120,0,"7,820.00",INR,26 Oct 26,23 Dec 26
+VSA-6220,Palghar Metalworks,Mechanical,VM-SVM2121,240,0,"1,690.00",INR,16 Nov 26,13 Dec 26
+VSA-6221,Nashik Enclosures,Mechanical,VM-PCB2122,290,150,"5,325.00",INR,11 Nov 26,25 Dec 26
+VSA-6222,Hampi Displays,Mechanical,VM-CTL2123,240,0,"10,350.00",INR,20 Nov 26,07 Jan 27
+VSA-6223,Nashik Enclosures,Mechanical,VM-HSK2124,300,0,"5,875.00",INR,15 Nov 26,30 Dec 26
+VSA-6224,Palghar Metalworks,Mechanical,VM-CON2125,60,0,"2,960.00",INR,10 Nov 26,13 Jan 27
+VSA-6225,Hampi Displays,Mechanical,VM-CAB2126,230,0,655.00,INR,15 Nov 26,05 Jan 27
+VSA-6226,Palghar Metalworks,Electronics,VM-ENX2127,260,0,"2,440.00",INR,26 Nov 26,12 Dec 26
+VSA-6227,Palghar Metalworks,Mechanical,VM-FAN2128,280,0,"10,220.00",INR,23 Nov 26,13 Dec 26
+VSA-6228,Palghar Metalworks,Electronics,VM-DSP2129,220,190,"11,870.00",INR,18 Nov 26,07 Jan 27
+VSA-6229,Bastar Cable Co,Mechanical,VM-ENC2130,290,0,"4,280.00",INR,22 Oct 26,19 Dec 26
+VSA-6230,Nashik Enclosures,Electronics,VM-SVM2131,220,0,"6,755.00",INR,23 Oct 26,25 Dec 26
+VSA-6231,Bastar Cable Co,Mechanical,VM-PCB2132,280,0,"2,460.00",INR,10 Nov 26,07 Jan 27
+VSA-6232,Nashik Enclosures,Electronics,VM-CTL2133,130,0,"2,585.00",INR,03 Nov 26,03 Jan 27
+VSA-6233,Kumaon Circuits,Mechanical,VM-HSK2134,260,0,"10,260.00",INR,21 Oct 26,14 Jan 27
+VSA-6234,Hampi Displays,Mechanical,VM-CON2135,40,10,"8,565.00",INR,28 Nov 26,03 Jan 27
+VSA-6235,Nashik Enclosures,Electronics,VM-CAB2136,190,160,"5,310.00",INR,21 Oct 26,26 Dec 26
+VSA-6236,Bastar Cable Co,Electronics,VM-ENX2137,260,70,"9,395.00",INR,23 Oct 26,03 Jan 27
+VSA-6237,Palghar Metalworks,Mechanical,VM-FAN2138,70,0,"4,030.00",INR,05 Nov 26,03 Jan 27
+VSA-6238,Palghar Metalworks,Electronics,VM-DSP2139,100,0,"5,385.00",INR,27 Nov 26,30 Dec 26
+VSA-6239,Palghar Metalworks,Electronics,VM-ENC2140,120,0,"8,220.00",INR,06 Nov 26,23 Dec 26
+VSA-6240,Hampi Displays,Electronics,VM-SVM2141,230,0,"4,910.00",INR,16 Nov 26,27 Dec 26
+VSA-6241,Bastar Cable Co,Electronics,VM-PCB2142,150,0,"9,085.00",INR,29 Nov 26,05 Jan 27
+VSA-6242,Bastar Cable Co,Electronics,VM-CTL2143,70,0,"1,285.00",INR,20 Oct 26,15 Dec 26
+VSA-6243,Bastar Cable Co,Electronics,VM-HSK2144,200,0,"1,100.00",INR,09 Nov 26,01 Jan 27
+VSA-6244,Sunderban Magnetics,Electronics,VM-CON2145,220,0,"3,455.00",INR,26 Oct 26,01 Jan 27
+VSA-6245,Hampi Displays,Mechanical,VM-CAB2146,140,0,"3,160.00",INR,27 Nov 26,18 Dec 26
+VSA-6246,Kumaon Circuits,Electronics,VM-ENX2147,290,0,"2,240.00",INR,06 Nov 26,29 Dec 26
+VSA-6247,Hampi Displays,Electronics,VM-FAN2148,40,0,"3,465.00",INR,05 Dec 26,20 Dec 26
+VSA-6248,Nashik Enclosures,Mechanical,VM-DSP2149,200,0,"2,325.00",INR,03 Dec 26,12 Jan 27
+VSA-6249,Bastar Cable Co,Electronics,VM-ENC2150,100,0,"3,725.00",INR,02 Dec 26,20 Dec 26
+VSA-6250,Bastar Cable Co,Electronics,VM-SVM2151,150,0,"5,345.00",INR,15 Nov 26,08 Jan 27
+VSA-6251,Nashik Enclosures,Mechanical,VM-PCB2152,60,10,"7,350.00",INR,24 Oct 26,25 Dec 26
+VSA-6252,Nashik Enclosures,Electronics,VM-CTL2153,140,0,"7,630.00",INR,11 Nov 26,12 Dec 26
+VSA-6253,Bastar Cable Co,Electronics,VM-HSK2154,50,0,"1,255.00",INR,25 Nov 26,21 Dec 26
+VSA-6254,Palghar Metalworks,Electronics,VM-CON2155,80,0,"10,805.00",INR,05 Dec 26,21 Jan 27
+VSA-6255,Nashik Enclosures,Mechanical,VM-CAB2156,180,0,"2,440.00",INR,05 Nov 26,23 Dec 26
+VSA-6256,Sunderban Magnetics,Electronics,VM-ENX2157,240,0,"6,930.00",INR,12 Nov 26,14 Jan 27
+VSA-6257,Sunderban Magnetics,Mechanical,VM-FAN2158,170,0,"3,805.00",INR,11 Nov 26,15 Dec 26
+VSA-6258,Palghar Metalworks,Electronics,VM-DSP2159,210,0,"3,860.00",INR,05 Nov 26,01 Jan 27
+VSA-6259,Palghar Metalworks,Mechanical,VM-ENC2160,70,0,"5,980.00",INR,21 Oct 26,20 Jan 27
+VSA-6260,Bastar Cable Co,Mechanical,VM-SVM2161,130,0,"11,075.00",INR,07 Nov 26,11 Jan 27
+VSA-6261,Palghar Metalworks,Electronics,VM-PCB2162,80,0,"2,075.00",INR,02 Dec 26,10 Jan 27
+VSA-6262,Palghar Metalworks,Mechanical,VM-CTL2163,160,0,"4,735.00",INR,27 Oct 26,07 Jan 27
+VSA-6263,Hampi Displays,Electronics,VM-HSK2164,120,0,"3,455.00",INR,02 Dec 26,16 Jan 27
+VSA-6264,Palghar Metalworks,Electronics,VM-CON2165,40,0,"7,710.00",INR,13 Nov 26,21 Jan 27
+VSA-6265,Bastar Cable Co,Electronics,VM-CAB2166,90,70,"7,320.00",INR,27 Nov 26,01 Jan 27
+VSA-6266,Sunderban Magnetics,Electronics,VM-ENX2167,270,0,"2,980.00",INR,15 Nov 26,04 Jan 27
+VSA-6267,Palghar Metalworks,Mechanical,VM-FAN2168,220,160,"9,940.00",INR,17 Nov 26,10 Jan 27
+VSA-6268,Kumaon Circuits,Electronics,VM-DSP2169,180,0,"4,070.00",INR,11 Nov 26,01 Jan 27
+VSA-6269,Kumaon Circuits,Mechanical,VM-ENC2170,90,20,"4,065.00",INR,15 Nov 26,20 Jan 27
+VSA-6270,Bastar Cable Co,Electronics,VM-SVM2171,90,0,"2,005.00",INR,22 Nov 26,12 Jan 27
+VSA-6271,Palghar Metalworks,Mechanical,VM-PCB2172,80,0,"5,860.00",INR,21 Oct 26,06 Jan 27
+VSA-6272,Sunderban Magnetics,Electronics,VM-CTL2173,140,70,"1,975.00",INR,25 Oct 26,24 Dec 26
+VSA-6273,Kumaon Circuits,Mechanical,VM-HSK2174,70,0,"7,705.00",INR,28 Oct 26,11 Jan 27
+VSA-6274,Hampi Displays,Electronics,VM-CON2175,50,0,160.00,INR,10 Nov 26,29 Dec 26
+VSA-6275,Bastar Cable Co,Mechanical,VM-CAB2176,210,0,"11,565.00",INR,05 Dec 26,30 Dec 26
+VSA-6276,Sunderban Magnetics,Electronics,VM-ENX2177,260,0,"10,100.00",INR,11 Nov 26,21 Jan 27
+VSA-6277,Kumaon Circuits,Electronics,VM-FAN2178,140,0,175.00,INR,07 Nov 26,16 Dec 26
+VSA-6278,Bastar Cable Co,Mechanical,VM-DSP2179,120,0,"4,680.00",INR,20 Nov 26,24 Dec 26
+VSA-6279,Kumaon Circuits,Electronics,VM-ENC2180,210,10,"4,375.00",INR,25 Oct 26,12 Jan 27
+VSA-6280,Kumaon Circuits,Electronics,VM-SVM2181,160,0,"9,985.00",INR,23 Nov 26,19 Jan 27
+VSA-6281,Nashik Enclosures,Electronics,VM-PCB2182,250,0,500.00,INR,28 Oct 26,03 Jan 27
+VSA-6282,Nashik Enclosures,Electronics,VM-CTL2183,40,0,"7,095.00",INR,11 Nov 26,25 Dec 26
+VSA-6283,Nashik Enclosures,Electronics,VM-HSK2184,90,0,"2,610.00",INR,12 Nov 26,10 Jan 27
+VSA-6284,Bastar Cable Co,Electronics,VM-CON2185,230,0,"4,575.00",INR,06 Dec 26,21 Dec 26
+VSA-6285,Kumaon Circuits,Electronics,VM-CAB2186,40,0,"1,270.00",INR,26 Oct 26,10 Jan 27
+VSA-6286,Kumaon Circuits,Electronics,VM-ENX2187,110,20,160.00,INR,22 Oct 26,09 Jan 27
+VSA-6287,Nashik Enclosures,Mechanical,VM-FAN2188,270,0,"4,315.00",INR,03 Dec 26,29 Dec 26
+VSA-6288,Bastar Cable Co,Mechanical,VM-DSP2189,210,200,"11,480.00",INR,27 Oct 26,24 Dec 26
+VSA-6289,Palghar Metalworks,Electronics,VM-ENC2190,50,0,"2,345.00",INR,17 Nov 26,14 Dec 26
+VSA-6290,Sunderban Magnetics,Electronics,VM-SVM2191,150,110,"10,105.00",INR,09 Nov 26,17 Dec 26
+VSA-6291,Kumaon Circuits,Electronics,VM-PCB2192,300,0,"4,870.00",INR,02 Dec 26,16 Jan 27
+VSA-6292,Nashik Enclosures,Electronics,VM-CTL2193,250,0,"7,600.00",INR,04 Dec 26,01 Jan 27
+VSA-6293,Bastar Cable Co,Mechanical,VM-HSK2194,280,0,"8,720.00",INR,25 Nov 26,21 Jan 27
+VSA-6294,Hampi Displays,Electronics,VM-CON2195,260,160,"7,515.00",INR,16 Nov 26,12 Dec 26
+VSA-6295,Kumaon Circuits,Mechanical,VM-CAB2196,220,0,"5,465.00",INR,21 Nov 26,02 Jan 27
+VSA-6296,Kumaon Circuits,Electronics,VM-ENX2197,40,0,"6,000.00",INR,03 Dec 26,02 Jan 27
+VSA-6297,Palghar Metalworks,Electronics,VM-FAN2198,180,0,"11,975.00",INR,29 Oct 26,15 Jan 27
+VSA-6298,Hampi Displays,Electronics,VM-DSP2199,160,0,"8,195.00",INR,31 Oct 26,18 Dec 26
+VSA-6299,Nashik Enclosures,Electronics,VM-ENC2200,100,0,"7,635.00",INR,14 Nov 26,13 Jan 27
+VSA-6300,Hampi Displays,Electronics,VM-SVM2201,40,0,"3,390.00",INR,31 Oct 26,26 Dec 26
+VSA-6301,Bastar Cable Co,Mechanical,VM-PCB2202,70,0,"7,490.00",INR,05 Dec 26,25 Dec 26
+VSA-6302,Nashik Enclosures,Electronics,VM-CTL2203,130,40,"7,315.00",INR,07 Nov 26,27 Dec 26
+VSA-6303,Sunderban Magnetics,Mechanical,VM-HSK2204,300,0,"10,005.00",INR,24 Nov 26,17 Dec 26
+VSA-6304,Palghar Metalworks,Electronics,VM-CON2205,160,0,"5,210.00",INR,22 Oct 26,17 Dec 26
+VSA-6305,Nashik Enclosures,Mechanical,VM-CAB2206,250,0,755.00,INR,06 Nov 26,04 Jan 27
+VSA-6306,Kumaon Circuits,Electronics,VM-ENX2207,270,0,"3,450.00",INR,30 Nov 26,19 Dec 26
+VSA-6307,Kumaon Circuits,Electronics,VM-FAN2208,120,0,265.00,INR,17 Nov 26,21 Dec 26
+VSA-6308,Sunderban Magnetics,Mechanical,VM-DSP2209,270,0,"8,280.00",INR,15 Nov 26,03 Jan 27
+VSA-6309,Bastar Cable Co,Mechanical,VM-ENC2210,180,0,"6,605.00",INR,25 Oct 26,31 Dec 26
+VSA-6310,Sunderban Magnetics,Mechanical,VM-SVM2211,70,0,"4,135.00",INR,29 Nov 26,14 Dec 26
+VSA-6311,Nashik Enclosures,Mechanical,VM-PCB2212,170,0,"11,250.00",INR,22 Nov 26,06 Jan 27
+VSA-6312,Kumaon Circuits,Mechanical,VM-CTL2213,290,0,"5,885.00",INR,27 Oct 26,09 Jan 27
+VSA-6313,Palghar Metalworks,Mechanical,VM-HSK2214,60,0,"7,725.00",INR,23 Oct 26,23 Dec 26
+VSA-6314,Bastar Cable Co,Mechanical,VM-CON2215,290,0,"1,270.00",INR,08 Nov 26,02 Jan 27
+VSA-6315,Sunderban Magnetics,Mechanical,VM-CAB2216,190,0,"10,025.00",INR,31 Oct 26,23 Jan 27
+VSA-6316,Hampi Displays,Mechanical,VM-ENX2217,150,0,"11,965.00",INR,25 Oct 26,12 Dec 26
+VSA-6317,Hampi Displays,Electronics,VM-FAN2218,260,0,"1,625.00",INR,30 Nov 26,30 Dec 26
+VSA-6318,Palghar Metalworks,Mechanical,VM-DSP2219,90,0,510.00,INR,03 Nov 26,14 Jan 27
+VSA-6319,Sunderban Magnetics,Mechanical,VM-ENC2220,200,0,"8,390.00",INR,26 Oct 26,28 Dec 26
+VSA-6320,Sunderban Magnetics,Mechanical,VM-SVM2221,290,0,"8,295.00",INR,19 Nov 26,13 Dec 26
+VSA-6321,Hampi Displays,Mechanical,VM-PCB2222,90,0,"2,170.00",INR,14 Nov 26,22 Jan 27
+VSA-6322,Bastar Cable Co,Electronics,VM-CTL2223,140,0,"2,975.00",INR,14 Nov 26,20 Dec 26
+VSA-6323,Nashik Enclosures,Mechanical,VM-HSK2224,80,0,720.00,INR,06 Dec 26,16 Jan 27
+VSA-6324,Bastar Cable Co,Mechanical,VM-CON2225,150,0,"10,610.00",INR,05 Nov 26,15 Dec 26
+VSA-6325,Palghar Metalworks,Mechanical,VM-CAB2226,140,0,"5,805.00",INR,31 Oct 26,16 Jan 27
+VSA-6326,Sunderban Magnetics,Mechanical,VM-ENX2227,60,0,"5,680.00",INR,18 Nov 26,20 Dec 26
+VSA-6327,Sunderban Magnetics,Electronics,VM-FAN2228,110,0,"9,610.00",INR,14 Nov 26,22 Jan 27
+VSA-6328,Hampi Displays,Electronics,VM-DSP2229,250,0,265.00,INR,05 Dec 26,07 Jan 27
+VSA-6329,Palghar Metalworks,Electronics,VM-ENC2230,80,60,"9,390.00",INR,03 Dec 26,19 Dec 26
+VSA-6330,Sunderban Magnetics,Electronics,VM-SVM2231,240,0,"11,565.00",INR,06 Nov 26,08 Jan 27
+VSA-6331,Nashik Enclosures,Electronics,VM-PCB2232,250,0,"6,680.00",INR,22 Oct 26,07 Jan 27
+VSA-6332,Kumaon Circuits,Mechanical,VM-CTL2233,40,0,"11,390.00",INR,18 Nov 26,14 Dec 26
+VSA-6333,Kumaon Circuits,Electronics,VM-HSK2234,80,0,"2,985.00",INR,12 Nov 26,04 Jan 27
+VSA-6334,Hampi Displays,Electronics,VM-CON2235,240,0,"4,465.00",INR,12 Nov 26,13 Dec 26
+VSA-6335,Bastar Cable Co,Electronics,VM-CAB2236,280,0,"10,350.00",INR,22 Nov 26,31 Dec 26
+VSA-6336,Palghar Metalworks,Mechanical,VM-ENX2237,180,0,"11,855.00",INR,28 Oct 26,23 Jan 27
+VSA-6337,Bastar Cable Co,Electronics,VM-FAN2238,290,0,560.00,INR,30 Oct 26,14 Dec 26
+VSA-6338,Sunderban Magnetics,Electronics,VM-DSP2239,200,0,"4,275.00",INR,21 Oct 26,18 Dec 26
+VSA-6339,Palghar Metalworks,Electronics,VM-ENC2240,140,0,"1,740.00",INR,26 Nov 26,09 Jan 27
+VSA-6340,Nashik Enclosures,Electronics,VM-SVM2241,180,0,"11,920.00",INR,29 Nov 26,22 Dec 26
+VSA-6341,Kumaon Circuits,Electronics,VM-PCB2242,270,0,"9,730.00",INR,22 Oct 26,28 Dec 26
+VSA-6342,Sunderban Magnetics,Electronics,VM-CTL2243,230,0,"9,075.00",INR,02 Dec 26,16 Jan 27
+VSA-6343,Nashik Enclosures,Electronics,VM-HSK2244,300,0,"3,245.00",INR,06 Nov 26,15 Dec 26
+VSA-6344,Kumaon Circuits,Electronics,VM-CON2245,160,140,"7,115.00",INR,01 Nov 26,01 Jan 27
+VSA-6345,Palghar Metalworks,Electronics,VM-CAB2246,190,110,"5,400.00",INR,15 Nov 26,03 Jan 27
+VSA-6346,Hampi Displays,Electronics,VM-ENX2247,240,0,"2,890.00",INR,07 Nov 26,17 Jan 27
+VSA-6347,Kumaon Circuits,Electronics,VM-FAN2248,120,0,"6,215.00",INR,28 Oct 26,02 Jan 27
+VSA-6348,Bastar Cable Co,Electronics,VM-DSP2249,110,0,890.00,INR,08 Nov 26,26 Dec 26
+VSA-6349,Hampi Displays,Mechanical,VM-ENC2250,280,0,"4,020.00",INR,01 Dec 26,21 Dec 26
+VSA-6350,Bastar Cable Co,Electronics,VM-SVM2251,90,50,"1,625.00",INR,01 Dec 26,17 Jan 27
+VSA-6351,Kumaon Circuits,Mechanical,VM-PCB2252,230,0,"10,185.00",INR,23 Nov 26,15 Dec 26
+VSA-6352,Hampi Displays,Electronics,VM-CTL2253,100,0,"11,285.00",INR,28 Nov 26,06 Jan 27
+VSA-6353,Hampi Displays,Mechanical,VM-HSK2254,280,0,"7,350.00",INR,01 Dec 26,04 Jan 27
+VSA-6354,Sunderban Magnetics,Electronics,VM-CON2255,170,0,"9,340.00",INR,28 Nov 26,05 Jan 27
+VSA-6355,Hampi Displays,Mechanical,VM-CAB2256,170,0,"3,645.00",INR,21 Nov 26,13 Jan 27
+VSA-6356,Palghar Metalworks,Electronics,VM-ENX2257,240,0,"3,120.00",INR,24 Nov 26,06 Jan 27
+VSA-6357,Kumaon Circuits,Electronics,VM-FAN2258,300,0,"2,275.00",INR,25 Nov 26,07 Jan 27
+VSA-6358,Palghar Metalworks,Electronics,VM-DSP2259,170,0,"9,565.00",INR,30 Oct 26,13 Jan 27
+VSA-6359,Nashik Enclosures,Electronics,VM-ENC2260,190,80,"4,940.00",INR,23 Oct 26,14 Jan 27
+VSA-6360,Nashik Enclosures,Electronics,VM-SVM2261,230,200,"3,785.00",INR,29 Oct 26,11 Dec 26
+VSA-6361,Nashik Enclosures,Mechanical,VM-PCB2262,110,0,"5,475.00",INR,14 Nov 26,08 Jan 27
+VSA-6362,Palghar Metalworks,Mechanical,VM-CTL2263,210,40,"8,910.00",INR,24 Nov 26,22 Jan 27
+VSA-6363,Nashik Enclosures,Electronics,VM-HSK2264,120,20,"7,190.00",INR,22 Nov 26,17 Dec 26
+VSA-6364,Hampi Displays,Mechanical,VM-CON2265,270,0,"6,850.00",INR,02 Nov 26,17 Dec 26
+VSA-6365,Nashik Enclosures,Mechanical,VM-CAB2266,260,0,"9,860.00",INR,06 Dec 26,19 Jan 27
+VSA-6366,Kumaon Circuits,Mechanical,VM-ENX2267,260,30,"8,740.00",INR,03 Dec 26,09 Jan 27
+VSA-6367,Palghar Metalworks,Mechanical,VM-FAN2268,50,0,"5,970.00",INR,24 Oct 26,31 Dec 26
+VSA-6368,Sunderban Magnetics,Mechanical,VM-DSP2269,130,0,"6,415.00",INR,02 Nov 26,11 Jan 27
+VSA-6369,Sunderban Magnetics,Mechanical,VM-ENC2270,220,0,"8,685.00",INR,03 Nov 26,10 Jan 27
+VSA-6370,Bastar Cable Co,Electronics,VM-SVM2271,140,0,"5,925.00",INR,06 Nov 26,20 Dec 26
+VSA-6371,Hampi Displays,Mechanical,VM-PCB2272,40,20,"2,110.00",INR,17 Nov 26,14 Jan 27
+VSA-6372,Nashik Enclosures,Mechanical,VM-CTL2273,50,0,"8,375.00",INR,16 Nov 26,30 Dec 26
+VSA-6373,Palghar Metalworks,Mechanical,VM-HSK2274,130,0,"6,090.00",INR,22 Oct 26,31 Dec 26
+VSA-6374,Palghar Metalworks,Electronics,VM-CON2275,230,100,"1,825.00",INR,18 Nov 26,21 Dec 26
+VSA-6375,Nashik Enclosures,Mechanical,VM-CAB2276,110,0,"11,430.00",INR,01 Dec 26,27 Dec 26
+VSA-6376,Hampi Displays,Electronics,VM-ENX2277,110,0,"11,035.00",INR,02 Dec 26,17 Dec 26
+VSA-6377,Kumaon Circuits,Electronics,VM-FAN2278,140,0,"8,490.00",INR,16 Nov 26,12 Dec 26
+VSA-6378,Nashik Enclosures,Mechanical,VM-DSP2279,200,80,"10,560.00",INR,25 Oct 26,21 Jan 27
+VSA-6379,Bastar Cable Co,Mechanical,VM-ENC2280,270,200,645.00,INR,25 Nov 26,24 Dec 26
+VSA-6380,Nashik Enclosures,Mechanical,VM-SVM2281,300,0,"2,290.00",INR,19 Nov 26,20 Dec 26
+VSA-6381,Sunderban Magnetics,Electronics,VM-PCB2282,170,0,"9,385.00",INR,04 Dec 26,11 Dec 26
+VSA-6382,Bastar Cable Co,Mechanical,VM-CTL2283,250,0,"4,625.00",INR,02 Nov 26,20 Jan 27
+VSA-6383,Palghar Metalworks,Electronics,VM-HSK2284,190,0,"6,520.00",INR,15 Nov 26,11 Jan 27
+VSA-6384,Kumaon Circuits,Mechanical,VM-CON2285,200,0,"8,875.00",INR,25 Nov 26,12 Jan 27
+VSA-6385,Nashik Enclosures,Mechanical,VM-CAB2286,220,0,"1,300.00",INR,25 Oct 26,18 Dec 26
+VSA-6386,Hampi Displays,Mechanical,VM-ENX2287,300,0,"1,375.00",INR,19 Nov 26,29 Dec 26
+VSA-6387,Sunderban Magnetics,Electronics,VM-FAN2288,280,80,"4,845.00",INR,04 Dec 26,31 Dec 26
+VSA-6388,Bastar Cable Co,Electronics,VM-DSP2289,150,0,"5,455.00",INR,05 Nov 26,19 Dec 26
+VSA-6389,Sunderban Magnetics,Electronics,VM-ENC2290,270,0,"1,890.00",INR,28 Nov 26,17 Dec 26
+VSA-6390,Hampi Displays,Mechanical,VM-SVM2291,240,0,"3,660.00",INR,02 Nov 26,25 Dec 26
+VSA-6391,Hampi Displays,Electronics,VM-PCB2292,280,130,"11,950.00",INR,03 Nov 26,07 Jan 27
+VSA-6392,Palghar Metalworks,Electronics,VM-CTL2293,290,0,"7,515.00",INR,17 Nov 26,16 Jan 27
+VSA-6393,Bastar Cable Co,Electronics,VM-HSK2294,260,0,"2,180.00",INR,03 Dec 26,21 Jan 27
+VSA-6394,Bastar Cable Co,Electronics,VM-CON2295,200,0,260.00,INR,23 Nov 26,26 Dec 26
+VSA-6395,Kumaon Circuits,Electronics,VM-CAB2296,250,0,"7,900.00",INR,03 Nov 26,15 Dec 26
+VSA-6396,Kumaon Circuits,Electronics,VM-ENX2297,200,0,810.00,INR,06 Nov 26,30 Dec 26
+VSA-6397,Hampi Displays,Electronics,VM-FAN2298,280,0,"9,845.00",INR,12 Nov 26,19 Jan 27
+VSA-6398,Sunderban Magnetics,Electronics,VM-DSP2299,240,0,"2,845.00",INR,05 Dec 26,04 Jan 27
+VSA-6399,Palghar Metalworks,Electronics,VM-ENC2000,220,0,"3,195.00",INR,04 Dec 26,20 Jan 27
+VSA-6400,Palghar Metalworks,Electronics,VM-SVM2001,270,0,"8,665.00",INR,24 Oct 26,20 Jan 27
+VSA-6401,Kumaon Circuits,Mechanical,VM-PCB2002,60,0,"9,915.00",INR,28 Oct 26,30 Dec 26
+VSA-6402,Sunderban Magnetics,Electronics,VM-CTL2003,190,0,"5,110.00",INR,10 Nov 26,06 Jan 27
+VSA-6403,Palghar Metalworks,Mechanical,VM-HSK2004,260,0,"11,615.00",INR,29 Oct 26,20 Jan 27
+VSA-6404,Sunderban Magnetics,Mechanical,VM-CON2005,70,0,"4,535.00",INR,07 Nov 26,20 Jan 27
+VSA-6405,Palghar Metalworks,Mechanical,VM-CAB2006,190,0,"4,870.00",INR,04 Dec 26,16 Jan 27
+VSA-6406,Kumaon Circuits,Electronics,VM-ENX2007,260,0,"7,575.00",INR,17 Nov 26,15 Dec 26
+VSA-6407,Palghar Metalworks,Electronics,VM-FAN2008,50,0,"10,690.00",INR,06 Nov 26,22 Jan 27
+VSA-6408,Nashik Enclosures,Electronics,VM-DSP2009,230,0,"5,545.00",INR,20 Oct 26,11 Dec 26
+VSA-6409,Sunderban Magnetics,Mechanical,VM-ENC2010,180,170,"11,290.00",INR,04 Dec 26,21 Jan 27
+VSA-6410,Kumaon Circuits,Electronics,VM-SVM2011,230,0,"10,010.00",INR,12 Nov 26,18 Dec 26
+VSA-6411,Sunderban Magnetics,Electronics,VM-PCB2012,130,30,"7,545.00",INR,01 Dec 26,19 Jan 27
+VSA-6412,Nashik Enclosures,Mechanical,VM-CTL2013,120,0,"2,405.00",INR,19 Nov 26,09 Jan 27
+VSA-6413,Nashik Enclosures,Electronics,VM-HSK2014,50,10,"11,835.00",INR,13 Nov 26,25 Dec 26
+VSA-6414,Palghar Metalworks,Electronics,VM-CON2015,190,0,"3,160.00",INR,01 Nov 26,25 Dec 26
+VSA-6415,Sunderban Magnetics,Electronics,VM-CAB2016,250,0,"3,660.00",INR,30 Nov 26,28 Dec 26
+VSA-6416,Nashik Enclosures,Mechanical,VM-ENX2017,280,0,"5,130.00",INR,12 Nov 26,25 Dec 26
+VSA-6417,Palghar Metalworks,Mechanical,VM-FAN2018,130,0,"4,130.00",INR,24 Oct 26,04 Jan 27
+VSA-6418,Bastar Cable Co,Electronics,VM-DSP2019,100,0,"7,955.00",INR,26 Nov 26,08 Jan 27
+VSA-6419,Palghar Metalworks,Electronics,VM-ENC2020,300,0,"6,455.00",INR,21 Oct 26,22 Jan 27
+VSA-6420,Kumaon Circuits,Electronics,VM-SVM2021,280,0,"11,545.00",INR,30 Nov 26,28 Dec 26
+VSA-6421,Palghar Metalworks,Electronics,VM-PCB2022,150,0,"3,825.00",INR,04 Dec 26,26 Dec 26
+VSA-6422,Bastar Cable Co,Electronics,VM-CTL2023,160,0,"11,390.00",INR,17 Nov 26,10 Jan 27
+VSA-6423,Hampi Displays,Electronics,VM-HSK2024,60,0,"9,525.00",INR,21 Nov 26,09 Jan 27
+VSA-6424,Sunderban Magnetics,Electronics,VM-CON2025,200,40,"6,545.00",INR,05 Nov 26,21 Dec 26
+VSA-6425,Nashik Enclosures,Electronics,VM-CAB2026,290,0,545.00,INR,04 Nov 26,20 Jan 27
+VSA-6426,Kumaon Circuits,Mechanical,VM-ENX2027,150,110,455.00,INR,02 Dec 26,07 Jan 27
+VSA-6427,Nashik Enclosures,Mechanical,VM-FAN2028,130,0,"7,880.00",INR,07 Nov 26,22 Jan 27
+VSA-6428,Kumaon Circuits,Electronics,VM-DSP2029,100,0,"5,825.00",INR,06 Nov 26,17 Jan 27
+VSA-6429,Palghar Metalworks,Mechanical,VM-ENC2030,150,0,"11,660.00",INR,03 Dec 26,03 Jan 27
+VSA-6430,Palghar Metalworks,Mechanical,VM-SVM2031,100,0,"3,555.00",INR,24 Oct 26,20 Dec 26
+VSA-6431,Bastar Cable Co,Mechanical,VM-PCB2032,110,0,"1,470.00",INR,15 Nov 26,21 Dec 26
+VSA-6432,Kumaon Circuits,Electronics,VM-CTL2033,120,0,"4,375.00",INR,23 Oct 26,25 Dec 26
+VSA-6433,Bastar Cable Co,Mechanical,VM-HSK2034,60,0,"6,310.00",INR,22 Oct 26,19 Jan 27
+VSA-6434,Nashik Enclosures,Electronics,VM-CON2035,70,30,"6,095.00",INR,12 Nov 26,25 Dec 26
+VSA-6435,Palghar Metalworks,Mechanical,VM-CAB2036,120,0,"6,685.00",INR,20 Nov 26,04 Jan 27
+VSA-6436,Nashik Enclosures,Electronics,VM-ENX2037,120,0,"9,200.00",INR,23 Nov 26,11 Jan 27
+VSA-6437,Palghar Metalworks,Mechanical,VM-FAN2038,230,170,"11,875.00",INR,24 Nov 26,19 Dec 26
+VSA-6438,Nashik Enclosures,Electronics,VM-DSP2039,150,30,"8,385.00",INR,19 Nov 26,12 Jan 27
+VSA-6439,Kumaon Circuits,Electronics,VM-SVM2041,250,0,"7,845.00",INR,30 Oct 26,21 Jan 27
+VSA-6440,Kumaon Circuits,Electronics,VM-PCB2042,50,10,"2,630.00",INR,24 Nov 26,10 Jan 27
+VSA-6441,Nashik Enclosures,Mechanical,VM-CTL2043,150,10,"10,550.00",INR,07 Nov 26,01 Jan 27
+VSA-6442,Hampi Displays,Mechanical,VM-HSK2044,270,0,"9,975.00",INR,29 Nov 26,13 Jan 27
+VSA-6443,Nashik Enclosures,Mechanical,VM-CON2045,50,0,"2,780.00",INR,24 Oct 26,01 Jan 27
+VSA-6444,Palghar Metalworks,Electronics,VM-CAB2046,110,0,"8,115.00",INR,25 Oct 26,13 Jan 27
+VSA-6445,Bastar Cable Co,Mechanical,VM-ENX2047,300,0,"7,265.00",INR,19 Nov 26,13 Jan 27
+VSA-6446,Kumaon Circuits,Mechanical,VM-FAN2048,100,0,"3,050.00",INR,29 Oct 26,14 Dec 26
+VSA-6447,Hampi Displays,Mechanical,VM-DSP2049,270,0,580.00,INR,27 Nov 26,28 Dec 26
+VSA-6448,Nashik Enclosures,Electronics,VM-ENC2050,40,0,"7,335.00",INR,24 Nov 26,05 Jan 27
+VSA-6449,Bastar Cable Co,Mechanical,VM-SVM2051,60,0,"6,900.00",INR,22 Nov 26,04 Jan 27
+VSA-6450,Palghar Metalworks,Mechanical,VM-PCB2052,210,0,"4,555.00",INR,26 Nov 26,25 Dec 26
+VSA-6451,Kumaon Circuits,Mechanical,VM-CTL2053,190,0,"1,570.00",INR,20 Nov 26,22 Dec 26
+VSA-6452,Hampi Displays,Electronics,VM-HSK2054,220,0,"6,490.00",INR,02 Dec 26,06 Jan 27
+VSA-6453,Bastar Cable Co,Mechanical,VM-CON2055,120,80,"6,685.00",INR,03 Dec 26,31 Dec 26
+VSA-6454,Sunderban Magnetics,Mechanical,VM-CAB2056,280,0,"5,445.00",INR,06 Dec 26,22 Dec 26
+VSA-6455,Bastar Cable Co,Electronics,VM-ENX2057,290,0,"6,340.00",INR,25 Nov 26,26 Dec 26
+VSA-6456,Nashik Enclosures,Electronics,VM-FAN2058,150,0,"4,360.00",INR,13 Nov 26,06 Jan 27
+VSA-6457,Kumaon Circuits,Electronics,VM-DSP2059,300,210,"2,415.00",INR,08 Nov 26,02 Jan 27
+VSA-6458,Sunderban Magnetics,Electronics,VM-ENC2060,90,0,"7,665.00",INR,04 Dec 26,23 Dec 26
+VSA-6459,Sunderban Magnetics,Mechanical,VM-SVM2061,90,10,"10,770.00",INR,31 Oct 26,03 Jan 27
+VSA-6460,Nashik Enclosures,Mechanical,VM-PCB2062,160,0,"5,570.00",INR,08 Nov 26,16 Dec 26
+VSA-6461,Nashik Enclosures,Mechanical,VM-CTL2063,80,70,"1,270.00",INR,06 Nov 26,01 Jan 27
+VSA-6462,Nashik Enclosures,Electronics,VM-HSK2064,200,0,375.00,INR,27 Nov 26,16 Jan 27
+VSA-6463,Palghar Metalworks,Electronics,VM-CON2065,220,0,"10,215.00",INR,01 Dec 26,06 Jan 27
+VSA-6464,Bastar Cable Co,Electronics,VM-CAB2066,60,20,"3,715.00",INR,21 Oct 26,18 Jan 27
+VSA-6465,Kumaon Circuits,Electronics,VM-ENX2067,130,0,"1,825.00",INR,29 Nov 26,23 Jan 27
+VSA-6466,Sunderban Magnetics,Mechanical,VM-FAN2068,160,0,"1,325.00",INR,29 Oct 26,16 Dec 26
+VSA-6467,Sunderban Magnetics,Mechanical,VM-DSP2069,240,0,"6,300.00",INR,14 Nov 26,06 Jan 27
+VSA-6468,Hampi Displays,Electronics,VM-ENC2070,140,0,"1,615.00",INR,23 Oct 26,18 Dec 26
+VSA-6469,Palghar Metalworks,Electronics,VM-SVM2071,250,0,315.00,INR,31 Oct 26,08 Jan 27
+VSA-6470,Palghar Metalworks,Electronics,VM-PCB2072,220,0,"8,410.00",INR,25 Oct 26,22 Dec 26
+VSA-6471,Palghar Metalworks,Mechanical,VM-CTL2073,290,0,"10,605.00",INR,17 Nov 26,20 Dec 26
+VSA-6472,Nashik Enclosures,Electronics,VM-HSK2074,290,0,"11,040.00",INR,26 Oct 26,13 Dec 26
+VSA-6473,Nashik Enclosures,Mechanical,VM-CON2075,200,190,"8,870.00",INR,20 Nov 26,20 Dec 26
+VSA-6474,Nashik Enclosures,Electronics,VM-CAB2076,250,0,"1,195.00",INR,02 Nov 26,12 Dec 26
+VSA-6475,Sunderban Magnetics,Mechanical,VM-ENX2077,190,20,"8,050.00",INR,20 Nov 26,10 Jan 27
+VSA-6476,Hampi Displays,Mechanical,VM-FAN2078,230,0,"4,440.00",INR,24 Oct 26,26 Dec 26
+VSA-6477,Nashik Enclosures,Mechanical,VM-DSP2079,290,0,"6,420.00",INR,16 Nov 26,26 Dec 26
+VSA-6478,Bastar Cable Co,Mechanical,VM-ENC2080,150,0,"5,505.00",INR,07 Nov 26,25 Dec 26
+VSA-6479,Bastar Cable Co,Electronics,VM-SVM2081,50,0,"1,635.00",INR,11 Nov 26,11 Dec 26
+VSA-6480,Hampi Displays,Mechanical,VM-PCB2082,170,0,"5,085.00",INR,28 Oct 26,06 Jan 27
+VSA-6481,Sunderban Magnetics,Electronics,VM-CTL2083,280,0,"11,755.00",INR,08 Nov 26,23 Jan 27
+VSA-6482,Hampi Displays,Mechanical,VM-HSK2084,60,0,"3,620.00",INR,05 Nov 26,14 Jan 27
+VSA-6483,Sunderban Magnetics,Mechanical,VM-CON2085,250,0,"6,965.00",INR,20 Oct 26,14 Jan 27
+VSA-6484,Nashik Enclosures,Electronics,VM-CAB2086,70,0,"2,375.00",INR,14 Nov 26,13 Dec 26
+VSA-6485,Sunderban Magnetics,Electronics,VM-ENX2087,280,0,"7,305.00",INR,02 Dec 26,27 Dec 26
+VSA-6486,Bastar Cable Co,Mechanical,VM-FAN2088,170,0,"10,480.00",INR,05 Nov 26,26 Dec 26
+VSA-6487,Hampi Displays,Electronics,VM-DSP2089,40,0,"10,575.00",INR,21 Nov 26,31 Dec 26
+VSA-6488,Palghar Metalworks,Electronics,VM-ENC2090,90,0,"1,600.00",INR,26 Nov 26,11 Jan 27
+VSA-6489,Palghar Metalworks,Mechanical,VM-SVM2091,160,0,"1,260.00",INR,15 Nov 26,12 Jan 27
+VSA-6490,Kumaon Circuits,Mechanical,VM-PCB2092,70,0,"3,260.00",INR,03 Dec 26,11 Jan 27
+VSA-6491,Hampi Displays,Mechanical,VM-CTL2093,60,0,"11,280.00",INR,01 Dec 26,10 Jan 27
+VSA-6492,Kumaon Circuits,Mechanical,VM-HSK2094,280,140,"9,290.00",INR,02 Nov 26,12 Jan 27
+VSA-6493,Kumaon Circuits,Mechanical,VM-CON2095,130,30,"1,020.00",INR,02 Dec 26,07 Jan 27
+VSA-6494,Bastar Cable Co,Electronics,VM-CAB2096,150,20,"11,665.00",INR,29 Nov 26,17 Jan 27
+VSA-6495,Palghar Metalworks,Electronics,VM-ENX2097,50,20,"3,395.00",INR,27 Oct 26,19 Jan 27
+VSA-6496,Palghar Metalworks,Electronics,VM-FAN2098,130,0,"9,085.00",INR,11 Nov 26,12 Jan 27
+VSA-6497,Nashik Enclosures,Mechanical,VM-DSP2099,120,0,"11,155.00",INR,20 Oct 26,15 Jan 27
+VSA-6498,Bastar Cable Co,Electronics,VM-ENC2100,210,0,"5,060.00",INR,22 Oct 26,23 Jan 27
+VSA-6499,Kumaon Circuits,Mechanical,VM-SVM2101,90,0,"9,985.00",INR,29 Nov 26,26 Dec 26
+VSA-6500,Hampi Displays,Electronics,VM-PCB2102,90,70,"1,645.00",INR,29 Oct 26,09 Jan 27

@@ -255,4 +255,4 @@ function generate(opts = {}) {
   return ent;
 }
 
-module.exports = { generate, INJECTION, indian };
+module.exports = { generate, INJECTION, indian, addDays, int, pick };

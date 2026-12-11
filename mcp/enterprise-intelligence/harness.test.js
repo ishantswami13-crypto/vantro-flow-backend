@@ -38,11 +38,11 @@ async function connect({ dataset = 'orvane:1000', principal = P('analyst-full.js
 
 const truth = generate({ records: 1000 }).truth;
 
-test('tools/list: 11 read-only tools with closed input schemas', async () => {
+test('tools/list: 12 read-only tools with closed input schemas', async () => {
   const c = await connect();
   try {
     const { tools } = await c.client.listTools();
-    assert.strictEqual(tools.length, 11);
+    assert.strictEqual(tools.length, 12);
     for (const t of tools) {
       assert.match(t.name, /^enterprise_[a-z_]+$/);
       assert.strictEqual(t.annotations.readOnlyHint, true);
