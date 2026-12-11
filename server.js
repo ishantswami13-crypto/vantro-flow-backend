@@ -12942,6 +12942,12 @@ app.use('/api/decisions', decisionsRouter({ pool: getPool(), authMiddleware }));
 const { osRouter } = require('./lib/routes/os');
 app.use('/api/os', osRouter({ pool: getPool(), authMiddleware }));
 
+// Project Prometheus II: Enterprise Intelligence LAB (read-only tools over
+// SYNTHETIC companies only; no pool, no customer data). 404 unless
+// FEATURE_ENTERPRISE_INTELLIGENCE_LAB_ENABLED=true. See lib/routes/intelligenceLab.js.
+const { intelligenceLabRouter } = require('./lib/routes/intelligenceLab');
+app.use('/api/intelligence-lab', intelligenceLabRouter({ authMiddleware }));
+
 // Outbound engine: targets, campaigns, review, queue, rate limits, sending,
 // bounces, replies, follow-ups, START / STOP ALL OUTBOUND. Needs migration
 // 062. The runner (scheduler + workers + mailbox poller) lives in this
