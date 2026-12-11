@@ -14852,6 +14852,10 @@ app.post('/api/v1/cortex/refresh', authMiddleware, async (req, res) => {
 
 app.use(async (err, req, res, next) => {
   if (!err) return next();
+  // Malformed or oversized JSON bodies are the client's error: answer 400/413
+  // with a fixed message (Prometheus IV security review), never a stack.
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ success: false, error: 'Malformed request.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ success: false, error: 'Request too large.' });
   
   if (err instanceof multer.MulterError || err.code === 'UNSUPPORTED_FILE_TYPE') {
     const event = createErrorEvent({
