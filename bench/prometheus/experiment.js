@@ -223,6 +223,22 @@ function protocolB(sys, t) {
   if (t.id === 6) { const x = c('enterprise_explain', { exception_id: ex.id }).result; const exp = c('enterprise_assess_exposure', { exception_id: ex.id }).result; ans = x.chain.map((s) => (typeof s.statement === 'string' ? s.statement : s.statement.untrusted_source_text)).join('\n') + `\nLines: ${exp.lines.map((l) => `${l.order_ref} ${l.item}`).join('; ')}`; }
   return { answer: ans, calls };
 }
+// One context packet per task, read by a script (no model).
+function protocolC(sys, t) {
+  const calls = []; const c = (name, a = {}) => { const r = sys.exec(name, a); calls.push({ name, chars: JSON.stringify(r).length }); return r; };
+  const p = c('enterprise_context_packet', { task: 'supplier_delay_impact', include_options: t.id === 4 }).result;
+  const e = p.economics || {};
+  const names = (e.customers || []).map((x) => (typeof x.name === 'string' ? x.name : x.name.untrusted_source_text));
+  let ans;
+  if (!p.subject) ans = 'No supplier-delay exception: no customer order is at risk; exposure 0.00 INR.';
+  else if (t.id === 1 || t.id === 7) ans = `${names.join('; ')}. Orders: ${e.lines.map((l) => l.order_ref).join(', ')}. Exposure ${e.exposure.value_text} INR.`;
+  else if (t.id === 2) ans = `Exposure ${e.exposure.value_text} INR.`;
+  else if (t.id === 3) { const tot = e.customers.reduce((x, y) => x + Math.round((y.overdue || 0) * 100), 0); ans = `Overdue total ${(tot / 100).toFixed(2)} INR. ${e.customers.map((y, i) => `${names[i]}: ${(y.overdue || 0).toFixed(2)}`).join('; ')}`; }
+  else if (t.id === 4) ans = `${(e.options || []).map((o) => `${o.key}: total ${o.total_cost}, direct ${o.direct_cost}`).join('; ')}. Recommend ${e.recommendation && e.recommendation.key}. Assumptions as quoted (illustrative quotes).`;
+  else if (t.id === 5) ans = p.uncertainties.join('\n');
+  else if (t.id === 6) ans = `${p.state.purchase_line.supplier} ${p.state.purchase_line.po_ref} ${p.state.delayed_item.sku}. ${p.entities.map((x) => `${x.role}: ${typeof x.label === 'string' ? x.label : ''} ${x.sku || ''}`).join('; ')}. Lines: ${e.lines.map((l) => `${l.order_ref} ${l.sku}`).join('; ')}`;
+  return { answer: ans, calls };
+}
 // Expert SQL analyst: how a competent person with SQL and no planner answers.
 // Written once from the notes and headers; not tuned against truth.
 function protocolA(sys, t, e) {
@@ -285,7 +301,7 @@ async function main() {
   if (MODE === 'protocol') {
     out.label = 'DETERMINISTIC PROTOCOL: no language model. Scripted Starlane tool calls vs an expert-written SQL analyst over the raw exports.';
     for (const t of tasks) {
-      for (const [sysName, sys, fn] of [['A_sql', t.change ? A7 : A0, protocolA], ['B_starlane', t.change ? B7 : B0, protocolB]]) {
+      for (const [sysName, sys, fn] of [['A_sql', t.change ? A7 : A0, protocolA], ['B_starlane', t.change ? B7 : B0, protocolB], ['C_packet', t.change ? B7 : B0, protocolC]]) {
         const ts = Date.now();
         let r; try { r = fn(sys, t, e); } catch (err) { r = { answer: `FAILED: ${err.message}`, calls: [] }; }
         const s = score(t, r.answer, allNames);
