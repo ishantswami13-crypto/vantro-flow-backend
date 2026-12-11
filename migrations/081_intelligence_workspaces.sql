@@ -71,3 +71,20 @@ CREATE TRIGGER trg_intelligence_workspace_versions_nodelete BEFORE DELETE ON int
   FOR EACH ROW EXECUTE FUNCTION intelligence_workspace_versions_nodelete();
 
 CREATE INDEX IF NOT EXISTS idx_intelligence_versions_findings ON intelligence_workspace_versions USING GIN (finding_ids);
+
+-- Spaces for intelligence (Prometheus IV): an admin binds a platform team to a
+-- record scope (e.g. Region Desk = North). A non-admin member of a bound team
+-- sees only records inside the union of their teams' bindings: search,
+-- relationships, packets, aggregates, evidence rows and agent runs alike.
+-- The binding is resolved on the server at every call; nothing in a request
+-- can choose or widen it.
+CREATE TABLE IF NOT EXISTS intelligence_space_bindings (
+  organization_id UUID NOT NULL,
+  team_id         UUID NOT NULL,
+  attribute       TEXT NOT NULL CHECK (length(attribute) BETWEEN 1 AND 80),
+  "values"        TEXT[] NOT NULL CHECK (cardinality("values") BETWEEN 1 AND 50),
+  created_by      UUID REFERENCES users(id) ON DELETE SET NULL,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (organization_id, team_id),
+  FOREIGN KEY (organization_id, team_id) REFERENCES platform_teams(organization_id, id) ON DELETE CASCADE
+);
