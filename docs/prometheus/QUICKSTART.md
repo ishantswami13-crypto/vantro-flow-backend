@@ -31,6 +31,22 @@ curl -s -H "$H" -H 'content-type: application/json' \
   -d '{"tool":"enterprise_context_packet","args":{"task":"supplier_delay_impact"}}' $B/veyra-1k/call
 ```
 
+## Run it (inside the platform: organization workspace, Agent Studio, persisted)
+Prometheus IV. The same 13 tools as platform tools (`intelligence.*`) in Agent Studio, over a workspace saved in Postgres with immutable versions. Needs a local Postgres; refuses any non-loopback database.
+```bash
+export DATABASE_URL=postgres://postgres:postgres@127.0.0.1:5432/starlane_local PGSSLMODE=disable
+node scripts/migrate.js
+STARLANE_LOCAL_TOKEN=dev node scripts/starlane-local.js            # 127.0.0.1:4200, deterministic planner only (no model)
+B=http://127.0.0.1:4200/api/platform/intelligence; H='Authorization: Bearer dev'; J='content-type: application/json'
+curl -s -H "$H" -H "$J" -d '{}' $B                                 # create the organization workspace (version 1)
+curl -s -H "$H" -H "$J" -d '{"file":"VMC-articles.csv"}' $B/import  # one version per export; repeat for each library file
+curl -s -H "$H" $B                                                 # open questions: answer each with POST $B/answers {"id","decision"}
+curl -s -H "$H" -H "$J" -d '{"tool":"enterprise_detect_exceptions","args":{}}' $B/call
+```
+Measured (Prometheus IV, this machine, warm npm cache, Postgres already running): fresh clone 0.6 s, `npm ci` 5.8 s, migrations 0.9 s, then create, import 7 exports, answer 5 questions and get the exact exposure (INR 8,29,248.00) over HTTP in 2.0 s. **9.2 s total.** A cold npm cache and installing Postgres are not included.
+
+Agents: `POST /api/platform/agents` with tools `intelligence.*` and `"model": "starlane-deterministic-planner"` (labelled, 0 tokens) or any configured model id. Scopes come from the caller's organization role (viewer: read; member: + sales values, receivables; admin: + purchase costs, prepare decisions) and team-bound spaces; nothing in a request can widen them. Flag: `FEATURE_ENTERPRISE_INTELLIGENCE_AGENTS_ENABLED` (off by default).
+
 ## Operations
 | Tool | Answers |
 |---|---|
@@ -64,6 +80,6 @@ Every refusal is `{ "ok": false, "error": { "code", "message", "detail", "audit_
 ## Limitations (read before building on it)
 - Synthetic and demo datasets only. No connection to Tally, an ERP or a bank in this path.
 - Read-only. There is no tool that sends, orders, pays or changes a record.
-- Every business change recompiles the whole workspace (1k: 0.05 s, 10k: 0.4 s, 100k: 5 s).
-- Not tested with Claude, ChatGPT or Gemini as MCP clients. A Gemini run is wired but has not run (no key).
+- Every business change recompiles the whole workspace (1k: 0.05 s, 10k: 0.4 s, 100k: 5 s). A memoized path (about 2x faster for supplier-only changes, identical answers in 21 tested cases) exists but is off; see `bench/prometheus/incremental.js`.
+- Not tested with Claude, ChatGPT or Gemini as MCP clients. A Gemini run is wired but has not run (no key). Agent Studio runs in this repo use a deterministic planner, not a model.
 - Not hosted. No SDK: the contracts are small JSON schemas and an SDK would add nothing yet.
