@@ -13030,9 +13030,13 @@ const { platformRouter, platformHooksRouter } = require('./lib/routes/platform')
 let platformWorker = null;
 const wakePlatformWorker = () => { if (platformWorker) platformWorker.tick(); };
 app.use('/api/platform/hooks', platformHooksRouter({ pool: getPool(), onExecutionQueued: wakePlatformWorker }));
-app.use('/api/platform', platformRouter({ pool: getPool(), authMiddleware, router: modelRouter, onExecutionQueued: wakePlatformWorker }));
+// Prometheus IV: the deterministic planner is offered as one extra, clearly
+// labelled model id (starlane-deterministic-planner); every other id goes to
+// the real model router unchanged.
+const platformModelRouter = require('./lib/intelligence/plannerRouter').withDeterministicPlanner(modelRouter);
+app.use('/api/platform', platformRouter({ pool: getPool(), authMiddleware, router: platformModelRouter, onExecutionQueued: wakePlatformWorker }));
 if (process.env.DATABASE_URL && String(process.env.PLATFORM_WORKER_ENABLED || 'true').toLowerCase() !== 'false') {
-  platformWorker = require('./lib/platform/engine').startWorker(getPool(), { router: modelRouter }, {
+  platformWorker = require('./lib/platform/engine').startWorker(getPool(), { router: platformModelRouter }, {
     intervalMs: Number(process.env.PLATFORM_WORKER_INTERVAL_MS || 2000),
     parallel: Number(process.env.PLATFORM_WORKER_PARALLEL || 2),
   });
