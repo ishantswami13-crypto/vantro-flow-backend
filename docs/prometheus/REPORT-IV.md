@@ -37,7 +37,7 @@ Date: 11 Dec 2026. Branch `claude/project-thread-onsdmk` (backend PR #109, front
 - **(B) Does it reduce effort?** That is where the difference lies. A2 hard-codes this company's column names ("Physically Present", "Handover Due") and two date formats, and it took an engineer who had already read the files. Starlane needed no code. A person answered 5 questions, and the same code handles the Orvane, Tally and HHO layouts. This is measured effort for one dataset family, not a general claim.
 - We do not claim that Starlane is inherently superior to SQL.
 
-**5. Genuine MCP client: not done.** This needs your answer on the pending card (using Claude Code here as the client, one bounded run). Native MCP remains distinct from the adapter function-calling. No Claude, ChatGPT or Gemini integration is claimed.
+**5. Genuine MCP client: done, one bounded run (11 calls), with a caveat on the client.** This session's model (Claude Opus 5.5) chose every call; the official MCP SDK client carried them over stdio to two Starlane MCP servers on synthetic data. Claude Code's own MCP connection discovered all 26 tools but could not run because the CLI is not signed in inside this container, so this is not Claude Code's built-in MCP path. Discovery, model-directed multi-step use, evidence, delegated calculation (₹5,05,532 exposure, ₹26,65,646 overdue), abstention and permission refusal (FORBIDDEN plus redaction) all worked. STALE was not testable through the static MCP server. No Claude, ChatGPT or Gemini product integration is claimed. Details: `MCP-CLIENT-RUN.md`.
 
 **6. Persistence (Gate C).**
 - Migration 081 is additive and local only. It adds `intelligence_workspaces`, immutable `intelligence_workspace_versions` (update and delete are refused by triggers), and `intelligence_space_bindings`.
@@ -128,5 +128,4 @@ Date: 11 Dec 2026. Branch `claude/project-thread-onsdmk` (backend PR #109, front
 
 ## Decisions for you
 1. Add `GEMINI_API_KEY` in Project settings so Gate A can run (free tier, ≤220 calls).
-2. Answer the MCP client card (Claude Code here, one bounded run).
-3. Choose whether to offer the ₹50,000 evaluation, and to whom, once the Aegis P0 items are closed.
+2. Choose whether to offer the ₹50,000 evaluation, and to whom, once the Aegis P0 items are closed.
