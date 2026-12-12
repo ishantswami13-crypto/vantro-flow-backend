@@ -19,6 +19,7 @@ const path = require('path');
 const { loadFrozen, revision, systemA, systemB } = require('./experiment');
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
+const COMPACT = process.argv.includes('--compact'); // Titan: lossless compact results (lib/intelligence/compact.js)
 const SYS = arg('system'); const DIR = arg('dir'); const SIZE = arg('size', '1k');
 if (!['A', 'B', 'C'].includes(SYS) || !DIR) { console.error('usage: --system=A|B|C --dir=...'); process.exit(2); }
 const { e } = loadFrozen(SIZE);
@@ -50,7 +51,7 @@ for (;;) {
     const t0 = Date.now();
     let r;
     try { r = q.list ? { ok: true, tools: s.tools } : s.exec(String(q.tool), q.args || {}); } catch (err) { r = { ok: false, error: String(err.message).slice(0, 200) }; }
-    const body = JSON.stringify(r);
+    const body = JSON.stringify(COMPACT && r && r.ok !== false && !q.list ? require('../../lib/intelligence/compact').compact(r) : r);
     fs.writeFileSync(out, body);
     fs.appendFileSync(path.join(DIR, 'calls.jsonl'), `${JSON.stringify({ n: f, task: q.task, phase, tool: q.list ? '(list)' : q.tool, chars: body.length, ms: Date.now() - t0, ok: r.ok !== false })}\n`);
   }

@@ -156,7 +156,9 @@ async function main() {
     const { name, arguments: args } = req.params;
     const r = await call(name, args || {});
     if (!r.ok) return { isError: true, content: [{ type: 'text', text: JSON.stringify({ error: r.error }) }], structuredContent: { error: r.error } };
-    return { content: [{ type: 'text', text: JSON.stringify(r.result) }], structuredContent: r.result };
+    // Titan: STARLANE_EI_COMPACT=1 sends the text part losslessly compacted (structuredContent unchanged).
+    const text = process.env.STARLANE_EI_COMPACT === '1' ? JSON.stringify(require(path.join(ROOT, 'lib/intelligence/compact')).compact({ result: r.result })) : JSON.stringify(r.result);
+    return { content: [{ type: 'text', text }], structuredContent: r.result };
   });
 
   await server.connect(new StdioServerTransport());
