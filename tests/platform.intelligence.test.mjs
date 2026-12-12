@@ -200,6 +200,25 @@ try {
   const qx = await pool.query('SELECT status, error_class FROM platform_agent_executions WHERE id = $1', [qm.executionId]);
   check('queued run of a removed member fails with PERMISSION, no tool runs', qx.rows[0]?.status === 'failed' && qx.rows[0]?.error_class === 'PERMISSION', qx.rows[0]);
 
+  // ── Titan: one principal per run, re-checked on every tool call ──────
+  const { TOOLS: PT } = require('../lib/platform/tools');
+  const tDescribe = PT.find((t) => t.key === 'intelligence.describe');
+  const m3 = await user('intel-m3');
+  await api(owner, 'POST', '/members', { email: m3.email, memberRole: 'admin' });
+  const runCtx = { db: pool, org: { id: orgA }, identity: { userId: m3.id, role: 'admin' }, execution: { agent_id: null, definition: { limits: { max_tool_calls: 3 } } } };
+  const r1 = await tDescribe.execute(runCtx, {});
+  check('in-run tool call acts for the run\'s one person (admin scopes)', (r1.credential_scopes || []).includes('purchasing:costs'), r1.credential_scopes);
+  await api(owner, 'PATCH', `/members/${m3.id}`, { memberRole: 'viewer' });
+  const r2 = await tDescribe.execute(runCtx, {});
+  check('a downgrade DURING a run applies on the next tool call (role is re-read, not taken from run start)', (r2.credential_scopes || []).join() === 'enterprise:read', r2.credential_scopes);
+  await tDescribe.execute(runCtx, {});
+  let budgetErr = null; try { await tDescribe.execute(runCtx, {}); } catch (e) { budgetErr = e.message; }
+  check('the run\'s intelligence budget spans re-issued credentials (4th call of 3 refused)', /BUDGET_EXCEEDED/.test(budgetErr || ''), budgetErr);
+  const runCtx2 = { ...runCtx, execution: { agent_id: null, definition: { limits: { max_tool_calls: 10 } } } };
+  await api(owner, 'DELETE', `/members/${m3.id}`);
+  let revErr = null; try { await tDescribe.execute(runCtx2, {}); } catch (e) { revErr = e.message; }
+  check('removal DURING a run: the next tool call is REVOKED', /REVOKED/.test(revErr || ''), revErr);
+
   // ── Correction is a new version; history kept ─────────────────────────
   const hist = await api(owner, 'GET', '/intelligence/versions');
   check('version history lists every change with its kind', hist.versions.length >= vReady + 1 && hist.versions[0].change_kind === 'event');
