@@ -12829,7 +12829,8 @@ app.get('/api/whatsapp/status', authMiddleware, (req, res) => {
 
 app.get('/api/reports/export', authMiddleware, async (req, res) => {
   try {
-    const XLSX = require('xlsx');
+    // Our own minimal .xlsx writer (lib/export/workbook.js), not SheetJS.
+    const XLSX = require('./lib/export/workbook');
     const userId = req.user.userId;
     const { report = 'outstanding', format = 'xlsx', from, to } = req.query;
 
