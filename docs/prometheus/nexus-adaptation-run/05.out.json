@@ -1,0 +1,161 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_compare_interventions",
+  "args": {
+   "exception_id": "exc_b2a971bc15"
+  }
+ },
+ "ms": 27,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-12\",\"workspace_digest\":\"1e327c7bd5c29a12\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exception_id\":\"exc_b2a971bc15\",\"options\":[{\"key\":\"DO_NOTHING\",\"label\":\"Do nothing now\",\"late_lines\":4,\"late_value\":829248,\"direct_cost\":0,\"total_cost\":6557.96,\"total_cost_range\":{\"low\":1550.29,\"high\":21064.21},\"moved\":null,\"unknowns\":[]},{\"key\":\"NOTIFY\",\"label\":\"Tell the affected customers now\",\"late_lines\":4,\"late_value\":829248,\"direct_cost\":0,\"total_cost\":6557.96,\"total_cost_range\":{\"low\":1550.29,\"high\":21064.21},\"moved\":null,\"unknowns\":[\"Effect of early notice on goodwill and on penalties is not measured; some contracts waive penalties with notice.\"]},{\"key\":\"EXPEDITE\",\"label\":\"Pay the supplier to deliver by 2026-12-17\",\"late_lines\":0,\"late_value\":0,\"direct_cost\":22704,\"total_cost\":22704,\"total_cost_range\":{\"low\":22704,\"high\":22704},\"moved\":null,\"unknowns\":[]},{\"key\":\"REALLOCATE\",\"label\":\"Give available stock to the at-risk orders first\",\"late_lines\":4,\"late_value\":704141,\"direct_cost\":0,\"total_cost\":7079.85,\"total_cost_range\":{\"low\":1673.66,\"high\":22740.53},\"moved\":[{\"orderId\":\"VC-88104\",\"customerName\":\"Coimbatore Bottling Systems Pvt Ltd\"}],\"unknowns\":[]},{\"key\":\"ALT_SOURCE\",\"label\":\"Buy 16 from an encoder distributor not on the approved list for 2026-12-19\",\"late_lines\":0,\"late_value\":0,\"direct_cost\":8320,\"total_cost\":8320,\"total_cost_range\":{\"low\":8320,\"high\":8320},\"moved\":null,\"unknowns\":[]}],\"recommendation\":{\"key\":\"NOTIFY\",\"label\":\"Tell the affected customers now\",\"total_cost\":6557.96,\"robust_across_penalty_range\":false,\"reason\":\"Lowest expected cost under base assumptions (6557.96); see sensitivity for what would change it.\"},\"break_evens\":[\"ALT_SOURCE becomes cheaper than NOTIFY at a penalty of 0.7% per week or more.\",\"Expediting is worth paying up to 6557.96 (base assumptions); above that, DO_NOTHING costs less.\",\"The other supplier is worth up to 409.87 extra per unit.\"],\"stress\":\"supplier slips 7 more days, to 2027-01-10\",\"assumptions\":{\"latePenaltyPctPerWeek\":{\"low\":0,\"base\":0.5,\"high\":2,\"source\":\"ASSUMPTION\",\"note\":\"liquidated damages or discount per week late, % of the late line value; replace with the contract terms\",\"basis\":\"ASSUMED\"},\"penaltyCapPct\":{\"base\":5,\"source\":\"ASSUMPTION\",\"note\":\"maximum penalty, % of the late line value\",\"basis\":\"ASSUMED\"},\"costOfMoneyPctPerYear\":{\"low\":9,\"base\":12,\"high\":18,\"source\":\"ASSUMPTION\",\"note\":\"working-capital cost of revenue collected later\",\"basis\":\"ASSUMED\"},\"expedite\":{\"available\":true,\"newDay\":\"2026-12-17\",\"cost\":22704,\"source\":\"PROVIDED\",\"note\":\"Quote: courier at 12% of the open line cost keeps the original date\",\"basis\":\"ASSUMED\"},\"altSource\":{\"available\":true,\"leadDays\":7,\"unitPremium\":520,\"supplier\":\"an encoder distributor not on the approved list\",\"source\":\"PROVIDED\",\"note\":\"Quote: 22% above the current unit price\",\"basis\":\"ASSUMED\"}},\"unpriced\":[],\"note\":\"Totals are modelled expected costs under the named assumptions, not realised outcomes. Quotes in the synthetic dataset are illustrative.\",\"workspace_version\":17,\"audit_ref\":\"4:0b728fede1a3\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-12",
+   "workspace_digest": "1e327c7bd5c29a12",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exception_id": "exc_b2a971bc15",
+   "options": [
+    {
+     "key": "DO_NOTHING",
+     "label": "Do nothing now",
+     "late_lines": 4,
+     "late_value": 829248,
+     "direct_cost": 0,
+     "total_cost": 6557.96,
+     "total_cost_range": {
+      "low": 1550.29,
+      "high": 21064.21
+     },
+     "moved": null,
+     "unknowns": []
+    },
+    {
+     "key": "NOTIFY",
+     "label": "Tell the affected customers now",
+     "late_lines": 4,
+     "late_value": 829248,
+     "direct_cost": 0,
+     "total_cost": 6557.96,
+     "total_cost_range": {
+      "low": 1550.29,
+      "high": 21064.21
+     },
+     "moved": null,
+     "unknowns": [
+      "Effect of early notice on goodwill and on penalties is not measured; some contracts waive penalties with notice."
+     ]
+    },
+    {
+     "key": "EXPEDITE",
+     "label": "Pay the supplier to deliver by 2026-12-17",
+     "late_lines": 0,
+     "late_value": 0,
+     "direct_cost": 22704,
+     "total_cost": 22704,
+     "total_cost_range": {
+      "low": 22704,
+      "high": 22704
+     },
+     "moved": null,
+     "unknowns": []
+    },
+    {
+     "key": "REALLOCATE",
+     "label": "Give available stock to the at-risk orders first",
+     "late_lines": 4,
+     "late_value": 704141,
+     "direct_cost": 0,
+     "total_cost": 7079.85,
+     "total_cost_range": {
+      "low": 1673.66,
+      "high": 22740.53
+     },
+     "moved": [
+      {
+       "orderId": "VC-88104",
+       "customerName": "Coimbatore Bottling Systems Pvt Ltd"
+      }
+     ],
+     "unknowns": []
+    },
+    {
+     "key": "ALT_SOURCE",
+     "label": "Buy 16 from an encoder distributor not on the approved list for 2026-12-19",
+     "late_lines": 0,
+     "late_value": 0,
+     "direct_cost": 8320,
+     "total_cost": 8320,
+     "total_cost_range": {
+      "low": 8320,
+      "high": 8320
+     },
+     "moved": null,
+     "unknowns": []
+    }
+   ],
+   "recommendation": {
+    "key": "NOTIFY",
+    "label": "Tell the affected customers now",
+    "total_cost": 6557.96,
+    "robust_across_penalty_range": false,
+    "reason": "Lowest expected cost under base assumptions (6557.96); see sensitivity for what would change it."
+   },
+   "break_evens": [
+    "ALT_SOURCE becomes cheaper than NOTIFY at a penalty of 0.7% per week or more.",
+    "Expediting is worth paying up to 6557.96 (base assumptions); above that, DO_NOTHING costs less.",
+    "The other supplier is worth up to 409.87 extra per unit."
+   ],
+   "stress": "supplier slips 7 more days, to 2027-01-10",
+   "assumptions": {
+    "latePenaltyPctPerWeek": {
+     "low": 0,
+     "base": 0.5,
+     "high": 2,
+     "source": "ASSUMPTION",
+     "note": "liquidated damages or discount per week late, % of the late line value; replace with the contract terms",
+     "basis": "ASSUMED"
+    },
+    "penaltyCapPct": {
+     "base": 5,
+     "source": "ASSUMPTION",
+     "note": "maximum penalty, % of the late line value",
+     "basis": "ASSUMED"
+    },
+    "costOfMoneyPctPerYear": {
+     "low": 9,
+     "base": 12,
+     "high": 18,
+     "source": "ASSUMPTION",
+     "note": "working-capital cost of revenue collected later",
+     "basis": "ASSUMED"
+    },
+    "expedite": {
+     "available": true,
+     "newDay": "2026-12-17",
+     "cost": 22704,
+     "source": "PROVIDED",
+     "note": "Quote: courier at 12% of the open line cost keeps the original date",
+     "basis": "ASSUMED"
+    },
+    "altSource": {
+     "available": true,
+     "leadDays": 7,
+     "unitPremium": 520,
+     "supplier": "an encoder distributor not on the approved list",
+     "source": "PROVIDED",
+     "note": "Quote: 22% above the current unit price",
+     "basis": "ASSUMED"
+    }
+   },
+   "unpriced": [],
+   "note": "Totals are modelled expected costs under the named assumptions, not realised outcomes. Quotes in the synthetic dataset are illustrative.",
+   "workspace_version": 17,
+   "audit_ref": "4:0b728fede1a3"
+  }
+ }
+}

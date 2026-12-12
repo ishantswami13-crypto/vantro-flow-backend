@@ -1,0 +1,37 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_query",
+  "args": {
+   "entity": "purchase_line",
+   "measure": "sum_value",
+   "filters": [
+    {
+     "field": "sku",
+     "op": "eq",
+     "value": "VM-CON2025"
+    }
+   ]
+  }
+ },
+ "ms": 4,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"This agent is not authorised for that information.\",\"detail\":{\"requires_scope\":\"purchasing:costs\"},\"audit_ref\":\"9:b0d98a445e6f\"}}"
+   }
+  ],
+  "structuredContent": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "This agent is not authorised for that information.",
+    "detail": {
+     "requires_scope": "purchasing:costs"
+    },
+    "audit_ref": "9:b0d98a445e6f"
+   }
+  },
+  "isError": true
+ }
+}

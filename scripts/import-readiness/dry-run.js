@@ -44,7 +44,9 @@ const asOf = opt('--as-of') ? Date.parse(`${opt('--as-of')}T00:00:00Z`) : Date.n
 const salt = crypto.randomBytes(8); // per run: masked labels cannot be joined across reports
 const mask = (s) => (s == null || s === '' ? s : showNames ? s : `#${crypto.createHash('sha256').update(salt).update(String(s).toLowerCase()).digest('hex').slice(0, 6)}`);
 
+(async () => {
 const buffer = fs.readFileSync(file);
+await require('../../lib/import/xlsxGate').prepareWorkbook(buffer);
 const preview = L.previewLedger(buffer, path.basename(file), { asOf });
 if (!preview.ok) { console.error(`Cannot read: ${preview.error}`); process.exit(1); }
 
@@ -103,3 +105,4 @@ const out = JSON.stringify(redactDeep(report), null, 2);
 if (opt('--json')) fs.writeFileSync(opt('--json'), out);
 console.log(out);
 console.log(v.ok ? '\nDry run only: nothing was imported or sent anywhere.' : '\nMapping needs attention (see mapping.errors). Pass --mapping with the confirmed choice. Nothing was imported.');
+})().catch((e) => { console.error(e.message); process.exit(1); });

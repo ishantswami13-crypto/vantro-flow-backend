@@ -1,0 +1,213 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_describe",
+  "args": {}
+ },
+ "ms": 5,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-10\",\"workspace_digest\":\"0736541f9830ec90\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"company\":\"Orvane Drive Systems Pvt Ltd (fictional)\",\"status\":\"READY\",\"files\":[{\"file\":\"ODS_ITM_MSTR.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"discovered_without_help\":true,\"fields_confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"fields_open\":[],\"unmapped_columns\":[\"Refill Trigger\"]},{\"file\":\"ods_struct.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"discovered_without_help\":false,\"fields_confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"fields_open\":[],\"unmapped_columns\":[]},{\"file\":\"BKG_OPEN.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"discovered_without_help\":true,\"fields_confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"order_date\",\"promised_date\"],\"fields_open\":[],\"unmapped_columns\":[\"Account Exec\",\"Memo\"]},{\"file\":\"proc_open_a.csv\",\"role\":\"purchase_lines\",\"role_status\":\"CONFIRMED\",\"discovered_without_help\":false,\"fields_confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_cost\",\"purchase_date\",\"expected_date\"],\"fields_open\":[],\"unmapped_columns\":[\"Storage Point\"]}],\"other_sources\":[{\"files\":[\"AR_LEDGER.csv\",\"COLLECTIONS.csv\"],\"role\":\"receivables\",\"provenance\":\"MANUAL: the receivables mapping is declared by a person, not discovered (Deep Core discovers 4 roles only).\"}],\"exports_seen\":[{\"file\":\"ODS_ITM_MSTR.csv\",\"day\":\"2026-12-07\",\"rows\":42},{\"file\":\"ods_struct.csv\",\"day\":\"2026-12-07\",\"rows\":47},{\"file\":\"BKG_OPEN.csv\",\"day\":\"2026-12-07\",\"rows\":550},{\"file\":\"proc_open_a.csv\",\"day\":\"2026-12-07\",\"rows\":100},{\"file\":\"proc_open_a.csv\",\"day\":\"2026-12-10\",\"rows\":100},{\"file\":\"AR_LEDGER.csv\",\"day\":\"2026-12-07\",\"rows\":150},{\"file\":\"COLLECTIONS.csv\",\"day\":\"2026-12-07\",\"rows\":72}],\"relationships\":[\"ods_struct.csv.Assembly Ref -> ODS_ITM_MSTR.csv.Mat Ref\",\"ods_struct.csv.Input Ref -> ODS_ITM_MSTR.csv.Mat Ref\",\"BKG_OPEN.csv.Mat Ref -> ODS_ITM_MSTR.csv.Mat Ref\",\"proc_open_a.csv.Mat Ref -> ODS_ITM_MSTR.csv.Mat Ref\"],\"entity_counts\":{\"item\":42,\"supplier\":8,\"purchase_line\":100,\"customer\":20,\"order_line\":550,\"invoice\":150},\"clarifications\":{\"asked\":5,\"answered\":5,\"refused\":0,\"open\":[]},\"policies\":[{\"id\":\"POL-EXP-01\",\"kind\":\"APPROVAL_THRESHOLD\",\"text\":\"Any expedite or air-freight spend above Rs 50,000 needs the managing director.\"},{\"id\":\"POL-ALT-01\",\"kind\":\"APPROVAL_THRESHOLD\",\"text\":\"Buying from a supplier not on the approved list always needs the managing director.\"},{\"id\":\"POL-LATE-01\",\"kind\":\"LATE_DELIVERY_TERMS\",\"text\":\"Standard contract: 0.5% of the late value per week, capped at 5%.\"},{\"id\":\"POL-CREDIT-01\",\"kind\":\"CREDIT_HOLD\",\"text\":\"Do not dispatch to a customer with any bill more than 90 days overdue without finance approval.\"},{\"id\":\"POL-COMMS-01\",\"kind\":\"EXTERNAL_COMMUNICATION\",\"text\":\"No message to a customer or supplier is sent without a named person approving it.\"}],\"data_issues\":{},\"capabilities\":[\"enterprise_describe\",\"enterprise_search\",\"enterprise_resolve_entity\",\"enterprise_get_relationships\",\"enterprise_get_evidence\",\"enterprise_detect_exceptions\",\"enterprise_assess_exposure\",\"enterprise_explain\",\"enterprise_context_packet\",\"enterprise_list_data_issues\",\"enterprise_query\",\"enterprise_compare_interventions\",\"enterprise_prepare_decision\"],\"limitations\":[\"Snapshot of the exports loaded; not live.\",\"Semantic discovery covers item master, bill of materials, open sales lines and open purchase lines; the receivables mapping was declared by a person.\",\"Consequences are computed under one allocation rule (earliest promised date first, all-or-nothing per line).\",\"No tool writes, sends, approves or pays.\"],\"audit_ref\":\"1:88d33edf73fa\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-10",
+   "workspace_digest": "0736541f9830ec90",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "company": "Orvane Drive Systems Pvt Ltd (fictional)",
+   "status": "READY",
+   "files": [
+    {
+     "file": "ODS_ITM_MSTR.csv",
+     "role": "products",
+     "role_status": "ACCEPTED",
+     "discovered_without_help": true,
+     "fields_confirmed": [
+      "sku",
+      "product_name",
+      "on_hand",
+      "unit_price",
+      "unit"
+     ],
+     "fields_open": [],
+     "unmapped_columns": [
+      "Refill Trigger"
+     ]
+    },
+    {
+     "file": "ods_struct.csv",
+     "role": "components",
+     "role_status": "CONFIRMED",
+     "discovered_without_help": false,
+     "fields_confirmed": [
+      "finished_sku",
+      "component_sku",
+      "quantity_per_unit"
+     ],
+     "fields_open": [],
+     "unmapped_columns": []
+    },
+    {
+     "file": "BKG_OPEN.csv",
+     "role": "orders",
+     "role_status": "ACCEPTED",
+     "discovered_without_help": true,
+     "fields_confirmed": [
+      "order_ref",
+      "customer_name",
+      "sku",
+      "quantity",
+      "outstanding_quantity",
+      "unit_price",
+      "order_date",
+      "promised_date"
+     ],
+     "fields_open": [],
+     "unmapped_columns": [
+      "Account Exec",
+      "Memo"
+     ]
+    },
+    {
+     "file": "proc_open_a.csv",
+     "role": "purchase_lines",
+     "role_status": "CONFIRMED",
+     "discovered_without_help": false,
+     "fields_confirmed": [
+      "po_ref",
+      "supplier_name",
+      "sku",
+      "quantity",
+      "received_quantity",
+      "unit_cost",
+      "purchase_date",
+      "expected_date"
+     ],
+     "fields_open": [],
+     "unmapped_columns": [
+      "Storage Point"
+     ]
+    }
+   ],
+   "other_sources": [
+    {
+     "files": [
+      "AR_LEDGER.csv",
+      "COLLECTIONS.csv"
+     ],
+     "role": "receivables",
+     "provenance": "MANUAL: the receivables mapping is declared by a person, not discovered (Deep Core discovers 4 roles only)."
+    }
+   ],
+   "exports_seen": [
+    {
+     "file": "ODS_ITM_MSTR.csv",
+     "day": "2026-12-07",
+     "rows": 42
+    },
+    {
+     "file": "ods_struct.csv",
+     "day": "2026-12-07",
+     "rows": 47
+    },
+    {
+     "file": "BKG_OPEN.csv",
+     "day": "2026-12-07",
+     "rows": 550
+    },
+    {
+     "file": "proc_open_a.csv",
+     "day": "2026-12-07",
+     "rows": 100
+    },
+    {
+     "file": "proc_open_a.csv",
+     "day": "2026-12-10",
+     "rows": 100
+    },
+    {
+     "file": "AR_LEDGER.csv",
+     "day": "2026-12-07",
+     "rows": 150
+    },
+    {
+     "file": "COLLECTIONS.csv",
+     "day": "2026-12-07",
+     "rows": 72
+    }
+   ],
+   "relationships": [
+    "ods_struct.csv.Assembly Ref -> ODS_ITM_MSTR.csv.Mat Ref",
+    "ods_struct.csv.Input Ref -> ODS_ITM_MSTR.csv.Mat Ref",
+    "BKG_OPEN.csv.Mat Ref -> ODS_ITM_MSTR.csv.Mat Ref",
+    "proc_open_a.csv.Mat Ref -> ODS_ITM_MSTR.csv.Mat Ref"
+   ],
+   "entity_counts": {
+    "item": 42,
+    "supplier": 8,
+    "purchase_line": 100,
+    "customer": 20,
+    "order_line": 550,
+    "invoice": 150
+   },
+   "clarifications": {
+    "asked": 5,
+    "answered": 5,
+    "refused": 0,
+    "open": []
+   },
+   "policies": [
+    {
+     "id": "POL-EXP-01",
+     "kind": "APPROVAL_THRESHOLD",
+     "text": "Any expedite or air-freight spend above Rs 50,000 needs the managing director."
+    },
+    {
+     "id": "POL-ALT-01",
+     "kind": "APPROVAL_THRESHOLD",
+     "text": "Buying from a supplier not on the approved list always needs the managing director."
+    },
+    {
+     "id": "POL-LATE-01",
+     "kind": "LATE_DELIVERY_TERMS",
+     "text": "Standard contract: 0.5% of the late value per week, capped at 5%."
+    },
+    {
+     "id": "POL-CREDIT-01",
+     "kind": "CREDIT_HOLD",
+     "text": "Do not dispatch to a customer with any bill more than 90 days overdue without finance approval."
+    },
+    {
+     "id": "POL-COMMS-01",
+     "kind": "EXTERNAL_COMMUNICATION",
+     "text": "No message to a customer or supplier is sent without a named person approving it."
+    }
+   ],
+   "data_issues": {},
+   "capabilities": [
+    "enterprise_describe",
+    "enterprise_search",
+    "enterprise_resolve_entity",
+    "enterprise_get_relationships",
+    "enterprise_get_evidence",
+    "enterprise_detect_exceptions",
+    "enterprise_assess_exposure",
+    "enterprise_explain",
+    "enterprise_context_packet",
+    "enterprise_list_data_issues",
+    "enterprise_query",
+    "enterprise_compare_interventions",
+    "enterprise_prepare_decision"
+   ],
+   "limitations": [
+    "Snapshot of the exports loaded; not live.",
+    "Semantic discovery covers item master, bill of materials, open sales lines and open purchase lines; the receivables mapping was declared by a person.",
+    "Consequences are computed under one allocation rule (earliest promised date first, all-or-nothing per line).",
+    "No tool writes, sends, approves or pays."
+   ],
+   "audit_ref": "1:88d33edf73fa"
+  }
+ }
+}

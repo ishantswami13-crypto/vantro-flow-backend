@@ -1,0 +1,1 @@
+{"task":1,"tool":"enterprise_detect_exceptions","args":{"types":["COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY"],"limit":20}}

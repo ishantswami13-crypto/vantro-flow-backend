@@ -90,6 +90,7 @@
     "dotenv": "^16.5.0",
     "express": "^4.22.3",
     "express-rate-limit": "^7.4.1",
+    "fflate": "^0.8.4",
     "jsonwebtoken": "^9.0.2",
     "mammoth": "1.13.0",
     "multer": "^2.2.0",
@@ -98,17 +99,18 @@
     "pg": "^8.13.3",
     "prom-client": "^15.1.3",
     "razorpay": "^2.9.6",
+    "read-excel-file": "9.3.26",
+    "ssh2": "^1.17.0",
     "twilio": "^4.23.0",
     "web-push": "^3.6.7",
-    "xlsx": "^0.18.5",
-    "yaml": "2.8.4",
-    "ssh2": "^1.17.0"
+    "yaml": "2.8.4"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "autocannon": "^8.0.0",
     "eslint": "^10.7.0",
-    "nodemon": "^3.1.10"
+    "nodemon": "^3.1.10",
+    "xlsx": "^0.18.5"
   },
   "overrides": {
     "hyperid": "^4.0.0"

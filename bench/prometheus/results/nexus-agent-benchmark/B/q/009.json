@@ -1,0 +1,1 @@
+{"task":5,"tool":"enterprise_get_evidence","args":{"refs":[{"file":"VMC-supply.csv","row":2},{"file":"VMC-supply.csv@2026-12-11","row":2},{"file":"VMC-contracts.csv","row":7},{"file":"VMC-receivables.csv","row":35},{"file":"VMC-collections.csv","row":25}],"workspace_digest":"6768fe6afd150224"}}

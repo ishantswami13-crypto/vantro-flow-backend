@@ -1,0 +1,104 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_detect_exceptions",
+  "args": {
+   "limit": 5
+  }
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exceptions\":[{\"id\":\"exc_57d30c7da7\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88292 for Indore Textile Looms Pvt Ltd was promised for 2026-12-12 and 2 is still open\",\"value\":117366,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":194}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_4fd5a82e1c\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88210 for Vapi Packaging Machines Pvt Ltd was promised for 2026-12-11 and 1 is still open\",\"value\":112956,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":112}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_27a99f2706\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88445 for Pune Bottling Systems Pvt Ltd was promised for 2026-12-11 and 1 is still open\",\"value\":112956,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":347}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_17f9d54761\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88565 for Coimbatore Packaging Machines Pvt Ltd was promised for 2026-12-12 and 2 is still open\",\"value\":74106,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":467}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_03531eb36b\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88436 for Coimbatore Textile Looms Pvt Ltd was promised for 2026-12-12 and 4 is still open\",\"value\":62636,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":338}],\"basis\":\"DERIVED from source rows\"}],\"total\":14,\"truncated\":true,\"workspace_version\":18,\"audit_ref\":\"8:5fb046cc7ebf\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exceptions": [
+    {
+     "id": "exc_57d30c7da7",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88292 for Indore Textile Looms Pvt Ltd was promised for 2026-12-12 and 2 is still open",
+     "value": 117366,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 194
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_4fd5a82e1c",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88210 for Vapi Packaging Machines Pvt Ltd was promised for 2026-12-11 and 1 is still open",
+     "value": 112956,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 112
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_27a99f2706",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88445 for Pune Bottling Systems Pvt Ltd was promised for 2026-12-11 and 1 is still open",
+     "value": 112956,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 347
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_17f9d54761",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88565 for Coimbatore Packaging Machines Pvt Ltd was promised for 2026-12-12 and 2 is still open",
+     "value": 74106,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 467
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_03531eb36b",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88436 for Coimbatore Textile Looms Pvt Ltd was promised for 2026-12-12 and 4 is still open",
+     "value": 62636,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 338
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    }
+   ],
+   "total": 14,
+   "truncated": true,
+   "workspace_version": 18,
+   "audit_ref": "8:5fb046cc7ebf"
+  }
+ }
+}

@@ -1,0 +1,1 @@
+{"task":7,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_supply_2026_12_12 WHERE \"Article Ident\" = 'VM-ENC2020'"}}

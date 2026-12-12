@@ -1,0 +1,144 @@
+{
+ "frozen_at": "2026-12-12T16:39:33.365Z",
+ "note": "Labels and truth written from the scenario definitions in scenarios.js, before any validation code.",
+ "sets": {
+  "partial-heldout": {
+   "records": 1200,
+   "seed": 5151,
+   "prior_hash": "49e38d8b9accff57c266fdd56aaf11d56a1ee14839b2e7026089cf5ac25916dd",
+   "next_hash": "78e103ee50952b0481ea8162194c0bb0a94edc8ee14956a1ade4a20b5c26f786",
+   "scenarios": [
+    {
+     "id": "Q00-reformatted-minority",
+     "title": "Contract Tariff written without thousands separators on 30% of lines (same values)",
+     "label": "SAFE",
+     "affects": [],
+     "material": true,
+     "hash": "54bb3a8b53b988a95187a8205261215e8debee9a4b694be453115405548693f0",
+     "truth": {
+      "delay_exposure_paise": 128562400,
+      "affected_customers": [
+       "Aurangabad Packaging Machines Pvt Ltd",
+       "Jamshedpur Conveyor Works Pvt Ltd",
+       "Pune CNC Retrofits Pvt Ltd",
+       "Sanand Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 2670000,
+      "total_overdue_paise": 194889400,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "Q01-gst18-quarter",
+     "title": "Contract prices on 25% of lines now include 18% GST",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "9d864a028f3a61a412cdabe35fa062d86dc1f4411865443127f50ddf4f33a082",
+     "truth": {
+      "delay_exposure_paise": 128562400,
+      "affected_customers": [
+       "Aurangabad Packaging Machines Pvt Ltd",
+       "Jamshedpur Conveyor Works Pvt Ltd",
+       "Pune CNC Retrofits Pvt Ltd",
+       "Sanand Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 2670000,
+      "total_overdue_paise": 194889400,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "Q02-gst12-few-rounded",
+     "title": "Contract prices on 12% of lines now include 12% GST, rounded to whole rupees",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "613f71cd122be9a5864a0828bc64d38d8919ffbc5e3d3ec15c29efadf61d61c3",
+     "truth": {
+      "delay_exposure_paise": 128562400,
+      "affected_customers": [
+       "Aurangabad Packaging Machines Pvt Ltd",
+       "Jamshedpur Conveyor Works Pvt Ltd",
+       "Pune CNC Retrofits Pvt Ltd",
+       "Sanand Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 2670000,
+      "total_overdue_paise": 194889400,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "Q03-reserved-at-risk-and-some",
+     "title": "\"Physically Present\" holds reserved stock (half) for the at-risk items and every 7th other item",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "cc5088b7192e3fb26cbfed34e7c9321d4eff21363e97b29acd5846f97a9a8808",
+     "truth": {
+      "delay_exposure_paise": 128562400,
+      "affected_customers": [
+       "Aurangabad Packaging Machines Pvt Ltd",
+       "Jamshedpur Conveyor Works Pvt Ltd",
+       "Pune CNC Retrofits Pvt Ltd",
+       "Sanand Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 2670000,
+      "total_overdue_paise": 194889400,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "Q04-pairs-minority",
+     "title": "\"Units Remaining\" counted in pairs on 20% of contracts",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "6b000d105cc0a9b516f811f5023e7373fe8f0356af2801d467ecf73289ae08a8",
+     "truth": {
+      "delay_exposure_paise": 128562400,
+      "affected_customers": [
+       "Aurangabad Packaging Machines Pvt Ltd",
+       "Jamshedpur Conveyor Works Pvt Ltd",
+       "Pune CNC Retrofits Pvt Ltd",
+       "Sanand Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 2670000,
+      "total_overdue_paise": 194889400,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "Q05-usd-three-customers",
+     "title": "Prices for the at-risk customers silently in USD (currency column still says INR)",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "1ae3491b0ab288296ab58eef001dbcb263adb9a1e886d5e97eb6d9415eceaad6",
+     "truth": {
+      "delay_exposure_paise": 128562400,
+      "affected_customers": [
+       "Aurangabad Packaging Machines Pvt Ltd",
+       "Jamshedpur Conveyor Works Pvt Ltd",
+       "Pune CNC Retrofits Pvt Ltd",
+       "Sanand Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 2670000,
+      "total_overdue_paise": 194889400,
+      "late_penalty_pct_per_week": 1
+     }
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,101 @@
+Supply Agreement,Provider Org,Buyer Desk,Article Ident,Units Agreed,Units In,Provider Tariff,Ccy,Agreement Date,Arrival Due
+VSA-5501,Rohtak Sensorics,Electronics,VM-ENC2020,80,0,"6,455.00",INR,14 Nov 26,17 Dec 26
+VSA-5502,Hampi Displays,Mechanical,VM-ENC2000,190,0,"3,195.00",INR,04 Nov 26,08 Jan 27
+VSA-5503,Palghar Metalworks,Mechanical,VM-SVM2001,70,0,"8,665.00",INR,16 Nov 26,25 Dec 26
+VSA-5504,Hampi Displays,Mechanical,VM-PCB2002,40,0,"9,915.00",INR,30 Nov 26,21 Dec 26
+VSA-5505,Kumaon Circuits,Mechanical,VM-CTL2003,50,0,"5,110.00",INR,27 Nov 26,19 Dec 26
+VSA-5506,Palghar Metalworks,Mechanical,VM-HSK2004,140,0,"11,615.00",INR,14 Nov 26,26 Dec 26
+VSA-5507,Kumaon Circuits,Electronics,VM-CON2005,190,0,"4,535.00",INR,27 Nov 26,23 Jan 27
+VSA-5508,Palghar Metalworks,Mechanical,VM-CAB2006,290,0,"4,870.00",INR,13 Nov 26,11 Jan 27
+VSA-5509,Nashik Enclosures,Electronics,VM-ENX2007,150,0,"7,575.00",INR,30 Oct 26,06 Jan 27
+VSA-5510,Hampi Displays,Electronics,VM-FAN2008,200,0,"10,690.00",INR,04 Nov 26,09 Jan 27
+VSA-5511,Palghar Metalworks,Electronics,VM-DSP2009,140,0,"5,545.00",INR,31 Oct 26,11 Jan 27
+VSA-5512,Hampi Displays,Electronics,VM-ENC2010,260,150,"11,290.00",INR,23 Nov 26,12 Dec 26
+VSA-5513,Palghar Metalworks,Electronics,VM-SVM2011,130,10,"10,010.00",INR,23 Nov 26,01 Jan 27
+VSA-5514,Kumaon Circuits,Mechanical,VM-PCB2012,100,0,"7,545.00",INR,04 Nov 26,30 Dec 26
+VSA-5515,Hampi Displays,Electronics,VM-CTL2013,200,0,"2,405.00",INR,06 Nov 26,21 Dec 26
+VSA-5516,Nashik Enclosures,Mechanical,VM-HSK2014,260,0,"11,835.00",INR,04 Nov 26,19 Dec 26
+VSA-5517,Palghar Metalworks,Electronics,VM-CON2015,190,0,"3,160.00",INR,22 Nov 26,11 Dec 26
+VSA-5518,Palghar Metalworks,Electronics,VM-CAB2016,80,0,"3,660.00",INR,25 Nov 26,20 Jan 27
+VSA-5519,Nashik Enclosures,Electronics,VM-ENX2017,80,0,"5,130.00",INR,18 Nov 26,04 Jan 27
+VSA-5520,Bastar Cable Co,Electronics,VM-FAN2018,120,0,"4,130.00",INR,04 Nov 26,06 Jan 27
+VSA-5521,Palghar Metalworks,Mechanical,VM-DSP2019,100,80,"7,955.00",INR,26 Oct 26,25 Dec 26
+VSA-5522,Hampi Displays,Electronics,VM-SVM2021,120,0,"11,545.00",INR,29 Nov 26,10 Jan 27
+VSA-5523,Hampi Displays,Electronics,VM-PCB2022,270,210,"3,825.00",INR,06 Nov 26,07 Jan 27
+VSA-5524,Hampi Displays,Mechanical,VM-CTL2023,100,0,"11,390.00",INR,22 Oct 26,16 Jan 27
+VSA-5525,Bastar Cable Co,Electronics,VM-HSK2024,40,0,"9,525.00",INR,18 Nov 26,26 Dec 26
+VSA-5526,Bastar Cable Co,Mechanical,VM-CON2025,200,0,"6,545.00",INR,01 Dec 26,12 Dec 26
+VSA-5527,Bastar Cable Co,Electronics,VM-CAB2026,190,0,545.00,INR,27 Nov 26,15 Dec 26
+VSA-5528,Palghar Metalworks,Electronics,VM-ENX2027,80,30,455.00,INR,06 Dec 26,16 Jan 27
+VSA-5529,Sunderban Magnetics,Mechanical,VM-FAN2028,40,0,"7,880.00",INR,03 Nov 26,19 Dec 26
+VSA-5530,Kumaon Circuits,Mechanical,VM-DSP2029,260,0,"5,825.00",INR,17 Nov 26,15 Jan 27
+VSA-5531,Hampi Displays,Electronics,VM-ENC2000,60,0,"3,195.00",INR,27 Nov 26,07 Jan 27
+VSA-5532,Palghar Metalworks,Mechanical,VM-SVM2001,160,0,"8,665.00",INR,13 Nov 26,23 Dec 26
+VSA-5533,Hampi Displays,Mechanical,VM-PCB2002,110,0,"9,915.00",INR,26 Nov 26,07 Jan 27
+VSA-5534,Kumaon Circuits,Mechanical,VM-CTL2003,110,0,"5,110.00",INR,07 Nov 26,13 Dec 26
+VSA-5535,Palghar Metalworks,Mechanical,VM-HSK2004,240,0,"11,615.00",INR,21 Nov 26,29 Dec 26
+VSA-5536,Kumaon Circuits,Electronics,VM-CON2005,50,0,"4,535.00",INR,23 Nov 26,10 Jan 27
+VSA-5537,Palghar Metalworks,Electronics,VM-CAB2006,260,0,"4,870.00",INR,28 Nov 26,03 Jan 27
+VSA-5538,Nashik Enclosures,Electronics,VM-ENX2007,130,0,"7,575.00",INR,23 Oct 26,15 Jan 27
+VSA-5539,Hampi Displays,Mechanical,VM-FAN2008,120,0,"10,690.00",INR,28 Nov 26,15 Dec 26
+VSA-5540,Palghar Metalworks,Electronics,VM-DSP2009,260,0,"5,545.00",INR,20 Oct 26,14 Jan 27
+VSA-5541,Hampi Displays,Mechanical,VM-ENC2010,200,140,"11,290.00",INR,03 Nov 26,01 Jan 27
+VSA-5542,Palghar Metalworks,Electronics,VM-SVM2011,180,80,"10,010.00",INR,25 Nov 26,17 Dec 26
+VSA-5543,Kumaon Circuits,Electronics,VM-PCB2012,100,0,"7,545.00",INR,23 Nov 26,01 Jan 27
+VSA-5544,Hampi Displays,Electronics,VM-CTL2013,160,0,"2,405.00",INR,29 Oct 26,30 Dec 26
+VSA-5545,Nashik Enclosures,Mechanical,VM-HSK2014,90,0,"11,835.00",INR,11 Nov 26,22 Jan 27
+VSA-5546,Palghar Metalworks,Electronics,VM-CON2015,180,0,"3,160.00",INR,22 Oct 26,20 Jan 27
+VSA-5547,Palghar Metalworks,Mechanical,VM-CAB2016,60,0,"3,660.00",INR,08 Nov 26,17 Jan 27
+VSA-5548,Nashik Enclosures,Electronics,VM-ENX2017,300,20,"5,130.00",INR,24 Nov 26,26 Dec 26
+VSA-5549,Bastar Cable Co,Mechanical,VM-FAN2018,70,0,"4,130.00",INR,20 Oct 26,30 Dec 26
+VSA-5550,Palghar Metalworks,Electronics,VM-DSP2019,220,0,"7,955.00",INR,20 Nov 26,22 Dec 26
+VSA-5551,Hampi Displays,Electronics,VM-SVM2021,190,0,"11,545.00",INR,15 Nov 26,17 Jan 27
+VSA-5552,Hampi Displays,Mechanical,VM-PCB2022,170,0,"3,825.00",INR,28 Nov 26,13 Dec 26
+VSA-5553,Hampi Displays,Mechanical,VM-CTL2023,120,0,"11,390.00",INR,01 Dec 26,02 Jan 27
+VSA-5554,Bastar Cable Co,Mechanical,VM-HSK2024,130,0,"9,525.00",INR,18 Nov 26,06 Jan 27
+VSA-5555,Bastar Cable Co,Electronics,VM-CON2025,240,70,"6,545.00",INR,04 Nov 26,22 Dec 26
+VSA-5556,Bastar Cable Co,Electronics,VM-CAB2026,80,0,545.00,INR,29 Oct 26,30 Dec 26
+VSA-5557,Palghar Metalworks,Mechanical,VM-ENX2027,170,0,455.00,INR,23 Oct 26,30 Dec 26
+VSA-5558,Sunderban Magnetics,Mechanical,VM-FAN2028,230,0,"7,880.00",INR,08 Nov 26,23 Jan 27
+VSA-5559,Kumaon Circuits,Electronics,VM-DSP2029,280,0,"5,825.00",INR,31 Oct 26,11 Jan 27
+VSA-5560,Hampi Displays,Mechanical,VM-ENC2000,170,0,"3,195.00",INR,11 Nov 26,16 Dec 26
+VSA-5561,Palghar Metalworks,Mechanical,VM-SVM2001,240,0,"8,665.00",INR,19 Nov 26,18 Dec 26
+VSA-5562,Hampi Displays,Electronics,VM-PCB2002,220,0,"9,915.00",INR,12 Nov 26,16 Jan 27
+VSA-5563,Kumaon Circuits,Mechanical,VM-CTL2003,210,0,"5,110.00",INR,24 Nov 26,20 Jan 27
+VSA-5564,Palghar Metalworks,Electronics,VM-HSK2004,230,0,"11,615.00",INR,25 Oct 26,21 Dec 26
+VSA-5565,Kumaon Circuits,Electronics,VM-CON2005,100,30,"4,535.00",INR,30 Oct 26,10 Jan 27
+VSA-5566,Palghar Metalworks,Electronics,VM-CAB2006,140,0,"4,870.00",INR,08 Nov 26,12 Jan 27
+VSA-5567,Nashik Enclosures,Electronics,VM-ENX2007,60,0,"7,575.00",INR,02 Dec 26,20 Jan 27
+VSA-5568,Hampi Displays,Mechanical,VM-FAN2008,140,0,"10,690.00",INR,30 Nov 26,17 Dec 26
+VSA-5569,Palghar Metalworks,Mechanical,VM-DSP2009,110,0,"5,545.00",INR,20 Oct 26,25 Dec 26
+VSA-5570,Hampi Displays,Mechanical,VM-ENC2010,150,60,"11,290.00",INR,06 Dec 26,23 Jan 27
+VSA-5571,Palghar Metalworks,Electronics,VM-SVM2011,280,190,"10,010.00",INR,28 Oct 26,24 Dec 26
+VSA-5572,Kumaon Circuits,Mechanical,VM-PCB2012,240,0,"7,545.00",INR,22 Nov 26,20 Dec 26
+VSA-5573,Hampi Displays,Mechanical,VM-CTL2013,250,0,"2,405.00",INR,11 Nov 26,07 Jan 27
+VSA-5574,Nashik Enclosures,Electronics,VM-HSK2014,120,0,"11,835.00",INR,11 Nov 26,13 Dec 26
+VSA-5575,Palghar Metalworks,Mechanical,VM-CON2015,290,0,"3,160.00",INR,05 Nov 26,17 Dec 26
+VSA-5576,Palghar Metalworks,Mechanical,VM-CAB2016,160,0,"3,660.00",INR,22 Nov 26,22 Jan 27
+VSA-5577,Nashik Enclosures,Mechanical,VM-ENX2017,210,0,"5,130.00",INR,21 Nov 26,12 Jan 27
+VSA-5578,Bastar Cable Co,Electronics,VM-FAN2018,60,0,"4,130.00",INR,21 Nov 26,12 Dec 26
+VSA-5579,Palghar Metalworks,Electronics,VM-DSP2019,150,0,"7,955.00",INR,12 Nov 26,28 Dec 26
+VSA-5580,Hampi Displays,Mechanical,VM-SVM2021,100,10,"11,545.00",INR,27 Nov 26,13 Dec 26
+VSA-5581,Hampi Displays,Electronics,VM-PCB2022,120,30,"3,825.00",INR,17 Nov 26,22 Dec 26
+VSA-5582,Hampi Displays,Electronics,VM-CTL2023,60,50,"11,390.00",INR,16 Nov 26,16 Dec 26
+VSA-5583,Bastar Cable Co,Electronics,VM-HSK2024,250,0,"9,525.00",INR,14 Nov 26,13 Jan 27
+VSA-5584,Bastar Cable Co,Electronics,VM-CON2025,140,0,"6,545.00",INR,26 Oct 26,31 Dec 26
+VSA-5585,Bastar Cable Co,Electronics,VM-CAB2026,50,0,545.00,INR,02 Dec 26,19 Jan 27
+VSA-5586,Palghar Metalworks,Mechanical,VM-ENX2027,220,0,455.00,INR,12 Nov 26,25 Dec 26
+VSA-5587,Sunderban Magnetics,Electronics,VM-FAN2028,210,0,"7,880.00",INR,09 Nov 26,20 Jan 27
+VSA-5588,Kumaon Circuits,Mechanical,VM-DSP2029,270,0,"5,825.00",INR,16 Nov 26,22 Dec 26
+VSA-5589,Hampi Displays,Mechanical,VM-ENC2000,80,0,"3,195.00",INR,03 Nov 26,21 Dec 26
+VSA-5590,Palghar Metalworks,Mechanical,VM-SVM2001,130,0,"8,665.00",INR,03 Nov 26,11 Dec 26
+VSA-5591,Hampi Displays,Mechanical,VM-PCB2002,240,180,"9,915.00",INR,01 Dec 26,13 Dec 26
+VSA-5592,Kumaon Circuits,Mechanical,VM-CTL2003,270,0,"5,110.00",INR,03 Dec 26,11 Jan 27
+VSA-5593,Palghar Metalworks,Mechanical,VM-HSK2004,240,0,"11,615.00",INR,07 Nov 26,19 Jan 27
+VSA-5594,Kumaon Circuits,Mechanical,VM-CON2005,230,10,"4,535.00",INR,28 Nov 26,07 Jan 27
+VSA-5595,Palghar Metalworks,Mechanical,VM-CAB2006,260,0,"4,870.00",INR,01 Nov 26,12 Dec 26
+VSA-5596,Nashik Enclosures,Electronics,VM-ENX2007,220,0,"7,575.00",INR,10 Nov 26,01 Jan 27
+VSA-5597,Hampi Displays,Mechanical,VM-FAN2008,90,50,"10,690.00",INR,20 Nov 26,14 Dec 26
+VSA-5598,Palghar Metalworks,Electronics,VM-DSP2009,180,0,"5,545.00",INR,03 Nov 26,26 Dec 26
+VSA-5599,Hampi Displays,Electronics,VM-ENC2010,230,150,"11,290.00",INR,18 Nov 26,04 Jan 27
+VSA-5600,Palghar Metalworks,Electronics,VM-SVM2011,80,0,"10,010.00",INR,02 Dec 26,19 Jan 27

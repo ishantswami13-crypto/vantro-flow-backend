@@ -1,0 +1,1 @@
+{"task":1,"tool":"run_sql","args":{"sql":"WITH RECURSIVE up(art,lvl,qty) AS (SELECT 'VM-ENC2020',0,1.0 UNION ALL SELECT trim(upper(s.\"Parent Article\")),lvl+1,qty*CAST(s.\"Pieces Per Parent\" AS REAL) FROM vmc_structure s JOIN up ON trim(upper(s.\"Child Article\"))=up.art) SELECT up.*, a.* FROM up LEFT JOIN vmc_articles a ON trim(upper(a.\"Article Ident\"))=up.art"}}

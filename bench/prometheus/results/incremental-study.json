@@ -1,0 +1,280 @@
+{
+ "generated_at": "2026-12-11T08:59:18.044Z",
+ "hardware": "4 vCPU Intel(R) Xeon(R) Processor @ 2.30GHz, node v22.23.5",
+ "method": "full compileWorkspace(spec) vs compileWorkspace(spec, { memo }) on the same spec; equality of canonical workspace projection and of kernel tool answers (audit refs removed)",
+ "sizes": [
+  {
+   "records": 1000,
+   "steps": [
+    {
+     "step": "baseline",
+     "change": "none",
+     "reused_semantic_stage": false,
+     "full_ms": 71,
+     "incremental_ms": 69,
+     "speedup": 1.03,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 2,
+     "digest": "37a1a18686032d7d"
+    },
+    {
+     "step": "supplier date +6 days",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 68,
+     "incremental_ms": 31,
+     "speedup": 2.23,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 8,
+     "digest": "b0d09a9fa1794f7a"
+    },
+    {
+     "step": "same supplier moves again (+6 twice, repeated update)",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 49,
+     "incremental_ms": 22,
+     "speedup": 2.27,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 15,
+     "digest": "e4808e822ec9d395"
+    },
+    {
+     "step": "partial receipt of 20 units (stock table and supply export change)",
+     "change": "base-table",
+     "reused_semantic_stage": false,
+     "full_ms": 71,
+     "incremental_ms": 71,
+     "speedup": 1,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 20,
+     "digest": "432e4e4a36159da8"
+    },
+    {
+     "step": "two changes at once: supplier +6 and customer re-promise",
+     "change": "base-table",
+     "reused_semantic_stage": false,
+     "full_ms": 53,
+     "incremental_ms": 51,
+     "speedup": 1.04,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 8,
+     "digest": "d36d7c0dc80add5a"
+    },
+    {
+     "step": "back to a supplier-only change after other changes",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 52,
+     "incremental_ms": 21,
+     "speedup": 2.49,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 15,
+     "digest": "3a469ccf873669f1"
+    },
+    {
+     "step": "a person edits an answer (the decision set changes)",
+     "change": "answers",
+     "reused_semantic_stage": false,
+     "full_ms": 68,
+     "incremental_ms": 71,
+     "speedup": 0.95,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 8,
+     "digest": "2fb0df479a397909"
+    }
+   ],
+   "retired_ids_checked": 68,
+   "all_identical": true
+  },
+  {
+   "records": 10000,
+   "steps": [
+    {
+     "step": "baseline",
+     "change": "none",
+     "reused_semantic_stage": false,
+     "full_ms": 444,
+     "incremental_ms": 449,
+     "speedup": 0.99,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 2,
+     "digest": "4b68fbd2f344432d"
+    },
+    {
+     "step": "supplier date +6 days",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 481,
+     "incremental_ms": 244,
+     "speedup": 1.98,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 75,
+     "digest": "861fa5ab03db3f17"
+    },
+    {
+     "step": "same supplier moves again (+6 twice, repeated update)",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 487,
+     "incremental_ms": 249,
+     "speedup": 1.96,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 156,
+     "digest": "d98aac2a60784265"
+    },
+    {
+     "step": "partial receipt of 20 units (stock table and supply export change)",
+     "change": "base-table",
+     "reused_semantic_stage": false,
+     "full_ms": 527,
+     "incremental_ms": 510,
+     "speedup": 1.03,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 225,
+     "digest": "a7013a49d8520733"
+    },
+    {
+     "step": "two changes at once: supplier +6 and customer re-promise",
+     "change": "base-table",
+     "reused_semantic_stage": false,
+     "full_ms": 611,
+     "incremental_ms": 533,
+     "speedup": 1.15,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 75,
+     "digest": "f486370b7e56149e"
+    },
+    {
+     "step": "back to a supplier-only change after other changes",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 542,
+     "incremental_ms": 267,
+     "speedup": 2.03,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 156,
+     "digest": "9ff0f0e15978f6be"
+    },
+    {
+     "step": "a person edits an answer (the decision set changes)",
+     "change": "answers",
+     "reused_semantic_stage": false,
+     "full_ms": 478,
+     "incremental_ms": 500,
+     "speedup": 0.96,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 75,
+     "digest": "55bbc247ebd0eb85"
+    }
+   ],
+   "retired_ids_checked": 689,
+   "all_identical": true
+  },
+  {
+   "records": 100000,
+   "steps": [
+    {
+     "step": "baseline",
+     "change": "none",
+     "reused_semantic_stage": false,
+     "full_ms": 7378,
+     "incremental_ms": 8224,
+     "speedup": 0.9,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 2,
+     "digest": "175109cb021b016b"
+    },
+    {
+     "step": "supplier date +6 days",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 6850,
+     "incremental_ms": 3804,
+     "speedup": 1.8,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 660,
+     "digest": "ff4abf7c42840f98"
+    },
+    {
+     "step": "same supplier moves again (+6 twice, repeated update)",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 8092,
+     "incremental_ms": 4143,
+     "speedup": 1.95,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 1298,
+     "digest": "60c555bb28ee8713"
+    },
+    {
+     "step": "partial receipt of 20 units (stock table and supply export change)",
+     "change": "base-table",
+     "reused_semantic_stage": false,
+     "full_ms": 7231,
+     "incremental_ms": 7560,
+     "speedup": 0.96,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 1937,
+     "digest": "fd33b0af093d7d77"
+    },
+    {
+     "step": "two changes at once: supplier +6 and customer re-promise",
+     "change": "base-table",
+     "reused_semantic_stage": false,
+     "full_ms": 7714,
+     "incremental_ms": 6894,
+     "speedup": 1.12,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 660,
+     "digest": "a79c5082b98634a9"
+    },
+    {
+     "step": "back to a supplier-only change after other changes",
+     "change": "supplier-only",
+     "reused_semantic_stage": true,
+     "full_ms": 7764,
+     "incremental_ms": 3952,
+     "speedup": 1.96,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 1298,
+     "digest": "11d49ea2f1340bb5"
+    },
+    {
+     "step": "a person edits an answer (the decision set changes)",
+     "change": "answers",
+     "reused_semantic_stage": false,
+     "full_ms": 7564,
+     "incremental_ms": 6865,
+     "speedup": 1.1,
+     "identical_workspace": true,
+     "identical_tool_answers": true,
+     "exceptions": 660,
+     "digest": "155b647e20e47d2f"
+    }
+   ],
+   "retired_ids_checked": 5855,
+   "all_identical": true
+  }
+ ]
+}

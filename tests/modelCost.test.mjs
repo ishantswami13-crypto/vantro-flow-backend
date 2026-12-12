@@ -42,5 +42,14 @@ check('gemini-3.1-flash-lite priced at its list price when no admin price is set
 const inr = costOf({ 'gemini/gemini-3.1-flash-lite': { calls: 1, input: 1000, output: 10 } }, normalizePrices({ currency: 'INR', models: {} }));
 check('no currency conversion: an INR organization without its own price sees not measured', inr.available === false, inr);
 
+// The labelled deterministic planner runs inside Starlane: 0 tokens is a
+// measured fact, so it costs exactly 0 in any currency. Exact key only.
+const planner = costOf({ 'starlane/starlane-deterministic-planner': { calls: 4, input: 0, output: 0 } }, normalizePrices({ currency: 'INR', models: {} }));
+check('deterministic planner costs exactly 0, in any currency', planner.available === true && planner.value === 0 && planner.currency === 'INR' && planner.byModel[0].tokensReported === true, planner);
+const mixed = costOf({ 'starlane/starlane-deterministic-planner': { calls: 2, input: 0, output: 0 }, 'gemini/gemini-3.1-flash-lite': { calls: 1, input: 0, output: 0 } }, prices);
+check('planner at 0 does not hide a real model that reported no usage', mixed.available === false && mixed.unmeasured.join() === 'gemini/gemini-3.1-flash-lite', mixed);
+const lookalike = costOf({ 'other/starlane-deterministic-planner': { calls: 1, input: 0, output: 0 } }, prices);
+check('a look-alike model id from another provider is still unknown', lookalike.available === false, lookalike);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 if (fail) process.exitCode = 1;

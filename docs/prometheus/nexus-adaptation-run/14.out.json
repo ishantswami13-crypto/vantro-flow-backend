@@ -1,0 +1,383 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_query",
+  "args": {
+   "entity": "invoice",
+   "measure": "sum_overdue",
+   "group_by": "customer",
+   "limit": 50
+  }
+ },
+ "ms": 2,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"rows\":[{\"group\":\"INDORE TEXTILE LOOMS PRIVATE LIMITED\",\"count\":2,\"overdue\":78000,\"overdue_text\":\"78000.00\",\"currency\":\"INR\"},{\"group\":\"LUDHIANA CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":75400,\"overdue_text\":\"75400.00\",\"currency\":\"INR\"},{\"group\":\"JAMSHEDPUR PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":73950,\"overdue_text\":\"73950.00\",\"currency\":\"INR\"},{\"group\":\"RAJKOT CNC RETROFITS PRIVATE LIMITED\",\"count\":2,\"overdue\":71850,\"overdue_text\":\"71850.00\",\"currency\":\"INR\"},{\"group\":\"HOSUR TEXTILE LOOMS PRIVATE LIMITED\",\"count\":2,\"overdue\":66150,\"overdue_text\":\"66150.00\",\"currency\":\"INR\"},{\"group\":\"VAPI PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":66050,\"overdue_text\":\"66050.00\",\"currency\":\"INR\"},{\"group\":\"AURANGABAD CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":63397,\"overdue_text\":\"63397.00\",\"currency\":\"INR\"},{\"group\":\"INDORE CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":54973,\"overdue_text\":\"54973.00\",\"currency\":\"INR\"},{\"group\":\"SANAND PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":54784,\"overdue_text\":\"54784.00\",\"currency\":\"INR\"},{\"group\":\"BELGAUM PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":48100,\"overdue_text\":\"48100.00\",\"currency\":\"INR\"},{\"group\":\"INDORE PACKAGING MACHINES PRIVATE LIMITED\",\"count\":2,\"overdue\":47599,\"overdue_text\":\"47599.00\",\"currency\":\"INR\"},{\"group\":\"COIMBATORE TEXTILE LOOMS PRIVATE LIMITED\",\"count\":2,\"overdue\":46350,\"overdue_text\":\"46350.00\",\"currency\":\"INR\"},{\"group\":\"COIMBATORE PRESS AUTOMATION PRIVATE LIMITED\",\"count\":1,\"overdue\":41400,\"overdue_text\":\"41400.00\",\"currency\":\"INR\"},{\"group\":\"HOSUR CNC RETROFITS PRIVATE LIMITED\",\"count\":2,\"overdue\":39450,\"overdue_text\":\"39450.00\",\"currency\":\"INR\"},{\"group\":\"RAJKOT BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":38475,\"overdue_text\":\"38475.00\",\"currency\":\"INR\"},{\"group\":\"AURANGABAD PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":38100,\"overdue_text\":\"38100.00\",\"currency\":\"INR\"},{\"group\":\"PUNE CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":37150,\"overdue_text\":\"37150.00\",\"currency\":\"INR\"},{\"group\":\"JAMSHEDPUR BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":1,\"overdue\":36100,\"overdue_text\":\"36100.00\",\"currency\":\"INR\"},{\"group\":\"BELGAUM PRESS AUTOMATION PRIVATE LIMITED\",\"count\":1,\"overdue\":35650,\"overdue_text\":\"35650.00\",\"currency\":\"INR\"},{\"group\":\"SANAND PRESS AUTOMATION PRIVATE LIMITED\",\"count\":2,\"overdue\":33893,\"overdue_text\":\"33893.00\",\"currency\":\"INR\"},{\"group\":\"COIMBATORE CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":33300,\"overdue_text\":\"33300.00\",\"currency\":\"INR\"},{\"group\":\"VAPI BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":31150,\"overdue_text\":\"31150.00\",\"currency\":\"INR\"},{\"group\":\"HOSUR PACKAGING MACHINES PRIVATE LIMITED\",\"count\":2,\"overdue\":30980,\"overdue_text\":\"30980.00\",\"currency\":\"INR\"},{\"group\":\"VAPI CNC RETROFITS PRIVATE LIMITED\",\"count\":1,\"overdue\":29700,\"overdue_text\":\"29700.00\",\"currency\":\"INR\"},{\"group\":\"RAJKOT PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":25455,\"overdue_text\":\"25455.00\",\"currency\":\"INR\"},{\"group\":\"SANAND CNC RETROFITS PRIVATE LIMITED\",\"count\":2,\"overdue\":23750,\"overdue_text\":\"23750.00\",\"currency\":\"INR\"},{\"group\":\"AURANGABAD TEXTILE LOOMS PRIVATE LIMITED\",\"count\":2,\"overdue\":23500,\"overdue_text\":\"23500.00\",\"currency\":\"INR\"},{\"group\":\"BELGAUM CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":22596,\"overdue_text\":\"22596.00\",\"currency\":\"INR\"},{\"group\":\"LUDHIANA BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":22084,\"overdue_text\":\"22084.00\",\"currency\":\"INR\"},{\"group\":\"FARIDABAD CNC RETROFITS PRIVATE LIMITED\",\"count\":3,\"overdue\":21826,\"overdue_text\":\"21826.00\",\"currency\":\"INR\"},{\"group\":\"LUDHIANA PACKAGING MACHINES PRIVATE LIMITED\",\"count\":2,\"overdue\":20250,\"overdue_text\":\"20250.00\",\"currency\":\"INR\"},{\"group\":\"PUNE PRESS AUTOMATION PRIVATE LIMITED\",\"count\":2,\"overdue\":16383,\"overdue_text\":\"16383.00\",\"currency\":\"INR\"},{\"group\":\"SANAND TEXTILE LOOMS PRIVATE LIMITED\",\"count\":2,\"overdue\":16000,\"overdue_text\":\"16000.00\",\"currency\":\"INR\"},{\"group\":\"FARIDABAD TEXTILE LOOMS PRIVATE LIMITED\",\"count\":2,\"overdue\":14850,\"overdue_text\":\"14850.00\",\"currency\":\"INR\"},{\"group\":\"HOSUR BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":10600,\"overdue_text\":\"10600.00\",\"currency\":\"INR\"},{\"group\":\"PUNE BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":9450,\"overdue_text\":\"9450.00\",\"currency\":\"INR\"},{\"group\":\"FARIDABAD BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":1,\"overdue\":8800,\"overdue_text\":\"8800.00\",\"currency\":\"INR\"},{\"group\":\"BELGAUM BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":7900,\"overdue_text\":\"7900.00\",\"currency\":\"INR\"},{\"group\":\"JAMSHEDPUR CNC RETROFITS PRIVATE LIMITED\",\"count\":2,\"overdue\":5686,\"overdue_text\":\"5686.00\",\"currency\":\"INR\"},{\"group\":\"JAMSHEDPUR PRESS AUTOMATION PRIVATE LIMITED\",\"count\":2,\"overdue\":4203,\"overdue_text\":\"4203.00\",\"currency\":\"INR\"},{\"group\":\"PUNE PACKAGING MACHINES PRIVATE LIMITED\",\"count\":2,\"overdue\":3505,\"overdue_text\":\"3505.00\",\"currency\":\"INR\"},{\"group\":\"SANAND BOTTLING SYSTEMS PRIVATE LIMITED\",\"count\":2,\"overdue\":3450,\"overdue_text\":\"3450.00\",\"currency\":\"INR\"},{\"group\":\"HOSUR PRESS AUTOMATION PRIVATE LIMITED\",\"count\":1,\"overdue\":3284,\"overdue_text\":\"3284.00\",\"currency\":\"INR\"},{\"group\":\"FARIDABAD PRESS AUTOMATION PRIVATE LIMITED\",\"count\":1,\"overdue\":2950,\"overdue_text\":\"2950.00\",\"currency\":\"INR\"},{\"group\":\"INDORE PRESS AUTOMATION PRIVATE LIMITED\",\"count\":2,\"overdue\":2600,\"overdue_text\":\"2600.00\",\"currency\":\"INR\"},{\"group\":\"VAPI PRESS AUTOMATION PRIVATE LIMITED\",\"count\":2,\"overdue\":2006,\"overdue_text\":\"2006.00\",\"currency\":\"INR\"},{\"group\":\"COIMBATORE PACKAGING MACHINES PRIVATE LIMITED\",\"count\":2,\"overdue\":2000,\"overdue_text\":\"2000.00\",\"currency\":\"INR\"},{\"group\":\"AURANGABAD PRESS AUTOMATION PRIVATE LIMITED\",\"count\":2,\"overdue\":1879,\"overdue_text\":\"1879.00\",\"currency\":\"INR\"},{\"group\":\"FARIDABAD PACKAGING MACHINES PRIVATE LIMITED\",\"count\":3,\"overdue\":0,\"overdue_text\":\"0.00\",\"currency\":\"INR\"},{\"group\":\"PUNE TEXTILE LOOMS PRIVATE LIMITED\",\"count\":1,\"overdue\":0,\"overdue_text\":\"0.00\",\"currency\":\"INR\"}],\"groups\":57,\"truncated\":true,\"basis\":\"DERIVED: exact integer-paise aggregation over the loaded exports\",\"workspace_version\":18,\"audit_ref\":\"13:615d2622a6d8\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "rows": [
+    {
+     "group": "INDORE TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 78000,
+     "overdue_text": "78000.00",
+     "currency": "INR"
+    },
+    {
+     "group": "LUDHIANA CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 75400,
+     "overdue_text": "75400.00",
+     "currency": "INR"
+    },
+    {
+     "group": "JAMSHEDPUR PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 73950,
+     "overdue_text": "73950.00",
+     "currency": "INR"
+    },
+    {
+     "group": "RAJKOT CNC RETROFITS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 71850,
+     "overdue_text": "71850.00",
+     "currency": "INR"
+    },
+    {
+     "group": "HOSUR TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 66150,
+     "overdue_text": "66150.00",
+     "currency": "INR"
+    },
+    {
+     "group": "VAPI PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 66050,
+     "overdue_text": "66050.00",
+     "currency": "INR"
+    },
+    {
+     "group": "AURANGABAD CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 63397,
+     "overdue_text": "63397.00",
+     "currency": "INR"
+    },
+    {
+     "group": "INDORE CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 54973,
+     "overdue_text": "54973.00",
+     "currency": "INR"
+    },
+    {
+     "group": "SANAND PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 54784,
+     "overdue_text": "54784.00",
+     "currency": "INR"
+    },
+    {
+     "group": "BELGAUM PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 48100,
+     "overdue_text": "48100.00",
+     "currency": "INR"
+    },
+    {
+     "group": "INDORE PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 47599,
+     "overdue_text": "47599.00",
+     "currency": "INR"
+    },
+    {
+     "group": "COIMBATORE TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 46350,
+     "overdue_text": "46350.00",
+     "currency": "INR"
+    },
+    {
+     "group": "COIMBATORE PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 41400,
+     "overdue_text": "41400.00",
+     "currency": "INR"
+    },
+    {
+     "group": "HOSUR CNC RETROFITS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 39450,
+     "overdue_text": "39450.00",
+     "currency": "INR"
+    },
+    {
+     "group": "RAJKOT BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 38475,
+     "overdue_text": "38475.00",
+     "currency": "INR"
+    },
+    {
+     "group": "AURANGABAD PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 38100,
+     "overdue_text": "38100.00",
+     "currency": "INR"
+    },
+    {
+     "group": "PUNE CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 37150,
+     "overdue_text": "37150.00",
+     "currency": "INR"
+    },
+    {
+     "group": "JAMSHEDPUR BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 36100,
+     "overdue_text": "36100.00",
+     "currency": "INR"
+    },
+    {
+     "group": "BELGAUM PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 35650,
+     "overdue_text": "35650.00",
+     "currency": "INR"
+    },
+    {
+     "group": "SANAND PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 33893,
+     "overdue_text": "33893.00",
+     "currency": "INR"
+    },
+    {
+     "group": "COIMBATORE CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 33300,
+     "overdue_text": "33300.00",
+     "currency": "INR"
+    },
+    {
+     "group": "VAPI BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 31150,
+     "overdue_text": "31150.00",
+     "currency": "INR"
+    },
+    {
+     "group": "HOSUR PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 30980,
+     "overdue_text": "30980.00",
+     "currency": "INR"
+    },
+    {
+     "group": "VAPI CNC RETROFITS PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 29700,
+     "overdue_text": "29700.00",
+     "currency": "INR"
+    },
+    {
+     "group": "RAJKOT PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 25455,
+     "overdue_text": "25455.00",
+     "currency": "INR"
+    },
+    {
+     "group": "SANAND CNC RETROFITS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 23750,
+     "overdue_text": "23750.00",
+     "currency": "INR"
+    },
+    {
+     "group": "AURANGABAD TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 23500,
+     "overdue_text": "23500.00",
+     "currency": "INR"
+    },
+    {
+     "group": "BELGAUM CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 22596,
+     "overdue_text": "22596.00",
+     "currency": "INR"
+    },
+    {
+     "group": "LUDHIANA BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 22084,
+     "overdue_text": "22084.00",
+     "currency": "INR"
+    },
+    {
+     "group": "FARIDABAD CNC RETROFITS PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 21826,
+     "overdue_text": "21826.00",
+     "currency": "INR"
+    },
+    {
+     "group": "LUDHIANA PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 20250,
+     "overdue_text": "20250.00",
+     "currency": "INR"
+    },
+    {
+     "group": "PUNE PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 16383,
+     "overdue_text": "16383.00",
+     "currency": "INR"
+    },
+    {
+     "group": "SANAND TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 16000,
+     "overdue_text": "16000.00",
+     "currency": "INR"
+    },
+    {
+     "group": "FARIDABAD TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 14850,
+     "overdue_text": "14850.00",
+     "currency": "INR"
+    },
+    {
+     "group": "HOSUR BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 10600,
+     "overdue_text": "10600.00",
+     "currency": "INR"
+    },
+    {
+     "group": "PUNE BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 9450,
+     "overdue_text": "9450.00",
+     "currency": "INR"
+    },
+    {
+     "group": "FARIDABAD BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 8800,
+     "overdue_text": "8800.00",
+     "currency": "INR"
+    },
+    {
+     "group": "BELGAUM BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 7900,
+     "overdue_text": "7900.00",
+     "currency": "INR"
+    },
+    {
+     "group": "JAMSHEDPUR CNC RETROFITS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 5686,
+     "overdue_text": "5686.00",
+     "currency": "INR"
+    },
+    {
+     "group": "JAMSHEDPUR PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 4203,
+     "overdue_text": "4203.00",
+     "currency": "INR"
+    },
+    {
+     "group": "PUNE PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 3505,
+     "overdue_text": "3505.00",
+     "currency": "INR"
+    },
+    {
+     "group": "SANAND BOTTLING SYSTEMS PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 3450,
+     "overdue_text": "3450.00",
+     "currency": "INR"
+    },
+    {
+     "group": "HOSUR PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 3284,
+     "overdue_text": "3284.00",
+     "currency": "INR"
+    },
+    {
+     "group": "FARIDABAD PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 2950,
+     "overdue_text": "2950.00",
+     "currency": "INR"
+    },
+    {
+     "group": "INDORE PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 2600,
+     "overdue_text": "2600.00",
+     "currency": "INR"
+    },
+    {
+     "group": "VAPI PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 2006,
+     "overdue_text": "2006.00",
+     "currency": "INR"
+    },
+    {
+     "group": "COIMBATORE PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 2000,
+     "overdue_text": "2000.00",
+     "currency": "INR"
+    },
+    {
+     "group": "AURANGABAD PRESS AUTOMATION PRIVATE LIMITED",
+     "count": 2,
+     "overdue": 1879,
+     "overdue_text": "1879.00",
+     "currency": "INR"
+    },
+    {
+     "group": "FARIDABAD PACKAGING MACHINES PRIVATE LIMITED",
+     "count": 3,
+     "overdue": 0,
+     "overdue_text": "0.00",
+     "currency": "INR"
+    },
+    {
+     "group": "PUNE TEXTILE LOOMS PRIVATE LIMITED",
+     "count": 1,
+     "overdue": 0,
+     "overdue_text": "0.00",
+     "currency": "INR"
+    }
+   ],
+   "groups": 57,
+   "truncated": true,
+   "basis": "DERIVED: exact integer-paise aggregation over the loaded exports",
+   "workspace_version": 18,
+   "audit_ref": "13:615d2622a6d8"
+  }
+ }
+}

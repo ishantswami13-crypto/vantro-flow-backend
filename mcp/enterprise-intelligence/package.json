@@ -1,0 +1,14 @@
+{
+  "name": "starlane-enterprise-intelligence-mcp",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Project Prometheus Stage I: read-only, local (stdio) MCP server over Deep Core. Synthetic data only. Not deployed.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test --test-concurrency=1 harness.test.js"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2"
+  }
+}

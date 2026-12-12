@@ -1,0 +1,307 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_assess_exposure",
+  "args": {
+   "exception_id": "exc_17c5a75970"
+  }
+ },
+ "ms": 4,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-10\",\"workspace_digest\":\"0736541f9830ec90\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exception_id\":\"exc_17c5a75970\",\"not_assessed\":[],\"event\":{\"type\":\"ETA_MOVED\",\"supplier\":\"Kalinga Castings\",\"po_ref\":\"PR/26-27/7310\",\"from\":\"2026-12-16\",\"to\":\"2026-12-28\",\"basis\":\"OBSERVED\",\"evidence\":[{\"file\":\"proc_open_a.csv\",\"row\":2},{\"file\":\"proc_open_a.csv@2026-12-10\",\"row\":2}]},\"exposure\":{\"value_text\":\"505532.00\",\"value\":505532,\"currency\":\"INR\",\"basis\":\"DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one\",\"cross_check\":\"equals the Deep Core figure exactly (to 0.01)\"},\"lines\":[{\"order_ref\":\"BK-41020\",\"customer\":\"Narmada Cement Unit 2 Pvt Ltd\",\"item\":\"Helical gearbox size 2 v1\",\"sku\":\"GBX-500\",\"open_quantity\":5,\"unit_price\":21264,\"currency\":\"INR\",\"value\":106320,\"promised\":\"2026-12-25\",\"ready_before\":\"2026-12-16\",\"ready_now\":\"2026-12-28\",\"slip_days\":3,\"evidence\":{\"file\":\"BKG_OPEN.csv\",\"row\":2}},{\"order_ref\":\"BK-41021\",\"customer\":\"Deccan Pumps Pvt Ltd\",\"item\":\"Helical gearbox heavy duty v1\",\"sku\":\"GBX-504\",\"open_quantity\":6,\"unit_price\":26008,\"currency\":\"INR\",\"value\":156048,\"promised\":\"2026-12-22\",\"ready_before\":\"2026-12-16\",\"ready_now\":\"2026-12-28\",\"slip_days\":6,\"evidence\":{\"file\":\"BKG_OPEN.csv\",\"row\":3}},{\"order_ref\":\"BK-41022\",\"customer\":\"Kaveri Packaging Lines Pvt Ltd\",\"item\":\"Helical gearbox size 2 v1\",\"sku\":\"GBX-500\",\"open_quantity\":4,\"unit_price\":21264,\"currency\":\"INR\",\"value\":85056,\"promised\":\"2026-12-27\",\"ready_before\":\"2026-12-16\",\"ready_now\":\"2026-12-28\",\"slip_days\":1,\"evidence\":{\"file\":\"BKG_OPEN.csv\",\"row\":4}},{\"order_ref\":\"BK-41023\",\"customer\":\"Malwa Agro Equipment Unit 2 Pvt Ltd\",\"item\":\"Helical gearbox heavy duty v1\",\"sku\":\"GBX-504\",\"open_quantity\":5,\"unit_price\":26008,\"currency\":\"INR\",\"value\":130040,\"promised\":\"2026-12-18\",\"ready_before\":\"2026-12-16\",\"ready_now\":\"2026-12-28\",\"slip_days\":10,\"evidence\":{\"file\":\"BKG_OPEN.csv\",\"row\":5}},{\"order_ref\":\"BK-41024\",\"customer\":\"Deccan Pumps Pvt Ltd\",\"item\":\"Gearbox housing casting 1\",\"sku\":\"HSG-1000\",\"open_quantity\":6,\"unit_price\":4678,\"currency\":\"INR\",\"value\":28068,\"promised\":\"2026-12-18\",\"ready_before\":\"2026-12-16\",\"ready_now\":\"2026-12-28\",\"slip_days\":10,\"evidence\":{\"file\":\"BKG_OPEN.csv\",\"row\":6}}],\"customers\":[{\"name\":\"Narmada Cement Unit 2 Pvt Ltd\",\"value\":106320,\"outstanding\":133499,\"overdue\":133499,\"over_90_days\":true,\"accounts_names\":[\"NARMADA CEMENT UNIT 2 PVT. LTD.\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"AR_LEDGER.csv\",\"row\":37},{\"file\":\"AR_LEDGER.csv\",\"row\":77},{\"file\":\"COLLECTIONS.csv\",\"row\":59},{\"file\":\"AR_LEDGER.csv\",\"row\":97},{\"file\":\"COLLECTIONS.csv\",\"row\":8},{\"file\":\"AR_LEDGER.csv\",\"row\":117}]},{\"name\":\"Deccan Pumps Pvt Ltd\",\"value\":184116,\"outstanding\":181136,\"overdue\":173200,\"over_90_days\":true,\"accounts_names\":[\"DECCAN PUMPS PVT. LTD.\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"AR_LEDGER.csv\",\"row\":3},{\"file\":\"AR_LEDGER.csv\",\"row\":23},{\"file\":\"AR_LEDGER.csv\",\"row\":43},{\"file\":\"AR_LEDGER.csv\",\"row\":83},{\"file\":\"AR_LEDGER.csv\",\"row\":103},{\"file\":\"COLLECTIONS.csv\",\"row\":41}]},{\"name\":\"Kaveri Packaging Lines Pvt Ltd\",\"value\":85056,\"outstanding\":176420,\"overdue\":176420,\"over_90_days\":true,\"accounts_names\":[\"KAVERI PACKAGING LINES PVT. LTD.\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"AR_LEDGER.csv\",\"row\":13},{\"file\":\"AR_LEDGER.csv\",\"row\":33},{\"file\":\"COLLECTIONS.csv\",\"row\":44},{\"file\":\"AR_LEDGER.csv\",\"row\":53},{\"file\":\"COLLECTIONS.csv\",\"row\":69},{\"file\":\"AR_LEDGER.csv\",\"row\":73}]},{\"name\":\"Malwa Agro Equipment Unit 2 Pvt Ltd\",\"value\":130040,\"outstanding\":153500,\"overdue\":153500,\"over_90_days\":true,\"accounts_names\":[\"MALWA AGRO EQUIPMENT UNIT 2 PVT. LTD.\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"AR_LEDGER.csv\",\"row\":19},{\"file\":\"AR_LEDGER.csv\",\"row\":39},{\"file\":\"AR_LEDGER.csv\",\"row\":59},{\"file\":\"AR_LEDGER.csv\",\"row\":99},{\"file\":\"AR_LEDGER.csv\",\"row\":119}]}],\"separation\":{\"gross_exposure\":\"the value above: revenue on lines now late; not a loss\",\"modelled_cost\":\"use enterprise_compare_interventions (contract terms 0.5%/week, cap 5%, from policy POL-LATE-01: ASSUMED)\",\"realised\":\"NOT OBSERVED: no outcome data yet\"},\"uncertainty\":[\"Plans allocate stock and inbound goods to the earliest promised date first, all-or-nothing per line. If the business serves orders in a different order, the affected set can differ.\",\"Stock is as stated in the item master on the export day; movements after that are not seen.\",\"The ETA change was observed between exports of 2026-12-07 and 2026-12-10; the supplier may move it again.\"],\"audit_ref\":\"3:5c1bb1af53f0\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-10",
+   "workspace_digest": "0736541f9830ec90",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exception_id": "exc_17c5a75970",
+   "not_assessed": [],
+   "event": {
+    "type": "ETA_MOVED",
+    "supplier": "Kalinga Castings",
+    "po_ref": "PR/26-27/7310",
+    "from": "2026-12-16",
+    "to": "2026-12-28",
+    "basis": "OBSERVED",
+    "evidence": [
+     {
+      "file": "proc_open_a.csv",
+      "row": 2
+     },
+     {
+      "file": "proc_open_a.csv@2026-12-10",
+      "row": 2
+     }
+    ]
+   },
+   "exposure": {
+    "value_text": "505532.00",
+    "value": 505532,
+    "currency": "INR",
+    "basis": "DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one",
+    "cross_check": "equals the Deep Core figure exactly (to 0.01)"
+   },
+   "lines": [
+    {
+     "order_ref": "BK-41020",
+     "customer": "Narmada Cement Unit 2 Pvt Ltd",
+     "item": "Helical gearbox size 2 v1",
+     "sku": "GBX-500",
+     "open_quantity": 5,
+     "unit_price": 21264,
+     "currency": "INR",
+     "value": 106320,
+     "promised": "2026-12-25",
+     "ready_before": "2026-12-16",
+     "ready_now": "2026-12-28",
+     "slip_days": 3,
+     "evidence": {
+      "file": "BKG_OPEN.csv",
+      "row": 2
+     }
+    },
+    {
+     "order_ref": "BK-41021",
+     "customer": "Deccan Pumps Pvt Ltd",
+     "item": "Helical gearbox heavy duty v1",
+     "sku": "GBX-504",
+     "open_quantity": 6,
+     "unit_price": 26008,
+     "currency": "INR",
+     "value": 156048,
+     "promised": "2026-12-22",
+     "ready_before": "2026-12-16",
+     "ready_now": "2026-12-28",
+     "slip_days": 6,
+     "evidence": {
+      "file": "BKG_OPEN.csv",
+      "row": 3
+     }
+    },
+    {
+     "order_ref": "BK-41022",
+     "customer": "Kaveri Packaging Lines Pvt Ltd",
+     "item": "Helical gearbox size 2 v1",
+     "sku": "GBX-500",
+     "open_quantity": 4,
+     "unit_price": 21264,
+     "currency": "INR",
+     "value": 85056,
+     "promised": "2026-12-27",
+     "ready_before": "2026-12-16",
+     "ready_now": "2026-12-28",
+     "slip_days": 1,
+     "evidence": {
+      "file": "BKG_OPEN.csv",
+      "row": 4
+     }
+    },
+    {
+     "order_ref": "BK-41023",
+     "customer": "Malwa Agro Equipment Unit 2 Pvt Ltd",
+     "item": "Helical gearbox heavy duty v1",
+     "sku": "GBX-504",
+     "open_quantity": 5,
+     "unit_price": 26008,
+     "currency": "INR",
+     "value": 130040,
+     "promised": "2026-12-18",
+     "ready_before": "2026-12-16",
+     "ready_now": "2026-12-28",
+     "slip_days": 10,
+     "evidence": {
+      "file": "BKG_OPEN.csv",
+      "row": 5
+     }
+    },
+    {
+     "order_ref": "BK-41024",
+     "customer": "Deccan Pumps Pvt Ltd",
+     "item": "Gearbox housing casting 1",
+     "sku": "HSG-1000",
+     "open_quantity": 6,
+     "unit_price": 4678,
+     "currency": "INR",
+     "value": 28068,
+     "promised": "2026-12-18",
+     "ready_before": "2026-12-16",
+     "ready_now": "2026-12-28",
+     "slip_days": 10,
+     "evidence": {
+      "file": "BKG_OPEN.csv",
+      "row": 6
+     }
+    }
+   ],
+   "customers": [
+    {
+     "name": "Narmada Cement Unit 2 Pvt Ltd",
+     "value": 106320,
+     "outstanding": 133499,
+     "overdue": 133499,
+     "over_90_days": true,
+     "accounts_names": [
+      "NARMADA CEMENT UNIT 2 PVT. LTD."
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 37
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 77
+      },
+      {
+       "file": "COLLECTIONS.csv",
+       "row": 59
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 97
+      },
+      {
+       "file": "COLLECTIONS.csv",
+       "row": 8
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 117
+      }
+     ]
+    },
+    {
+     "name": "Deccan Pumps Pvt Ltd",
+     "value": 184116,
+     "outstanding": 181136,
+     "overdue": 173200,
+     "over_90_days": true,
+     "accounts_names": [
+      "DECCAN PUMPS PVT. LTD."
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 3
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 23
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 43
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 83
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 103
+      },
+      {
+       "file": "COLLECTIONS.csv",
+       "row": 41
+      }
+     ]
+    },
+    {
+     "name": "Kaveri Packaging Lines Pvt Ltd",
+     "value": 85056,
+     "outstanding": 176420,
+     "overdue": 176420,
+     "over_90_days": true,
+     "accounts_names": [
+      "KAVERI PACKAGING LINES PVT. LTD."
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 13
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 33
+      },
+      {
+       "file": "COLLECTIONS.csv",
+       "row": 44
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 53
+      },
+      {
+       "file": "COLLECTIONS.csv",
+       "row": 69
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 73
+      }
+     ]
+    },
+    {
+     "name": "Malwa Agro Equipment Unit 2 Pvt Ltd",
+     "value": 130040,
+     "outstanding": 153500,
+     "overdue": 153500,
+     "over_90_days": true,
+     "accounts_names": [
+      "MALWA AGRO EQUIPMENT UNIT 2 PVT. LTD."
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 19
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 39
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 59
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 99
+      },
+      {
+       "file": "AR_LEDGER.csv",
+       "row": 119
+      }
+     ]
+    }
+   ],
+   "separation": {
+    "gross_exposure": "the value above: revenue on lines now late; not a loss",
+    "modelled_cost": "use enterprise_compare_interventions (contract terms 0.5%/week, cap 5%, from policy POL-LATE-01: ASSUMED)",
+    "realised": "NOT OBSERVED: no outcome data yet"
+   },
+   "uncertainty": [
+    "Plans allocate stock and inbound goods to the earliest promised date first, all-or-nothing per line. If the business serves orders in a different order, the affected set can differ.",
+    "Stock is as stated in the item master on the export day; movements after that are not seen.",
+    "The ETA change was observed between exports of 2026-12-07 and 2026-12-10; the supplier may move it again."
+   ],
+   "audit_ref": "3:5c1bb1af53f0"
+  }
+ }
+}

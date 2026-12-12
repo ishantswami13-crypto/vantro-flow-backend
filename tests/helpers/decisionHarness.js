@@ -102,6 +102,14 @@ async function startServer(extraEnv = {}) {
     if (up && STARTUP_DONE.test(log)) break;
     await new Promise((res) => setTimeout(res, 250));
   }
+  // The server answers /api/health before its startup auto-migration (DDL that
+  // takes table locks) has finished. Seeding rows while that DDL runs can
+  // deadlock in Postgres, so wait until the migration reports an outcome.
+  const migrated = /\[migrate\] (Auto-migration completed|Auto-migration error|No DATABASE_URL)/;
+  while (Date.now() < deadline && !migrated.test(log)) {
+    if (child.exitCode != null) throw new Error(`server exited early:\n${log.slice(-2000)}`);
+    await new Promise((res) => setTimeout(res, 100));
+  }
   if (!up || !STARTUP_DONE.test(log)) { child.kill('SIGKILL'); throw new Error(`server did not finish starting:\n${log.slice(-2000)}`); }
   return {
     base,

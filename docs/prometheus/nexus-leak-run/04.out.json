@@ -1,0 +1,78 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_resolve_entity",
+  "args": {
+   "name": "VM-SDR700",
+   "type": "item"
+  }
+ },
+ "ms": 7,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"status\":\"RESOLVED\",\"entity\":{\"id\":\"ite_22db4e2668\",\"type\":\"item\",\"label\":\"Servo drive 1kW g1\",\"verdict\":\"PROBABLE_MATCH\",\"score\":0.9,\"reason\":\"exact normalized-name match with no independent identifier to corroborate\"},\"candidates\":[{\"id\":\"ite_22db4e2668\",\"type\":\"item\",\"label\":\"Servo drive 1kW g1\",\"verdict\":\"PROBABLE_MATCH\",\"score\":0.9,\"reason\":\"exact normalized-name match with no independent identifier to corroborate\"},{\"id\":\"ite_97324ad32f\",\"type\":\"item\",\"label\":\"Servo drive dual axis g1\",\"verdict\":\"PROBABLE_MATCH\",\"score\":0.89,\"reason\":\"fuzzy name similarity 0.89\"},{\"id\":\"ite_f62114749e\",\"type\":\"item\",\"label\":\"Servo drive 4kW g1\",\"verdict\":\"PROBABLE_MATCH\",\"score\":0.89,\"reason\":\"fuzzy name similarity 0.89\"},{\"id\":\"ite_56b69a3ab8\",\"type\":\"item\",\"label\":\"Servo motor 400W rev A\",\"verdict\":\"POSSIBLE_MATCH\",\"score\":0.6,\"reason\":\"weak fuzzy name similarity 0.60\"},{\"id\":\"ite_2cb879147d\",\"type\":\"item\",\"label\":\"Motion controller 2kW g1\",\"verdict\":\"POSSIBLE_MATCH\",\"score\":0.56,\"reason\":\"weak fuzzy name similarity 0.56\"}],\"rule\":\"RESOLVED only for an exact normalised-name match with no rival at the same score, or a single candidate at similarity >= 0.9 with the next below 0.8. Otherwise AMBIGUOUS: ask a person.\",\"workspace_version\":18,\"audit_ref\":\"3:c7b3e74d67c2\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "status": "RESOLVED",
+   "entity": {
+    "id": "ite_22db4e2668",
+    "type": "item",
+    "label": "Servo drive 1kW g1",
+    "verdict": "PROBABLE_MATCH",
+    "score": 0.9,
+    "reason": "exact normalized-name match with no independent identifier to corroborate"
+   },
+   "candidates": [
+    {
+     "id": "ite_22db4e2668",
+     "type": "item",
+     "label": "Servo drive 1kW g1",
+     "verdict": "PROBABLE_MATCH",
+     "score": 0.9,
+     "reason": "exact normalized-name match with no independent identifier to corroborate"
+    },
+    {
+     "id": "ite_97324ad32f",
+     "type": "item",
+     "label": "Servo drive dual axis g1",
+     "verdict": "PROBABLE_MATCH",
+     "score": 0.89,
+     "reason": "fuzzy name similarity 0.89"
+    },
+    {
+     "id": "ite_f62114749e",
+     "type": "item",
+     "label": "Servo drive 4kW g1",
+     "verdict": "PROBABLE_MATCH",
+     "score": 0.89,
+     "reason": "fuzzy name similarity 0.89"
+    },
+    {
+     "id": "ite_56b69a3ab8",
+     "type": "item",
+     "label": "Servo motor 400W rev A",
+     "verdict": "POSSIBLE_MATCH",
+     "score": 0.6,
+     "reason": "weak fuzzy name similarity 0.60"
+    },
+    {
+     "id": "ite_2cb879147d",
+     "type": "item",
+     "label": "Motion controller 2kW g1",
+     "verdict": "POSSIBLE_MATCH",
+     "score": 0.56,
+     "reason": "weak fuzzy name similarity 0.56"
+    }
+   ],
+   "rule": "RESOLVED only for an exact normalised-name match with no rival at the same score, or a single candidate at similarity >= 0.9 with the next below 0.8. Otherwise AMBIGUOUS: ask a person.",
+   "workspace_version": 18,
+   "audit_ref": "3:c7b3e74d67c2"
+  }
+ }
+}

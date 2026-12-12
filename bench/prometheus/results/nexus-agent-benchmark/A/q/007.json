@@ -1,0 +1,1 @@
+{"task":6,"tool":"run_sql","args":{"sql":"SELECT s.*, a.\"Article Caption\" FROM vmc_structure s LEFT JOIN vmc_articles a ON a.\"Article Ident\"=s.\"Parent Article\""}}

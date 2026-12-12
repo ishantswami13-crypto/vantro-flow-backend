@@ -1,0 +1,46 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_resolve_entity",
+  "args": {
+   "name": "Indore Textile Looms",
+   "type": "customer"
+  }
+ },
+ "ms": 6,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"status\":\"RESOLVED\",\"entity\":{\"id\":\"cus_0427ad3718\",\"type\":\"customer\",\"label\":\"Indore Textile Looms Pvt Ltd\",\"verdict\":\"PROBABLE_MATCH\",\"score\":0.9,\"reason\":\"exact normalized-name match with no independent identifier to corroborate\"},\"candidates\":[{\"id\":\"cus_0427ad3718\",\"type\":\"customer\",\"label\":\"Indore Textile Looms Pvt Ltd\",\"verdict\":\"PROBABLE_MATCH\",\"score\":0.9,\"reason\":\"exact normalized-name match with no independent identifier to corroborate\"}],\"rule\":\"RESOLVED only for an exact normalised-name match with no rival at the same score, or a single candidate at similarity >= 0.9 with the next below 0.8. Otherwise AMBIGUOUS: ask a person.\",\"workspace_version\":18,\"audit_ref\":\"2:eae803b10d9a\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "status": "RESOLVED",
+   "entity": {
+    "id": "cus_0427ad3718",
+    "type": "customer",
+    "label": "Indore Textile Looms Pvt Ltd",
+    "verdict": "PROBABLE_MATCH",
+    "score": 0.9,
+    "reason": "exact normalized-name match with no independent identifier to corroborate"
+   },
+   "candidates": [
+    {
+     "id": "cus_0427ad3718",
+     "type": "customer",
+     "label": "Indore Textile Looms Pvt Ltd",
+     "verdict": "PROBABLE_MATCH",
+     "score": 0.9,
+     "reason": "exact normalized-name match with no independent identifier to corroborate"
+    }
+   ],
+   "rule": "RESOLVED only for an exact normalised-name match with no rival at the same score, or a single candidate at similarity >= 0.9 with the next below 0.8. Otherwise AMBIGUOUS: ask a person.",
+   "workspace_version": 18,
+   "audit_ref": "2:eae803b10d9a"
+  }
+ }
+}

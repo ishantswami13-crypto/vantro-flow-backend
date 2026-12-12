@@ -1,0 +1,321 @@
+{
+  "label": "Prometheus III scale run (synthetic Veyra, development seed 777). Single process per size, in memory, no database.",
+  "at": "2026-12-11T03:56:11.469Z",
+  "hardware": {
+    "cpu": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+    "cores": 4,
+    "memory_gb": 16,
+    "node": "v22.23.5",
+    "platform": "linux 6.18.44-fc-v1523",
+    "note": "shared cloud container; timings are indicative, not a benchmark of dedicated hardware"
+  },
+  "method": "compile once and time phases from workspace.timings; heap measured after forced GC; each tool: one first call on a fresh kernel, then 30 repeats; authorisation: same call under a full credential and a desk-scoped one; change: revise() with a newer supply export then ask about the old id",
+  "results": {
+    "1000": {
+      "records": 905,
+      "raw_export_bytes": 87090,
+      "raw_export_tokens_est": 21773,
+      "compile": {
+        "total_ms": 92.1,
+        "semantics_ms": 41.4,
+        "model_and_relationships_ms": 38.5,
+        "index_ms": 11.2
+      },
+      "workspace": {
+        "entities": 857,
+        "edges": 1389,
+        "heap_retained_mb": 3.4
+      },
+      "tools": {
+        "describe": {
+          "first_ms": 0.71,
+          "repeat_p50_ms": 0.18,
+          "repeat_p95_ms": 0.25,
+          "bytes": 3732
+        },
+        "search": {
+          "first_ms": 0.44,
+          "repeat_p50_ms": 0.25,
+          "repeat_p95_ms": 0.33,
+          "bytes": 624
+        },
+        "relationships": {
+          "first_ms": 0.36,
+          "repeat_p50_ms": 0.03,
+          "repeat_p95_ms": 0.09,
+          "bytes": 688
+        },
+        "detect_exceptions": {
+          "first_ms": 0.17,
+          "repeat_p50_ms": 0.05,
+          "repeat_p95_ms": 0.11,
+          "bytes": 1080
+        },
+        "assess_exposure": {
+          "first_ms": 2.19,
+          "repeat_p50_ms": 0.79,
+          "repeat_p95_ms": 1.46,
+          "bytes": 4943
+        },
+        "explain": {
+          "first_ms": 0.61,
+          "repeat_p50_ms": 0.08,
+          "repeat_p95_ms": 0.2,
+          "bytes": 2766
+        },
+        "compare_interventions": {
+          "first_ms": 22.14,
+          "repeat_p50_ms": 0.08,
+          "repeat_p95_ms": 0.18,
+          "bytes": 3042
+        },
+        "context_packet": {
+          "first_ms": 2.55,
+          "repeat_p50_ms": 1.23,
+          "repeat_p95_ms": 2.65,
+          "bytes": 8721
+        },
+        "query_grouped": {
+          "first_ms": 1.01,
+          "repeat_p50_ms": 0.31,
+          "repeat_p95_ms": 0.53,
+          "bytes": 6731
+        },
+        "list_data_issues": {
+          "first_ms": 0.15,
+          "repeat_p50_ms": 0.04,
+          "repeat_p95_ms": 0.07,
+          "bytes": 1615
+        }
+      },
+      "authorisation": {
+        "query_grouped": {
+          "full_credential_p50_ms": 0.27,
+          "desk_scoped_p50_ms": 0.2
+        },
+        "assess_exposure": {
+          "full_credential_p50_ms": 0.73,
+          "desk_scoped_p50_ms": 0.23
+        },
+        "search": {
+          "full_credential_p50_ms": 0.18,
+          "desk_scoped_p50_ms": 0.16
+        }
+      },
+      "change": {
+        "kind": "new supply export moves one PO 6 days; FULL recompile (no incremental path yet)",
+        "ms": 55.2,
+        "old_id_after_change": "STALE"
+      },
+      "context_packet_vs_raw": {
+        "packet_bytes": 8721,
+        "raw_bytes": 87090,
+        "ratio": 10
+      }
+    },
+    "10000": {
+      "records": 9102,
+      "raw_export_bytes": 883902,
+      "raw_export_tokens_est": 220976,
+      "compile": {
+        "total_ms": 578.8,
+        "semantics_ms": 185.5,
+        "model_and_relationships_ms": 305.8,
+        "index_ms": 86.7
+      },
+      "workspace": {
+        "entities": 8525,
+        "edges": 13955,
+        "heap_retained_mb": 23.5
+      },
+      "tools": {
+        "describe": {
+          "first_ms": 1.13,
+          "repeat_p50_ms": 0.54,
+          "repeat_p95_ms": 0.69,
+          "bytes": 3763
+        },
+        "search": {
+          "first_ms": 0.49,
+          "repeat_p50_ms": 0.4,
+          "repeat_p95_ms": 1.5,
+          "bytes": 1064
+        },
+        "relationships": {
+          "first_ms": 0.31,
+          "repeat_p50_ms": 0.03,
+          "repeat_p95_ms": 0.14,
+          "bytes": 689
+        },
+        "detect_exceptions": {
+          "first_ms": 0.13,
+          "repeat_p50_ms": 0.05,
+          "repeat_p95_ms": 0.11,
+          "bytes": 1078
+        },
+        "assess_exposure": {
+          "first_ms": 7.66,
+          "repeat_p50_ms": 6.28,
+          "repeat_p95_ms": 6.62,
+          "bytes": 5173
+        },
+        "explain": {
+          "first_ms": 0.54,
+          "repeat_p50_ms": 0.09,
+          "repeat_p95_ms": 0.2,
+          "bytes": 2871
+        },
+        "compare_interventions": {
+          "first_ms": 348.01,
+          "repeat_p50_ms": 0.07,
+          "repeat_p95_ms": 0.18,
+          "bytes": 3152
+        },
+        "context_packet": {
+          "first_ms": 10.27,
+          "repeat_p50_ms": 7.64,
+          "repeat_p95_ms": 8.22,
+          "bytes": 9421
+        },
+        "query_grouped": {
+          "first_ms": 2.52,
+          "repeat_p50_ms": 1.2,
+          "repeat_p95_ms": 1.8,
+          "bytes": 6796
+        },
+        "list_data_issues": {
+          "first_ms": 0.11,
+          "repeat_p50_ms": 0.04,
+          "repeat_p95_ms": 0.06,
+          "bytes": 1619
+        }
+      },
+      "authorisation": {
+        "query_grouped": {
+          "full_credential_p50_ms": 1.17,
+          "desk_scoped_p50_ms": 1.54
+        },
+        "assess_exposure": {
+          "full_credential_p50_ms": 6.26,
+          "desk_scoped_p50_ms": 1.48
+        },
+        "search": {
+          "full_credential_p50_ms": 0.31,
+          "desk_scoped_p50_ms": 0.32
+        }
+      },
+      "change": {
+        "kind": "new supply export moves one PO 6 days; FULL recompile (no incremental path yet)",
+        "ms": 479.5,
+        "old_id_after_change": "STALE"
+      },
+      "context_packet_vs_raw": {
+        "packet_bytes": 9421,
+        "raw_bytes": 883902,
+        "ratio": 94
+      }
+    },
+    "100000": {
+      "records": 91023,
+      "raw_export_bytes": 8976805,
+      "raw_export_tokens_est": 2244201,
+      "compile": {
+        "total_ms": 14109.8,
+        "semantics_ms": 1351.9,
+        "model_and_relationships_ms": 11584.2,
+        "index_ms": 1172.8
+      },
+      "workspace": {
+        "entities": 85205,
+        "edges": 139667,
+        "heap_retained_mb": 223.5
+      },
+      "tools": {
+        "describe": {
+          "first_ms": 5.71,
+          "repeat_p50_ms": 1.88,
+          "repeat_p95_ms": 5.33,
+          "bytes": 3775
+        },
+        "search": {
+          "first_ms": 4.32,
+          "repeat_p50_ms": 2.3,
+          "repeat_p95_ms": 3.43,
+          "bytes": 1089
+        },
+        "relationships": {
+          "first_ms": 0.39,
+          "repeat_p50_ms": 0.03,
+          "repeat_p95_ms": 0.18,
+          "bytes": 689
+        },
+        "detect_exceptions": {
+          "first_ms": 0.14,
+          "repeat_p50_ms": 0.04,
+          "repeat_p95_ms": 0.08,
+          "bytes": 1051
+        },
+        "assess_exposure": {
+          "first_ms": 56.36,
+          "repeat_p50_ms": 52.17,
+          "repeat_p95_ms": 53.71,
+          "bytes": 4581
+        },
+        "explain": {
+          "first_ms": 1.73,
+          "repeat_p50_ms": 0.44,
+          "repeat_p95_ms": 0.61,
+          "bytes": 2777
+        },
+        "compare_interventions": {
+          "first_ms": 29180.64,
+          "repeat_p50_ms": 0.07,
+          "repeat_p95_ms": 0.17,
+          "bytes": 3224
+        },
+        "context_packet": {
+          "first_ms": 86.77,
+          "repeat_p50_ms": 81.54,
+          "repeat_p95_ms": 85.66,
+          "bytes": 9387
+        },
+        "query_grouped": {
+          "first_ms": 18.73,
+          "repeat_p50_ms": 14.37,
+          "repeat_p95_ms": 17.97,
+          "bytes": 6960
+        },
+        "list_data_issues": {
+          "first_ms": 0.18,
+          "repeat_p50_ms": 0.06,
+          "repeat_p95_ms": 0.26,
+          "bytes": 1619
+        }
+      },
+      "authorisation": {
+        "query_grouped": {
+          "full_credential_p50_ms": 12.71,
+          "desk_scoped_p50_ms": 20.14
+        },
+        "assess_exposure": {
+          "full_credential_p50_ms": 59.86,
+          "desk_scoped_p50_ms": 31.54
+        },
+        "search": {
+          "full_credential_p50_ms": 4.04,
+          "desk_scoped_p50_ms": 4.27
+        }
+      },
+      "change": {
+        "kind": "new supply export moves one PO 6 days; FULL recompile (no incremental path yet)",
+        "ms": 14296,
+        "old_id_after_change": "STALE"
+      },
+      "context_packet_vs_raw": {
+        "packet_bytes": 9387,
+        "raw_bytes": 8976805,
+        "ratio": 956
+      }
+    }
+  }
+}

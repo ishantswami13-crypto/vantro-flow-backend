@@ -1,0 +1,251 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_assess_exposure",
+  "args": {
+   "exception_id": "exc_b2a971bc15"
+  }
+ },
+ "ms": 9,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-12\",\"workspace_digest\":\"1e327c7bd5c29a12\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exception_id\":\"exc_b2a971bc15\",\"not_assessed\":[{\"order_ref\":\"VC-88105\",\"customer\":\"Aurangabad CNC Retrofits Pvt Ltd\",\"sku\":\"VM-MCU701\",\"open_quantity\":3,\"reason\":\"NO_PROMISED_DATE: cannot be judged late or on time; not included in exposure\",\"evidence\":{\"file\":\"VMC-contracts.csv\",\"row\":7}}],\"event\":{\"type\":\"ETA_MOVED\",\"supplier\":\"Rohtak Sensorics\",\"po_ref\":\"VSA-5501\",\"from\":\"2026-12-17\",\"to\":\"2027-01-03\",\"basis\":\"OBSERVED\",\"evidence\":[{\"file\":\"VMC-supply.csv\",\"row\":2},{\"file\":\"VMC-supply.csv@2026-12-12\",\"row\":2}]},\"exposure\":{\"value_text\":\"829248.00\",\"value\":829248,\"currency\":\"INR\",\"basis\":\"DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one\",\"cross_check\":\"equals the Deep Core figure exactly (to 0.01)\"},\"lines\":[{\"order_ref\":\"VC-88100\",\"customer\":\"Ludhiana Textile Looms Pvt Ltd\",\"item\":\"Motion controller 2kW g1\",\"sku\":\"VM-MCU701\",\"open_quantity\":2,\"unit_price\":71486,\"currency\":\"INR\",\"value\":142972,\"promised\":\"2026-12-27\",\"ready_before\":\"2026-12-17\",\"ready_now\":\"2027-01-03\",\"slip_days\":7,\"evidence\":{\"file\":\"VMC-contracts.csv\",\"row\":2}},{\"order_ref\":\"VC-88101\",\"customer\":\"Aurangabad CNC Retrofits Pvt Ltd\",\"item\":\"Operator panel 1kW g1\",\"sku\":\"VM-HMI706\",\"open_quantity\":3,\"unit_price\":67913,\"currency\":\"INR\",\"value\":203739,\"promised\":\"2026-12-27\",\"ready_before\":\"2026-12-17\",\"ready_now\":\"2027-01-03\",\"slip_days\":7,\"evidence\":{\"file\":\"VMC-contracts.csv\",\"row\":3}},{\"order_ref\":\"VC-88102\",\"customer\":\"Rajkot CNC Retrofits Pvt Ltd\",\"item\":\"Motion controller 2kW g1\",\"sku\":\"VM-MCU701\",\"open_quantity\":2,\"unit_price\":71486,\"currency\":\"INR\",\"value\":142972,\"promised\":\"2026-12-26\",\"ready_before\":\"2026-12-17\",\"ready_now\":\"2027-01-03\",\"slip_days\":8,\"evidence\":{\"file\":\"VMC-contracts.csv\",\"row\":4}},{\"order_ref\":\"VC-88103\",\"customer\":\"Belgaum Press Automation Pvt Ltd\",\"item\":\"Operator panel 1kW g1\",\"sku\":\"VM-HMI706\",\"open_quantity\":5,\"unit_price\":67913,\"currency\":\"INR\",\"value\":339565,\"promised\":\"2026-12-26\",\"ready_before\":\"2026-12-17\",\"ready_now\":\"2027-01-03\",\"slip_days\":8,\"evidence\":{\"file\":\"VMC-contracts.csv\",\"row\":5}}],\"customers\":[{\"name\":\"Ludhiana Textile Looms Pvt Ltd\",\"value\":142972,\"outstanding\":51329,\"overdue\":0,\"over_90_days\":false,\"accounts_names\":[\"LUDHIANA TEXTILE LOOMS PRIVATE LIMITED\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"VMC-receivables.csv\",\"row\":89},{\"file\":\"VMC-receivables.csv\",\"row\":149},{\"file\":\"VMC-collections.csv\",\"row\":34}]},{\"name\":\"Aurangabad CNC Retrofits Pvt Ltd\",\"value\":203739,\"outstanding\":63397,\"overdue\":63397,\"over_90_days\":true,\"accounts_names\":[\"AURANGABAD CNC RETROFITS PRIVATE LIMITED\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"VMC-receivables.csv\",\"row\":19},{\"file\":\"VMC-receivables.csv\",\"row\":79},{\"file\":\"VMC-receivables.csv\",\"row\":139},{\"file\":\"VMC-collections.csv\",\"row\":45}]},{\"name\":\"Rajkot CNC Retrofits Pvt Ltd\",\"value\":142972,\"outstanding\":71850,\"overdue\":71850,\"over_90_days\":false,\"accounts_names\":[\"RAJKOT CNC RETROFITS PRIVATE LIMITED\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"VMC-receivables.csv\",\"row\":75},{\"file\":\"VMC-receivables.csv\",\"row\":135}]},{\"name\":\"Belgaum Press Automation Pvt Ltd\",\"value\":339565,\"outstanding\":35650,\"overdue\":35650,\"over_90_days\":false,\"accounts_names\":[\"BELGAUM PRESS AUTOMATION PRIVATE LIMITED\"],\"receivables_match_basis\":[\"EXACT_NORMALISED_NAME_MATCH\"],\"receivables_evidence\":[{\"file\":\"VMC-receivables.csv\",\"row\":118}]}],\"separation\":{\"gross_exposure\":\"the value above: revenue on lines now late; not a loss\",\"modelled_cost\":\"use enterprise_compare_interventions\",\"realised\":\"NOT OBSERVED: no outcome data yet\"},\"uncertainty\":[\"Plans allocate stock and inbound goods to the earliest promised date first, all-or-nothing per line. If the business serves orders in a different order, the affected set can differ.\",\"Stock is as stated in the item master on the export day; movements after that are not seen.\",\"The ETA change was observed between exports of 2026-12-09 and 2026-12-12; the supplier may move it again.\",\"1 order line(s) have no promised date or item link and were left out.\"],\"workspace_version\":17,\"audit_ref\":\"3:3091a76f246b\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-12",
+   "workspace_digest": "1e327c7bd5c29a12",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exception_id": "exc_b2a971bc15",
+   "not_assessed": [
+    {
+     "order_ref": "VC-88105",
+     "customer": "Aurangabad CNC Retrofits Pvt Ltd",
+     "sku": "VM-MCU701",
+     "open_quantity": 3,
+     "reason": "NO_PROMISED_DATE: cannot be judged late or on time; not included in exposure",
+     "evidence": {
+      "file": "VMC-contracts.csv",
+      "row": 7
+     }
+    }
+   ],
+   "event": {
+    "type": "ETA_MOVED",
+    "supplier": "Rohtak Sensorics",
+    "po_ref": "VSA-5501",
+    "from": "2026-12-17",
+    "to": "2027-01-03",
+    "basis": "OBSERVED",
+    "evidence": [
+     {
+      "file": "VMC-supply.csv",
+      "row": 2
+     },
+     {
+      "file": "VMC-supply.csv@2026-12-12",
+      "row": 2
+     }
+    ]
+   },
+   "exposure": {
+    "value_text": "829248.00",
+    "value": 829248,
+    "currency": "INR",
+    "basis": "DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one",
+    "cross_check": "equals the Deep Core figure exactly (to 0.01)"
+   },
+   "lines": [
+    {
+     "order_ref": "VC-88100",
+     "customer": "Ludhiana Textile Looms Pvt Ltd",
+     "item": "Motion controller 2kW g1",
+     "sku": "VM-MCU701",
+     "open_quantity": 2,
+     "unit_price": 71486,
+     "currency": "INR",
+     "value": 142972,
+     "promised": "2026-12-27",
+     "ready_before": "2026-12-17",
+     "ready_now": "2027-01-03",
+     "slip_days": 7,
+     "evidence": {
+      "file": "VMC-contracts.csv",
+      "row": 2
+     }
+    },
+    {
+     "order_ref": "VC-88101",
+     "customer": "Aurangabad CNC Retrofits Pvt Ltd",
+     "item": "Operator panel 1kW g1",
+     "sku": "VM-HMI706",
+     "open_quantity": 3,
+     "unit_price": 67913,
+     "currency": "INR",
+     "value": 203739,
+     "promised": "2026-12-27",
+     "ready_before": "2026-12-17",
+     "ready_now": "2027-01-03",
+     "slip_days": 7,
+     "evidence": {
+      "file": "VMC-contracts.csv",
+      "row": 3
+     }
+    },
+    {
+     "order_ref": "VC-88102",
+     "customer": "Rajkot CNC Retrofits Pvt Ltd",
+     "item": "Motion controller 2kW g1",
+     "sku": "VM-MCU701",
+     "open_quantity": 2,
+     "unit_price": 71486,
+     "currency": "INR",
+     "value": 142972,
+     "promised": "2026-12-26",
+     "ready_before": "2026-12-17",
+     "ready_now": "2027-01-03",
+     "slip_days": 8,
+     "evidence": {
+      "file": "VMC-contracts.csv",
+      "row": 4
+     }
+    },
+    {
+     "order_ref": "VC-88103",
+     "customer": "Belgaum Press Automation Pvt Ltd",
+     "item": "Operator panel 1kW g1",
+     "sku": "VM-HMI706",
+     "open_quantity": 5,
+     "unit_price": 67913,
+     "currency": "INR",
+     "value": 339565,
+     "promised": "2026-12-26",
+     "ready_before": "2026-12-17",
+     "ready_now": "2027-01-03",
+     "slip_days": 8,
+     "evidence": {
+      "file": "VMC-contracts.csv",
+      "row": 5
+     }
+    }
+   ],
+   "customers": [
+    {
+     "name": "Ludhiana Textile Looms Pvt Ltd",
+     "value": 142972,
+     "outstanding": 51329,
+     "overdue": 0,
+     "over_90_days": false,
+     "accounts_names": [
+      "LUDHIANA TEXTILE LOOMS PRIVATE LIMITED"
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "VMC-receivables.csv",
+       "row": 89
+      },
+      {
+       "file": "VMC-receivables.csv",
+       "row": 149
+      },
+      {
+       "file": "VMC-collections.csv",
+       "row": 34
+      }
+     ]
+    },
+    {
+     "name": "Aurangabad CNC Retrofits Pvt Ltd",
+     "value": 203739,
+     "outstanding": 63397,
+     "overdue": 63397,
+     "over_90_days": true,
+     "accounts_names": [
+      "AURANGABAD CNC RETROFITS PRIVATE LIMITED"
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "VMC-receivables.csv",
+       "row": 19
+      },
+      {
+       "file": "VMC-receivables.csv",
+       "row": 79
+      },
+      {
+       "file": "VMC-receivables.csv",
+       "row": 139
+      },
+      {
+       "file": "VMC-collections.csv",
+       "row": 45
+      }
+     ]
+    },
+    {
+     "name": "Rajkot CNC Retrofits Pvt Ltd",
+     "value": 142972,
+     "outstanding": 71850,
+     "overdue": 71850,
+     "over_90_days": false,
+     "accounts_names": [
+      "RAJKOT CNC RETROFITS PRIVATE LIMITED"
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "VMC-receivables.csv",
+       "row": 75
+      },
+      {
+       "file": "VMC-receivables.csv",
+       "row": 135
+      }
+     ]
+    },
+    {
+     "name": "Belgaum Press Automation Pvt Ltd",
+     "value": 339565,
+     "outstanding": 35650,
+     "overdue": 35650,
+     "over_90_days": false,
+     "accounts_names": [
+      "BELGAUM PRESS AUTOMATION PRIVATE LIMITED"
+     ],
+     "receivables_match_basis": [
+      "EXACT_NORMALISED_NAME_MATCH"
+     ],
+     "receivables_evidence": [
+      {
+       "file": "VMC-receivables.csv",
+       "row": 118
+      }
+     ]
+    }
+   ],
+   "separation": {
+    "gross_exposure": "the value above: revenue on lines now late; not a loss",
+    "modelled_cost": "use enterprise_compare_interventions",
+    "realised": "NOT OBSERVED: no outcome data yet"
+   },
+   "uncertainty": [
+    "Plans allocate stock and inbound goods to the earliest promised date first, all-or-nothing per line. If the business serves orders in a different order, the affected set can differ.",
+    "Stock is as stated in the item master on the export day; movements after that are not seen.",
+    "The ETA change was observed between exports of 2026-12-09 and 2026-12-12; the supplier may move it again.",
+    "1 order line(s) have no promised date or item link and were left out."
+   ],
+   "workspace_version": 17,
+   "audit_ref": "3:3091a76f246b"
+  }
+ }
+}

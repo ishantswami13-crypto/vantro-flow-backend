@@ -21,6 +21,7 @@ const crypto = require('crypto');
 const L = require('../../lib/domain/decisions/ledgerImport');
 const { redactDeep } = require('../../lib/privacy/identifiers');
 const F = require('./fixtures');
+const { prepareWorkbook } = require('../../lib/import/xlsxGate');
 
 const args = process.argv.slice(2);
 const outDir = args.includes('--out') ? args[args.indexOf('--out') + 1] : path.join(__dirname, '..', '..', 'reports', 'import-readiness');
@@ -308,6 +309,7 @@ async function runDb(fixtures) {
     // D3 — newer export updates in place.
     {
       const v2 = F.accountantXlsx(2);
+      await prepareWorkbook(v2.buffer);
       const before = await invoiceCount(A);
       const c = await commit(A, v2);
       const after = await invoiceCount(A);
@@ -433,6 +435,8 @@ function markdown(results, meta, checks) {
 
 (async () => {
   const fixtures = F.allFixtures();
+  // .xlsx is parsed asynchronously once, then read synchronously (lib/import/xlsxGate.js).
+  for (const fx of fixtures) await prepareWorkbook(fx.buffer);
   const results = fixtures.map(runPure);
   await runDb(fixtures);
   let commit = 'unknown';

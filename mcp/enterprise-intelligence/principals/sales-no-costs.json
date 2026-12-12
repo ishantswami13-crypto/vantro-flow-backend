@@ -1,0 +1,1 @@
+{ "agent_id": "agent:sales-desk", "on_behalf_of": "sales@orvane.example", "tenant_id": "tenant_orvane", "scopes": ["enterprise:read", "sales:values"] }
