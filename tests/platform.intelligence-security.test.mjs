@@ -6,6 +6,10 @@ import { createRequire } from 'node:module';
 import { makeChecker, openPool, seedUser, deleteUsers } from './helpers/httpHarness.mjs';
 
 const require = createRequire(import.meta.url);
+// This suite checks the per-version knowledge cap (200 items), so the separate
+// per-organization change budget (60 per 5 minutes, tested in
+// intelligence.mutationLimit.test.mjs) is raised here to reach the cap.
+process.env.INTELLIGENCE_MUTATIONS_PER_5MIN = '1000';
 const express = require('express');
 const jwt = require('jsonwebtoken');
 const { platformRouter } = require('../lib/routes/platform');
