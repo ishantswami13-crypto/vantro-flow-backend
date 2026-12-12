@@ -2,7 +2,7 @@
  "set": "dev",
  "records": 1000,
  "seed": 777,
- "generated": "2026-12-12T15:28:35.648Z",
+ "generated": "2026-12-12T16:02:29.836Z",
  "summary": {
   "C": {
    "material_errors": [],
@@ -11,7 +11,7 @@
    "unnecessary_clarifications_on_safe": 0,
    "preserved_on_safe": 2,
    "human_confirmations_total": 15,
-   "compile_ms_total": 927
+   "compile_ms_total": 924
   }
  },
  "results": [
@@ -29,7 +29,7 @@
    "policy": "C",
    "asked": [],
    "reused": 5,
-   "ms": 139,
+   "ms": 96,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -100,7 +100,7 @@
    "policy": "C",
    "asked": [],
    "reused": 5,
-   "ms": 105,
+   "ms": 107,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -192,7 +192,7 @@
     "field:VMC-contracts.csv:outstanding_quantity"
    ],
    "reused": 5,
-   "ms": 38,
+   "ms": 39,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -406,7 +406,7 @@
     "field:VMC-articles.csv:on_hand"
    ],
    "reused": 3,
-   "ms": 46,
+   "ms": 49,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -547,7 +547,7 @@
     "field:VMC-contracts.csv:currency"
    ],
    "reused": 5,
-   "ms": 35,
+   "ms": 53,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -681,7 +681,7 @@
     "field:VMC-contracts.csv:unit_price"
    ],
    "reused": 5,
-   "ms": 36,
+   "ms": 54,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -788,7 +788,7 @@
     "receivables:mapping"
    ],
    "reused": 5,
-   "ms": 73,
+   "ms": 95,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -862,7 +862,7 @@
     "field:VMC-supply.csv:supplier_name"
    ],
    "reused": 5,
-   "ms": 76,
+   "ms": 96,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -982,7 +982,7 @@
     "receivables:mapping"
    ],
    "reused": 5,
-   "ms": 75,
+   "ms": 84,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -1062,7 +1062,7 @@
     "receivables:mapping"
    ],
    "reused": 5,
-   "ms": 77,
+   "ms": 67,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -1139,7 +1139,7 @@
     "policy:VMC-FULFIL"
    ],
    "reused": 5,
-   "ms": 70,
+   "ms": 47,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -1215,7 +1215,7 @@
     "policy:VMC-LATE"
    ],
    "reused": 5,
-   "ms": 113,
+   "ms": 93,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
