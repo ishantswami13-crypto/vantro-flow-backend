@@ -80,6 +80,10 @@ async function versionedKernel(orgRef, principal) {
     retired: (id) => ows.sourceOf(entry).retired(id),
     version: () => entry.version,
     versionHistory: () => entry.history || [],
+    historical: (d) => (entry.historical && entry.historical.get(d)) || null,
+    // External agents cache context we cannot erase: a citation must name the
+    // version it came from, or get_evidence refuses (no silent current-for-historical).
+    requireEvidenceDigest: true,
   };
   const kernel = createKernel(src, gate);
   // Refresh version, membership and space, then call synchronously (no interleaving).
@@ -98,6 +102,7 @@ async function versionedKernel(orgRef, principal) {
       authority = { revoked: true, reason: 'authority could not be verified' }; // fail closed
       if (process.env.STARLANE_EI_DEBUG) process.stderr.write(`[ei] authority: ${e.stack}\n`);
     }
+    try { if (name === 'enterprise_get_evidence' && args && typeof args.workspace_digest === 'string') await ows.loadHistorical(pool, orgId, entry, args.workspace_digest); } catch { /* not loadable: the kernel answers STALE */ }
     return kernel.call(name, args);
   }
   return { call, ws: src.current(), line: `org workspace v${entry.version}` };

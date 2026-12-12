@@ -125,7 +125,12 @@ try {
   const s3 = await agent.call('enterprise_assess_exposure', { exception_id: e1.id });
   check('old exposure: STALE', !s3.ok && s3.error.code === 'STALE');
   const s4 = await agent.call('enterprise_get_evidence', { refs: e1.evidence_refs.slice(0, 2), workspace_digest: ex1.result.workspace_digest });
-  check('evidence freshness: cited rows with an old digest are STALE, not today\'s cells', !s4.ok && s4.error.code === 'STALE' && s4.error.detail.computed_in_version === v0, s4.error);
+  check('evidence freshness: cited rows with an old digest come back AS CITED from v0, marked historical, never as today\'s cells', s4.ok && s4.result.historical === true && s4.result.resolved_against.version === v0 && s4.result.current.version === v1 && JSON.stringify(s4.result.rows.map((r) => r.cells)) === JSON.stringify(ev1.result.rows.map((r) => r.cells)), s4.error || s4.result && { historical: s4.result.historical, ra: s4.result.resolved_against });
+  check('historical evidence states, per row, whether the current version still holds it', s4.ok && s4.result.rows.every((r) => /^(UNCHANGED_SINCE|CHANGED_SINCE|ABSENT_NOW)/.test(r.current_status)), s4.ok && s4.result.rows.map((r) => r.current_status));
+  const s4b = await agent.call('enterprise_get_evidence', { refs: e1.evidence_refs.slice(0, 2) });
+  check('versioned MCP: evidence without the citing digest is refused (no silent current-for-historical)', !s4b.ok && s4b.error.code === 'INVALID_ARGUMENT', s4b.error);
+  const s4c = await agent.call('enterprise_get_evidence', { refs: e1.evidence_refs.slice(0, 2), workspace_digest: 'f'.repeat(16) });
+  check('a digest that no version has: STALE, nothing resolved', !s4c.ok && s4c.error.code === 'STALE', s4c.error);
 
   // ── 8-9: fresh intelligence and a revised decision ────────────────────
   const ex2 = await agent.call('enterprise_detect_exceptions', { types: ['COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY'] });
@@ -145,6 +150,17 @@ try {
   const pay = await api(owner, 'POST', '/intelligence/events', { event: 'customer-pays-largest-overdue' });
   const s6 = await agent.call('enterprise_get_decision', { proposal_id: p2.result.proposal.id });
   check('any later change (a customer payment) also retires the revised proposal', pay.status === 200 && !s6.ok && s6.error.code === 'STALE' && s6.error.detail.computed_in_version === v1, s6.error);
+
+  // ── Concurrent changes from two places at once (Titan) ────────────────
+  const before = (await agent.call('enterprise_describe')).result.workspace_version;
+  const [c1, c2] = await Promise.all([
+    api(owner, 'POST', '/intelligence/knowledge', { kind: 'NOTE', text: 'Concurrent note one (synthetic).' }),
+    api(owner, 'POST', '/intelligence/knowledge', { kind: 'NOTE', text: 'Concurrent note two (synthetic).' }),
+  ]);
+  const vs = [c1.version, c2.version].sort((x, y) => x - y);
+  check('two concurrent changes become two consecutive versions (serialized, no lost update)', c1.status === 200 && c2.status === 200 && vs[0] === before + 1 && vs[1] === before + 2, [c1.status, c2.status, vs, before]);
+  const afterC = await agent.call('enterprise_describe');
+  check('the agent\'s next call (another process) answers from the latest of them', afterC.ok && afterC.result.workspace_version === before + 2, afterC.result && afterC.result.workspace_version);
 
   // ── Prompt injection stored in enterprise knowledge ───────────────────
   const salesProbe = await connect('sales-probe', orgA, sales.id);
@@ -174,9 +190,9 @@ try {
   await api(owner, 'PATCH', `/members/${planner.id}`, { memberRole: 'member' });
   const down = await agent.call('enterprise_compare_interventions', { exception_id: curId });
   check('after a downgrade to member: the same live session is FORBIDDEN on costs', !down.ok && down.error.code === 'FORBIDDEN', down.error);
-  const ev2 = await agent.call('enterprise_get_evidence', { refs: [{ file: e2.evidence_refs[0].file, row: e2.evidence_refs[0].row }] });
+  const ev2 = await agent.call('enterprise_get_evidence', { refs: [{ file: e2.evidence_refs[0].file, row: e2.evidence_refs[0].row }], workspace_digest: ex2.result.workspace_digest });
   const costCells = ev2.ok ? ev2.result.rows[0].cells.filter((x) => x.meaning === 'unit_cost') : [];
-  check('after a downgrade: purchase-cost cells come back redacted', ev2.ok && costCells.length > 0 && costCells.every((x) => x.cell && x.cell.redacted === true), costCells);
+  check('after a downgrade: purchase-cost cells come back redacted, also in a HISTORICAL citation (today\'s authority applies to old versions)', ev2.ok && ev2.result.historical === true && costCells.length > 0 && costCells.every((x) => x.cell && x.cell.redacted === true), ev2.error || costCells);
   await api(owner, 'DELETE', `/members/${planner.id}`);
   const gone = await agent.call('enterprise_describe');
   check('after removal from the organization: REVOKED on the next call', !gone.ok && gone.error.code === 'REVOKED', gone.error);
