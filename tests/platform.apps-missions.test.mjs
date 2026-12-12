@@ -95,6 +95,7 @@ try {
   check('owner render: real metrics from the kernel', rOwner.status === 200 && rOwner.metrics.find((x) => x.key === 'exposure').value === '829248.00' && rOwner.metrics.find((x) => x.key === 'open_exceptions').value >= 1, rOwner.metrics);
   check('owner render: order-line view rows', rOwner.views.find((v) => v.key === 'lines').rows.length === 4);
   check('render trace: every value has an audit ref', rOwner.trace.every((t) => t.ok && t.audit_ref));
+  check('render carries data as-of day and computation time (freshness strip)', /^\d{4}-\d{2}-\d{2}$/.test(rOwner.as_of) && !Number.isNaN(Date.parse(rOwner.computed_at)), { as_of: rOwner.as_of, computed_at: rOwner.computed_at });
   check('viewer cannot open an app that requires member', (await api(viewer, 'GET', '/intelligence/apps/supplier_commitments/render', undefined, orgA)).status === 403);
   const rMem = await api(member, 'GET', '/intelligence/apps/supplier_commitments/render', undefined, orgA);
   check('member render works with member scopes', rMem.status === 200 && rMem.scopes.join() === 'enterprise:read,sales:values,receivables:read');
