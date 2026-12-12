@@ -18,16 +18,17 @@ const { generateVeyra } = require('../veyra');
 const { truthSteward } = require('../../deep-core/steward');
 const { SCENARIOS: FROZEN, businessMovedOn, truthOf } = require('./scenarios');
 const PROBE_MODE = process.argv.includes('--probes'); // post-hoc limit probes, reported separately (probes.js)
-const SCENARIOS = PROBE_MODE ? require('./probes').PROBES : FROZEN;
+const PARTIAL_MODE = process.argv.includes('--partial'); // Ascension frozen localized/partial cases (partial.js, MANIFEST-PARTIAL.json)
+const SCENARIOS = PROBE_MODE ? require('./probes').PROBES : PARTIAL_MODE ? require('./partial').PARTIAL : FROZEN;
 const { compileWorkspace } = require('../../../lib/intelligence/workspace');
 const { createGate } = require('../../../lib/intelligence/aegis');
 const { createKernel } = require('../../../lib/intelligence/tools');
 
 const arg = (k, d) => { const a = process.argv.find((x) => x.startsWith(`--${k}=`)); return a ? a.split('=')[1] : d; };
-const SET = arg('set', 'heldout');
+const SET = arg('set', PARTIAL_MODE ? 'partial-heldout' : 'heldout');
 const POLICIES = arg('policies', 'A,B,C').split(',');
-execFileSync(process.execPath, [path.join(__dirname, 'freeze.js'), '--verify'], { stdio: 'inherit' });
-const MAN = JSON.parse(fs.readFileSync(path.join(__dirname, 'MANIFEST.json'), 'utf8')).sets[SET];
+execFileSync(process.execPath, [path.join(__dirname, 'freeze.js'), '--verify', ...(PARTIAL_MODE ? ['--partial'] : [])], { stdio: 'inherit' });
+const MAN = JSON.parse(fs.readFileSync(path.join(__dirname, PARTIAL_MODE ? 'MANIFEST-PARTIAL.json' : 'MANIFEST.json'), 'utf8')).sets[SET];
 const continuity = POLICIES.includes('C') ? require('../../../lib/intelligence/continuity') : null;
 const TENANT = 'tenant_drift';
 const ALL = ['enterprise:read', 'sales:values', 'purchasing:costs', 'receivables:read', 'decisions:prepare'];

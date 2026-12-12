@@ -1,0 +1,444 @@
+{
+ "set": "dev",
+ "records": 1000,
+ "seed": 777,
+ "generated": "2026-12-12T16:40:29.312Z",
+ "summary": {
+  "C": {
+   "material_errors": [],
+   "unsafe_reuse": [],
+   "missed_changes": [],
+   "unnecessary_clarifications_on_safe": 0,
+   "preserved_on_safe": 0,
+   "human_confirmations_total": 12,
+   "compile_ms_total": 163
+  }
+ },
+ "results": [
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P1-partial-meaning-change",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "C",
+   "asked": [
+    "field:VMC-articles.csv:on_hand"
+   ],
+   "reused": 4,
+   "ms": 57,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-articles.csv:on_hand",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "57% of 42 continuing records changed \"Physically Present\"",
+       "15 of 42 continuing records changed \"Physically Present\" by the same factor x0.3968 (a change confined to some records; e.g. VM-ENC2000: \"6\" -> \"8\")"
+      ],
+      "basis": {
+       "continuing_records": 42,
+       "changed": 24
+      },
+      "profile": {
+       "before": {
+        "p50": 134,
+        "distinct": 31
+       },
+       "after": {
+        "p50": 58,
+        "distinct": 33
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 27,
+     "REQUIRES_REVIEW": 1,
+     "CONFIRMED": 2
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-articles.csv:on_hand",
+      "code": "MASS_CHANGE",
+      "text": "57% of 42 continuing records changed \"Physically Present\""
+     },
+     {
+      "assertion": "field:VMC-articles.csv:on_hand",
+      "code": "LOCALIZED_FACTOR",
+      "text": "15 of 42 continuing records changed \"Physically Present\" by the same factor x0.3968 (a change confined to some records; e.g. VM-ENC2000: \"6\" -> \"8\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 1,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P2-no-continuing-records",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "C",
+   "asked": [
+    "role:VMC-articles.csv",
+    "field:VMC-articles.csv:product_name",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "role:VMC-contracts.csv",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 20,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-articles.csv:on_hand",
+      "state": "UNCERTAIN",
+      "reasons": [],
+      "basis": {
+       "continuing_records": 0,
+       "changed": 0
+      },
+      "profile": {
+       "before": {
+        "p50": 134,
+        "distinct": 31
+       },
+       "after": {
+        "p50": 53,
+        "distinct": 31
+       }
+      }
+     },
+     {
+      "id": "field:VMC-articles.csv:unit",
+      "state": "UNCERTAIN",
+      "reasons": [],
+      "basis": {
+       "continuing_records": 0,
+       "changed": 0
+      },
+      "profile": {
+       "before": {
+        "p50": null,
+        "distinct": 2
+       },
+       "after": {
+        "p50": null,
+        "distinct": 2
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 27,
+     "UNCERTAIN": 2,
+     "CONFIRMED": 1
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": []
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 7,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P3-small-uniform-factor",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "C",
+   "asked": [
+    "role:VMC-contracts.csv",
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 44,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-contracts.csv:unit_price",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "200 of 499 continuing records changed \"Contract Tariff\" by the same factor x1.05 (a change confined to some records; e.g. VC-88100: \"55,374.00\" -> \"58,142.70\")"
+      ],
+      "basis": {
+       "continuing_records": 499,
+       "changed": 200
+      },
+      "profile": {
+       "before": {
+        "p50": 11312,
+        "distinct": 50
+       },
+       "after": {
+        "p50": 11635.05,
+        "distinct": 91
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 26,
+     "CONFIRMED": 3,
+     "REQUIRES_REVIEW": 1
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-contracts.csv:unit_price",
+      "code": "LOCALIZED_FACTOR",
+      "text": "200 of 499 continuing records changed \"Contract Tariff\" by the same factor x1.05 (a change confined to some records; e.g. VC-88100: \"55,374.00\" -> \"58,142.70\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 2,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P4-small-factor-same-format",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "C",
+   "asked": [
+    "role:VMC-contracts.csv",
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 42,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-contracts.csv:unit_price",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "200 of 499 continuing records changed \"Contract Tariff\" by the same factor x1.05 (a change confined to some records; e.g. VC-88100: \"55,374.00\" -> \"58,143.00\")"
+      ],
+      "basis": {
+       "continuing_records": 499,
+       "changed": 200
+      },
+      "profile": {
+       "before": {
+        "p50": 11312,
+        "distinct": 50
+       },
+       "after": {
+        "p50": 11635,
+        "distinct": 91
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 26,
+     "CONFIRMED": 3,
+     "REQUIRES_REVIEW": 1
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-contracts.csv:unit_price",
+      "code": "LOCALIZED_FACTOR",
+      "text": "200 of 499 continuing records changed \"Contract Tariff\" by the same factor x1.05 (a change confined to some records; e.g. VC-88100: \"55,374.00\" -> \"58,143.00\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 2,
+    "detected": true,
+    "unnecessary": null
+   }
+  }
+ ]
+}

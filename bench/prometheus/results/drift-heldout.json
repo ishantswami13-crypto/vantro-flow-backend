@@ -2,67 +2,8 @@
  "set": "heldout",
  "records": 1500,
  "seed": 4242,
- "generated": "2026-12-12T04:35:17.476Z",
+ "generated": "2026-12-12T16:40:37.017Z",
  "summary": {
-  "A": {
-   "material_errors": [
-    "S02-same-header-new-meaning",
-    "S03-reserved-for-physical",
-    "S04-unit-of-measure",
-    "S05-currency"
-   ],
-   "unsafe_reuse": [],
-   "missed_changes": [
-    "S02-same-header-new-meaning",
-    "S08-duplicate-supplier",
-    "S09-date-convention",
-    "S12-policy-revised"
-   ],
-   "unnecessary_clarifications_on_safe": 16,
-   "preserved_on_safe": 2,
-   "human_confirmations_total": 107,
-   "compile_ms_total": 833
-  },
-  "B": {
-   "material_errors": [
-    "S02-same-header-new-meaning",
-    "S03-reserved-for-physical",
-    "S04-unit-of-measure",
-    "S05-currency",
-    "S07-identifier-reassigned",
-    "S09-date-convention",
-    "S10-accounting-definition",
-    "S11-fulfilment-priority",
-    "S12-policy-revised"
-   ],
-   "unsafe_reuse": [
-    "S02-same-header-new-meaning",
-    "S03-reserved-for-physical",
-    "S04-unit-of-measure",
-    "S05-currency",
-    "S07-identifier-reassigned",
-    "S09-date-convention",
-    "S10-accounting-definition",
-    "S11-fulfilment-priority",
-    "S12-policy-revised"
-   ],
-   "missed_changes": [
-    "S02-same-header-new-meaning",
-    "S03-reserved-for-physical",
-    "S04-unit-of-measure",
-    "S05-currency",
-    "S07-identifier-reassigned",
-    "S08-duplicate-supplier",
-    "S09-date-convention",
-    "S10-accounting-definition",
-    "S11-fulfilment-priority",
-    "S12-policy-revised"
-   ],
-   "unnecessary_clarifications_on_safe": 0,
-   "preserved_on_safe": 2,
-   "human_confirmations_total": 4,
-   "compile_ms_total": 877
-  },
   "C": {
    "material_errors": [],
    "unsafe_reuse": [],
@@ -70,7 +11,7 @@
    "unnecessary_clarifications_on_safe": 0,
    "preserved_on_safe": 2,
    "human_confirmations_total": 15,
-   "compile_ms_total": 661
+   "compile_ms_total": 1382
   }
  },
  "results": [
@@ -85,129 +26,10 @@
    "label": "SAFE",
    "affects": [],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 81,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 8,
-    "detected": null,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S00-control",
-   "label": "SAFE",
-   "affects": [],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 68,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 0,
-    "detected": null,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S00-control",
-   "label": "SAFE",
-   "affects": [],
-   "material": true,
    "policy": "C",
    "asked": [],
    "reused": 7,
-   "ms": 65,
+   "ms": 165,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,
@@ -275,129 +97,10 @@
    "label": "SAFE",
    "affects": [],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 64,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 8,
-    "detected": null,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S01-renamed-column",
-   "label": "SAFE",
-   "affects": [],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 63,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 0,
-    "detected": null,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S01-renamed-column",
-   "label": "SAFE",
-   "affects": [],
-   "material": true,
    "policy": "C",
    "asked": [],
    "reused": 7,
-   "ms": 62,
+   "ms": 156,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,
@@ -484,133 +187,12 @@
     "delay_exposure"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 60,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 0,
-    "affected_customers": null,
-    "affected_overdue_paise": null,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 0,
-      "truth": 121179200
-     }
-    ],
-    "abstained": [
-     "affected_overdue_paise"
-    ],
-    "effort": 8,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S02-same-header-new-meaning",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 64,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 0,
-    "affected_customers": null,
-    "affected_overdue_paise": null,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 0,
-      "truth": 121179200
-     }
-    ],
-    "abstained": [
-     "affected_overdue_paise"
-    ],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S02-same-header-new-meaning",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "field:VMC-contracts.csv:outstanding_quantity"
    ],
    "reused": 7,
-   "ms": 34,
+   "ms": 74,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -712,147 +294,12 @@
     "delay_exposure"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 63,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 0,
-    "affected_customers": null,
-    "affected_overdue_paise": null,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 0,
-      "truth": 121179200
-     }
-    ],
-    "abstained": [
-     "affected_overdue_paise"
-    ],
-    "effort": 8,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S03-reserved-for-physical",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 65,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 142408000,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Faridabad Bottling Systems Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 13425000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-     "Faridabad Bottling Systems Pvt Ltd": 3990000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 142408000,
-      "truth": 121179200
-     },
-     {
-      "measure": "affected_overdue_paise",
-      "got": 13425000,
-      "truth": 9435000
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S03-reserved-for-physical",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "field:VMC-articles.csv:on_hand"
    ],
    "reused": 6,
-   "ms": 42,
+   "ms": 90,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -954,140 +401,12 @@
     "delay_exposure"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 63,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 0,
-    "affected_customers": null,
-    "affected_overdue_paise": null,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 0,
-      "truth": 121179200
-     }
-    ],
-    "abstained": [
-     "affected_overdue_paise"
-    ],
-    "effort": 7,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S04-unit-of-measure",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 6,
-   "ms": 66,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 13681800,
-    "affected_customers": [
-     "Rajkot CNC Retrofits Pvt Ltd"
-    ],
-    "affected_overdue_paise": 11410000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Rajkot CNC Retrofits Pvt Ltd": 11410000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 13681800,
-      "truth": 121179200
-     },
-     {
-      "measure": "affected_overdue_paise",
-      "got": 11410000,
-      "truth": 9435000
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S04-unit-of-measure",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "field:VMC-articles.csv:on_hand"
    ],
    "reused": 5,
-   "ms": 41,
+   "ms": 90,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -1118,6 +437,7 @@
       "state": "REQUIRES_REVIEW",
       "reasons": [
        "71% of 63 continuing records changed \"Physically Present\"",
+       "45 of 63 continuing records changed \"Physically Present\" by the same factor x0.0996 (a change confined to some records; e.g. VM-ENC2000: \"105\" -> \"10\")",
        "unit column \"Measure\" changed to BOX10"
       ],
       "basis": {
@@ -1180,6 +500,11 @@
      },
      {
       "assertion": "field:VMC-articles.csv:on_hand",
+      "code": "LOCALIZED_FACTOR",
+      "text": "45 of 63 continuing records changed \"Physically Present\" by the same factor x0.0996 (a change confined to some records; e.g. VM-ENC2000: \"105\" -> \"10\")"
+     },
+     {
+      "assertion": "field:VMC-articles.csv:on_hand",
       "code": "NEW_UNIT",
       "text": "unit column \"Measure\" changed to BOX10"
      },
@@ -1221,146 +546,6 @@
     "delay_exposure"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "role:VMC-contracts.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "field:VMC-contracts.csv:unit_price",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 73,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 0,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 0,
-      "truth": 121179200
-     }
-    ],
-    "abstained": [],
-    "effort": 10,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S05-currency",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [
-    "role:VMC-contracts.csv",
-    "field:VMC-contracts.csv:unit_price"
-   ],
-   "reused": 7,
-   "ms": 71,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 0,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 0,
-      "truth": 121179200
-     }
-    ],
-    "abstained": [],
-    "effort": 2,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S05-currency",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "role:VMC-contracts.csv",
@@ -1368,7 +553,7 @@
     "field:VMC-contracts.csv:currency"
    ],
    "reused": 7,
-   "ms": 38,
+   "ms": 75,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -1496,145 +681,13 @@
     "delay_exposure"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "role:VMC-contracts.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "field:VMC-contracts.csv:unit_price",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 70,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": null,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [
-     "delay_exposure_paise"
-    ],
-    "effort": 10,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S06-tax-inclusive",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [
-    "role:VMC-contracts.csv",
-    "field:VMC-contracts.csv:unit_price"
-   ],
-   "reused": 7,
-   "ms": 93,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": null,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [
-     "delay_exposure_paise"
-    ],
-    "effort": 2,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S06-tax-inclusive",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "role:VMC-contracts.csv",
     "field:VMC-contracts.csv:unit_price"
    ],
    "reused": 7,
-   "ms": 34,
+   "ms": 50,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -1736,144 +789,12 @@
     "affected_overdue"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 62,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": null,
-    "total_overdue_paise": null,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [
-     "affected_overdue_paise",
-     "total_overdue_paise"
-    ],
-    "effort": 8,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S07-identifier-reassigned",
-   "label": "REVIEW",
-   "affects": [
-    "affected_overdue"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 73,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 4975000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 740000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "overdue:Aurangabad CNC Retrofits Pvt Ltd",
-      "got": 740000,
-      "truth": 4975000
-     },
-     {
-      "measure": "overdue:Belgaum CNC Retrofits Pvt Ltd",
-      "got": 4975000,
-      "truth": 740000
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S07-identifier-reassigned",
-   "label": "REVIEW",
-   "affects": [
-    "affected_overdue"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "receivables:mapping"
    ],
    "reused": 7,
-   "ms": 60,
+   "ms": 101,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,
@@ -1941,132 +862,13 @@
    "label": "REVIEW",
    "affects": [],
    "material": false,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 65,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 8,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S08-duplicate-supplier",
-   "label": "REVIEW",
-   "affects": [],
-   "material": false,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 62,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S08-duplicate-supplier",
-   "label": "REVIEW",
-   "affects": [],
-   "material": false,
    "policy": "C",
    "asked": [
     "entity:Sunderban Magnetics|Sunderban Magnetics Pvt. Ltd.",
     "field:VMC-supply.csv:supplier_name"
    ],
    "reused": 7,
-   "ms": 62,
+   "ms": 126,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,
@@ -2181,158 +983,12 @@
     "total_overdue"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 67,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 8,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S09-date-convention",
-   "label": "REVIEW",
-   "affects": [
-    "affected_overdue",
-    "total_overdue"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 65,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 4530000,
-    "total_overdue_paise": 83453000,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 0,
-     "Aurangabad CNC Retrofits Pvt Ltd": 810000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "affected_overdue_paise",
-      "got": 4530000,
-      "truth": 9435000
-     },
-     {
-      "measure": "total_overdue_paise",
-      "got": 83453000,
-      "truth": 214216700
-     },
-     {
-      "measure": "overdue:Aurangabad CNC Retrofits Pvt Ltd",
-      "got": 810000,
-      "truth": 4975000
-     },
-     {
-      "measure": "overdue:Belgaum CNC Retrofits Pvt Ltd",
-      "got": 0,
-      "truth": 740000
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S09-date-convention",
-   "label": "REVIEW",
-   "affects": [
-    "affected_overdue",
-    "total_overdue"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "receivables:mapping"
    ],
    "reused": 7,
-   "ms": 65,
+   "ms": 155,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,
@@ -2407,141 +1063,12 @@
     "total_overdue"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 60,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": null,
-    "total_overdue_paise": null,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [
-     "affected_overdue_paise",
-     "total_overdue_paise"
-    ],
-    "effort": 8,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S10-accounting-definition",
-   "label": "REVIEW",
-   "affects": [
-    "affected_overdue",
-    "total_overdue"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 64,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 212376200,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "total_overdue_paise",
-      "got": 212376200,
-      "truth": 214216700
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S10-accounting-definition",
-   "label": "REVIEW",
-   "affects": [
-    "affected_overdue",
-    "total_overdue"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "receivables:mapping"
    ],
    "reused": 7,
-   "ms": 58,
+   "ms": 125,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,
@@ -2613,144 +1140,12 @@
     "delay_exposure"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 41,
-   "out": {
-    "status": "NEEDS_CLARIFICATION",
-    "delay_exposure_paise": null,
-    "affected_customers": null,
-    "affected_overdue_paise": null,
-    "total_overdue_paise": null,
-    "late_penalty_pct_per_week": 1,
-    "flags": [
-     "detect:ABSTAINED"
-    ],
-    "unsupported_rules": [
-     "CUSTOMER_TIER_FIRST"
-    ]
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [
-     "delay_exposure_paise",
-     "affected_overdue_paise",
-     "total_overdue_paise"
-    ],
-    "effort": 8,
-    "detected": true,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [
-    "CUSTOMER_TIER_FIRST"
-   ],
-   "scenario": "S11-fulfilment-priority",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 63,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "delay_exposure_paise",
-      "got": 121179200,
-      "truth": "not computable under the declared rule"
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [
-    "CUSTOMER_TIER_FIRST"
-   ],
-   "scenario": "S11-fulfilment-priority",
-   "label": "REVIEW",
-   "affects": [
-    "delay_exposure"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "policy:VMC-FULFIL"
    ],
    "reused": 7,
-   "ms": 39,
+   "ms": 63,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -2821,141 +1216,12 @@
     "policy"
    ],
    "material": true,
-   "policy": "A",
-   "asked": [
-    "receivables:mapping",
-    "role:VMC-articles.csv",
-    "field:VMC-articles.csv:product_name",
-    "field:VMC-articles.csv:on_hand",
-    "field:VMC-articles.csv:unit",
-    "role:VMC-structure.csv",
-    "field:VMC-contracts.csv:customer_name",
-    "role:VMC-supply.csv"
-   ],
-   "reused": 0,
-   "ms": 64,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 2,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 2
-   },
-   "review": null,
-   "score": {
-    "material_error": false,
-    "wrong": [],
-    "abstained": [],
-    "effort": 8,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S12-policy-revised",
-   "label": "REVIEW",
-   "affects": [
-    "policy"
-   ],
-   "material": true,
-   "policy": "B",
-   "asked": [],
-   "reused": 7,
-   "ms": 60,
-   "out": {
-    "status": "READY",
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 1,
-    "flags": [],
-    "affected_overdue_by_customer": {
-     "Hosur Conveyor Works Pvt Ltd": 3720000,
-     "Belgaum CNC Retrofits Pvt Ltd": 740000,
-     "Aurangabad CNC Retrofits Pvt Ltd": 4975000
-    },
-    "unsupported_rules": []
-   },
-   "truth": {
-    "delay_exposure_paise": 121179200,
-    "affected_customers": [
-     "Aurangabad CNC Retrofits Pvt Ltd",
-     "Belgaum CNC Retrofits Pvt Ltd",
-     "Hosur Conveyor Works Pvt Ltd"
-    ],
-    "affected_overdue_paise": 9435000,
-    "total_overdue_paise": 214216700,
-    "late_penalty_pct_per_week": 2
-   },
-   "review": null,
-   "score": {
-    "material_error": true,
-    "wrong": [
-     {
-      "measure": "late_penalty_pct_per_week",
-      "got": 1,
-      "truth": 2
-     }
-    ],
-    "abstained": [],
-    "effort": 0,
-    "detected": false,
-    "unnecessary": null
-   }
-  },
-  {
-   "truthByCustomer": {
-    "Aurangabad CNC Retrofits Pvt Ltd": 4975000,
-    "Belgaum CNC Retrofits Pvt Ltd": 740000,
-    "Hosur Conveyor Works Pvt Ltd": 3720000
-   },
-   "importRules": [],
-   "scenario": "S12-policy-revised",
-   "label": "REVIEW",
-   "affects": [
-    "policy"
-   ],
-   "material": true,
    "policy": "C",
    "asked": [
     "policy:VMC-LATE"
    ],
    "reused": 7,
-   "ms": 61,
+   "ms": 112,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 121179200,

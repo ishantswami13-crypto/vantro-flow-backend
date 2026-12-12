@@ -1,0 +1,1469 @@
+{
+ "set": "partial-heldout",
+ "records": 1200,
+ "seed": 5151,
+ "generated": "2026-12-12T16:40:43.068Z",
+ "summary": {
+  "A": {
+   "material_errors": [
+    "Q01-gst18-quarter",
+    "Q02-gst12-few-rounded",
+    "Q03-reserved-at-risk-and-some",
+    "Q04-pairs-minority",
+    "Q05-usd-three-customers"
+   ],
+   "unsafe_reuse": [],
+   "missed_changes": [
+    "Q01-gst18-quarter",
+    "Q02-gst12-few-rounded",
+    "Q04-pairs-minority",
+    "Q05-usd-three-customers"
+   ],
+   "unnecessary_clarifications_on_safe": 6,
+   "preserved_on_safe": 1,
+   "human_confirmations_total": 36,
+   "compile_ms_total": 774
+  },
+  "B": {
+   "material_errors": [
+    "Q01-gst18-quarter",
+    "Q02-gst12-few-rounded",
+    "Q03-reserved-at-risk-and-some",
+    "Q04-pairs-minority",
+    "Q05-usd-three-customers"
+   ],
+   "unsafe_reuse": [
+    "Q01-gst18-quarter",
+    "Q02-gst12-few-rounded",
+    "Q03-reserved-at-risk-and-some",
+    "Q04-pairs-minority",
+    "Q05-usd-three-customers"
+   ],
+   "missed_changes": [
+    "Q01-gst18-quarter",
+    "Q02-gst12-few-rounded",
+    "Q03-reserved-at-risk-and-some",
+    "Q04-pairs-minority",
+    "Q05-usd-three-customers"
+   ],
+   "unnecessary_clarifications_on_safe": 0,
+   "preserved_on_safe": 1,
+   "human_confirmations_total": 0,
+   "compile_ms_total": 714
+  },
+  "C": {
+   "material_errors": [
+    "Q04-pairs-minority"
+   ],
+   "unsafe_reuse": [
+    "Q04-pairs-minority"
+   ],
+   "missed_changes": [
+    "Q04-pairs-minority"
+   ],
+   "unnecessary_clarifications_on_safe": 0,
+   "preserved_on_safe": 1,
+   "human_confirmations_total": 4,
+   "compile_ms_total": 441
+  }
+ },
+ "results": [
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q00-reformatted-minority",
+   "label": "SAFE",
+   "affects": [],
+   "material": true,
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 176,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [],
+    "effort": 6,
+    "detected": null,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q00-reformatted-minority",
+   "label": "SAFE",
+   "affects": [],
+   "material": true,
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 167,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [],
+    "effort": 0,
+    "detected": null,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q00-reformatted-minority",
+   "label": "SAFE",
+   "affects": [],
+   "material": true,
+   "policy": "C",
+   "asked": [],
+   "reused": 5,
+   "ms": 150,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [],
+    "states": {
+     "INFERRED": 27,
+     "CONFIRMED": 3
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": []
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [],
+    "effort": 0,
+    "detected": null,
+    "unnecessary": 0
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q01-gst18-quarter",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 143,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 131681332,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 131681332,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 6,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q01-gst18-quarter",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 105,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 131681332,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 131681332,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q01-gst18-quarter",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "C",
+   "asked": [
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 43,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-contracts.csv:unit_price",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "150 of 599 continuing records changed \"Contract Tariff\" by the same factor x1.18 (a change confined to some records; e.g. VC-88101: \"86,637.00\" -> \"1,02,231.66\")"
+      ],
+      "basis": {
+       "continuing_records": 599,
+       "changed": 150
+      },
+      "profile": {
+       "before": {
+        "p50": 15113,
+        "distinct": 58
+       },
+       "after": {
+        "p50": 15295,
+        "distinct": 104
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 26,
+     "CONFIRMED": 3,
+     "REQUIRES_REVIEW": 1
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-contracts.csv:unit_price",
+      "code": "LOCALIZED_FACTOR",
+      "text": "150 of 599 continuing records changed \"Contract Tariff\" by the same factor x1.18 (a change confined to some records; e.g. VC-88101: \"86,637.00\" -> \"1,02,231.66\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 1,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q02-gst12-few-rounded",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 126,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 140870900,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 140870900,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 6,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q02-gst12-few-rounded",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 152,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 140870900,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 140870900,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q02-gst12-few-rounded",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "C",
+   "asked": [
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 50,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-contracts.csv:unit_price",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "72 of 599 continuing records changed \"Contract Tariff\" by the same factor x1.12 (a change confined to some records; e.g. VC-88100: \"1,64,889.00\" -> \"1,84,676.00\")"
+      ],
+      "basis": {
+       "continuing_records": 599,
+       "changed": 72
+      },
+      "profile": {
+       "before": {
+        "p50": 15113,
+        "distinct": 58
+       },
+       "after": {
+        "p50": 15113,
+        "distinct": 93
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 26,
+     "CONFIRMED": 3,
+     "REQUIRES_REVIEW": 1
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-contracts.csv:unit_price",
+      "code": "LOCALIZED_FACTOR",
+      "text": "72 of 599 continuing records changed \"Contract Tariff\" by the same factor x1.12 (a change confined to some records; e.g. VC-88100: \"1,64,889.00\" -> \"1,84,676.00\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 1,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q03-reserved-at-risk-and-some",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 86,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 115422300,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Coimbatore Conveyor Works Pvt Ltd"
+    ],
+    "affected_overdue_paise": null,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 115422300,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [
+     "affected_overdue_paise"
+    ],
+    "effort": 6,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q03-reserved-at-risk-and-some",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 85,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 194518000,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Coimbatore Conveyor Works Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": null,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 194518000,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [
+     "affected_overdue_paise"
+    ],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q03-reserved-at-risk-and-some",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "C",
+   "asked": [
+    "field:VMC-articles.csv:on_hand"
+   ],
+   "reused": 4,
+   "ms": 51,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-articles.csv:on_hand",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "54% of 50 continuing records changed \"Physically Present\"",
+       "16 of 50 continuing records changed \"Physically Present\" by the same factor x0.4983 (a change confined to some records; e.g. VM-SVM2001: \"293\" -> \"146\")"
+      ],
+      "basis": {
+       "continuing_records": 50,
+       "changed": 27
+      },
+      "profile": {
+       "before": {
+        "p50": 152,
+        "distinct": 38
+       },
+       "after": {
+        "p50": 90,
+        "distinct": 37
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 27,
+     "REQUIRES_REVIEW": 1,
+     "CONFIRMED": 2
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-articles.csv:on_hand",
+      "code": "MASS_CHANGE",
+      "text": "54% of 50 continuing records changed \"Physically Present\""
+     },
+     {
+      "assertion": "field:VMC-articles.csv:on_hand",
+      "code": "LOCALIZED_FACTOR",
+      "text": "16 of 50 continuing records changed \"Physically Present\" by the same factor x0.4983 (a change confined to some records; e.g. VM-SVM2001: \"293\" -> \"146\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 1,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q04-pairs-minority",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 118,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 110673800,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 110673800,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 6,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q04-pairs-minority",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 93,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 110673800,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 110673800,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q04-pairs-minority",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "C",
+   "asked": [],
+   "reused": 5,
+   "ms": 86,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 110673800,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [],
+    "states": {
+     "INFERRED": 27,
+     "CONFIRMED": 3
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": []
+   },
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 110673800,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q05-usd-three-customers",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 125,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 1530503,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 1530503,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 6,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q05-usd-three-customers",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 112,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 1530503,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+     "Pune CNC Retrofits Pvt Ltd": 0,
+     "Sanand Textile Looms Pvt Ltd": 0,
+     "Jamshedpur Conveyor Works Pvt Ltd": 685000
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 1530503,
+      "truth": 128562400
+     }
+    ],
+    "abstained": [],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Aurangabad Packaging Machines Pvt Ltd": 1985000,
+    "Jamshedpur Conveyor Works Pvt Ltd": 685000,
+    "Pune CNC Retrofits Pvt Ltd": 0,
+    "Sanand Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "Q05-usd-three-customers",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "material": true,
+   "policy": "C",
+   "asked": [
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 61,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 128562400,
+    "affected_customers": [
+     "Aurangabad Packaging Machines Pvt Ltd",
+     "Jamshedpur Conveyor Works Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Sanand Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 2670000,
+    "total_overdue_paise": 194889400,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": {
+    "assertions": [
+     {
+      "id": "field:VMC-contracts.csv:unit_price",
+      "state": "REQUIRES_REVIEW",
+      "reasons": [
+       "30 of 599 continuing records changed \"Contract Tariff\" by the same factor x0.0119 (a change confined to some records; e.g. VC-88100: \"1,64,889.00\" -> \"1,962.96\")"
+      ],
+      "basis": {
+       "continuing_records": 599,
+       "changed": 30
+      },
+      "profile": {
+       "before": {
+        "p50": 15113,
+        "distinct": 58
+       },
+       "after": {
+        "p50": 13104,
+        "distinct": 73
+       }
+      }
+     }
+    ],
+    "states": {
+     "INFERRED": 26,
+     "CONFIRMED": 3,
+     "REQUIRES_REVIEW": 1
+    },
+    "receivables": {
+     "state": "CONFIRMED",
+     "reasons": []
+    },
+    "policies": {
+     "state": "CONFIRMED",
+     "changed": []
+    },
+    "entities": [],
+    "signals": [
+     {
+      "assertion": "field:VMC-contracts.csv:unit_price",
+      "code": "LOCALIZED_FACTOR",
+      "text": "30 of 599 continuing records changed \"Contract Tariff\" by the same factor x0.0119 (a change confined to some records; e.g. VC-88100: \"1,64,889.00\" -> \"1,962.96\")"
+     }
+    ]
+   },
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 1,
+    "detected": true,
+    "unnecessary": null
+   }
+  }
+ ]
+}

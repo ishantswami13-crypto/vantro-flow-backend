@@ -2,7 +2,7 @@
  "set": "dev",
  "records": 1000,
  "seed": 777,
- "generated": "2026-12-12T16:02:29.836Z",
+ "generated": "2026-12-12T16:40:34.972Z",
  "summary": {
   "C": {
    "material_errors": [],
@@ -11,7 +11,7 @@
    "unnecessary_clarifications_on_safe": 0,
    "preserved_on_safe": 2,
    "human_confirmations_total": 15,
-   "compile_ms_total": 924
+   "compile_ms_total": 862
   }
  },
  "results": [
@@ -29,7 +29,7 @@
    "policy": "C",
    "asked": [],
    "reused": 5,
-   "ms": 96,
+   "ms": 92,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -100,7 +100,7 @@
    "policy": "C",
    "asked": [],
    "reused": 5,
-   "ms": 107,
+   "ms": 108,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -299,7 +299,7 @@
     "field:VMC-articles.csv:on_hand"
    ],
    "reused": 4,
-   "ms": 44,
+   "ms": 46,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -406,7 +406,7 @@
     "field:VMC-articles.csv:on_hand"
    ],
    "reused": 3,
-   "ms": 49,
+   "ms": 43,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -437,6 +437,7 @@
       "state": "REQUIRES_REVIEW",
       "reasons": [
        "71% of 42 continuing records changed \"Physically Present\"",
+       "30 of 42 continuing records changed \"Physically Present\" by the same factor x0.0978 (a change confined to some records; e.g. VM-ENC2000: \"6\" -> \"0\")",
        "unit column \"Measure\" changed to BOX10"
       ],
       "basis": {
@@ -499,6 +500,11 @@
      },
      {
       "assertion": "field:VMC-articles.csv:on_hand",
+      "code": "LOCALIZED_FACTOR",
+      "text": "30 of 42 continuing records changed \"Physically Present\" by the same factor x0.0978 (a change confined to some records; e.g. VM-ENC2000: \"6\" -> \"0\")"
+     },
+     {
+      "assertion": "field:VMC-articles.csv:on_hand",
       "code": "NEW_UNIT",
       "text": "unit column \"Measure\" changed to BOX10"
      },
@@ -547,7 +553,7 @@
     "field:VMC-contracts.csv:currency"
    ],
    "reused": 5,
-   "ms": 53,
+   "ms": 36,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -681,7 +687,7 @@
     "field:VMC-contracts.csv:unit_price"
    ],
    "reused": 5,
-   "ms": 54,
+   "ms": 36,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -788,7 +794,7 @@
     "receivables:mapping"
    ],
    "reused": 5,
-   "ms": 95,
+   "ms": 110,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -862,7 +868,7 @@
     "field:VMC-supply.csv:supplier_name"
    ],
    "reused": 5,
-   "ms": 96,
+   "ms": 83,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -982,7 +988,7 @@
     "receivables:mapping"
    ],
    "reused": 5,
-   "ms": 84,
+   "ms": 72,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -1062,7 +1068,7 @@
     "receivables:mapping"
    ],
    "reused": 5,
-   "ms": 67,
+   "ms": 66,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
@@ -1139,7 +1145,7 @@
     "policy:VMC-FULFIL"
    ],
    "reused": 5,
-   "ms": 47,
+   "ms": 62,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -1215,7 +1221,7 @@
     "policy:VMC-LATE"
    ],
    "reused": 5,
-   "ms": 93,
+   "ms": 69,
    "out": {
     "status": "READY",
     "delay_exposure_paise": 77546800,
