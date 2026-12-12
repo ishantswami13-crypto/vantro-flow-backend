@@ -10,6 +10,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const XLSX = require('xlsx');
 const L = require('../lib/domain/decisions/ledgerImport');
+const { prepareWorkbook } = require('../lib/import/xlsxGate');
 const { deriveReceivablesState } = require('../lib/domain/decisions/snapshot');
 const { dbReady, createTenant, deleteTenant, startServer, client, tokenFor, todayIso } = require('./helpers/decisionHarness');
 const { slippingCustomerCsv, healthyCsv, noDueDatesCsv, confirmedOptions } = require('./fixtures/pilotLedgers');
@@ -155,7 +156,7 @@ test('another script: Japanese headers and 2026年8月1日 dates', () => {
   assert.equal(rec.payment_amount, 560000);
 });
 
-test('xlsx with real date cells and a semicolon csv both import without date ambiguity', () => {
+test('xlsx with real date cells and a semicolon csv both import without date ambiguity', async () => {
   const ws = XLSX.utils.aoa_to_sheet([
     ['Party Name', 'Bill No', 'Bill Date', 'Due Date', 'Bill Amount', 'Status'],
     ['A (Fixture)', 'A1', new Date(Date.UTC(2026, 3, 3)), new Date(Date.UTC(2026, 4, 3)), 120000, 'Unpaid'],
@@ -163,6 +164,7 @@ test('xlsx with real date cells and a semicolon csv both import without date amb
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Outstanding');
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  await prepareWorkbook(buf);
   const p = L.previewLedger(buf, 'ledger.xlsx', { asOf: AS_OF });
   assert.equal(p.ok, true);
   assert.equal(p.sampleRecords[0].invoice_date, '2026-04-03');
@@ -337,7 +339,7 @@ test('QuickBooks: "Num" is the invoice number', () => {
   assert.equal(r.fields.invoice_number.verdict, 'CONFIRMED');
 });
 
-test('rejection row numbers are the line the owner sees, below a title block and blank lines', () => {
+test('rejection row numbers are the line the owner sees, below a title block and blank lines', async () => {
   const csv = 'Sharma Traders (Fixture)\nBills Receivable\n\nParty Name,Bill No,Bill Date,Bill Amount,Status\nGood (Fixture),G1,03/04/2026,1000,Unpaid\n\nNo Date (Fixture),N1,,500,Unpaid\n';
   const file = L.readLedgerFile(Buffer.from(csv), 'x.csv');
   const p = preview(csv);
@@ -349,7 +351,9 @@ test('rejection row numbers are the line the owner sees, below a title block and
   const ws = XLSX.utils.aoa_to_sheet([['Ledger (Fixture)'], [], ['Party Name', 'Bill No', 'Bill Date', 'Bill Amount', 'Status'], ['A (Fixture)', 'A1', '2026-04-03', 1000, 'Unpaid'], [], ['B (Fixture)', 'B1', '', 1000, 'Unpaid']]);
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'S');
-  const x = L.previewLedger(XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' }), 'l.xlsx', { asOf: AS_OF });
+  const xbuf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  await prepareWorkbook(xbuf);
+  const x = L.previewLedger(xbuf, 'l.xlsx', { asOf: AS_OF });
   assert.deepEqual(x.profile.rejectedByReason[0].rows, [6]);
 });
 

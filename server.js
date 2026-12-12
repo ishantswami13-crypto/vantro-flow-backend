@@ -1880,7 +1880,7 @@ app.post('/api/upload-csv', authMiddleware, upload.single('file'), uploadsFile()
     }
 
     const invoices = [];
-    const csvContent = req.file.buffer.toString('utf-8');
+    const csvContent = require('./lib/import/textDecode').decodeText(req.file.buffer);
     const rows = csvContent.split('\n').slice(1, 5001); // Skip header and cap import size
 
     for (const row of rows) {
@@ -2167,7 +2167,7 @@ app.get('/api/invoice/:invoiceId', authMiddleware, async (req, res) => {
 // content hash) is never imported twice for a company. /preview writes
 // nothing; /excel imports.
 const receivablesMapper = require('./lib/import/receivablesMapper');
-const { readUploadedWorkbook, isXlsxDisabled } = require('./lib/import/xlsxGate');
+const { readUploadedWorkbook, isXlsxDisabled, isXlsxRejected, prepareUpload } = require('./lib/import/xlsxGate');
 
 function readSpreadsheet(file) {
   const name = (file.originalname || '').toLowerCase();
@@ -2175,7 +2175,7 @@ function readSpreadsheet(file) {
     const { XLSX, wb } = readUploadedWorkbook(file.buffer, { cellDates: true, sheetRows: 5021 });
     return { fileType: 'XLSX', matrix: XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true }) };
   }
-  return { fileType: 'CSV', matrix: receivablesMapper.parseDelimited(file.buffer.toString('utf-8')) };
+  return { fileType: 'CSV', matrix: receivablesMapper.parseDelimited(require('./lib/import/textDecode').decodeText(file.buffer)) };
 }
 
 // The owner's confirmed meaning for status words the app does not know
@@ -2249,11 +2249,11 @@ function importSummary(m) {
   };
 }
 
-app.post('/api/import/preview', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
+app.post('/api/import/preview', authMiddleware, upload.single('file'), uploadsFile(), prepareUpload(), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
-    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+    try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); if (isXlsxRejected(e)) return res.status(400).json({ error: e.message, code: 'XLSX_REJECTED', reason: e.reason }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
     if (m.error) return res.status(400).json({ error: m.error });
     const hash = require('crypto').createHash('sha256').update(req.file.buffer).digest('hex');
     const { rows } = await getPool().query(`SELECT status FROM file_import_batches WHERE user_id = $1 AND file_content_hash = $2`, [req.user.userId, hash]);
@@ -2264,11 +2264,11 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), uploadsFi
   }
 });
 
-app.post('/api/import/excel', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
+app.post('/api/import/excel', authMiddleware, upload.single('file'), uploadsFile(), prepareUpload(), async (req, res) => {
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
-  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+  try { m = mapUpload(req.file, readStatusMapping(req.body && req.body.status_mapping), readColumnMapping(req.body && req.body.column_mapping)); } catch (e) { if (isXlsxDisabled(e)) return res.status(415).json({ error: e.message, code: 'XLSX_DISABLED' }); if (isXlsxRejected(e)) return res.status(400).json({ error: e.message, code: 'XLSX_REJECTED', reason: e.reason }); return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
   if (m.error) return res.status(400).json({ error: m.error });
   if (m.mapping.confidence === 'insufficient' || m.invoices.length === 0) {
     return res.status(400).json({
@@ -12240,13 +12240,13 @@ app.post('/api/bank/match', authMiddleware, requireSafeSettlementMutation, async
 // Exact amount+reference matches auto-apply only when FEATURE_BANK_RECONCILIATION_ENABLED
 // is on; everything else is written as 'needs_review' with a requires_approval
 // ai_actions row (see lib/services/reconciliation.service.js for the full policy).
-app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'), uploadsFile(), async (req, res) => {
+app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'), uploadsFile(), prepareUpload(), async (req, res) => {
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     const ext = path.extname(req.file.originalname || '').toLowerCase();
     let csvText;
     if (ext === '.csv') {
-      csvText = req.file.buffer.toString('utf-8');
+      csvText = require('./lib/import/textDecode').decodeText(req.file.buffer);
     } else {
       // .xls/.xlsx — convert to CSV first so we reuse one parsing/matching path
       let XLSX, wb;
