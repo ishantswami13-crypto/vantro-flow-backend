@@ -1,0 +1,1 @@
+{"task":5,"tool":"run_sql","args":{"sql":"SELECT \"Article Ident\" a, count(*) n, group_concat(\"Physically Present\"||'|'||\"Tariff Per Piece\"||'|'||\"Article Caption\",' / ') d FROM vmc_articles GROUP BY trim(upper(\"Article Ident\")) HAVING count(*)>1"}}

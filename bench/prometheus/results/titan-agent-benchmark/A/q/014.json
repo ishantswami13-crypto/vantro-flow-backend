@@ -1,0 +1,1 @@
+{"task":1,"tool":"run_sql","args":{"sql":"SELECT \"Article Ident\", count(*) n, sum(CAST(replace(\"Units Remaining\",',','') AS INT)) rem FROM vmc_contracts WHERE upper(\"Article Ident\") LIKE '%700%' OR upper(\"Article Ident\") LIKE '%701%' OR upper(\"Article Ident\") LIKE '%702%' OR upper(\"Article Ident\") LIKE '%710%' OR upper(\"Article Ident\") LIKE '%2020%' GROUP BY 1"}}

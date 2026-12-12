@@ -1,0 +1,1 @@
+{"task":5,"tool":"run_sql","args":{"sql":"SELECT \"Contract No\", \"Account Holder\", \"Article Ident\", \"Ccy\", \"Handover Due\" FROM vmc_contracts WHERE trim(coalesce(\"Handover Due\",''))='' OR \"Ccy\"<>'INR'"}}

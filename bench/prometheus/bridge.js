@@ -11,8 +11,9 @@
 //   response <dir>/q/NN.out.json
 //   log      <dir>/calls.jsonl    (one line per call: task, tool, chars, ms, ok)
 //
-// Task 7 (a newer supply export) is served from the revised exports, exactly
-// as experiment.js does. Synthetic frozen data only.
+// Task 7 (a newer supply export) is served from the revised exports once the
+// harness switches PHASE (see below); before Titan the agent's own task tag
+// chose the snapshot, which let one agent never see the change. Synthetic frozen data only.
 const fs = require('fs');
 const path = require('path');
 const { loadFrozen, revision, systemA, systemB } = require('./experiment');
@@ -36,13 +37,22 @@ for (;;) {
     const out = path.join(DIR, 'q', f.replace('.json', '.out.json'));
     if (fs.existsSync(out)) continue;
     let q; try { q = JSON.parse(fs.readFileSync(path.join(DIR, 'q', f), 'utf8')); } catch { fs.writeFileSync(out, JSON.stringify({ ok: false, error: 'request is not valid JSON' })); continue; }
-    const s = Number(q.task) === 7 ? sys7 : sys0;
+    // Titan methodology fix: the business state is chosen by the HARNESS, not
+    // by the agent. Until the orchestrator writes <dir>/PHASE = "7" (after the
+    // agent has submitted tasks 1-6), every call sees the original exports;
+    // afterwards every call sees the newer export, whatever task number the
+    // agent writes. All three systems receive the same change at the same
+    // point. The agent's task field is kept for logging only.
+    // The switch also happens automatically, for every system alike, once the
+    // agent has written its answers to tasks 1-6 (answers-1-6.json).
+    const phase = fs.existsSync(path.join(DIR, 'PHASE')) ? fs.readFileSync(path.join(DIR, 'PHASE'), 'utf8').trim() : fs.existsSync(path.join(DIR, 'answers-1-6.json')) ? '7' : '0';
+    const s = phase === '7' ? sys7 : sys0;
     const t0 = Date.now();
     let r;
     try { r = q.list ? { ok: true, tools: s.tools } : s.exec(String(q.tool), q.args || {}); } catch (err) { r = { ok: false, error: String(err.message).slice(0, 200) }; }
     const body = JSON.stringify(r);
     fs.writeFileSync(out, body);
-    fs.appendFileSync(path.join(DIR, 'calls.jsonl'), `${JSON.stringify({ n: f, task: q.task, tool: q.list ? '(list)' : q.tool, chars: body.length, ms: Date.now() - t0, ok: r.ok !== false })}\n`);
+    fs.appendFileSync(path.join(DIR, 'calls.jsonl'), `${JSON.stringify({ n: f, task: q.task, phase, tool: q.list ? '(list)' : q.tool, chars: body.length, ms: Date.now() - t0, ok: r.ok !== false })}\n`);
   }
   fs.existsSync(path.join(DIR, 'STOP')) && process.exit(0);
   require('child_process').execSync('sleep 0.1');
