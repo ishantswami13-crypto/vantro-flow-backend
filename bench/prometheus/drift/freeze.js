@@ -1,0 +1,30 @@
+#!/usr/bin/env node
+// Freezes the drift benchmark: for the DEV and HELD-OUT companies, generate
+// every scenario's next import and write a content hash, the label and the
+// truth to MANIFEST.json. Run once before any validation code exists;
+// `--verify` refuses if anything changed since.
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { generateVeyra } = require('../veyra');
+const { SCENARIOS, truthOf } = require('./scenarios');
+const SETS = { dev: { records: 1000, seed: 777 }, heldout: { records: 1500, seed: 4242 } };
+const sha = (o) => crypto.createHash('sha256').update(JSON.stringify(o)).digest('hex');
+function build() {
+  const out = { frozen_at: new Date().toISOString(), note: 'Labels and truth written from the scenario definitions in scenarios.js, before any validation code.', sets: {} };
+  for (const [k, s] of Object.entries(SETS)) {
+    const base = generateVeyra(s);
+    const t0 = truthOf(base);
+    out.sets[k] = { ...s, base_hash: sha([base.files, base.snapshot, base.receivables, base.policies]), scenarios: SCENARIOS.map((sc) => { const e = sc.apply(base); return { id: sc.id, title: sc.title, label: sc.label, affects: sc.affects, material: sc.material !== false, hash: sha([e.files, e.snapshot, e.receivables.invoices, e.receivables.receipts, e.policies]), truth: { ...t0, late_penalty_pct_per_week: truthOf(e).late_penalty_pct_per_week } }; }) };
+  }
+  return out;
+}
+const file = path.join(__dirname, 'MANIFEST.json');
+const now = build();
+if (process.argv.includes('--verify')) {
+  const old = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const bad = [];
+  for (const k of Object.keys(old.sets)) old.sets[k].scenarios.forEach((s, i) => { const n = now.sets[k].scenarios[i]; if (!n || n.hash !== s.hash || n.label !== s.label || JSON.stringify(n.truth) !== JSON.stringify(s.truth)) bad.push(`${k}/${s.id}`); });
+  if (bad.length) { console.error(`FROZEN SET CHANGED: ${bad.join(', ')}`); process.exit(1); }
+  console.log(`frozen drift set verified: ${Object.values(old.sets).map((s) => s.scenarios.length).join(' + ')} scenarios`);
+} else { fs.writeFileSync(file, JSON.stringify(now, null, 1)); console.log(`wrote ${file}`); }
