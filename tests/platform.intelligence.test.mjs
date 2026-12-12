@@ -68,7 +68,7 @@ try {
   check('flag off: intelligence routes 404', (await api(owner, 'GET', '/intelligence')).code === 'NOT_ENABLED');
   const toolsOff = await api(owner, 'GET', '/tools');
   const offT = (toolsOff.tools || []).filter((t) => t.key.startsWith('intelligence.'));
-  check('flag off: 13 intelligence tools listed but unavailable with the reason', offT.length === 13 && offT.every((t) => t.status === 'unavailable' && /FEATURE_ENTERPRISE_INTELLIGENCE_AGENTS_ENABLED/.test(t.reason)), offT[0]);
+  check('flag off: 14 intelligence tools listed but unavailable with the reason', offT.length === 14 && offT.every((t) => t.status === 'unavailable' && /FEATURE_ENTERPRISE_INTELLIGENCE_AGENTS_ENABLED/.test(t.reason)), offT[0]);
   flagOn = true;
   const toolsNoWs = (await api(owner, 'GET', '/tools')).tools.filter((t) => t.key.startsWith('intelligence.'));
   check('flag on, no workspace: configuration required', toolsNoWs.every((t) => t.status === 'configuration_required'));
