@@ -226,7 +226,7 @@ try {
 
   // ── Refusals at startup ───────────────────────────────────────────────
   const { spawnSync } = await import('node:child_process');
-  const bad = spawnSync(process.execPath, ['mcp/enterprise-intelligence/server.js'], { env: { ...process.env, STARLANE_EI_WORKSPACE: `org:${orgA}`, STARLANE_EI_PRINCIPAL: path.join(tmp, 'planner.json'), DATABASE_URL: 'postgres://u:p@db.example.com:5432/x' }, encoding: 'utf8', timeout: 10000 });
+  const bad = spawnSync(process.execPath, ['mcp/enterprise-intelligence/server.js'], { env: { ...process.env, STARLANE_EI_WORKSPACE: `org:${orgA}`, STARLANE_EI_PRINCIPAL: path.join(tmp, 'planner.json'), DATABASE_URL: 'postgres://u:p@db.example.com:5432/x', STARLANE_EI_DATABASE_URL: 'postgres://u:p@db.example.com:5432/x' }, encoding: 'utf8', timeout: 10000 });
   check('refuses a non-loopback database', bad.status === 2 && /LOCAL Postgres/.test(bad.stderr));
   const badOrg = spawnSync(process.execPath, ['mcp/enterprise-intelligence/server.js'], { env: { ...process.env, STARLANE_EI_WORKSPACE: 'org:../../x', STARLANE_EI_PRINCIPAL: path.join(tmp, 'planner.json') }, encoding: 'utf8', timeout: 10000 });
   check('refuses a malformed organization reference', badOrg.status === 2);

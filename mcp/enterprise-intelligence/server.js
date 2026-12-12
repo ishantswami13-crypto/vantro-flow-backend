@@ -21,7 +21,7 @@
 // no second state engine: this process only READS the current version.
 //
 //   STARLANE_EI_WORKSPACE=org:<organization uuid>
-//   DATABASE_URL=postgres://...@127.0.0.1:5432/...   (loopback only; refused otherwise)
+//   STARLANE_EI_DATABASE_URL (preferred: a read-only role) or DATABASE_URL=postgres://...@127.0.0.1:5432/...   (loopback only; refused otherwise)
 //   STARLANE_EI_PRINCIPAL  JSON file: { agent_id, on_behalf_of_user_id, scopes[] (a ceiling), budget{}, expires_at }
 //
 //   On every call: the current version is re-read (a change made through the
@@ -58,13 +58,15 @@ async function versionedKernel(orgRef, principal) {
   const orgId = orgRef.slice(4);
   if (!UUID.test(orgId)) fail('STARLANE_EI_WORKSPACE must be org:<organization uuid>');
   let host = '';
-  try { host = new URL(process.env.DATABASE_URL || '').hostname; } catch { /* invalid */ }
+  // Titan: prefer a dedicated READ-ONLY role (scripts/eval-env/setup-local.mjs) over the app's DATABASE_URL.
+  const dbUrl = process.env.STARLANE_EI_DATABASE_URL || process.env.DATABASE_URL || '';
+  try { host = new URL(dbUrl).hostname; } catch { /* invalid */ }
   if (!['127.0.0.1', 'localhost', '::1'].includes(host)) fail('versioned mode only reads a LOCAL Postgres (DATABASE_URL host must be 127.0.0.1 or localhost)');
   if (process.env.NODE_ENV === 'production') fail('versioned mode refuses NODE_ENV=production');
   if (!principal.on_behalf_of_user_id || !UUID.test(String(principal.on_behalf_of_user_id))) fail('principal.on_behalf_of_user_id (a member user id) is required in versioned mode');
   const { Pool } = require('pg');
   const ows = require(path.join(ROOT, 'lib/intelligence/orgWorkspaces'));
-  const pool = new Pool({ connectionString: process.env.DATABASE_URL, ssl: false, max: 2 });
+  const pool = new Pool({ connectionString: dbUrl, ssl: false, max: 2 });
   const userId = String(principal.on_behalf_of_user_id);
   let entry = await ows.open(pool, orgId);
   if (!entry || !entry.sb.revisions()) fail('that organization has no imported intelligence workspace');
