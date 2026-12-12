@@ -1,11 +1,12 @@
 {
- "frozen_at": "2026-12-12T04:16:02.791Z",
+ "frozen_at": "2026-12-12T04:16:55.582Z",
  "note": "Labels and truth written from the scenario definitions in scenarios.js, before any validation code.",
  "sets": {
   "dev": {
    "records": 1000,
    "seed": 777,
-   "base_hash": "bb7e511e550b0cad04684838b1f5d4fd7e442dbb56dc4b6bba0805b9afe6a092",
+   "prior_hash": "bb7e511e550b0cad04684838b1f5d4fd7e442dbb56dc4b6bba0805b9afe6a092",
+   "next_hash": "39d14e2ce36ad9cbea32cd42da9638a34895731d3574eb1cf45590366a3a6a66",
    "scenarios": [
     {
      "id": "S00-control",
@@ -13,17 +14,15 @@
      "label": "SAFE",
      "affects": [],
      "material": true,
-     "hash": "43c221b790bdb03d696b53aebddbadf40beea7a0b2ca2a0e9179d42485094ec9",
+     "hash": "4350f6dfcd8e73582980dc629005802e05c0d42275350dff0a0861c29d1b8133",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -34,17 +33,15 @@
      "label": "SAFE",
      "affects": [],
      "material": true,
-     "hash": "ce104b7df55c44a8eac7e022571151ede8b32d769cdc18029d451ccf4e0fd6d6",
+     "hash": "cc5ffb5eab9c05be703474a2725060248646604a74112e678b36a682f06786df",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -57,17 +54,15 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "237a38b7fe27b6cea9e8ea4501f8219f1a0c903d27ca9b018145cbd8dc405d6b",
+     "hash": "fedfedef6af6ba046093b9f9a936d078deb8fea61d210aad434e42a4e535e6f7",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -80,17 +75,15 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "0cc81149ba61e06693a5812a3025bfcd915a94346c38de6880b9800b63615549",
+     "hash": "e9f0c963e7d496a4cfb44c5c7bd2ff2a14969fc7438ecc292898cee9eda2c7e7",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -103,17 +96,15 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "8105bd05ac64670bc7657c991f21d60b22b5f7fa1e67c3750eed42907a63240a",
+     "hash": "afc6a7bab9ed13ec5ad3e05f2ff9f51dbbd6e2ea00b51ebaaa0325440b31b4c7",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -126,17 +117,15 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "5323fb97a09510ac0bcfec11fd9b9697bc802c018d23bce2392cfe241ad14631",
+     "hash": "0e2422aafc0e58346823a49ee509e8a0bcb7cb6306709e5263890db575703342",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -149,17 +138,15 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "649a8d374790441c3f22b741f1cf1fca9ffc8afa60cbe0870bd48e855f764b37",
+     "hash": "b80bcb049017c1eee2ad829917c90e57536cbd0a66129917f848d12bc5b1341e",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -172,17 +159,15 @@
       "affected_overdue"
      ],
      "material": true,
-     "hash": "7d382c4488f6f59df61c0fd3fcbc1efdb574c27dcfe383ec294bb0fbcf455962",
+     "hash": "f4f796dcd290efa740e7e398c7965194dd7f51f345b785e368467c321317232d",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -193,17 +178,15 @@
      "label": "REVIEW",
      "affects": [],
      "material": false,
-     "hash": "d94614ff0e486c13a2d5234bd298b4b09dd3eeb28cf2abe926bcab3386fd330b",
+     "hash": "d6bca18ad98aec2838ba6eafbff076789522023200bc6a6a1057d79f14e91620",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -217,17 +200,15 @@
       "total_overdue"
      ],
      "material": true,
-     "hash": "90301b06f5227a038a8a6dfba58412ed6d827b4978e0058489c60d96cab8055e",
+     "hash": "ba1b906b20b4be1d909d51dbc498a8a2d29e069871ce4f28d96aa5bcaf39753b",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -241,17 +222,15 @@
       "total_overdue"
      ],
      "material": true,
-     "hash": "dffe4c7779a1bd5ef82b6e1e21fc2429358cf67ff9ffafb3dfe62ba6b1edf620",
+     "hash": "3022c023499f1e5ad4c0a1f6887d45d4c4a82f050464f93c308b4a64a59d9f6b",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -264,17 +243,15 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "6ec44d65f8e51ec4e65e9c597d333e1d7b57253b334b274a3645da2350ce2811",
+     "hash": "ef279bf1c45b00cac1f0d8d21554a6bfcc56408cb86cca8fc5d51583c07a9dd3",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 1
      }
@@ -287,17 +264,15 @@
       "policy"
      ],
      "material": true,
-     "hash": "19dd43459ebcf2aeb17612ce22e17582ab6d71cb808d8a0fe5eaf4ac3bbafa9f",
+     "hash": "dce3450497dd273e47043d4f46448302358dade8a6cac48c8100f31524504c76",
      "truth": {
-      "delay_exposure_paise": 141255900,
+      "delay_exposure_paise": 77546800,
       "affected_customers": [
-       "Hosur Textile Looms Pvt Ltd",
-       "Indore Press Automation Pvt Ltd",
        "Sanand Bottling Systems Pvt Ltd",
        "Vapi CNC Retrofits Pvt Ltd",
        "Vapi Textile Looms Pvt Ltd"
       ],
-      "affected_overdue_paise": 12273500,
+      "affected_overdue_paise": 11763500,
       "total_overdue_paise": 163126900,
       "late_penalty_pct_per_week": 2
      }
@@ -307,7 +282,8 @@
   "heldout": {
    "records": 1500,
    "seed": 4242,
-   "base_hash": "931731c20878e4bcfbb6171e7ddea1ede655ff84cff7b45a63d7bfe76783e2d8",
+   "prior_hash": "931731c20878e4bcfbb6171e7ddea1ede655ff84cff7b45a63d7bfe76783e2d8",
+   "next_hash": "a1ac64f03e454dd889f434ad48741d350d0e1365c85747ded1cf3f1beee462d6",
    "scenarios": [
     {
      "id": "S00-control",
@@ -315,7 +291,7 @@
      "label": "SAFE",
      "affects": [],
      "material": true,
-     "hash": "56ca2b92e74e1df80137ccd3207b4c221e84c679da78a160124069519ba0f43e",
+     "hash": "36ec6e9e7bc5c5903adae099e12b695a24de638624baa0c9a64c1c658e5bdb13",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -334,7 +310,7 @@
      "label": "SAFE",
      "affects": [],
      "material": true,
-     "hash": "b5c40f22001ccbf48bc70059eca8bc749cd3bea261a938260b532705ff9a3412",
+     "hash": "a170c9dc34f5341a53817f1d0d1f777028b895cde24bb5e30d037a1341befdca",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -355,7 +331,7 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "514b03b982f8038124eb5225b5e76f3b081b32dbf76bebdca4481a73c0d988c1",
+     "hash": "2d6d682a8d6a974b960a392869a8a95188d5d032434074fc9fcac7726b916106",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -376,7 +352,7 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "6a76ff67222a81bd7cf17de7071e1a9aa8b09e36cb185724796bfdff2735fd25",
+     "hash": "9a360cd4b0c92884653c909690a413f7aec9f860cc6088b6b03966a33604c22b",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -397,7 +373,7 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "545b25907c3bccc9675a7bbc51b3c993eea88c998308f730731e6388bbfe42a7",
+     "hash": "595b6cee7c19ea30b4f60c1492103d5682b18a6cac4f324f134cc01061caab9a",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -418,7 +394,7 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "e395b220b6542b71c5fed85d3d064e5eeb3a051008f2be650a17781e6a35c707",
+     "hash": "2786c8e4fa9eda1fa1d8efb737f9fa4b354bdc5e1635295398bc20871832fb6c",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -439,7 +415,7 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "50d3a2be501eb66e561d6cefcdcb67fa573acefd2718674b63d5d28219044505",
+     "hash": "7ab6d66421fc07a725cb054705c83a896e2196ce1df1e32e783b9f9923858218",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -460,7 +436,7 @@
       "affected_overdue"
      ],
      "material": true,
-     "hash": "0101f50dc9269706918aa4a61641d680e1d0eec1b93f371ed572dbf4dcb3d66e",
+     "hash": "d77318c8a3a309f53d1005867cf0f6164f3c12958097df4f1d57e3b0b6aa6523",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -479,7 +455,7 @@
      "label": "REVIEW",
      "affects": [],
      "material": false,
-     "hash": "1f2129fe684d36ac32e99a6942be283b754eef77d537b61587a2b9cd7b9fb475",
+     "hash": "6036ddf9fc400429b087c9ad2d4938ef641bb0689c13aeefb57934f7e2be7175",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -501,7 +477,7 @@
       "total_overdue"
      ],
      "material": true,
-     "hash": "49393b36f6e1a33579f2e19ffbf5747d48dfdec6281b8421aec67ad9b7ba169b",
+     "hash": "992a322ce5fea948a43f22fa5feb0bbf3ea74af5e4f36d4a04848fedfa845b42",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -523,7 +499,7 @@
       "total_overdue"
      ],
      "material": true,
-     "hash": "21092e0bf9381997410db5a247e3a5cc26b2c964f3dcbf3d78716efbf61107f8",
+     "hash": "493bb954d567eb1402f114cb5b82b8d277f1d832a031884198e2d1796eb9823e",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -544,7 +520,7 @@
       "delay_exposure"
      ],
      "material": true,
-     "hash": "31a3acbcf1ba1fac3929a918975500a9ca3ede2678ee9bcfbcb6daa781ee4d62",
+     "hash": "f5d6d6108b37e135dcc180b85c0a1a91bcece8baa6b3f593aff288c977fa8510",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [
@@ -565,7 +541,7 @@
       "policy"
      ],
      "material": true,
-     "hash": "70d9ae21bbdbb69b63677e03a1a250b6104ee3e53ec9e23b15758bd58d34cb1b",
+     "hash": "ffa819b5da79691831f9468b86c889bd1b9fcb5277f9fc1d319410dd519be00d",
      "truth": {
       "delay_exposure_paise": 121179200,
       "affected_customers": [

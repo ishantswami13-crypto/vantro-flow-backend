@@ -31,6 +31,21 @@ function edit(e, name, fn) {
   if (e.snapshot.of === name) { snapshot = { ...copy(e.snapshot), of: e.snapshot.of, day: e.snapshot.day }; fn(snapshot, (h) => snapshot.headers.indexOf(h)); }
   return { ...e, files, snapshot };
 }
+// The next import is NOT a byte-identical re-export: the business moved on
+// (stock levels change for about 30% of items, about 15% of open lines ship
+// one unit). Files and the canonical truth move together, so the truth stays
+// independent of Starlane and record-level comparisons see legitimate change.
+function mulberry(a) { return () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+function businessMovedOn(e, seed) {
+  const rnd = mulberry(seed);
+  const onHand = new Map(); const outstanding = new Map();
+  const products = e.truth.canonical.products.map((p) => { if (rnd() < 0.3) { const v = Math.max(0, p.onHand + Math.floor(rnd() * 9) - 3); onHand.set(p.sku, v); return { ...p, onHand: v }; } return p; });
+  const orders = e.truth.canonical.orders.map((o) => { if (o.outstanding > 1 && rnd() < 0.15) { outstanding.set(o.orderRef, o.outstanding - 1); return { ...o, outstanding: o.outstanding - 1 }; } return o; });
+  let n = edit(e, 'VMC-articles.csv', (t, c) => { for (const r of t.rows) if (onHand.has(r[c('Article Ident')])) r[c('Physically Present')] = String(onHand.get(r[c('Article Ident')])); });
+  n = edit(n, 'VMC-contracts.csv', (t, c) => { for (const r of t.rows) if (outstanding.has(r[c('Contract No')])) r[c('Units Remaining')] = String(outstanding.get(r[c('Contract No')])); });
+  return { ...n, truth: { ...n.truth, canonical: { ...n.truth.canonical, products, orders } } };
+}
+
 function truthOf(e) {
   const d = oracleAnswers(e).delays[0];
   const recv = e.truth.receivables;
@@ -97,4 +112,4 @@ const SCENARIOS = [
     informed: {} },
 ];
 
-module.exports = { SCENARIOS, truthOf };
+module.exports = { SCENARIOS, truthOf, businessMovedOn };
