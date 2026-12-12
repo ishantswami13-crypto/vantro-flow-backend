@@ -2,8 +2,34 @@
  "set": "dev",
  "records": 1000,
  "seed": 777,
- "generated": "2026-12-12T16:40:29.312Z",
+ "generated": "2026-12-12T16:41:12.178Z",
  "summary": {
+  "A": {
+   "material_errors": [
+    "P1-partial-meaning-change"
+   ],
+   "unsafe_reuse": [],
+   "missed_changes": [],
+   "unnecessary_clarifications_on_safe": 0,
+   "preserved_on_safe": 0,
+   "human_confirmations_total": 30,
+   "compile_ms_total": 374
+  },
+  "B": {
+   "material_errors": [
+    "P1-partial-meaning-change"
+   ],
+   "unsafe_reuse": [
+    "P1-partial-meaning-change"
+   ],
+   "missed_changes": [
+    "P1-partial-meaning-change"
+   ],
+   "unnecessary_clarifications_on_safe": 0,
+   "preserved_on_safe": 0,
+   "human_confirmations_total": 9,
+   "compile_ms_total": 374
+  },
   "C": {
    "material_errors": [],
    "unsafe_reuse": [],
@@ -11,10 +37,151 @@
    "unnecessary_clarifications_on_safe": 0,
    "preserved_on_safe": 0,
    "human_confirmations_total": 12,
-   "compile_ms_total": 163
+   "compile_ms_total": 208
   }
  },
  "results": [
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P1-partial-meaning-change",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 103,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 33247600,
+    "affected_customers": [
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 0,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Vapi Textile Looms Pvt Ltd": 0
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 33247600,
+      "truth": 77546800
+     },
+     {
+      "measure": "affected_overdue_paise",
+      "got": 0,
+      "truth": 11763500
+     }
+    ],
+    "abstained": [],
+    "effort": 6,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P1-partial-meaning-change",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "B",
+   "asked": [],
+   "reused": 5,
+   "ms": 96,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": 141255900,
+    "affected_customers": [
+     "Hosur Textile Looms Pvt Ltd",
+     "Indore Press Automation Pvt Ltd",
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 12273500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Indore Press Automation Pvt Ltd": 0,
+     "Hosur Textile Looms Pvt Ltd": 510000,
+     "Sanand Bottling Systems Pvt Ltd": 4955000,
+     "Vapi Textile Looms Pvt Ltd": 0,
+     "Vapi CNC Retrofits Pvt Ltd": 6808500
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": true,
+    "wrong": [
+     {
+      "measure": "delay_exposure_paise",
+      "got": 141255900,
+      "truth": 77546800
+     },
+     {
+      "measure": "affected_overdue_paise",
+      "got": 12273500,
+      "truth": 11763500
+     }
+    ],
+    "abstained": [],
+    "effort": 0,
+    "detected": false,
+    "unnecessary": null
+   }
+  },
   {
    "truthByCustomer": {
     "Sanand Bottling Systems Pvt Ltd": 4955000,
@@ -32,7 +199,7 @@
     "field:VMC-articles.csv:on_hand"
    ],
    "reused": 4,
-   "ms": 57,
+   "ms": 45,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -133,6 +300,127 @@
    "affects": [
     "delay_exposure"
    ],
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "role:VMC-articles.csv",
+    "field:VMC-articles.csv:product_name",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "role:VMC-contracts.csv",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 22,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 8,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P2-no-continuing-records",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "B",
+   "asked": [
+    "role:VMC-articles.csv",
+    "field:VMC-articles.csv:product_name",
+    "role:VMC-structure.csv",
+    "role:VMC-contracts.csv",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 2,
+   "ms": 23,
+   "out": {
+    "status": "NEEDS_CLARIFICATION",
+    "delay_exposure_paise": null,
+    "affected_customers": null,
+    "affected_overdue_paise": null,
+    "total_overdue_paise": null,
+    "late_penalty_pct_per_week": 1,
+    "flags": [
+     "detect:ABSTAINED"
+    ],
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise",
+     "affected_overdue_paise",
+     "total_overdue_paise"
+    ],
+    "effort": 5,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P2-no-continuing-records",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
    "policy": "C",
    "asked": [
     "role:VMC-articles.csv",
@@ -144,7 +432,7 @@
     "role:VMC-supply.csv"
    ],
    "reused": 0,
-   "ms": 20,
+   "ms": 28,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -250,13 +538,141 @@
    "affects": [
     "delay_exposure"
    ],
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "role:VMC-contracts.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "field:VMC-contracts.csv:unit_price",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 124,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": null,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Sanand Bottling Systems Pvt Ltd": 4955000,
+     "Vapi Textile Looms Pvt Ltd": 0,
+     "Vapi CNC Retrofits Pvt Ltd": 6808500
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise"
+    ],
+    "effort": 8,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P3-small-uniform-factor",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "B",
+   "asked": [
+    "role:VMC-contracts.csv",
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 132,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": null,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Sanand Bottling Systems Pvt Ltd": 4955000,
+     "Vapi Textile Looms Pvt Ltd": 0,
+     "Vapi CNC Retrofits Pvt Ltd": 6808500
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise"
+    ],
+    "effort": 2,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P3-small-uniform-factor",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
    "policy": "C",
    "asked": [
     "role:VMC-contracts.csv",
     "field:VMC-contracts.csv:unit_price"
    ],
    "reused": 5,
-   "ms": 44,
+   "ms": 68,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
@@ -351,13 +767,141 @@
    "affects": [
     "delay_exposure"
    ],
+   "policy": "A",
+   "asked": [
+    "receivables:mapping",
+    "field:VMC-articles.csv:on_hand",
+    "field:VMC-articles.csv:unit",
+    "role:VMC-structure.csv",
+    "role:VMC-contracts.csv",
+    "field:VMC-contracts.csv:customer_name",
+    "field:VMC-contracts.csv:unit_price",
+    "role:VMC-supply.csv"
+   ],
+   "reused": 0,
+   "ms": 125,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": null,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Sanand Bottling Systems Pvt Ltd": 4955000,
+     "Vapi Textile Looms Pvt Ltd": 0,
+     "Vapi CNC Retrofits Pvt Ltd": 6808500
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise"
+    ],
+    "effort": 8,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P4-small-factor-same-format",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
+   "policy": "B",
+   "asked": [
+    "role:VMC-contracts.csv",
+    "field:VMC-contracts.csv:unit_price"
+   ],
+   "reused": 5,
+   "ms": 123,
+   "out": {
+    "status": "READY",
+    "delay_exposure_paise": null,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1,
+    "flags": [],
+    "affected_overdue_by_customer": {
+     "Sanand Bottling Systems Pvt Ltd": 4955000,
+     "Vapi Textile Looms Pvt Ltd": 0,
+     "Vapi CNC Retrofits Pvt Ltd": 6808500
+    },
+    "unsupported_rules": []
+   },
+   "truth": {
+    "delay_exposure_paise": 77546800,
+    "affected_customers": [
+     "Sanand Bottling Systems Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd",
+     "Vapi Textile Looms Pvt Ltd"
+    ],
+    "affected_overdue_paise": 11763500,
+    "total_overdue_paise": 163126900,
+    "late_penalty_pct_per_week": 1
+   },
+   "review": null,
+   "score": {
+    "material_error": false,
+    "wrong": [],
+    "abstained": [
+     "delay_exposure_paise"
+    ],
+    "effort": 2,
+    "detected": true,
+    "unnecessary": null
+   }
+  },
+  {
+   "truthByCustomer": {
+    "Sanand Bottling Systems Pvt Ltd": 4955000,
+    "Vapi CNC Retrofits Pvt Ltd": 6808500,
+    "Vapi Textile Looms Pvt Ltd": 0
+   },
+   "importRules": [],
+   "scenario": "P4-small-factor-same-format",
+   "label": "REVIEW",
+   "affects": [
+    "delay_exposure"
+   ],
    "policy": "C",
    "asked": [
     "role:VMC-contracts.csv",
     "field:VMC-contracts.csv:unit_price"
    ],
    "reused": 5,
-   "ms": 42,
+   "ms": 67,
    "out": {
     "status": "NEEDS_CLARIFICATION",
     "delay_exposure_paise": null,
