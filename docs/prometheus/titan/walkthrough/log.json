@@ -1,0 +1,413 @@
+{
+ "log": [
+  {
+   "t": "2026-12-12T04:58:19.120Z",
+   "step": "opened company-intelligence"
+  },
+  {
+   "t": "2026-12-12T04:58:19.613Z",
+   "step": "created workspace"
+  },
+  {
+   "t": "2026-12-12T04:58:21.723Z",
+   "step": "imported exports; Starlane asks",
+   "questions": [
+    "In \"VMC-articles.csv\", is \"Physically Present\" the on hand?",
+    "values fit a on hand (100% numbers, 0–299) · whole numbers, no money formatting",
+    "Yes, Physically Present",
+    "No",
+    "In \"VMC-articles.csv\", is \"Measure\" the unit?",
+    "values fit a unit (2 distinct text values) · every value (PCS, SET) is a common unit of measure",
+    "Yes, Measure",
+    "No",
+    "Is \"VMC-structure.csv\" a list of components per assembled item (bill of materials)?",
+    "2 columns refer to the same item list and there are no dates, the shape of a parent/component list",
+    "Yes, components",
+    "No",
+    "In \"VMC-contracts.csv\", is \"Account Holder\" the customer name?",
+    "values fit a customer name (60 distinct text values) · 60 different values repeated across 499 rows; 100% are multi-word names"
+   ]
+  },
+  {
+   "t": "2026-12-12T04:58:27.919Z",
+   "step": "answered the ambiguities (confirmed proposals)"
+  },
+  {
+   "t": "2026-12-12T04:58:29.894Z",
+   "step": "intelligence app rendered",
+   "app": [
+    "Exception type ",
+    "commitments at risk from supplier delay",
+    "overdue commitment",
+    "sale below cost",
+    "Refresh",
+    "version 14 · digest 09b79e6e7c546ffb · 4.8 ms",
+    "1",
+    "Open exceptions",
+    "₹8,29,248",
+    "Revenue exposed (largest exception)",
+    "4",
+    "Data issues needing a person"
+   ]
+  },
+  {
+   "t": "2026-12-12T04:58:36.596Z",
+   "step": "agent built and test-run",
+   "execution": [
+    "completed",
+    "Status",
+    "starlane/starlane-deterministic-planner",
+    "Engine",
+    "5",
+    "Tool calls",
+    "0",
+    "Tokens",
+    "intelligence.describe",
+    "completed",
+    "audit 1:49855e6b13c7 · v14",
+    "intelligence.detect_exceptions"
+   ]
+  },
+  {
+   "t": "2026-12-12T04:58:38.589Z",
+   "step": "mission set",
+   "mission": [
+    "Reduce overdue receivables by 20% in 30 days",
+    "₹14,91,858",
+    "Baseline (2026-12-11, v14)",
+    "₹11,93,486.40",
+    "Target",
+    "₹14,91,858",
+    "Now (v15)",
+    "0%"
+   ]
+  },
+  {
+   "t": "2026-12-12T04:58:41.673Z",
+   "step": "business change applied",
+   "event": "Rohtak Sensorics moves VSA-5501 a further 6 days",
+   "change": [
+    "Rohtak Sensorics moves VSA-5501 a further 6 days. Retired ids: exc_3d04f35861, exc_5422c40f31.",
+    "Asking about the old id now answers STALE: That result was computed from data that has since changed. Ask again for the current answer. (computed in version 15; changed: Rohtak Sensorics moves VSA-5501 a further 6 days)."
+   ]
+  },
+  {
+   "t": "2026-12-12T04:58:43.664Z",
+   "step": "app recalculated on the new version",
+   "app": [
+    "Exception type ",
+    "commitments at risk from supplier delay",
+    "overdue commitment",
+    "sale below cost",
+    "Refresh",
+    "version 16 · digest ef6850d81d51f7d1 · 1.3 ms",
+    "1",
+    "Open exceptions",
+    "₹8,29,248",
+    "Revenue exposed (largest exception)",
+    "4",
+    "Data issues needing a person"
+   ]
+  },
+  {
+   "t": "2026-12-12T04:58:48.651Z",
+   "step": "spaces page",
+   "text": [
+    "Spaces",
+    "",
+    "One space for each company you run. Assign customers and suppliers, and every view can show one company or all of them.",
+    "",
+    "Spaces need a database update before companies can be saved. Ask your administrator to run the latest migration (071).",
+    "Company",
+    "Currency",
+    "Customers",
+    "Suppliers"
+   ]
+  }
+ ],
+ "errors": [],
+ "api": [
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":false},\"scopes\":[\"enterprise:read\",\"sales:values\",\"receivables:read\",\"purchasing:costs\",\"decisions:prepare\"]}"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":1,\"created\":true,\"workspace\":{\"exists\":true,\"version\":1,\"digest\":null,\"status\":\"EMPTY\",\"as_of\":null,\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":false},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":false},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":false},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[],\"questions\":[],\"answers\":[],\"knowledge\":[],\"events\":[{\"id\":\"supplier-delay-plus-6\",\"label\":\"Rohtak Sensorics moves VSA-5501 a further 6 days\",\"applied\":0},{\"id\":\"partial-receipt-20\",\"label\":\"20 units of VSA-5501 arrive today\",\"applied\":0},{\"id\":\"customer-pays-largest-overdue\",\"label\":\"The customer with the largest untouched overdue bill pays it in full\",\"applied\":0},{\"id\":\"customer-repromise\",\"label\":\"The customer on VC-88100 accepts delivery 30 days later\",\"applied\":0}],\"last_change\":{\"note\":\"create\",\"at\":\"2026-12-12T04:58:19.181Z\"}}}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":1,\"digest\":null,\"status\":\"EMPTY\",\"as_of\":null,\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":false},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":false},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":false},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[],\"questions\":[],\"answers\":[],\"knowledge\":[],\"events\":[{\"id\":\"supplier-delay-plus-6\",\"label\":\"Rohtak Sensorics moves VSA-5501 a further 6 days\",\"applied\":0},{\"id\":\"partial-receipt-20\",\"label\":\"20 units of VSA-5501 arrive today\",\"applied\":0},{\"id\":\"customer-pays-largest-overdue\",\"label\":\"The customer with the largest untouched overdue bill pays it in full\",\"applied\":0},{\"id\":\"customer-repromise\",\"label\":\"The customer on VC-88100 accepts delivery 30 days later\",\"applied\":0}],\"last_change\":{\"note\":\"create\",\"at\":\"2026-12-12T04:58:19.181Z\"}},\"scopes\":[\"enterprise:read\",\"sales:values\",\"receivables:read\",\"purchasing:costs\",\"decisions:prepare\"]}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":1,\"digest\":null,\"status\":\"EMPTY\",\"change_kind\":\"create\",\"note\":\"create\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.181Z\",\"findings\":0}]}"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":2,\"workspace\":{\"exists\":true,\"version\":2,\"digest\":\"57bc62e846b9045d\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-09\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":false},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":false},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[],\"open\":[\"product_name\",\"on_hand\",\"unit\"]}],\"questions\":[{\"id\":\"role:VMC-articles.csv\",\"text\":\"Is \\\"VMC-articles.csv\\\" a list of items (item master)?\",\"proposed\":\"products\",\"alternatives\":[],\"evidence\":[\"one row per \\\"Article Ident\\\" with a distinct name in \\\"Article Caption\\\"\"]},{\"id\":\"field:VMC-articles.csv:product_name\",\"text\":\"In \\\"VMC-articles.csv\\\", is \\\"Article Ident\\\" the product name?\",\"proposed\":\"Article Ident\",\"alternatives\":[\"Article Caption\",\"Measure\"],\"evidence\":[\"values fit a product name (100% codes)\",\"a different text value on 98% of rows\"]},{\"id\":\"f"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":3,\"workspace\":{\"exists\":true,\"version\":3,\"digest\":\"ee63dc3ba1cf1bed\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-09\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":false},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]}],\"questions\":[{\"id\":\"field:VMC-articles.csv:on_hand\",\"text\":\"In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand?\",\"proposed\":\"Physically Present\",\"alternatives\":[\"Tariff Per Piece\"],\"evidence\":[\"values fit a on hand (100% numbers, 0–299)\",\"whole numbers, no money formatting\"]},{\"id\":\"field:VMC-articles.csv:unit\",\"text\":\"In \\\"VMC-articles.csv\\\", is \\\"Measure\\\" the"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":4,\"workspace\":{\"exists\":true,\"version\":4,\"digest\":\"07805b5328cb97a4\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-09\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"unit_price\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]}],\"questions\":[{\"id\":\"field:VMC-articles.csv:on_hand\",\"text\":\"In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand?\",\"proposed\":\"Physically Pr"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":5,\"workspace\":{\"exists\":true,\"version\":5,\"digest\":\"e650034b718019a2\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-09\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":false},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"unit_price\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_qua"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":6,\"workspace\":{\"exists\":true,\"version\":6,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":false},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"unit_price\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quan"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":7,\"workspace\":{\"exists\":true,\"version\":7,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":false}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"unit_price\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quant"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/import",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":8,\"workspace\":{\"exists\":true,\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"unit_price\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quanti"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"unit_price\"],\"open\":[\"on_hand\",\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_co"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-collections.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:20.080Z\",\"findings\":0},{\"version\":7,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-receivables.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.963Z\",\"findings\":0},{\"version\":6,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-supply@2026-12-11.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.867Z\",\"findings\":0},{\"version\":5,\"digest\":\"e650034b718019a2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-supply.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.783Z\",\"findings\":0},{\"version\":4,\"digest\":\"07805b5328cb97a4\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-contracts.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.712Z\",\"findings\":0},{\"version\":3,\"digest\":\"ee63dc3ba1cf1bed\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-structure.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.684Z\",\"findings\":0},{\"version\":2,\"digest\":\"57bc62e846b9045d\","
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/answers",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":9,\"workspace\":{\"exists\":true,\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\"],\"open\":[\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quanti"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\"],\"open\":[\"unit\"]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_co"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:21.740Z\",\"findings\":0},{\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-collections.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:20.080Z\",\"findings\":0},{\"version\":7,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-receivables.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.963Z\",\"findings\":0},{\"version\":6,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-supply@2026-12-11.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.867Z\",\"findings\":0},{\"version\":5,\"digest\":\"e650034b718019a2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-supply.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.783Z\",\"findings\":0},{\"version\":4,\"digest\":\"07805b5328cb97a4\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-contracts.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/answers",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":10,\"workspace\":{\"exists\":true,\"version\":10,\"digest\":\"1d904ee1408b6e3f\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_qua"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":10,\"digest\":\"1d904ee1408b6e3f\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":10,\"digest\":\"1d904ee1408b6e3f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Measure\\\" the unit? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:22.672Z\",\"findings\":0},{\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:21.740Z\",\"findings\":0},{\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-collections.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:20.080Z\",\"findings\":0},{\"version\":7,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-receivables.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.963Z\",\"findings\":0},{\"version\":6,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-supply@2026-12-11.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.867Z\",\"findings\":0},{\"version\":5,\"digest\":\"e650034b718019a2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-supply.csv\",\"created_by\""
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/answers",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":11,\"workspace\":{\"exists\":true,\"version\":11,\"digest\":\"281efe3634cce171\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"u"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":11,\"digest\":\"281efe3634cce171\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[\"customer_name\"]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_cost\",\"cu"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":11,\"digest\":\"281efe3634cce171\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: Is \\\"VMC-structure.csv\\\" a list of components per assembled item (bill of materials)? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:23.606Z\",\"findings\":0},{\"version\":10,\"digest\":\"1d904ee1408b6e3f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Measure\\\" the unit? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:22.672Z\",\"findings\":0},{\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:21.740Z\",\"findings\":0},{\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-collections.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:20.080Z\",\"findings\":0},{\"version\":7,\"digest\":\"8f9b3df1a899d12c\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-receivables.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:19.963Z\",\"findings\":0},{\"version\":6,\"digest\":\"8f9b3df1a899d12c\",\"status\":\""
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/answers",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":12,\"workspace\":{\"exists\":true,\"version\":12,\"digest\":\"0786b81d2cae3616\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\""
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":12,\"digest\":\"0786b81d2cae3616\",\"status\":\"NEEDS_CLARIFICATION\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"NEEDS_CONFIRMATION\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_cost\",\"c"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":12,\"digest\":\"0786b81d2cae3616\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-contracts.csv\\\", is \\\"Account Holder\\\" the customer name? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:24.539Z\",\"findings\":0},{\"version\":11,\"digest\":\"281efe3634cce171\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: Is \\\"VMC-structure.csv\\\" a list of components per assembled item (bill of materials)? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:23.606Z\",\"findings\":0},{\"version\":10,\"digest\":\"1d904ee1408b6e3f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Measure\\\" the unit? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:22.672Z\",\"findings\":0},{\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:21.740Z\",\"findings\":0},{\"version\":8,\"digest\":\"0967ba9240be7ad2\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"import\",\"note\":\"imported VMC-collections.csv\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:5"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/answers",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":13,\"workspace\":{\"exists\":true,\"version\":13,\"digest\":\"09b79e6e7c546ffb\",\"status\":\"READY\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_cost\",\"currency\",\""
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":13,\"digest\":\"09b79e6e7c546ffb\",\"status\":\"READY\",\"as_of\":\"2026-12-11\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_cost\",\"currency\",\"purchase_date"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":13,\"digest\":\"09b79e6e7c546ffb\",\"status\":\"READY\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: Is \\\"VMC-supply.csv\\\" a list of open purchase order lines? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:25.473Z\",\"findings\":2},{\"version\":12,\"digest\":\"0786b81d2cae3616\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-contracts.csv\\\", is \\\"Account Holder\\\" the customer name? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:24.539Z\",\"findings\":0},{\"version\":11,\"digest\":\"281efe3634cce171\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: Is \\\"VMC-structure.csv\\\" a list of components per assembled item (bill of materials)? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:23.606Z\",\"findings\":0},{\"version\":10,\"digest\":\"1d904ee1408b6e3f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Measure\\\" the unit? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:22.672Z\",\"findings\":0},{\"version\":9,\"digest\":\"d7aad0855d5b0b4f\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-articles.csv\\\", is \\\"Physically Present\\\" the on hand? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/apps",
+   "status": 200,
+   "body": "{\"success\":true,\"apps\":[],\"templates\":[{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\"}]}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/missions",
+   "status": 200,
+   "body": "{\"success\":true,\"missions\":[]}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/agents?view=organization",
+   "status": 200,
+   "body": "{\"success\":true,\"agents\":[],\"counts\":{\"all\":0,\"mine\":0,\"team\":0,\"organization\":0,\"drafts\":0,\"active\":0,\"inactive\":0}}"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/apps",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":14,\"app\":{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\",\"purpose\":\"Which customer commitments are at risk because a supplier moved a date, how much revenue is exposed, and which customers to call first.\",\"permissions\":{\"view\":\"member\",\"edit\":\"admin\"},\"filters\":[{\"key\":\"kind\",\"label\":\"Exception type\",\"options\":[\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"OVERDUE_COMMITMENT\",\"SALE_BELOW_COST\"],\"default\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\"}],\"bindings\":[{\"key\":\"exceptions\",\"tool\":\"enterprise_detect_exceptions\",\"args\":{\"types\":{\"filter\":\"kind\",\"as\":\"list\"},\"limit\":10}},{\"key\":\"exposure\",\"tool\":\"enterprise_assess_exposure\",\"args\":{\"exception_id\":{\"from\":\"exceptions.exceptions.0.id\"}}},{\"key\":\"issues\",\"tool\":\"enterprise_list_data_issues\",\"args\":{\"limit\":20}}],\"metrics\":[{\"key\":\"open_exceptions\",\"label\":\"Open exceptions\",\"value\":\"exceptions.total\",\"unit\":null},{\"key\":\"exposure\",\"label\":\"Revenue exposed (largest exception)\",\"value\":\"exposure.exposure.value_text\",\"unit\":\"INR\"},{\"key\":\"data_issues\",\"label\":\"Data issues needing a person\",\"value\":\"issues.total\",\"unit\":null}],\"views\":[{\"key\":\"exceptions\",\"label\":\"Exceptions\",\"rows\":\"exceptions.exceptions\",\"columns\":[{\"label\":\"Exception\",\"path\":\"title\"},{\"label\":\"Value (INR)\",\"path\":\"value\"},{\"label\":\"Orders\",\"path\":\"orders_affected\"},{\"label\":\"Id\",\"path\":\"id\"}]},{\"key\":\"lines\",\"label\":\"Order lines now late\",\"rows\":\"exposure.lines\",\"columns\":[{\"label\":\"Order\",\"path\":\"order_ref\"},{\"lab"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/apps/supplier_commitments/render?kind=COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY",
+   "status": 200,
+   "body": "{\"success\":true,\"app\":{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\",\"purpose\":\"Which customer commitments are at risk because a supplier moved a date, how much revenue is exposed, and which customers to call first.\",\"filters\":[{\"key\":\"kind\",\"label\":\"Exception type\",\"default\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"options\":[\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"OVERDUE_COMMITMENT\",\"SALE_BELOW_COST\"]}],\"forms\":[{\"key\":\"note\",\"role\":\"admin\",\"label\":\"Add a note for the team\",\"action\":\"add_note\",\"options\":null},{\"key\":\"supplier_update\",\"role\":\"admin\",\"label\":\"Record a supplier update\",\"action\":\"apply_event\",\"options\":[\"supplier-delay-plus-6\",\"partial-receipt-20\"]}]},\"version\":14,\"digest\":\"09b79e6e7c546ffb\",\"scopes\":[\"enterprise:read\",\"sales:values\",\"receivables:read\",\"purchasing:costs\",\"decisions:prepare\"],\"space\":null,\"ms\":4.797373,\"filters\":{\"kind\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\"},\"metrics\":[{\"key\":\"open_exceptions\",\"label\":\"Open exceptions\",\"unit\":null,\"value\":1},{\"key\":\"exposure\",\"label\":\"Revenue exposed (largest exception)\",\"unit\":\"INR\",\"value\":\"829248.00\"},{\"key\":\"data_issues\",\"label\":\"Data issues needing a person\",\"unit\":null,\"value\":4}],\"views\":[{\"key\":\"exceptions\",\"label\":\"Exceptions\",\"columns\":[\"Exception\",\"Value (INR)\",\"Orders\",\"Id\"],\"rows\":[[\"Rohtak Sensorics moved VSA-5501 by 11 days: 4 customer order line(s) that were on time are now late\",829248,4,\"exc_3d04f35861\"]]},{\"key\":\"lines\",\"label\":\"Order lines now late\",\"columns\""
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/agents",
+   "status": 200,
+   "body": "{\"success\":true,\"id\":\"118b18d6-8edb-412b-b5f5-01b3ea5ae2f1\"}"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/agents/118b18d6-8edb-412b-b5f5-01b3ea5ae2f1/test",
+   "status": 202,
+   "body": "{\"success\":true,\"executionId\":\"2458bb94-d4a7-4402-83aa-65aefbb7c389\",\"status\":\"queued\",\"deduplicated\":false}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/executions/2458bb94-d4a7-4402-83aa-65aefbb7c389",
+   "status": 200,
+   "body": "{\"success\":true,\"execution\":{\"id\":\"2458bb94-d4a7-4402-83aa-65aefbb7c389\",\"agentId\":\"118b18d6-8edb-412b-b5f5-01b3ea5ae2f1\",\"agentName\":\"Supplier delay watch\",\"agentVersion\":null,\"mode\":\"test\",\"trigger\":\"manual\",\"status\":\"queued\",\"input\":{\"instruction\":\"Which customer commitments are at risk from supplier delays, and what should we do?\"},\"output\":null,\"errorClass\":null,\"errorMessage\":null,\"attempts\":0,\"maxAttempts\":3,\"cancelRequested\":false,\"modelCalls\":0,\"toolCalls\":0,\"inputTokens\":0,\"outputTokens\":0,\"modelUsed\":null,\"usageByModel\":{},\"requestedBy\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"requestedByEmail\":\"founder@local.starlane.invalid\",\"parentExecutionId\":null,\"createdAt\":\"2026-12-12T04:58:32.514Z\",\"startedAt\":null,\"finishedAt\":null,\"durationMs\":null,\"cost\":{\"available\":false,\"reason\":\"No model was used.\",\"currency\":\"USD\",\"byModel\":[]},\"definitionChecksum\":\"5b466a45d1d681cb63b3a5d33e8afcc703bf545a81762972ffd5a337a4707056\",\"steps\":[],\"approvals\":[],\"children\":[]}}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/executions/2458bb94-d4a7-4402-83aa-65aefbb7c389",
+   "status": 200,
+   "body": "{\"success\":true,\"execution\":{\"id\":\"2458bb94-d4a7-4402-83aa-65aefbb7c389\",\"agentId\":\"118b18d6-8edb-412b-b5f5-01b3ea5ae2f1\",\"agentName\":\"Supplier delay watch\",\"agentVersion\":null,\"mode\":\"test\",\"trigger\":\"manual\",\"status\":\"completed\",\"input\":{\"instruction\":\"Which customer commitments are at risk from supplier delays, and what should we do?\"},\"output\":{\"text\":\"Deterministic planner (no language model). Workspace version 14, data digest 09b79e6e7c546ffb, as of 2026-12-11.\\n1 exception(s) of type supplier delay -> customer commitment. First: Rohtak Sensorics moved VSA-5501 by 11 days: 4 customer order line(s) that were on time are now late [exc_3d04f35861].\\nExposure: INR 829248.00 (exact, from the kernel).\\nLowest modelled cost: notify (Lowest expected cost under base assumptions (1368.26); see sensitivity for what would change it.).\\nProposal prp_f8e51985a5 prepared. It executes nothing. Approvals needed: a named person approves each message before it is sent; finance approval before dispatch to customers with bills over 90 days overdue.\\nEvidence: audit refs 1:49855e6b13c7, 2:8536ace112b4, 3:173ec434b5bf, 4:2890d466b75e, 5:3a4833e0cd8b.\",\"citations\":[]},\"errorClass\":null,\"errorMessage\":null,\"attempts\":1,\"maxAttempts\":3,\"cancelRequested\":false,\"modelCalls\":6,\"toolCalls\":5,\"inputTokens\":0,\"outputTokens\":0,\"modelUsed\":\"starlane/starlane-deterministic-planner\",\"usageByModel\":{\"starlane/starlane-deterministic-planner\":{\"calls\":6,\"input\":0,\"output\":0}},\"requestedBy\":\"58bc86a0-9dfc-47a"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/missions",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":15,\"mission\":{\"metric\":\"overdue_receivables\",\"title\":\"Reduce overdue receivables by 20% in 30 days\",\"owner_user_id\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"reduce_pct\":20,\"days\":30,\"start\":\"2026-12-12\",\"end\":\"2027-01-11\",\"baseline\":{\"visible\":true,\"value_text\":\"1491858.00\",\"bills\":117,\"digest\":\"09b79e6e7c546ffb\",\"as_of\":\"2026-12-11\",\"audit_ref\":\"1:059cd83ba63a\",\"version\":14},\"target\":{\"value_text\":\"1193486.40\",\"direction\":\"AT_MOST\"}},\"missions\":[{\"id\":\"msn_147850ddea\",\"title\":\"Reduce overdue receivables by 20% in 30 days\",\"metric\":\"overdue_receivables\",\"owner_user_id\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"set_by\":\"person:d71f4ec4\",\"start\":\"2026-12-12\",\"end\":\"2027-01-11\",\"days_elapsed\":0,\"days_total\":30,\"baseline\":{\"as_of\":\"2026-12-11\",\"bills\":117,\"digest\":\"09b79e6e7c546ffb\",\"version\":14,\"visible\":true,\"audit_ref\":\"1:059cd83ba63a\",\"value_text\":\"1491858.00\"},\"target\":{\"direction\":\"AT_MOST\",\"value_text\":\"1193486.40\"},\"current\":{\"visible\":true,\"value_text\":\"1491858.00\",\"bills\":117,\"digest\":\"09b79e6e7c546ffb\",\"as_of\":\"2026-12-11\",\"audit_ref\":\"1:2c561f238088\",\"version\":15},\"reduced_text\":\"0.00\",\"progress_pct\":0,\"met\":false,\"data_changed_since_baseline\":false,\"basis\":\"Measured by the kernel from the current workspace version (exact paise). Progress moves only when the receivables data changes; time passing alone changes nothing.\"}]}"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/events",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":16,\"retired_ids\":[\"exc_3d04f35861\",\"exc_5422c40f31\"],\"workspace\":{\"exists\":true,\"version\":16,\"digest\":\"ef6850d81d51f7d1\",\"status\":\"READY\",\"as_of\":\"2026-12-12\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quan"
+  },
+  {
+   "method": "POST",
+   "url": "/api/platform/intelligence/call",
+   "status": 200,
+   "body": "{\"success\":true,\"version\":16,\"scopes\":[\"enterprise:read\",\"sales:values\",\"receivables:read\",\"purchasing:costs\",\"decisions:prepare\"],\"space\":null,\"ms\":0.221151,\"ok\":false,\"error\":{\"code\":\"STALE\",\"message\":\"That result was computed from data that has since changed. Ask again for the current answer.\",\"detail\":{\"computed_from\":\"09b79e6e7c546ffb\",\"computed_in_version\":15,\"current\":\"ef6850d81d51f7d1\",\"current_version\":16,\"changed\":\"Rohtak Sensorics moves VSA-5501 a further 6 days\",\"next\":\"call enterprise_detect_exceptions for the current exceptions\"},\"audit_ref\":\"1:8b37e35f7494\"}}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence",
+   "status": 200,
+   "body": "{\"success\":true,\"workspace\":{\"exists\":true,\"version\":16,\"digest\":\"ef6850d81d51f7d1\",\"status\":\"READY\",\"as_of\":\"2026-12-12\",\"company\":\"Veyra Motion Controls Pvt Ltd (fictional)\",\"synthetic\":true,\"library\":[{\"id\":\"VMC-articles.csv\",\"describe\":\"export\",\"rows\":43,\"imported\":true},{\"id\":\"VMC-structure.csv\",\"describe\":\"export\",\"rows\":46,\"imported\":true},{\"id\":\"VMC-contracts.csv\",\"describe\":\"export\",\"rows\":499,\"imported\":true},{\"id\":\"VMC-supply.csv\",\"describe\":\"export\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-supply@2026-12-11.csv\",\"describe\":\"a later copy of VMC-supply.csv\",\"rows\":100,\"imported\":true},{\"id\":\"VMC-receivables.csv\",\"describe\":\"accounts: invoices\",\"rows\":151,\"imported\":true},{\"id\":\"VMC-collections.csv\",\"describe\":\"accounts: receipts and credit notes\",\"rows\":74,\"imported\":true}],\"files\":[{\"file\":\"VMC-articles.csv\",\"role\":\"products\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"sku\",\"product_name\",\"on_hand\",\"unit_price\",\"unit\"],\"open\":[]},{\"file\":\"VMC-structure.csv\",\"role\":\"components\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"finished_sku\",\"component_sku\",\"quantity_per_unit\"],\"open\":[]},{\"file\":\"VMC-contracts.csv\",\"role\":\"orders\",\"role_status\":\"ACCEPTED\",\"confirmed\":[\"order_ref\",\"customer_name\",\"sku\",\"quantity\",\"outstanding_quantity\",\"unit_price\",\"currency\",\"order_date\",\"promised_date\"],\"open\":[]},{\"file\":\"VMC-supply.csv\",\"role\":\"purchase_lines\",\"role_status\":\"CONFIRMED\",\"confirmed\":[\"po_ref\",\"supplier_name\",\"sku\",\"quantity\",\"received_quantity\",\"unit_cost\",\"currency\",\"purchase_date"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/versions",
+   "status": 200,
+   "body": "{\"success\":true,\"versions\":[{\"version\":16,\"digest\":\"ef6850d81d51f7d1\",\"status\":\"READY\",\"change_kind\":\"event\",\"note\":\"Rohtak Sensorics moves VSA-5501 a further 6 days\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:38.607Z\",\"findings\":8},{\"version\":15,\"digest\":\"09b79e6e7c546ffb\",\"status\":\"READY\",\"change_kind\":\"knowledge\",\"note\":\"person:d71f4ec4 added knowledge: Reduce overdue receivables by 20% in 30 days\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:36.630Z\",\"findings\":2},{\"version\":14,\"digest\":\"09b79e6e7c546ffb\",\"status\":\"READY\",\"change_kind\":\"knowledge\",\"note\":\"person:d71f4ec4 added knowledge: Supplier Commitment Intelligence\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:27.940Z\",\"findings\":2},{\"version\":13,\"digest\":\"09b79e6e7c546ffb\",\"status\":\"READY\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: Is \\\"VMC-supply.csv\\\" a list of open purchase order lines? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:25.473Z\",\"findings\":2},{\"version\":12,\"digest\":\"0786b81d2cae3616\",\"status\":\"NEEDS_CLARIFICATION\",\"change_kind\":\"answer\",\"note\":\"person:d71f4ec4 answered: In \\\"VMC-contracts.csv\\\", is \\\"Account Holder\\\" the customer name? -> CONFIRM\",\"created_by\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"created_at\":\"2026-12-12T04:58:24.539Z\",\"findings\":0},{\"version\":11,\"digest\":\"281efe3634cce171\",\"status\":\"NEEDS_CLARIFICATION\",\"c"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/apps",
+   "status": 200,
+   "body": "{\"success\":true,\"apps\":[{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\",\"purpose\":\"Which customer commitments are at risk because a supplier moved a date, how much revenue is exposed, and which customers to call first.\",\"permissions\":{\"edit\":\"admin\",\"view\":\"member\"},\"saved_by\":\"person:d71f4ec4\",\"saved_at\":\"2026-12-12T04:58:28.011Z\"}],\"templates\":[{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\"}]}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/apps/supplier_commitments/render?kind=COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY",
+   "status": 200,
+   "body": "{\"success\":true,\"app\":{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\",\"purpose\":\"Which customer commitments are at risk because a supplier moved a date, how much revenue is exposed, and which customers to call first.\",\"filters\":[{\"key\":\"kind\",\"label\":\"Exception type\",\"default\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"options\":[\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"OVERDUE_COMMITMENT\",\"SALE_BELOW_COST\"]}],\"forms\":[{\"key\":\"note\",\"role\":\"admin\",\"label\":\"Add a note for the team\",\"action\":\"add_note\",\"options\":null},{\"key\":\"supplier_update\",\"role\":\"admin\",\"label\":\"Record a supplier update\",\"action\":\"apply_event\",\"options\":[\"supplier-delay-plus-6\",\"partial-receipt-20\"]}]},\"version\":16,\"digest\":\"ef6850d81d51f7d1\",\"scopes\":[\"enterprise:read\",\"sales:values\",\"receivables:read\",\"purchasing:costs\",\"decisions:prepare\"],\"space\":null,\"ms\":1.424497,\"filters\":{\"kind\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\"},\"metrics\":[{\"key\":\"open_exceptions\",\"label\":\"Open exceptions\",\"unit\":null,\"value\":1},{\"key\":\"exposure\",\"label\":\"Revenue exposed (largest exception)\",\"unit\":\"INR\",\"value\":\"829248.00\"},{\"key\":\"data_issues\",\"label\":\"Data issues needing a person\",\"unit\":null,\"value\":4}],\"views\":[{\"key\":\"exceptions\",\"label\":\"Exceptions\",\"columns\":[\"Exception\",\"Value (INR)\",\"Orders\",\"Id\"],\"rows\":[[\"Rohtak Sensorics moved VSA-5501 by 17 days: 4 customer order line(s) that were on time are now late\",829248,4,\"exc_a39e580b35\"]]},{\"key\":\"lines\",\"label\":\"Order lines now late\",\"columns\""
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/missions",
+   "status": 200,
+   "body": "{\"success\":true,\"missions\":[{\"id\":\"msn_147850ddea\",\"title\":\"Reduce overdue receivables by 20% in 30 days\",\"metric\":\"overdue_receivables\",\"owner_user_id\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"set_by\":\"person:d71f4ec4\",\"start\":\"2026-12-12\",\"end\":\"2027-01-11\",\"days_elapsed\":0,\"days_total\":30,\"baseline\":{\"as_of\":\"2026-12-11\",\"bills\":117,\"digest\":\"09b79e6e7c546ffb\",\"version\":14,\"visible\":true,\"audit_ref\":\"1:059cd83ba63a\",\"value_text\":\"1491858.00\"},\"target\":{\"direction\":\"AT_MOST\",\"value_text\":\"1193486.40\"},\"current\":{\"visible\":true,\"value_text\":\"1491858.00\",\"bills\":117,\"digest\":\"ef6850d81d51f7d1\",\"as_of\":\"2026-12-12\",\"audit_ref\":\"1:4ff4ca2b23f6\",\"version\":16},\"reduced_text\":\"0.00\",\"progress_pct\":0,\"met\":false,\"data_changed_since_baseline\":true,\"basis\":\"Measured by the kernel from the current workspace version (exact paise). Progress moves only when the receivables data changes; time passing alone changes nothing.\"}]}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/agents?view=organization",
+   "status": 200,
+   "body": "{\"success\":true,\"agents\":[{\"id\":\"118b18d6-8edb-412b-b5f5-01b3ea5ae2f1\",\"name\":\"Supplier delay watch\",\"description\":null,\"status\":\"draft\",\"visibility\":\"organization\",\"teamId\":null,\"teamName\":null,\"ownerUserId\":\"58bc86a0-9dfc-47a7-a2b8-4b83ce775e1c\",\"ownerEmail\":\"founder@local.starlane.invalid\",\"templateKey\":null,\"publishedVersion\":null,\"draftChecksum\":\"5b466a45d1d681cb63b3a5d33e8afcc703bf545a81762972ffd5a337a4707056\",\"draftDiffersFromPublished\":true,\"triggers\":[{\"type\":\"manual\"}],\"tools\":[\"intelligence.describe\",\"intelligence.detect_exceptions\",\"intelligence.context_packet\",\"intelligence.compare_interventions\",\"intelligence.prepare_decision\"],\"nextScheduledAt\":null,\"createdAt\":\"2026-12-12T04:58:29.926Z\",\"updatedAt\":\"2026-12-12T04:58:29.926Z\",\"canEdit\":true,\"canRun\":false,\"isMine\":true,\"lastExecution\":{\"id\":\"2458bb94-d4a7-4402-83aa-65aefbb7c389\",\"status\":\"completed\",\"mode\":\"test\",\"createdAt\":\"2026-12-12T04:58:32.514287+00:00\",\"finishedAt\":\"2026-12-12T04:58:32.634787+00:00\"}}],\"counts\":{\"all\":1,\"mine\":1,\"team\":0,\"organization\":1,\"drafts\":1,\"active\":0,\"inactive\":0}}"
+  },
+  {
+   "method": "GET",
+   "url": "/api/platform/intelligence/apps/supplier_commitments/render?kind=COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY",
+   "status": 200,
+   "body": "{\"success\":true,\"app\":{\"key\":\"supplier_commitments\",\"name\":\"Supplier Commitment Intelligence\",\"purpose\":\"Which customer commitments are at risk because a supplier moved a date, how much revenue is exposed, and which customers to call first.\",\"filters\":[{\"key\":\"kind\",\"label\":\"Exception type\",\"default\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"options\":[\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"OVERDUE_COMMITMENT\",\"SALE_BELOW_COST\"]}],\"forms\":[{\"key\":\"note\",\"role\":\"admin\",\"label\":\"Add a note for the team\",\"action\":\"add_note\",\"options\":null},{\"key\":\"supplier_update\",\"role\":\"admin\",\"label\":\"Record a supplier update\",\"action\":\"apply_event\",\"options\":[\"supplier-delay-plus-6\",\"partial-receipt-20\"]}]},\"version\":16,\"digest\":\"ef6850d81d51f7d1\",\"scopes\":[\"enterprise:read\",\"sales:values\",\"receivables:read\",\"purchasing:costs\",\"decisions:prepare\"],\"space\":null,\"ms\":1.316742,\"filters\":{\"kind\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\"},\"metrics\":[{\"key\":\"open_exceptions\",\"label\":\"Open exceptions\",\"unit\":null,\"value\":1},{\"key\":\"exposure\",\"label\":\"Revenue exposed (largest exception)\",\"unit\":\"INR\",\"value\":\"829248.00\"},{\"key\":\"data_issues\",\"label\":\"Data issues needing a person\",\"unit\":null,\"value\":4}],\"views\":[{\"key\":\"exceptions\",\"label\":\"Exceptions\",\"columns\":[\"Exception\",\"Value (INR)\",\"Orders\",\"Id\"],\"rows\":[[\"Rohtak Sensorics moved VSA-5501 by 17 days: 4 customer order line(s) that were on time are now late\",829248,4,\"exc_a39e580b35\"]]},{\"key\":\"lines\",\"label\":\"Order lines now late\",\"columns\""
+  }
+ ]
+}
