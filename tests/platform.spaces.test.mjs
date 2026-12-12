@@ -156,6 +156,19 @@ try {
   await api(owner, 'DELETE', `/teams/${tS}/members/${north.id}`);
   check('a member in no bound team is not restricted (documented default)', val(await sum(north)) === val(aO));
 
+  // Ascension: Spaces admin surface
+  const sp = await api(owner, 'GET', '/intelligence/spaces');
+  check('spaces lists bindable attributes and the values present', sp.options?.[0]?.attribute === 'Region Desk' && ['East', 'North', 'South', 'West'].every((v) => sp.options[0].values.includes(v)), sp.options);
+  check('spaces states what it enforces', /limits which records/.test(sp.enforcement || ''));
+  check('member cannot remove a Space binding', (await api(north, 'DELETE', `/intelligence/spaces/${tEW}`, undefined, orgA)).status === 403);
+  check('bad team id refused', (await api(owner, 'DELETE', '/intelligence/spaces/not-a-uuid')).status === 400);
+  check('owner removes the East+West binding', (await api(owner, 'DELETE', `/intelligence/spaces/${tEW}`)).removed === true);
+  check('it is gone from the list', !(await api(owner, 'GET', '/intelligence/spaces')).spaces.some((x) => x.team_id === tEW));
+  check('removing it again is 404', (await api(owner, 'DELETE', `/intelligence/spaces/${tEW}`)).status === 404);
+  const audit = await pool.query(`SELECT 1 FROM platform_audit_events WHERE organization_id = $1 AND action = 'intelligence.space_unbound' AND resource_id = $2`, [orgA, tEW]);
+  check('removal is audited', audit.rows.length === 1);
+  check('tenant B cannot remove a binding of tenant A', (await api(ownerB, 'DELETE', `/intelligence/spaces/${tS}`)).status === 404);
+
   // 8. Two tenants
   const exB = (await call(ownerB, 'enterprise_detect_exceptions', {})).result.exceptions;
   check('two tenants over identical data get different ids', exB[0].id !== first.id);
