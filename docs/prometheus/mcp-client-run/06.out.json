@@ -1,0 +1,163 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_prepare_decision",
+  "args": {
+   "exception_id": "exc_17c5a75970",
+   "option": "NOTIFY"
+  }
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-10\",\"workspace_digest\":\"0736541f9830ec90\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"proposal\":{\"status\":\"PROPOSED_NOT_AUTHORISED\",\"option\":\"NOTIFY\",\"label\":\"Tell the affected customers now\",\"rationale\":\"Lowest expected cost under base assumptions (3047.16); see sensitivity for what would change it.\",\"money\":{\"gross_exposure\":{\"value_text\":\"505532.00\",\"value\":505532,\"currency\":\"INR\",\"basis\":\"DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one\",\"cross_check\":\"equals the Deep Core figure exactly (to 0.01)\"},\"modelled_total_cost\":3047.16,\"modelled_total_cost_range\":{\"low\":720.34,\"high\":9787.49},\"direct_cost\":0,\"realised\":null},\"affected\":{\"orders\":[\"BK-41020\",\"BK-41021\",\"BK-41022\",\"BK-41023\",\"BK-41024\"],\"customers\":[\"Narmada Cement Unit 2 Pvt Ltd\",\"Deccan Pumps Pvt Ltd\",\"Kaveri Packaging Lines Pvt Ltd\",\"Malwa Agro Equipment Unit 2 Pvt Ltd\"]},\"evidence_refs\":[{\"file\":\"proc_open_a.csv\",\"row\":2},{\"file\":\"proc_open_a.csv@2026-12-10\",\"row\":2},{\"file\":\"BKG_OPEN.csv\",\"row\":2},{\"file\":\"BKG_OPEN.csv\",\"row\":3},{\"file\":\"BKG_OPEN.csv\",\"row\":4},{\"file\":\"BKG_OPEN.csv\",\"row\":5},{\"file\":\"BKG_OPEN.csv\",\"row\":6}],\"assumptions\":{\"latePenaltyPctPerWeek\":{\"low\":0,\"base\":0.5,\"high\":2,\"source\":\"POLICY POL-LATE-01\",\"note\":\"liquidated damages or discount per week late, % of the late line value; replace with the contract terms\",\"basis\":\"ASSUMED\"},\"penaltyCapPct\":{\"base\":5,\"source\":\"POLICY POL-LATE-01\",\"note\":\"maximum penalty, % of the late line value\",\"basis\":\"ASSUMED\"},\"costOfMoneyPctPerYear\":{\"low\":9,\"base\":12,\"high\":18,\"source\":\"ASSUMPTION\",\"note\":\"working-capital cost of revenue collected later\",\"basis\":\"ASSUMED\"},\"expedite\":{\"available\":true,\"newDay\":\"2026-12-16\",\"cost\":16632,\"source\":\"PROVIDED\",\"note\":\"ILLUSTRATIVE quote: air freight at 8% of the line cost keeps the original date\",\"basis\":\"ASSUMED\"},\"altSource\":{\"available\":true,\"leadDays\":5,\"unitPremium\":520,\"supplier\":\"a foundry not on the approved list\",\"source\":\"PROVIDED\",\"note\":\"ILLUSTRATIVE: 15% above the current casting price\",\"basis\":\"ASSUMED\"}},\"break_evens\":[\"EXPEDITE becomes cheaper than NOTIFY at a penalty of 4.06% per week or more.\",\"Expediting is worth paying up to 3047.16 (base assumptions); above that, DO_NOTHING costs less.\",\"The other supplier is worth up to 72.55 extra per unit.\"],\"policies_triggered\":[{\"id\":\"POL-CREDIT-01\",\"requires\":\"finance approval before dispatch to customers with bills over 90 days overdue\",\"customers\":[\"Narmada Cement Unit 2 Pvt Ltd\",\"Deccan Pumps Pvt Ltd\",\"Kaveri Packaging Lines Pvt Ltd\",\"Malwa Agro Equipment Unit 2 Pvt Ltd\"],\"text\":\"Do not dispatch to a customer with any bill more than 90 days overdue without finance approval.\"},{\"id\":\"POL-COMMS-01\",\"requires\":\"a named person approves each message before it is sent\",\"text\":\"No message to a customer or supplier is sent without a named person approving it.\"}],\"approvals_required\":[\"finance approval before dispatch to customers with bills over 90 days overdue\",\"a named person approves each message before it is sent\"],\"executes\":\"NOTHING: no message, order, payment or record change is created by this tool\",\"id\":\"prp_a8d8e736ac\",\"digest\":\"8c8c8c0da920d289\"},\"audit_ref\":\"5:29bd52428666\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-10",
+   "workspace_digest": "0736541f9830ec90",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "proposal": {
+    "status": "PROPOSED_NOT_AUTHORISED",
+    "option": "NOTIFY",
+    "label": "Tell the affected customers now",
+    "rationale": "Lowest expected cost under base assumptions (3047.16); see sensitivity for what would change it.",
+    "money": {
+     "gross_exposure": {
+      "value_text": "505532.00",
+      "value": 505532,
+      "currency": "INR",
+      "basis": "DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one",
+      "cross_check": "equals the Deep Core figure exactly (to 0.01)"
+     },
+     "modelled_total_cost": 3047.16,
+     "modelled_total_cost_range": {
+      "low": 720.34,
+      "high": 9787.49
+     },
+     "direct_cost": 0,
+     "realised": null
+    },
+    "affected": {
+     "orders": [
+      "BK-41020",
+      "BK-41021",
+      "BK-41022",
+      "BK-41023",
+      "BK-41024"
+     ],
+     "customers": [
+      "Narmada Cement Unit 2 Pvt Ltd",
+      "Deccan Pumps Pvt Ltd",
+      "Kaveri Packaging Lines Pvt Ltd",
+      "Malwa Agro Equipment Unit 2 Pvt Ltd"
+     ]
+    },
+    "evidence_refs": [
+     {
+      "file": "proc_open_a.csv",
+      "row": 2
+     },
+     {
+      "file": "proc_open_a.csv@2026-12-10",
+      "row": 2
+     },
+     {
+      "file": "BKG_OPEN.csv",
+      "row": 2
+     },
+     {
+      "file": "BKG_OPEN.csv",
+      "row": 3
+     },
+     {
+      "file": "BKG_OPEN.csv",
+      "row": 4
+     },
+     {
+      "file": "BKG_OPEN.csv",
+      "row": 5
+     },
+     {
+      "file": "BKG_OPEN.csv",
+      "row": 6
+     }
+    ],
+    "assumptions": {
+     "latePenaltyPctPerWeek": {
+      "low": 0,
+      "base": 0.5,
+      "high": 2,
+      "source": "POLICY POL-LATE-01",
+      "note": "liquidated damages or discount per week late, % of the late line value; replace with the contract terms",
+      "basis": "ASSUMED"
+     },
+     "penaltyCapPct": {
+      "base": 5,
+      "source": "POLICY POL-LATE-01",
+      "note": "maximum penalty, % of the late line value",
+      "basis": "ASSUMED"
+     },
+     "costOfMoneyPctPerYear": {
+      "low": 9,
+      "base": 12,
+      "high": 18,
+      "source": "ASSUMPTION",
+      "note": "working-capital cost of revenue collected later",
+      "basis": "ASSUMED"
+     },
+     "expedite": {
+      "available": true,
+      "newDay": "2026-12-16",
+      "cost": 16632,
+      "source": "PROVIDED",
+      "note": "ILLUSTRATIVE quote: air freight at 8% of the line cost keeps the original date",
+      "basis": "ASSUMED"
+     },
+     "altSource": {
+      "available": true,
+      "leadDays": 5,
+      "unitPremium": 520,
+      "supplier": "a foundry not on the approved list",
+      "source": "PROVIDED",
+      "note": "ILLUSTRATIVE: 15% above the current casting price",
+      "basis": "ASSUMED"
+     }
+    },
+    "break_evens": [
+     "EXPEDITE becomes cheaper than NOTIFY at a penalty of 4.06% per week or more.",
+     "Expediting is worth paying up to 3047.16 (base assumptions); above that, DO_NOTHING costs less.",
+     "The other supplier is worth up to 72.55 extra per unit."
+    ],
+    "policies_triggered": [
+     {
+      "id": "POL-CREDIT-01",
+      "requires": "finance approval before dispatch to customers with bills over 90 days overdue",
+      "customers": [
+       "Narmada Cement Unit 2 Pvt Ltd",
+       "Deccan Pumps Pvt Ltd",
+       "Kaveri Packaging Lines Pvt Ltd",
+       "Malwa Agro Equipment Unit 2 Pvt Ltd"
+      ],
+      "text": "Do not dispatch to a customer with any bill more than 90 days overdue without finance approval."
+     },
+     {
+      "id": "POL-COMMS-01",
+      "requires": "a named person approves each message before it is sent",
+      "text": "No message to a customer or supplier is sent without a named person approving it."
+     }
+    ],
+    "approvals_required": [
+     "finance approval before dispatch to customers with bills over 90 days overdue",
+     "a named person approves each message before it is sent"
+    ],
+    "executes": "NOTHING: no message, order, payment or record change is created by this tool",
+    "id": "prp_a8d8e736ac",
+    "digest": "8c8c8c0da920d289"
+   },
+   "audit_ref": "5:29bd52428666"
+  }
+ }
+}

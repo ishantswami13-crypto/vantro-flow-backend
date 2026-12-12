@@ -1,0 +1,20 @@
+<ENVELOPE>
+ <!-- SYNTHETIC. Bills of the fictional Apex Industrial Supplies still unpaid on
+      31-Mar-2026, shaped like sample-bills-receivable.xml. -->
+ <BILLFIXED>
+  <BILLDATE>10-Feb-2026</BILLDATE>
+  <BILLREF>S/1988</BILLREF>
+  <BILLPARTY>Shakti Agro Equipment</BILLPARTY>
+ </BILLFIXED>
+ <BILLCL>-56200.00</BILLCL>
+ <BILLDUE>12-Mar-2026</BILLDUE>
+ <BILLOVERDUE>0</BILLOVERDUE>
+ <BILLFIXED>
+  <BILLDATE>20-Mar-2026</BILLDATE>
+  <BILLREF>S/2011</BILLREF>
+  <BILLPARTY>Rathod Engineering Works</BILLPARTY>
+ </BILLFIXED>
+ <BILLCL>-48250.00</BILLCL>
+ <BILLDUE>19-Apr-2026</BILLDUE>
+ <BILLOVERDUE>0</BILLOVERDUE>
+</ENVELOPE>

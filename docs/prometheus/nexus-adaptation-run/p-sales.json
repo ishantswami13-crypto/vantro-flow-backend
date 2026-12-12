@@ -1,0 +1,1 @@
+{"agent_id":"agent:sales-desk","on_behalf_of_user_id":"21946b2b-a8ad-4744-984e-a4a109c12300","scopes":["enterprise:read","sales:values","receivables:read","purchasing:costs","decisions:prepare"],"budget":{"max_calls":40}}

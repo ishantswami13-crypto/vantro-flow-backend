@@ -1,0 +1,50 @@
+{
+  "enterprises": 9,
+  "leakage": {
+    "heldoutTermsInLexicon": []
+  },
+  "existing": {
+    "fieldAccuracy": 0.014492753623188406,
+    "actions": 240,
+    "silentWrong": 0,
+    "tablesBlockedUntilMapped": 32
+  },
+  "proposed": {
+    "fieldAccuracyBeforeAnswers": 0.9420289855072463,
+    "roleAccuracy": 1,
+    "relationshipRecall": 1,
+    "relationshipPrecision": 1,
+    "questions": 34,
+    "corrections": 11,
+    "silentWrong": 0,
+    "completedEndToEnd": 9,
+    "delayRecall": 1,
+    "delayFalsePositives": 0,
+    "valueAtRiskExact": 9,
+    "belowCostRecall": 1,
+    "belowCostFalsePositives": 0,
+    "leakageExact": 9,
+    "overdueRecall": 1,
+    "overdueFalsePositives": 0,
+    "evidenceComplete": 9,
+    "permissions": {
+      "passed": 90,
+      "total": 90
+    },
+    "simulatedOutcomesMatched": 9,
+    "msMedian": 9.292403,
+    "modelCalls": 0,
+    "costUsd": 0
+  },
+  "llmRaw": "NOT RUN (requires approved model spend; protocol in bench/deep-core/LLM_BASELINE.md)",
+  "rag": "NOT RUN (requires approved model spend; protocol in bench/deep-core/LLM_BASELINE.md)"
+}
+electronics_assembly-heldout-5001  existing acc 4% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 33ms
+electronics_assembly-heldout-5002  existing acc 4% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 19ms
+electronics_assembly-coded-5003    existing acc 0% actions 28 silent 0 | proposed acc 96% q 4 silent 0 ok true atRisk 2/2 fp 0 value exact 8ms
+fmcg_distribution-heldout-5004     existing acc 0% actions 24 silent 0 | proposed acc 90% q 3 silent 0 ok true atRisk 2/2 fp 0 value exact 10ms
+fmcg_distribution-heldout-5005     existing acc 0% actions 24 silent 0 | proposed acc 100% q 2 silent 0 ok true atRisk 1/1 fp 0 value exact 6ms
+fmcg_distribution-coded-5006       existing acc 0% actions 24 silent 0 | proposed acc 95% q 4 silent 0 ok true atRisk 2/2 fp 0 value exact 6ms
+auto_components-heldout-5007       existing acc 0% actions 28 silent 0 | proposed acc 92% q 4 silent 0 ok true atRisk 3/3 fp 0 value exact 9ms
+auto_components-heldout-5008       existing acc 4% actions 28 silent 0 | proposed acc 92% q 4 silent 0 ok true atRisk 6/6 fp 0 value exact 13ms
+auto_components-coded-5009         existing acc 0% actions 28 silent 0 | proposed acc 92% q 5 silent 0 ok true atRisk 3/3 fp 0 value exact 8ms

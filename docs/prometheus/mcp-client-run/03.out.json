@@ -1,0 +1,69 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_detect_exceptions",
+  "args": {
+   "types": [
+    "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY"
+   ]
+  }
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-10\",\"workspace_digest\":\"0736541f9830ec90\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exceptions\":[{\"id\":\"exc_17c5a75970\",\"type\":\"COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY\",\"title\":\"Kalinga Castings moved PR/26-27/7310 by 12 days: 5 customer order line(s) that were on time are now late\",\"value\":505532,\"currency\":\"INR\",\"orders_affected\":5,\"evidence_refs\":[{\"file\":\"proc_open_a.csv\",\"row\":2},{\"file\":\"proc_open_a.csv@2026-12-10\",\"row\":2},{\"file\":\"BKG_OPEN.csv\",\"row\":2},{\"file\":\"BKG_OPEN.csv\",\"row\":3},{\"file\":\"BKG_OPEN.csv\",\"row\":4},{\"file\":\"BKG_OPEN.csv\",\"row\":5},{\"file\":\"BKG_OPEN.csv\",\"row\":6}],\"basis\":\"OBSERVED change between two exports + DERIVED fulfilment plan\"}],\"total\":1,\"truncated\":false,\"audit_ref\":\"2:a67dd7a69eca\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-10",
+   "workspace_digest": "0736541f9830ec90",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exceptions": [
+    {
+     "id": "exc_17c5a75970",
+     "type": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY",
+     "title": "Kalinga Castings moved PR/26-27/7310 by 12 days: 5 customer order line(s) that were on time are now late",
+     "value": 505532,
+     "currency": "INR",
+     "orders_affected": 5,
+     "evidence_refs": [
+      {
+       "file": "proc_open_a.csv",
+       "row": 2
+      },
+      {
+       "file": "proc_open_a.csv@2026-12-10",
+       "row": 2
+      },
+      {
+       "file": "BKG_OPEN.csv",
+       "row": 2
+      },
+      {
+       "file": "BKG_OPEN.csv",
+       "row": 3
+      },
+      {
+       "file": "BKG_OPEN.csv",
+       "row": 4
+      },
+      {
+       "file": "BKG_OPEN.csv",
+       "row": 5
+      },
+      {
+       "file": "BKG_OPEN.csv",
+       "row": 6
+      }
+     ],
+     "basis": "OBSERVED change between two exports + DERIVED fulfilment plan"
+    }
+   ],
+   "total": 1,
+   "truncated": false,
+   "audit_ref": "2:a67dd7a69eca"
+  }
+ }
+}

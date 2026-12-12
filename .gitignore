@@ -69,3 +69,4 @@ pilot-demo-files/
 
 reports/import-readiness/*
 !reports/import-readiness/latest.md
+.starlane-eval/

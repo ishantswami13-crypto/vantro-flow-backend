@@ -1,0 +1,36 @@
+{
+  "name": "Apex Industrial Supplies Pvt Ltd (SYNTHETIC Tally demo)",
+  "note": "Fictional company. Operations exports as saved from Tally reports; a later PO export moves PO/26-27/311 (Shree Motors, 40 motors) from 10 Dec to 19 Dec 2026.",
+  "asOfDay": "2026-12-08",
+  "snapshot": {
+    "of": "3-apex-po-outstanding.csv",
+    "day": "2026-12-09",
+    "file": "later/3-apex-po-outstanding.csv"
+  },
+  "baseCurrency": "INR",
+  "answers": {
+    "field:3-apex-po-outstanding.csv:expected_date": {
+      "decision": "CONFIRM",
+      "reason": "Due on is the date the supplier promised delivery"
+    },
+    "field:4-apex-so-outstanding.csv:promised_date": {
+      "decision": "CONFIRM",
+      "reason": "Due on is the date promised to the customer"
+    }
+  },
+  "assumptions": {
+    "expedite": {
+      "available": true,
+      "newDay": "2026-12-12",
+      "cost": 38000,
+      "note": "ILLUSTRATIVE quote: Shree Motors ships the 40 motors by express road freight for 38,000"
+    },
+    "altSource": {
+      "available": true,
+      "leadDays": 2,
+      "unitPremium": 2100,
+      "supplier": "a Rajkot motor dealer",
+      "note": "ILLUSTRATIVE: 2,100 per motor above the Shree Motors price"
+    }
+  }
+}

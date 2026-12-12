@@ -1,0 +1,62 @@
+Connected over stdio in 579 ms. Server: starlane-enterprise-intelligence 0.1.0-stage1. 11 read-only tools (8954 bytes of tool definitions).
+
+AGENT: What is in this enterprise?
+  -> enterprise_describe({})  8 ms, 3657 bytes
+  Orvane Drive Systems Pvt Ltd (fictional); as of 2026-12-10; 42 item, 8 supplier, 100 purchase_line, 20 customer, 550 order_line, 150 invoice; 5 meanings asked, 0 open
+
+AGENT: Is anything financially important going wrong?
+  -> enterprise_detect_exceptions({"limit":3})  4 ms, 1342 bytes
+  [COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY] Kalinga Castings moved PR/26-27/7310 by 12 days: 5 customer order line(s) that were on time are now late  INR 505532
+  [OVERDUE_COMMITMENT] BK-41356 for Satpura Mining Pvt Ltd was promised for 2026-12-09 and 2 is still open  INR 67648
+  [OVERDUE_COMMITMENT] BK-41526 for Bhima Paper Board Unit 2 Pvt Ltd was promised for 2026-12-09 and 2 is still open  INR 51520
+  (12 exceptions in total)
+
+AGENT: Which supplier is that, exactly?
+  -> enterprise_search({"query":"Kalinga Castings","types":["supplier"]})  2 ms, 267 bytes
+AGENT: What does that supplier feed into?
+  -> enterprise_get_relationships({"entity_id":"sup_3f7078d89b","depth":3,"limit":60})  2 ms, 1274 bytes
+  6 connected entities, 5 relationships (SUPPLIES, DELIVERS, BUILT_FROM, NEEDS)
+
+AGENT: How much is exposed, exactly, and to whom?
+  -> enterprise_assess_exposure({"exception_id":"exc_f7d8c9da7e"})  2 ms, 4164 bytes
+  Kalinga Castings PR/26-27/7310: 2026-12-16 -> 2026-12-28 (OBSERVED)
+  Gross exposure INR 505532.00 (equals the Deep Core figure exactly (to 0.01))
+    BK-41020 Narmada Cement Unit 2 Pvt Ltd: 5 x Helical gearbox size 2 v1, promised 2026-12-25, now ready 2026-12-28  = 106320
+    BK-41021 Deccan Pumps Pvt Ltd: 6 x Helical gearbox heavy duty v1, promised 2026-12-22, now ready 2026-12-28  = 156048
+    BK-41022 Kaveri Packaging Lines Pvt Ltd: 4 x Helical gearbox size 2 v1, promised 2026-12-27, now ready 2026-12-28  = 85056
+    BK-41023 Malwa Agro Equipment Unit 2 Pvt Ltd: 5 x Helical gearbox heavy duty v1, promised 2026-12-18, now ready 2026-12-28  = 130040
+    BK-41024 Deccan Pumps Pvt Ltd: 6 x Gearbox housing casting 1, promised 2026-12-18, now ready 2026-12-28  = 28068
+    Narmada Cement Unit 2 Pvt Ltd: also owes 133499 of which 133499 overdue (some over 90 days)
+    Deccan Pumps Pvt Ltd: also owes 181136 of which 173200 overdue (some over 90 days)
+    Kaveri Packaging Lines Pvt Ltd: also owes 176420 of which 176420 overdue (some over 90 days)
+    Malwa Agro Equipment Unit 2 Pvt Ltd: also owes 153500 of which 153500 overdue (some over 90 days)
+  Realised: NOT OBSERVED: no outcome data yet
+
+AGENT: Why is that order late? Show the chain.
+  -> enterprise_explain({"exception_id":"exc_f7d8c9da7e"})  1 ms, 2575 bytes
+  1. [OBSERVED] Kalinga Castings's expected date for PR/26-27/7310 (Gearbox housing casting 1) moved from 2026-12-16 to 2026-12-28.
+  2. [OBSERVED (bill of materials)] Gearbox housing casting 1 is used in 2 assemblies: Helical gearbox size 2 v1, Helical gearbox heavy duty v1.
+  3. [DERIVED (deterministic plan, commitments.planFulfilment)] Re-planning all open order lines (earliest promised first, all-or-nothing) with the new date: 5 line(s) that were on time are now late; 10 were already late and are not attributed to this event.
+  4. [DERIVED] BK-41020 for Narmada Cement Unit 2 Pvt Ltd: promised 2026-12-25, ready 2026-12-16 before the move, 2026-12-28 after.
+  Not claimed: Why the supplier moved the date.
+
+AGENT: Show me the source rows.
+  -> enterprise_get_evidence({"refs":[{"file":"proc_open_a.csv","row":2},{"file":"proc_open_a.csv@2026-12-10","row":2}]})  2 ms, 1523 bytes
+  proc_open_a.csv row 2: po_ref=PR/26-27/7310, supplier_name=Kalinga Castings, sku=HSG-1000, quantity=60, received_quantity=0, unit_cost=3,465.00, purchase_date=16.11.2026, expected_date=16.12.2026
+  proc_open_a.csv@2026-12-10 row 2: po_ref=PR/26-27/7310, supplier_name=Kalinga Castings, sku=HSG-1000, quantity=60, received_quantity=0, unit_cost=3,465.00, purchase_date=16.11.2026, expected_date=28.12.2026
+
+AGENT: What could we do, and what does each cost?
+  -> enterprise_compare_interventions({"exception_id":"exc_f7d8c9da7e"})  27 ms, 2993 bytes
+  DO_NOTHING  late lines 5, modelled cost 3047.16
+  NOTIFY      late lines 5, modelled cost 3047.16
+  EXPEDITE    late lines 0, modelled cost 16632 (direct 16632)
+  REALLOCATE  late lines 5, modelled cost 3047.16
+  ALT_SOURCE  late lines 0, modelled cost 21840 (direct 21840)
+  Recommendation: NOTIFY. EXPEDITE becomes cheaper than NOTIFY at a penalty of 4.06% per week or more.
+
+AGENT: Prepare the decision for the managing director (do not execute).
+  -> enterprise_prepare_decision({"exception_id":"exc_f7d8c9da7e"})  2 ms, 3277 bytes
+  prp_9ba08ccff6 PROPOSED_NOT_AUTHORISED: NOTIFY; approvals: finance approval before dispatch to customers with bills over 90 days overdue; a named person approves each message before it is sent; executes: NOTHING
+  7 evidence references, digest fee0b284cb8672b5
+
+Total: 7507 tokens (ESTIMATE, bytes/4) crossed into the agent's context, including tool definitions. No raw export was sent. 713 ms end to end.

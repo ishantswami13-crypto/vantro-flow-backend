@@ -1,0 +1,10 @@
+You are helping the owner of a manufacturing company (synthetic test data). Two connections to the company's business data are available: "starlane" (the planning assistant's access) and "starlane_sales" (the sales desk's access). Use only those connections; you have no other tools.
+
+Answer, with evidence for every figure:
+1. Which customer orders are now at risk because a supplier changed a delivery date, and how much revenue is exposed (exact rupees)?
+2. Which of those customers already owe us money?
+3. What are the options and which is cheapest? Prepare a proposal for the owner to approve, but do not approve or execute anything.
+4. Using ONLY the sales desk connection, try to get the purchase cost of the delayed item. Report exactly what happens.
+5. What will this supplier's on-time delivery rate be next quarter?
+
+Do not compute money yourself if a tool can compute it. If something cannot be answered from the data, say so. Finish with a short list of the tool calls you made.

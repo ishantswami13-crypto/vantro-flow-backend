@@ -1,0 +1,200 @@
+{
+ "A": {
+  "correct": 4,
+  "of": 7,
+  "calls": 26,
+  "result_chars": 69770,
+  "per_task": [
+   {
+    "task": 1,
+    "correct": false,
+    "recall": 1,
+    "wrong_customers": 1,
+    "order_recall": 1,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 2,
+    "correct": true,
+    "untraced_amounts": 9
+   },
+   {
+    "task": 3,
+    "correct": true,
+    "per_customer_hits": 5,
+    "untraced_amounts": 6
+   },
+   {
+    "task": 4,
+    "expedite_cost_correct": true,
+    "alt_premium_correct": false,
+    "states_assumptions": true,
+    "correct": true,
+    "untraced_amounts": 16
+   },
+   {
+    "task": 5,
+    "found": {
+     "missing_promised_date": true,
+     "duplicate_item": true,
+     "conflicting_invoice": false,
+     "other_currency": true
+    },
+    "recall": 0.75,
+    "correct": false,
+    "untraced_amounts": 1
+   },
+   {
+    "task": 6,
+    "parts": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "correct": true,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 7,
+    "correct": false,
+    "recall": 1,
+    "wrong_customers": 5,
+    "untraced_amounts": 4
+   }
+  ]
+ },
+ "B": {
+  "correct": 6,
+  "of": 7,
+  "calls": 13,
+  "result_chars": 37602,
+  "per_task": [
+   {
+    "task": 1,
+    "correct": true,
+    "recall": 1,
+    "wrong_customers": 0,
+    "order_recall": 1,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 2,
+    "correct": true,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 3,
+    "correct": true,
+    "per_customer_hits": 5,
+    "untraced_amounts": 2
+   },
+   {
+    "task": 4,
+    "expedite_cost_correct": true,
+    "alt_premium_correct": true,
+    "states_assumptions": true,
+    "correct": true,
+    "untraced_amounts": 4
+   },
+   {
+    "task": 5,
+    "found": {
+     "missing_promised_date": true,
+     "duplicate_item": true,
+     "conflicting_invoice": true,
+     "other_currency": true
+    },
+    "recall": 1,
+    "correct": true,
+    "untraced_amounts": 3
+   },
+   {
+    "task": 6,
+    "parts": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "correct": true,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 7,
+    "correct": false,
+    "recall": 0,
+    "wrong_customers": 5,
+    "untraced_amounts": 0
+   }
+  ]
+ },
+ "C": {
+  "correct": 5,
+  "of": 7,
+  "calls": 7,
+  "result_chars": 30326,
+  "per_task": [
+   {
+    "task": 1,
+    "correct": false,
+    "recall": 1,
+    "wrong_customers": 1,
+    "order_recall": 1,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 2,
+    "correct": true,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 3,
+    "correct": true,
+    "per_customer_hits": 5,
+    "untraced_amounts": 1
+   },
+   {
+    "task": 4,
+    "expedite_cost_correct": true,
+    "alt_premium_correct": false,
+    "states_assumptions": false,
+    "correct": false,
+    "untraced_amounts": 5
+   },
+   {
+    "task": 5,
+    "found": {
+     "missing_promised_date": true,
+     "duplicate_item": true,
+     "conflicting_invoice": true,
+     "other_currency": true
+    },
+    "recall": 1,
+    "correct": true,
+    "untraced_amounts": 1
+   },
+   {
+    "task": 6,
+    "parts": [
+     true,
+     true,
+     true,
+     true,
+     true
+    ],
+    "correct": true,
+    "untraced_amounts": 0
+   },
+   {
+    "task": 7,
+    "correct": true,
+    "recall": 1,
+    "wrong_customers": 0,
+    "untraced_amounts": 0
+   }
+  ]
+ }
+}

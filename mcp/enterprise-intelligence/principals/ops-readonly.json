@@ -1,0 +1,1 @@
+{ "agent_id": "agent:shopfloor-bot", "on_behalf_of": "supervisor@orvane.example", "tenant_id": "tenant_orvane", "scopes": ["enterprise:read"], "budget": { "max_calls": 200, "max_rows": 25, "max_bytes": 32000 } }

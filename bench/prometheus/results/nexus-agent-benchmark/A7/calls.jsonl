@@ -1,0 +1,11 @@
+{"n":"001.json","task":7,"tool":"(list)","chars":925,"ms":0,"ok":true}
+{"n":"002.json","task":7,"tool":"read_notes","chars":1119,"ms":0,"ok":true}
+{"n":"003.json","task":7,"tool":"list_tables","chars":1542,"ms":0,"ok":true}
+{"n":"004.json","task":7,"tool":"run_sql","chars":406,"ms":1,"ok":true}
+{"n":"005.json","task":7,"tool":"run_sql","chars":6387,"ms":0,"ok":true}
+{"n":"006.json","task":7,"tool":"run_sql","chars":3749,"ms":1,"ok":true}
+{"n":"007.json","task":7,"tool":"run_sql","chars":105,"ms":0,"ok":false}
+{"n":"008.json","task":7,"tool":"run_sql","chars":105,"ms":0,"ok":false}
+{"n":"009.json","task":7,"tool":"run_sql","chars":1668,"ms":0,"ok":true}
+{"n":"010.json","task":7,"tool":"run_sql","chars":305,"ms":0,"ok":true}
+{"n":"011.json","task":7,"tool":"run_sql","chars":3075,"ms":1,"ok":true}

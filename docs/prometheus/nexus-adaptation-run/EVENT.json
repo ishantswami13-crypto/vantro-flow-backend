@@ -1,0 +1,17 @@
+{
+ "after_request": "06.json",
+ "at": "2026-12-12T03:37:24.528Z",
+ "status": 200,
+ "version": 18,
+ "retired_ids": [
+  "exc_b2a971bc15",
+  "exc_dac3f2aa19",
+  "exc_0d2f2e1186",
+  "exc_e82d14a0c6",
+  "exc_28ce871c1c",
+  "exc_b5f7f04ac6",
+  "exc_59a73240b9",
+  "exc_0d4d6749db"
+ ],
+ "applied_by": "founder@local (owner), platform API POST /intelligence/events"
+}

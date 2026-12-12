@@ -13258,6 +13258,12 @@ app.use('/api/os', osRouter({ pool: getPool(), authMiddleware }));
 const { retrievalRouter } = require('./lib/routes/retrieval');
 app.use('/api/retrieval', retrievalRouter({ pool: getPool(), authMiddleware }));
 
+// Project Prometheus II: Enterprise Intelligence LAB (read-only tools over
+// SYNTHETIC companies only; no pool, no customer data). 404 unless
+// FEATURE_ENTERPRISE_INTELLIGENCE_LAB_ENABLED=true. See lib/routes/intelligenceLab.js.
+const { intelligenceLabRouter } = require('./lib/routes/intelligenceLab');
+app.use('/api/intelligence-lab', intelligenceLabRouter({ authMiddleware }));
+
 // Outbound engine: targets, campaigns, review, queue, rate limits, sending,
 // bounces, replies, follow-ups, START / STOP ALL OUTBOUND. Needs migration
 // 062. The runner (scheduler + workers + mailbox poller) lives in this
@@ -13364,7 +13370,11 @@ const { platformRouter, platformHooksRouter, trustRouter } = require('./lib/rout
 let platformWorker = null;
 const wakePlatformWorker = () => { if (platformWorker) platformWorker.tick(); };
 app.use('/api/platform/hooks', platformHooksRouter({ pool: getPool(), onExecutionQueued: wakePlatformWorker }));
-app.use('/api/platform', platformRouter({ pool: getPool(), authMiddleware, router: modelRouter, onExecutionQueued: wakePlatformWorker }));
+// Prometheus IV: the deterministic planner is offered as one extra, clearly
+// labelled model id (starlane-deterministic-planner); every other id goes to
+// the real model router unchanged.
+const platformModelRouter = require('./lib/intelligence/plannerRouter').withDeterministicPlanner(modelRouter);
+app.use('/api/platform', platformRouter({ pool: getPool(), authMiddleware, router: platformModelRouter, onExecutionQueued: wakePlatformWorker }));
 // Public trust page data: frameworks and their honest status (no auth).
 app.use('/api/trust', trustRouter());
 // Retention (daily) and scheduled account erasures (hourly). Each only does
@@ -13378,7 +13388,7 @@ cron.schedule('5 * * * *', async () => {
   try { const r = await require('./lib/platform/security/privacy').runDueErasures(getPool()); if (r.ran) console.log('[erasure]', JSON.stringify({ ran: r.ran })); } catch (e) { console.error('[erasure]', e.message); }
 }, { timezone: 'UTC' });
 if (process.env.DATABASE_URL && String(process.env.PLATFORM_WORKER_ENABLED || 'true').toLowerCase() !== 'false') {
-  platformWorker = require('./lib/platform/engine').startWorker(getPool(), { router: modelRouter }, {
+  platformWorker = require('./lib/platform/engine').startWorker(getPool(), { router: platformModelRouter }, {
     intervalMs: Number(process.env.PLATFORM_WORKER_INTERVAL_MS || 2000),
     parallel: Number(process.env.PLATFORM_WORKER_PARALLEL || 2),
   });
@@ -15207,6 +15217,10 @@ app.post('/api/v1/cortex/refresh', authMiddleware, async (req, res) => {
 
 app.use(async (err, req, res, next) => {
   if (!err) return next();
+  // Malformed or oversized JSON bodies are the client's error: answer 400/413
+  // with a fixed message (Prometheus IV security review), never a stack.
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ success: false, error: 'Malformed request.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ success: false, error: 'Request too large.' });
   
   if (err instanceof multer.MulterError || err.code === 'UNSUPPORTED_FILE_TYPE') {
     const event = createErrorEvent({

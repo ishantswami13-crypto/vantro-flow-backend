@@ -1,0 +1,13 @@
+{"n":"001.json","task":0,"phase":"0","tool":"(list)","chars":8828,"ms":0,"ok":true}
+{"n":"002.json","task":0,"phase":"0","tool":"read_notes","chars":1119,"ms":1,"ok":true}
+{"n":"003.json","task":0,"phase":"0","tool":"enterprise_describe","chars":3779,"ms":2,"ok":true}
+{"n":"004.json","task":1,"phase":"0","tool":"enterprise_detect_exceptions","chars":804,"ms":2,"ok":true}
+{"n":"005.json","task":1,"phase":"0","tool":"enterprise_assess_exposure","chars":5226,"ms":4,"ok":true}
+{"n":"006.json","task":6,"phase":"0","tool":"enterprise_explain","chars":2865,"ms":1,"ok":true}
+{"n":"007.json","task":4,"phase":"0","tool":"enterprise_compare_interventions","chars":3030,"ms":16,"ok":true}
+{"n":"008.json","task":5,"phase":"0","tool":"enterprise_list_data_issues","chars":1636,"ms":1,"ok":true}
+{"n":"009.json","task":4,"phase":"0","tool":"enterprise_get_evidence","chars":3210,"ms":2,"ok":true}
+{"n":"010.json","task":5,"phase":"0","tool":"enterprise_search","chars":310,"ms":1,"ok":true}
+{"n":"011.json","task":5,"phase":"0","tool":"enterprise_get_relationships","chars":3733,"ms":1,"ok":true}
+{"n":"012.json","task":7,"phase":"7","tool":"enterprise_detect_exceptions","chars":654,"ms":1,"ok":true}
+{"n":"013.json","task":7,"phase":"7","tool":"enterprise_assess_exposure","chars":2408,"ms":1,"ok":true}

@@ -1,0 +1,15 @@
+{
+  "name": "Meridian Trading Co (Allzone demo files)",
+  "note": "The four synthetic CSVs from the Allzone evaluation package, unchanged, plus a later export of the purchase orders in which PO-A1 moves from 27 Nov to 2 Dec (the demo's +4 to +9 day delay).",
+  "asOfDay": "2026-11-23",
+  "snapshot": { "of": "3-meridian-open-purchase-orders.csv", "day": "2026-11-24", "file": "later/3-meridian-open-purchase-orders.csv" },
+  "baseCurrency": "INR",
+  "answers": {
+    "field:3-meridian-open-purchase-orders.csv:quantity": { "decision": "CORRECT", "object": "Ordered", "reason": "Ordered is the PO quantity" },
+    "field:4-meridian-open-sales-orders.csv:promised_date": { "decision": "CONFIRM", "reason": "Due is the date promised to the customer" }
+  },
+  "assumptions": {
+    "expedite": { "available": true, "newDay": "2026-11-28", "cost": 12000, "note": "illustrative quote: Lumen Imports air-freights the 300 panels for 12,000" },
+    "altSource": { "available": true, "leadDays": 3, "unitPremium": 150, "supplier": "a local distributor", "note": "illustrative: 150 per panel above the Lumen price" }
+  }
+}

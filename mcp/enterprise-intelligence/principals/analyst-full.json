@@ -1,0 +1,1 @@
+{ "agent_id": "agent:planning-assistant", "on_behalf_of": "md@orvane.example", "tenant_id": "tenant_orvane", "scopes": ["enterprise:read", "sales:values", "purchasing:costs", "receivables:read", "decisions:prepare"], "budget": { "max_calls": 200, "max_rows": 50, "max_bytes": 64000 } }

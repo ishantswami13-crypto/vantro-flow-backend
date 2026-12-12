@@ -1,0 +1,11 @@
+{"n":"001.json","task":1,"tool":"(list)","chars":1765,"ms":0,"ok":true}
+{"n":"002.json","task":1,"tool":"read_notes","chars":1119,"ms":0,"ok":true}
+{"n":"003.json","task":1,"tool":"enterprise_context_packet","chars":10065,"ms":24,"ok":true}
+{"n":"004.json","task":1,"tool":"enterprise_get_evidence","chars":5984,"ms":1,"ok":true}
+{"n":"005.json","task":7,"tool":"enterprise_get_evidence","chars":340,"ms":0,"ok":false}
+{"n":"006.json","task":7,"tool":"enterprise_context_packet","chars":6164,"ms":25,"ok":true}
+{"n":"007.json","task":3,"tool":"enterprise_context_packet","chars":2307,"ms":1,"ok":true}
+{"n":"008.json","task":3,"tool":"enterprise_context_packet","chars":4375,"ms":2,"ok":true}
+{"n":"009.json","task":3,"tool":"enterprise_context_packet","chars":3229,"ms":1,"ok":true}
+{"n":"010.json","task":3,"tool":"enterprise_context_packet","chars":2621,"ms":2,"ok":true}
+{"n":"011.json","task":3,"tool":"enterprise_context_packet","chars":3036,"ms":2,"ok":true}

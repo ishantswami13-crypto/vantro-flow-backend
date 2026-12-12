@@ -1,0 +1,1 @@
+{"task":1,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_contracts WHERE \"Article Ident\" IN ('VM-HMI702','VM-HMI710','VM-MCU701','VM-SDR700')"}}
