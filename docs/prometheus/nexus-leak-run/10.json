@@ -1,0 +1,1 @@
+{"server":"starlane_sales","tool":"enterprise_query","args":{"entity":"purchase_line","measure":"sum_value","filters":[{"field":"sku","op":"eq","value":"VM-CON2025"}]}}
