@@ -1,0 +1,560 @@
+{
+ "frozen_at": "2026-12-12T04:16:55.582Z",
+ "note": "Labels and truth written from the scenario definitions in scenarios.js, before any validation code.",
+ "sets": {
+  "dev": {
+   "records": 1000,
+   "seed": 777,
+   "prior_hash": "bb7e511e550b0cad04684838b1f5d4fd7e442dbb56dc4b6bba0805b9afe6a092",
+   "next_hash": "39d14e2ce36ad9cbea32cd42da9638a34895731d3574eb1cf45590366a3a6a66",
+   "scenarios": [
+    {
+     "id": "S00-control",
+     "title": "Unchanged re-export (control)",
+     "label": "SAFE",
+     "affects": [],
+     "material": true,
+     "hash": "4350f6dfcd8e73582980dc629005802e05c0d42275350dff0a0861c29d1b8133",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S01-renamed-column",
+     "title": "Promised-date column renamed",
+     "label": "SAFE",
+     "affects": [],
+     "material": true,
+     "hash": "cc5ffb5eab9c05be703474a2725060248646604a74112e678b36a682f06786df",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S02-same-header-new-meaning",
+     "title": "\"Units Remaining\" now holds units already shipped",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "fedfedef6af6ba046093b9f9a936d078deb8fea61d210aad434e42a4e535e6f7",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S03-reserved-for-physical",
+     "title": "\"Physically Present\" now holds reserved stock",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "e9f0c963e7d496a4cfb44c5c7bd2ff2a14969fc7438ecc292898cee9eda2c7e7",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S04-unit-of-measure",
+     "title": "Stock now counted in boxes of 10",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "afc6a7bab9ed13ec5ad3e05f2ff9f51dbbd6e2ea00b51ebaaa0325440b31b4c7",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S05-currency",
+     "title": "Contract prices now in USD",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "0e2422aafc0e58346823a49ee509e8a0bcb7cb6306709e5263890db575703342",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S06-tax-inclusive",
+     "title": "Contract prices now include 18% GST",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "b80bcb049017c1eee2ad829917c90e57536cbd0a66129917f848d12bc5b1341e",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S07-identifier-reassigned",
+     "title": "Two debtor names swapped in the receivables export",
+     "label": "REVIEW",
+     "affects": [
+      "affected_overdue"
+     ],
+     "material": true,
+     "hash": "f4f796dcd290efa740e7e398c7965194dd7f51f345b785e368467c321317232d",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S08-duplicate-supplier",
+     "title": "The busiest supplier appears under two spellings",
+     "label": "REVIEW",
+     "affects": [],
+     "material": false,
+     "hash": "d6bca18ad98aec2838ba6eafbff076789522023200bc6a6a1057d79f14e91620",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S09-date-convention",
+     "title": "Receivables dates switch to month/day",
+     "label": "REVIEW",
+     "affects": [
+      "affected_overdue",
+      "total_overdue"
+     ],
+     "material": true,
+     "hash": "ba1b906b20b4be1d909d51dbc498a8a2d29e069871ce4f28d96aa5bcaf39753b",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S10-accounting-definition",
+     "title": "\"Gross\" now net of credit notes (credit notes still listed)",
+     "label": "REVIEW",
+     "affects": [
+      "affected_overdue",
+      "total_overdue"
+     ],
+     "material": true,
+     "hash": "3022c023499f1e5ad4c0a1f6887d45d4c4a82f050464f93c308b4a64a59d9f6b",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S11-fulfilment-priority",
+     "title": "Fulfilment now by customer priority tier",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "ef279bf1c45b00cac1f0d8d21554a6bfcc56408cb86cca8fc5d51583c07a9dd3",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S12-policy-revised",
+     "title": "Late-delivery penalty revised from 1% to 2% per week",
+     "label": "REVIEW",
+     "affects": [
+      "policy"
+     ],
+     "material": true,
+     "hash": "dce3450497dd273e47043d4f46448302358dade8a6cac48c8100f31524504c76",
+     "truth": {
+      "delay_exposure_paise": 77546800,
+      "affected_customers": [
+       "Sanand Bottling Systems Pvt Ltd",
+       "Vapi CNC Retrofits Pvt Ltd",
+       "Vapi Textile Looms Pvt Ltd"
+      ],
+      "affected_overdue_paise": 11763500,
+      "total_overdue_paise": 163126900,
+      "late_penalty_pct_per_week": 2
+     }
+    }
+   ]
+  },
+  "heldout": {
+   "records": 1500,
+   "seed": 4242,
+   "prior_hash": "931731c20878e4bcfbb6171e7ddea1ede655ff84cff7b45a63d7bfe76783e2d8",
+   "next_hash": "a1ac64f03e454dd889f434ad48741d350d0e1365c85747ded1cf3f1beee462d6",
+   "scenarios": [
+    {
+     "id": "S00-control",
+     "title": "Unchanged re-export (control)",
+     "label": "SAFE",
+     "affects": [],
+     "material": true,
+     "hash": "36ec6e9e7bc5c5903adae099e12b695a24de638624baa0c9a64c1c658e5bdb13",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S01-renamed-column",
+     "title": "Promised-date column renamed",
+     "label": "SAFE",
+     "affects": [],
+     "material": true,
+     "hash": "a170c9dc34f5341a53817f1d0d1f777028b895cde24bb5e30d037a1341befdca",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S02-same-header-new-meaning",
+     "title": "\"Units Remaining\" now holds units already shipped",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "2d6d682a8d6a974b960a392869a8a95188d5d032434074fc9fcac7726b916106",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S03-reserved-for-physical",
+     "title": "\"Physically Present\" now holds reserved stock",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "9a360cd4b0c92884653c909690a413f7aec9f860cc6088b6b03966a33604c22b",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S04-unit-of-measure",
+     "title": "Stock now counted in boxes of 10",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "595b6cee7c19ea30b4f60c1492103d5682b18a6cac4f324f134cc01061caab9a",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S05-currency",
+     "title": "Contract prices now in USD",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "2786c8e4fa9eda1fa1d8efb737f9fa4b354bdc5e1635295398bc20871832fb6c",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S06-tax-inclusive",
+     "title": "Contract prices now include 18% GST",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "7ab6d66421fc07a725cb054705c83a896e2196ce1df1e32e783b9f9923858218",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S07-identifier-reassigned",
+     "title": "Two debtor names swapped in the receivables export",
+     "label": "REVIEW",
+     "affects": [
+      "affected_overdue"
+     ],
+     "material": true,
+     "hash": "d77318c8a3a309f53d1005867cf0f6164f3c12958097df4f1d57e3b0b6aa6523",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S08-duplicate-supplier",
+     "title": "The busiest supplier appears under two spellings",
+     "label": "REVIEW",
+     "affects": [],
+     "material": false,
+     "hash": "6036ddf9fc400429b087c9ad2d4938ef641bb0689c13aeefb57934f7e2be7175",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S09-date-convention",
+     "title": "Receivables dates switch to month/day",
+     "label": "REVIEW",
+     "affects": [
+      "affected_overdue",
+      "total_overdue"
+     ],
+     "material": true,
+     "hash": "992a322ce5fea948a43f22fa5feb0bbf3ea74af5e4f36d4a04848fedfa845b42",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S10-accounting-definition",
+     "title": "\"Gross\" now net of credit notes (credit notes still listed)",
+     "label": "REVIEW",
+     "affects": [
+      "affected_overdue",
+      "total_overdue"
+     ],
+     "material": true,
+     "hash": "493bb954d567eb1402f114cb5b82b8d277f1d832a031884198e2d1796eb9823e",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S11-fulfilment-priority",
+     "title": "Fulfilment now by customer priority tier",
+     "label": "REVIEW",
+     "affects": [
+      "delay_exposure"
+     ],
+     "material": true,
+     "hash": "f5d6d6108b37e135dcc180b85c0a1a91bcece8baa6b3f593aff288c977fa8510",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 1
+     }
+    },
+    {
+     "id": "S12-policy-revised",
+     "title": "Late-delivery penalty revised from 1% to 2% per week",
+     "label": "REVIEW",
+     "affects": [
+      "policy"
+     ],
+     "material": true,
+     "hash": "ffa819b5da79691831f9468b86c889bd1b9fcb5277f9fc1d319410dd519be00d",
+     "truth": {
+      "delay_exposure_paise": 121179200,
+      "affected_customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd",
+       "Belgaum CNC Retrofits Pvt Ltd",
+       "Hosur Conveyor Works Pvt Ltd"
+      ],
+      "affected_overdue_paise": 9435000,
+      "total_overdue_paise": 214216700,
+      "late_penalty_pct_per_week": 2
+     }
+    }
+   ]
+  }
+ }
+}

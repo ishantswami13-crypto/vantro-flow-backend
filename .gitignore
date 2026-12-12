@@ -66,3 +66,4 @@ cortex-lab/.env.test
 /demo/
 real-pilot-journey/
 pilot-demo-files/
+.starlane-eval/

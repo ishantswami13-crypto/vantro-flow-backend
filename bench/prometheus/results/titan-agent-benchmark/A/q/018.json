@@ -1,0 +1,1 @@
+{"task":3,"tool":"run_sql","args":{"sql":"SELECT r.*, 'R' t FROM vmc_receivables r WHERE upper(r.\"Debtor\") LIKE '%INDORE%' OR upper(r.\"Debtor\") LIKE '%COIMBATORE%' OR upper(r.\"Debtor\") LIKE '%VAPI%' OR upper(r.\"Debtor\") LIKE '%BELGAUM%' OR upper(r.\"Debtor\") LIKE '%PUNE%' ORDER BY 2"}}

@@ -421,7 +421,7 @@ const corsOptions = {
   methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   // X-Access-Token: access-flow status/entitlement tokens (lib/routes/access.js).
   // X-Sync-Run-Id: connector hosts tie an import to the sync run they started.
-  allowedHeaders: ["Authorization", "Content-Type", "X-CSRF-Token", "X-Request-ID", "X-Access-Token", "X-Sync-Run-Id", "X-Starlane-Client"],
+  allowedHeaders: ["Authorization", "Content-Type", "X-CSRF-Token", "X-Request-ID", "X-Access-Token", "X-Sync-Run-Id", "X-Starlane-Client", "X-Starlane-Org", "Idempotency-Key"],
   // Lets the frontend read the X-CSRF-Token response header (set below in
   // authMiddleware) across origins — without this, a custom response header
   // is invisible to cross-origin fetch() even though the browser received
@@ -12942,6 +12942,12 @@ app.use('/api/decisions', decisionsRouter({ pool: getPool(), authMiddleware }));
 const { osRouter } = require('./lib/routes/os');
 app.use('/api/os', osRouter({ pool: getPool(), authMiddleware }));
 
+// Project Prometheus II: Enterprise Intelligence LAB (read-only tools over
+// SYNTHETIC companies only; no pool, no customer data). 404 unless
+// FEATURE_ENTERPRISE_INTELLIGENCE_LAB_ENABLED=true. See lib/routes/intelligenceLab.js.
+const { intelligenceLabRouter } = require('./lib/routes/intelligenceLab');
+app.use('/api/intelligence-lab', intelligenceLabRouter({ authMiddleware }));
+
 // Outbound engine: targets, campaigns, review, queue, rate limits, sending,
 // bounces, replies, follow-ups, START / STOP ALL OUTBOUND. Needs migration
 // 062. The runner (scheduler + workers + mailbox poller) lives in this
@@ -13014,6 +13020,27 @@ app.use('/api/custom-workflows', customWorkflowsRouter({ pool: getPool(), authMi
 const { connectionsRouter, hooksRouter } = require('./lib/routes/connections');
 app.use('/api/integrations', connectionsRouter({ pool: getPool(), authMiddleware }));
 app.use('/api/hooks', hooksRouter({ pool: getPool() }));
+
+// Universal platform: organizations, apps, members, Agent Studio, the agent
+// execution engine, approvals, knowledge, connections and Command Center
+// (lib/routes/platform.js, lib/platform/*). Needs migration 072. The worker
+// runs in every instance (leases and SKIP LOCKED keep runs single) unless
+// PLATFORM_WORKER_ENABLED=false.
+const { platformRouter, platformHooksRouter } = require('./lib/routes/platform');
+let platformWorker = null;
+const wakePlatformWorker = () => { if (platformWorker) platformWorker.tick(); };
+app.use('/api/platform/hooks', platformHooksRouter({ pool: getPool(), onExecutionQueued: wakePlatformWorker }));
+// Prometheus IV: the deterministic planner is offered as one extra, clearly
+// labelled model id (starlane-deterministic-planner); every other id goes to
+// the real model router unchanged.
+const platformModelRouter = require('./lib/intelligence/plannerRouter').withDeterministicPlanner(modelRouter);
+app.use('/api/platform', platformRouter({ pool: getPool(), authMiddleware, router: platformModelRouter, onExecutionQueued: wakePlatformWorker }));
+if (process.env.DATABASE_URL && String(process.env.PLATFORM_WORKER_ENABLED || 'true').toLowerCase() !== 'false') {
+  platformWorker = require('./lib/platform/engine').startWorker(getPool(), { router: platformModelRouter }, {
+    intervalMs: Number(process.env.PLATFORM_WORKER_INTERVAL_MS || 2000),
+    parallel: Number(process.env.PLATFORM_WORKER_PARALLEL || 2),
+  });
+}
 
 app.get('/api/ai-actions', authMiddleware, async (req, res) => {
   try {
@@ -14825,6 +14852,10 @@ app.post('/api/v1/cortex/refresh', authMiddleware, async (req, res) => {
 
 app.use(async (err, req, res, next) => {
   if (!err) return next();
+  // Malformed or oversized JSON bodies are the client's error: answer 400/413
+  // with a fixed message (Prometheus IV security review), never a stack.
+  if (err.type === 'entity.parse.failed') return res.status(400).json({ success: false, error: 'Malformed request.' });
+  if (err.type === 'entity.too.large') return res.status(413).json({ success: false, error: 'Request too large.' });
   
   if (err instanceof multer.MulterError || err.code === 'UNSUPPORTED_FILE_TYPE') {
     const event = createErrorEvent({
@@ -15347,6 +15378,7 @@ async function shutdown(sig) {
   await Promise.race([closed, new Promise((r) => setTimeout(r, graceMs))]);
   httpServer.closeAllConnections?.();
   if (outboundRunner) await outboundRunner.stop().catch(() => {});
+  if (platformWorker) platformWorker.stop();
   await Promise.allSettled([
     pgPool ? pgPool.end() : null,
     require('./lib/db/pg').isAvailable() ? require('./lib/db/pg').getPool().end() : null,

@@ -1,0 +1,3 @@
+{"mcpServers":{
+ "starlane":{"type":"stdio","command":"node","args":["/home/user/vantro-flow-backend/mcp/enterprise-intelligence/server.js"],"env":{"STARLANE_EI_DATASET":"orvane:1000","STARLANE_EI_PRINCIPAL":"/home/user/vantro-flow-backend/mcp/enterprise-intelligence/principals/analyst-full.json","STARLANE_EI_AUDIT":"/tmp/mcprun/audit-full.jsonl"}},
+ "starlane_sales":{"type":"stdio","command":"node","args":["/home/user/vantro-flow-backend/mcp/enterprise-intelligence/server.js"],"env":{"STARLANE_EI_DATASET":"orvane:1000","STARLANE_EI_PRINCIPAL":"/home/user/vantro-flow-backend/mcp/enterprise-intelligence/principals/sales-no-costs.json","STARLANE_EI_AUDIT":"/tmp/mcprun/audit-sales.jsonl"}}}}

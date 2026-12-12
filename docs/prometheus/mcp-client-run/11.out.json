@@ -1,0 +1,36 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_query",
+  "args": {
+   "entity": "invoice",
+   "measure": "sum_overdue"
+  }
+ },
+ "ms": 1,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-10\",\"workspace_digest\":\"0736541f9830ec90\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"rows\":[{\"count\":118,\"overdue\":2665646,\"overdue_text\":\"2665646.00\",\"currency\":\"INR\"}],\"groups\":1,\"truncated\":false,\"basis\":\"DERIVED: exact integer-paise aggregation over the loaded exports\",\"audit_ref\":\"8:d3bd04c7f98d\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-10",
+   "workspace_digest": "0736541f9830ec90",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "rows": [
+    {
+     "count": 118,
+     "overdue": 2665646,
+     "overdue_text": "2665646.00",
+     "currency": "INR"
+    }
+   ],
+   "groups": 1,
+   "truncated": false,
+   "basis": "DERIVED: exact integer-paise aggregation over the loaded exports",
+   "audit_ref": "8:d3bd04c7f98d"
+  }
+ }
+}

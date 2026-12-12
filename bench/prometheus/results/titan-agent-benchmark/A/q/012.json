@@ -1,0 +1,1 @@
+{"task":1,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_supply_2026_12_11 WHERE \"Article Ident\" LIKE '%ENC%'"}}

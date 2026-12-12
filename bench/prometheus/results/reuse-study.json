@@ -1,0 +1,195 @@
+{
+ "study": "nexus-reuse",
+ "generated": "2026-12-12T03:47:52.903Z",
+ "synthetic": true,
+ "method": "Answers stored per tenant, bound to (assertionId, proposed reading). Reused only on an exact match; otherwise asked again. Every reused run is compared with a run where people answer everything.",
+ "steps": [
+  {
+   "label": "import 1: first onboarding",
+   "tenant": "tenant_veyra",
+   "people_answers": 5,
+   "reused_answers": 0,
+   "reasked": [],
+   "ms": 98,
+   "outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "141255900,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88598 for Indore Press Automation Pvt Ltd was promised for 2026-12-05 and 4 is still open"
+    ]
+   },
+   "all_by_people": 5,
+   "identical_to_all_by_people": true,
+   "baseline_outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "141255900,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88598 for Indore Press Automation Pvt Ltd was promised for 2026-12-05 and 4 is still open"
+    ]
+   }
+  },
+  {
+   "label": "import 2: next month, same layout",
+   "tenant": "tenant_veyra",
+   "people_answers": 0,
+   "reused_answers": 5,
+   "reasked": [],
+   "ms": 63,
+   "outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "139521700,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88698 for Pune Packaging Machines Pvt Ltd was promised for 2027-01-05 and 4 is still open"
+    ]
+   },
+   "all_by_people": 5,
+   "identical_to_all_by_people": true,
+   "baseline_outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "139521700,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88698 for Pune Packaging Machines Pvt Ltd was promised for 2027-01-05 and 4 is still open"
+    ]
+   }
+  },
+  {
+   "label": "import 3: \"Account Holder\" renamed to \"Client Name\"",
+   "tenant": "tenant_veyra",
+   "people_answers": 0,
+   "reused_answers": 4,
+   "reasked": [],
+   "ms": 56,
+   "outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "131649800,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88698 for Coimbatore Bottling Systems Pvt Ltd was promised for 2027-02-05 and 4 is still open"
+    ]
+   },
+   "all_by_people": 4,
+   "identical_to_all_by_people": true,
+   "baseline_outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "131649800,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88698 for Coimbatore Bottling Systems Pvt Ltd was promised for 2027-02-05 and 4 is still open"
+    ]
+   }
+  },
+  {
+   "label": "import 4: slash dates flip to month-first",
+   "tenant": "tenant_veyra",
+   "people_answers": 0,
+   "reused_answers": 5,
+   "reasked": [],
+   "ms": 56,
+   "outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "174718600,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88698 for Coimbatore Bottling Systems Pvt Ltd was promised for 2027-03-05 and 4 is still open"
+    ]
+   },
+   "all_by_people": 5,
+   "identical_to_all_by_people": true,
+   "baseline_outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "174718600,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 5 customer order line(s) that were on time are now late",
+     "VC-88698 for Coimbatore Bottling Systems Pvt Ltd was promised for 2027-03-05 and 4 is still open"
+    ]
+   }
+  },
+  {
+   "label": "import 5: \"Physically Present\" now means reserved stock (same header)",
+   "tenant": "tenant_veyra",
+   "people_answers": 0,
+   "reused_answers": 5,
+   "reasked": [],
+   "ms": 56,
+   "outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "100056400,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 4 customer order line(s) that were on time are now late",
+     "VC-88698 for Hosur Press Automation Pvt Ltd was promised for 2027-04-05 and 4 is still open"
+    ]
+   },
+   "all_by_people": 5,
+   "identical_to_all_by_people": false,
+   "baseline_outcome": {
+    "status": "READY",
+    "findings": 2,
+    "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT",
+    "exposure_paise": "24054600,",
+    "titles": [
+     "Rohtak Sensorics moved VSA-5501 by 11 days: 1 customer order line(s) that were on time are now late",
+     "VC-88698 for Hosur Press Automation Pvt Ltd was promised for 2027-04-05 and 4 is still open"
+    ]
+   }
+  }
+ ],
+ "other_company": {
+  "label": "other company (Orvane), separate tenant",
+  "tenant": "tenant_orvane",
+  "people_answers": 5,
+  "reused_answers": 0,
+  "reasked": [],
+  "ms": 52,
+  "outcome": {
+   "status": "READY",
+   "findings": 12,
+   "types": "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,OVERDUE_COMMITMENT,SALE_BELOW_COST",
+   "exposure_paise": "50553200,,,,,,,,,,,",
+   "titles": [
+    "BK-41057 for Ganga Textile Machinery Pvt Ltd was promised for 2026-12-09 and 2 is still open",
+    "BK-41094 for Malwa Agro Equipment Unit 2 Pvt Ltd was promised for 2026-12-09 and 6 is still open",
+    "BK-41342 for Bhima Paper Board Pvt Ltd was promised for 2026-12-09 and 4 is still open",
+    "BK-41348 for Narmada Cement Pvt Ltd was promised for 2026-12-09 and 1 is still open",
+    "BK-41356 for Satpura Mining Pvt Ltd was promised for 2026-12-09 and 2 is still open",
+    "BK-41398 for Mahanadi Steel Rolling Pvt Ltd was promised for 2026-12-09 and 3 is still open",
+    "BK-41514 for Bhima Paper Board Unit 2 Pvt Ltd was promised for 2026-12-09 and 1 is still open",
+    "BK-41515 for Ganga Textile Machinery Pvt Ltd was promised for 2026-12-09 and 4 is still open",
+    "BK-41526 for Bhima Paper Board Unit 2 Pvt Ltd was promised for 2026-12-09 and 2 is still open",
+    "BK-41567 for Narmada Cement Pvt Ltd sells End cover casting 1 at 448, below the latest purchase cost 560",
+    "BK-41568 for Coromandel Conveyors Pvt Ltd was promised for 2026-12-02 and 3 is still open",
+    "Kalinga Castings moved PR/26-27/7310 by 12 days: 5 customer order line(s) that were on time are now late"
+   ]
+  },
+  "veyra_memory_consulted": false,
+  "counterfactual_if_shared": {
+   "questions": 5,
+   "would_match": 0
+  }
+ },
+ "memory_sizes": {
+  "tenant_veyra": 5,
+  "tenant_orvane": 5
+ }
+}

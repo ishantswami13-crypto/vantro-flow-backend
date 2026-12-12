@@ -1,0 +1,155 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_prepare_decision",
+  "args": {
+   "exception_id": "exc_b2a971bc15"
+  }
+ },
+ "ms": 5,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-12\",\"workspace_digest\":\"1e327c7bd5c29a12\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"proposal\":{\"status\":\"PROPOSED_NOT_AUTHORISED\",\"option\":\"NOTIFY\",\"label\":\"Tell the affected customers now\",\"rationale\":\"Lowest expected cost under base assumptions (6557.96); see sensitivity for what would change it.\",\"money\":{\"gross_exposure\":{\"value_text\":\"829248.00\",\"value\":829248,\"currency\":\"INR\",\"basis\":\"DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one\",\"cross_check\":\"equals the Deep Core figure exactly (to 0.01)\"},\"modelled_total_cost\":6557.96,\"modelled_total_cost_range\":{\"low\":1550.29,\"high\":21064.21},\"direct_cost\":0,\"realised\":null},\"affected\":{\"orders\":[\"VC-88100\",\"VC-88101\",\"VC-88102\",\"VC-88103\"],\"customers\":[\"Ludhiana Textile Looms Pvt Ltd\",\"Aurangabad CNC Retrofits Pvt Ltd\",\"Rajkot CNC Retrofits Pvt Ltd\",\"Belgaum Press Automation Pvt Ltd\"]},\"evidence_refs\":[{\"file\":\"VMC-supply.csv\",\"row\":2},{\"file\":\"VMC-supply.csv@2026-12-12\",\"row\":2},{\"file\":\"VMC-contracts.csv\",\"row\":2},{\"file\":\"VMC-contracts.csv\",\"row\":3},{\"file\":\"VMC-contracts.csv\",\"row\":4},{\"file\":\"VMC-contracts.csv\",\"row\":5}],\"assumptions\":{\"latePenaltyPctPerWeek\":{\"low\":0,\"base\":0.5,\"high\":2,\"source\":\"ASSUMPTION\",\"note\":\"liquidated damages or discount per week late, % of the late line value; replace with the contract terms\",\"basis\":\"ASSUMED\"},\"penaltyCapPct\":{\"base\":5,\"source\":\"ASSUMPTION\",\"note\":\"maximum penalty, % of the late line value\",\"basis\":\"ASSUMED\"},\"costOfMoneyPctPerYear\":{\"low\":9,\"base\":12,\"high\":18,\"source\":\"ASSUMPTION\",\"note\":\"working-capital cost of revenue collected later\",\"basis\":\"ASSUMED\"},\"expedite\":{\"available\":true,\"newDay\":\"2026-12-17\",\"cost\":22704,\"source\":\"PROVIDED\",\"note\":\"Quote: courier at 12% of the open line cost keeps the original date\",\"basis\":\"ASSUMED\"},\"altSource\":{\"available\":true,\"leadDays\":7,\"unitPremium\":520,\"supplier\":\"an encoder distributor not on the approved list\",\"source\":\"PROVIDED\",\"note\":\"Quote: 22% above the current unit price\",\"basis\":\"ASSUMED\"}},\"break_evens\":[\"ALT_SOURCE becomes cheaper than NOTIFY at a penalty of 0.7% per week or more.\",\"Expediting is worth paying up to 6557.96 (base assumptions); above that, DO_NOTHING costs less.\",\"The other supplier is worth up to 409.87 extra per unit.\"],\"policies_triggered\":[{\"id\":\"VMC-COMMS\",\"requires\":\"a named person approves each message before it is sent\",\"text\":\"Nothing is sent to a customer without a named approver.\"},{\"id\":\"VMC-CREDIT\",\"requires\":\"finance approval before dispatch to customers with bills over 90 days overdue\",\"customers\":[\"Aurangabad CNC Retrofits Pvt Ltd\"],\"text\":\"No dispatch to accounts with bills over 90 days overdue without finance.\"}],\"approvals_required\":[\"a named person approves each message before it is sent\",\"finance approval before dispatch to customers with bills over 90 days overdue\"],\"executes\":\"NOTHING: no message, order, payment or record change is created by this tool\",\"id\":\"prp_2b1c364641\",\"digest\":\"a6fbdb85ddb7b0ce\"},\"workspace_version\":17,\"audit_ref\":\"5:d80a961ba423\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-12",
+   "workspace_digest": "1e327c7bd5c29a12",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "proposal": {
+    "status": "PROPOSED_NOT_AUTHORISED",
+    "option": "NOTIFY",
+    "label": "Tell the affected customers now",
+    "rationale": "Lowest expected cost under base assumptions (6557.96); see sensitivity for what would change it.",
+    "money": {
+     "gross_exposure": {
+      "value_text": "829248.00",
+      "value": 829248,
+      "currency": "INR",
+      "basis": "DERIVED: sum of open quantity x agreed unit price of each order line that is on time with the earlier ETA and late with the new one",
+      "cross_check": "equals the Deep Core figure exactly (to 0.01)"
+     },
+     "modelled_total_cost": 6557.96,
+     "modelled_total_cost_range": {
+      "low": 1550.29,
+      "high": 21064.21
+     },
+     "direct_cost": 0,
+     "realised": null
+    },
+    "affected": {
+     "orders": [
+      "VC-88100",
+      "VC-88101",
+      "VC-88102",
+      "VC-88103"
+     ],
+     "customers": [
+      "Ludhiana Textile Looms Pvt Ltd",
+      "Aurangabad CNC Retrofits Pvt Ltd",
+      "Rajkot CNC Retrofits Pvt Ltd",
+      "Belgaum Press Automation Pvt Ltd"
+     ]
+    },
+    "evidence_refs": [
+     {
+      "file": "VMC-supply.csv",
+      "row": 2
+     },
+     {
+      "file": "VMC-supply.csv@2026-12-12",
+      "row": 2
+     },
+     {
+      "file": "VMC-contracts.csv",
+      "row": 2
+     },
+     {
+      "file": "VMC-contracts.csv",
+      "row": 3
+     },
+     {
+      "file": "VMC-contracts.csv",
+      "row": 4
+     },
+     {
+      "file": "VMC-contracts.csv",
+      "row": 5
+     }
+    ],
+    "assumptions": {
+     "latePenaltyPctPerWeek": {
+      "low": 0,
+      "base": 0.5,
+      "high": 2,
+      "source": "ASSUMPTION",
+      "note": "liquidated damages or discount per week late, % of the late line value; replace with the contract terms",
+      "basis": "ASSUMED"
+     },
+     "penaltyCapPct": {
+      "base": 5,
+      "source": "ASSUMPTION",
+      "note": "maximum penalty, % of the late line value",
+      "basis": "ASSUMED"
+     },
+     "costOfMoneyPctPerYear": {
+      "low": 9,
+      "base": 12,
+      "high": 18,
+      "source": "ASSUMPTION",
+      "note": "working-capital cost of revenue collected later",
+      "basis": "ASSUMED"
+     },
+     "expedite": {
+      "available": true,
+      "newDay": "2026-12-17",
+      "cost": 22704,
+      "source": "PROVIDED",
+      "note": "Quote: courier at 12% of the open line cost keeps the original date",
+      "basis": "ASSUMED"
+     },
+     "altSource": {
+      "available": true,
+      "leadDays": 7,
+      "unitPremium": 520,
+      "supplier": "an encoder distributor not on the approved list",
+      "source": "PROVIDED",
+      "note": "Quote: 22% above the current unit price",
+      "basis": "ASSUMED"
+     }
+    },
+    "break_evens": [
+     "ALT_SOURCE becomes cheaper than NOTIFY at a penalty of 0.7% per week or more.",
+     "Expediting is worth paying up to 6557.96 (base assumptions); above that, DO_NOTHING costs less.",
+     "The other supplier is worth up to 409.87 extra per unit."
+    ],
+    "policies_triggered": [
+     {
+      "id": "VMC-COMMS",
+      "requires": "a named person approves each message before it is sent",
+      "text": "Nothing is sent to a customer without a named approver."
+     },
+     {
+      "id": "VMC-CREDIT",
+      "requires": "finance approval before dispatch to customers with bills over 90 days overdue",
+      "customers": [
+       "Aurangabad CNC Retrofits Pvt Ltd"
+      ],
+      "text": "No dispatch to accounts with bills over 90 days overdue without finance."
+     }
+    ],
+    "approvals_required": [
+     "a named person approves each message before it is sent",
+     "finance approval before dispatch to customers with bills over 90 days overdue"
+    ],
+    "executes": "NOTHING: no message, order, payment or record change is created by this tool",
+    "id": "prp_2b1c364641",
+    "digest": "a6fbdb85ddb7b0ce"
+   },
+   "workspace_version": 17,
+   "audit_ref": "5:d80a961ba423"
+  }
+ }
+}

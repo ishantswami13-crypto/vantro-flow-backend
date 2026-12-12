@@ -1,0 +1,112 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_list_data_issues",
+  "args": {}
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"issues\":[{\"kind\":\"ROW_REFUSED\",\"reason\":\"SKU VM-CON2005 appears again with different values (first at row 7)\",\"evidence\":[{\"file\":\"VMC-articles.csv\",\"row\":11}]},{\"kind\":\"ORDER_LINE_WITHOUT_PROMISED_DATE\",\"order_ref\":\"VC-88105\",\"sku\":\"VM-MCU701\",\"reason\":\"no promised date: cannot be planned or judged late; excluded from delay consequences\",\"evidence\":[{\"file\":\"VMC-contracts.csv\",\"row\":7}]},{\"kind\":\"OTHER_CURRENCY_NOT_SUMMED\",\"currency\":\"USD\",\"lines\":7,\"reason\":\"order lines in USD are listed but never added into INR totals (no exchange rate was supplied)\",\"evidence\":[{\"file\":\"VMC-contracts.csv\",\"row\":140},{\"file\":\"VMC-contracts.csv\",\"row\":168},{\"file\":\"VMC-contracts.csv\",\"row\":236},{\"file\":\"VMC-contracts.csv\",\"row\":275},{\"file\":\"VMC-contracts.csv\",\"row\":361}]},{\"kind\":\"CONFLICTING_BILL\",\"bill\":\"VMC/30013\",\"reason\":\"the same bill number appears with different values; excluded from receivables totals until a person says which is right\",\"values\":[{\"party\":\"LUDHIANA PACKAGING MACHINES PRIVATE LIMITED\",\"amount_paise\":\"2980000\",\"date\":\"2026-08-10\"},{\"party\":\"LUDHIANA PACKAGING MACHINES PRIVATE LIMITED\",\"amount_paise\":\"4230000\",\"date\":\"2026-08-10\"}],\"evidence\":[{\"file\":\"VMC-receivables.csv\",\"row\":5},{\"file\":\"VMC-receivables.csv\",\"row\":152}],\"settlements_held\":[]}],\"counts\":{\"ROW_REFUSED\":1,\"ORDER_LINE_WITHOUT_PROMISED_DATE\":1,\"OTHER_CURRENCY_NOT_SUMMED\":1,\"CONFLICTING_BILL\":1},\"total\":4,\"truncated\":false,\"basis\":\"OBSERVED while compiling the exports\",\"workspace_version\":18,\"audit_ref\":\"7:10bb9bc6000f\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "issues": [
+    {
+     "kind": "ROW_REFUSED",
+     "reason": "SKU VM-CON2005 appears again with different values (first at row 7)",
+     "evidence": [
+      {
+       "file": "VMC-articles.csv",
+       "row": 11
+      }
+     ]
+    },
+    {
+     "kind": "ORDER_LINE_WITHOUT_PROMISED_DATE",
+     "order_ref": "VC-88105",
+     "sku": "VM-MCU701",
+     "reason": "no promised date: cannot be planned or judged late; excluded from delay consequences",
+     "evidence": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 7
+      }
+     ]
+    },
+    {
+     "kind": "OTHER_CURRENCY_NOT_SUMMED",
+     "currency": "USD",
+     "lines": 7,
+     "reason": "order lines in USD are listed but never added into INR totals (no exchange rate was supplied)",
+     "evidence": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 140
+      },
+      {
+       "file": "VMC-contracts.csv",
+       "row": 168
+      },
+      {
+       "file": "VMC-contracts.csv",
+       "row": 236
+      },
+      {
+       "file": "VMC-contracts.csv",
+       "row": 275
+      },
+      {
+       "file": "VMC-contracts.csv",
+       "row": 361
+      }
+     ]
+    },
+    {
+     "kind": "CONFLICTING_BILL",
+     "bill": "VMC/30013",
+     "reason": "the same bill number appears with different values; excluded from receivables totals until a person says which is right",
+     "values": [
+      {
+       "party": "LUDHIANA PACKAGING MACHINES PRIVATE LIMITED",
+       "amount_paise": "2980000",
+       "date": "2026-08-10"
+      },
+      {
+       "party": "LUDHIANA PACKAGING MACHINES PRIVATE LIMITED",
+       "amount_paise": "4230000",
+       "date": "2026-08-10"
+      }
+     ],
+     "evidence": [
+      {
+       "file": "VMC-receivables.csv",
+       "row": 5
+      },
+      {
+       "file": "VMC-receivables.csv",
+       "row": 152
+      }
+     ],
+     "settlements_held": []
+    }
+   ],
+   "counts": {
+    "ROW_REFUSED": 1,
+    "ORDER_LINE_WITHOUT_PROMISED_DATE": 1,
+    "OTHER_CURRENCY_NOT_SUMMED": 1,
+    "CONFLICTING_BILL": 1
+   },
+   "total": 4,
+   "truncated": false,
+   "basis": "OBSERVED while compiling the exports",
+   "workspace_version": 18,
+   "audit_ref": "7:10bb9bc6000f"
+  }
+ }
+}

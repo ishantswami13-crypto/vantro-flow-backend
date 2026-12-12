@@ -1,0 +1,1 @@
+{"task":1,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_structure WHERE \"Child Article\" LIKE \"%ENC%\" OR \"Parent Article\" LIKE \"%ENC%\""}}

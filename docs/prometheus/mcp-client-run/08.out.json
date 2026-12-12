@@ -1,0 +1,67 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_query",
+  "args": {
+   "entity": "invoice",
+   "measure": "sum_overdue",
+   "group_by": "customer",
+   "limit": 5
+  }
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-10\",\"workspace_digest\":\"0736541f9830ec90\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"rows\":[{\"group\":\"GANGA TEXTILE MACHINERY PVT. LTD.\",\"count\":7,\"overdue\":199929,\"overdue_text\":\"199929.00\",\"currency\":\"INR\"},{\"group\":\"DECCAN PUMPS & VALVES UNIT 2 PVT. LTD.\",\"count\":5,\"overdue\":183809,\"overdue_text\":\"183809.00\",\"currency\":\"INR\"},{\"group\":\"KAVERI PACKAGING LINES PVT. LTD.\",\"count\":6,\"overdue\":176420,\"overdue_text\":\"176420.00\",\"currency\":\"INR\"},{\"group\":\"DECCAN PUMPS PVT. LTD.\",\"count\":6,\"overdue\":173200,\"overdue_text\":\"173200.00\",\"currency\":\"INR\"},{\"group\":\"BHIMA PAPER BOARD PVT. LTD.\",\"count\":6,\"overdue\":167341,\"overdue_text\":\"167341.00\",\"currency\":\"INR\"}],\"groups\":20,\"truncated\":true,\"basis\":\"DERIVED: exact integer-paise aggregation over the loaded exports\",\"audit_ref\":\"7:09f5a27ca84c\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-10",
+   "workspace_digest": "0736541f9830ec90",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "rows": [
+    {
+     "group": "GANGA TEXTILE MACHINERY PVT. LTD.",
+     "count": 7,
+     "overdue": 199929,
+     "overdue_text": "199929.00",
+     "currency": "INR"
+    },
+    {
+     "group": "DECCAN PUMPS & VALVES UNIT 2 PVT. LTD.",
+     "count": 5,
+     "overdue": 183809,
+     "overdue_text": "183809.00",
+     "currency": "INR"
+    },
+    {
+     "group": "KAVERI PACKAGING LINES PVT. LTD.",
+     "count": 6,
+     "overdue": 176420,
+     "overdue_text": "176420.00",
+     "currency": "INR"
+    },
+    {
+     "group": "DECCAN PUMPS PVT. LTD.",
+     "count": 6,
+     "overdue": 173200,
+     "overdue_text": "173200.00",
+     "currency": "INR"
+    },
+    {
+     "group": "BHIMA PAPER BOARD PVT. LTD.",
+     "count": 6,
+     "overdue": 167341,
+     "overdue_text": "167341.00",
+     "currency": "INR"
+    }
+   ],
+   "groups": 20,
+   "truncated": true,
+   "basis": "DERIVED: exact integer-paise aggregation over the loaded exports",
+   "audit_ref": "7:09f5a27ca84c"
+  }
+ }
+}

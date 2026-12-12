@@ -1,0 +1,29 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_compare_interventions",
+  "args": {
+   "exception_id": "exc_17c5a75970"
+  }
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"error\":{\"code\":\"FORBIDDEN\",\"message\":\"This agent is not authorised for that information.\",\"detail\":{\"requires_scope\":\"purchasing:costs\"},\"audit_ref\":\"1:84de8345e4c1\"}}"
+   }
+  ],
+  "structuredContent": {
+   "error": {
+    "code": "FORBIDDEN",
+    "message": "This agent is not authorised for that information.",
+    "detail": {
+     "requires_scope": "purchasing:costs"
+    },
+    "audit_ref": "1:84de8345e4c1"
+   }
+  },
+  "isError": true
+ }
+}

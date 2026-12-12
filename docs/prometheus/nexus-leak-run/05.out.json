@@ -1,0 +1,38 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_search",
+  "args": {
+   "query": "VM-SDR700",
+   "types": [
+    "item"
+   ]
+  }
+ },
+ "ms": 5,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"results\":[{\"id\":\"ite_22db4e2668\",\"type\":\"item\",\"label\":\"Servo drive 1kW g1\",\"sku\":\"VM-SDR700\"}],\"total_matches\":1,\"truncated\":false,\"workspace_version\":18,\"audit_ref\":\"4:38dae0698f26\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "results": [
+    {
+     "id": "ite_22db4e2668",
+     "type": "item",
+     "label": "Servo drive 1kW g1",
+     "sku": "VM-SDR700"
+    }
+   ],
+   "total_matches": 1,
+   "truncated": false,
+   "workspace_version": 18,
+   "audit_ref": "4:38dae0698f26"
+  }
+ }
+}

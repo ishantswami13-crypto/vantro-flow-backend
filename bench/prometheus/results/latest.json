@@ -1,0 +1,837 @@
+{
+  "generatedAt": "2026-12-10T06:30:52.571Z",
+  "label": "SYNTHETIC data (fictional Orvane Drive Systems). No language model was called by any approach.",
+  "notMeasured": [
+    "LLM answer accuracy for B (an agent reading retrieved rows) and for an agent using C: no approved model access in this environment (the Claude CLI in the container is not signed in). Protocol: bench/deep-core/LLM_BASELINE.md.",
+    "Onboarding time with a real person for A or C: configuration items and questions are counted, not timed.",
+    "Dollar cost per task: depends on the model the customer chooses; token estimates are given instead."
+  ],
+  "rows": [
+    {
+      "size": 1000,
+      "seed": 20261210,
+      "records": 961,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "505532.00"
+      },
+      "compileMs": 145,
+      "rssMB": 97,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 21,
+        "autoPct": 87.5,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 2,
+        "rolesSilentWrong": 0,
+        "questions": 5,
+        "answers": 5,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 0
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 1061,
+        "fullContextTokensEst": 52147,
+        "indexMs": 8.7,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 106,
+            "retrievedNeeded": 6,
+            "recall": 5.7,
+            "contextTokensEst": 973,
+            "queryMs": 4.6,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 106,
+            "retrievedNeeded": 19,
+            "recall": 17.9,
+            "contextTokensEst": 5184,
+            "queryMs": 3.6,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 222,
+            "retrievedNeededMax": 100,
+            "recall": 45,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 369,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 4.1,
+            "tokensEst": 914
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 2.2,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 2,
+            "tokensEst": 1041
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.3,
+            "tokensEst": 1244
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 29.6,
+            "tokensEst": 748
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 2.4,
+            "tokensEst": 819
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 1.5,
+            "tokensEst": 81
+          }
+        ],
+        "totalCallMs": 43.1,
+        "totalTokensEst": 7277,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    },
+    {
+      "size": 1000,
+      "seed": 11,
+      "records": 961,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "687944.00"
+      },
+      "compileMs": 69,
+      "rssMB": 126,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 19,
+        "autoPct": 79.2,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 2,
+        "rolesSilentWrong": 0,
+        "questions": 7,
+        "answers": 7,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 1
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 1061,
+        "fullContextTokensEst": 52034,
+        "indexMs": 8.4,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 62,
+            "retrievedNeeded": 6,
+            "recall": 9.7,
+            "contextTokensEst": 1023,
+            "queryMs": 3,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 62,
+            "retrievedNeeded": 8,
+            "recall": 12.9,
+            "contextTokensEst": 5189,
+            "queryMs": 1.6,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 222,
+            "retrievedNeededMax": 100,
+            "recall": 45,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 436,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 4,
+            "tokensEst": 930
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 2.8,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 2.5,
+            "tokensEst": 1105
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.5,
+            "tokensEst": 1255
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 25.6,
+            "tokensEst": 750
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 1.7,
+            "tokensEst": 831
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 1.3,
+            "tokensEst": 81
+          }
+        ],
+        "totalCallMs": 39.4,
+        "totalTokensEst": 7382,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    },
+    {
+      "size": 1000,
+      "seed": 12,
+      "records": 958,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "244356.00"
+      },
+      "compileMs": 65,
+      "rssMB": 133,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 19,
+        "autoPct": 79.2,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 2,
+        "rolesSilentWrong": 0,
+        "questions": 7,
+        "answers": 7,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 1
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 1058,
+        "fullContextTokensEst": 51885,
+        "indexMs": 4.7,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 99,
+            "retrievedNeeded": 6,
+            "recall": 6.1,
+            "contextTokensEst": 966,
+            "queryMs": 1.4,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 99,
+            "retrievedNeeded": 14,
+            "recall": 14.1,
+            "contextTokensEst": 5197,
+            "queryMs": 1.3,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 220,
+            "retrievedNeededMax": 100,
+            "recall": 45.5,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 316,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 3.3,
+            "tokensEst": 930
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 1.9,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 2,
+            "tokensEst": 1040
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.2,
+            "tokensEst": 1245
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 23.3,
+            "tokensEst": 747
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 1.7,
+            "tokensEst": 815
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 1.1,
+            "tokensEst": 81
+          }
+        ],
+        "totalCallMs": 34.5,
+        "totalTokensEst": 7288,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    },
+    {
+      "size": 10000,
+      "seed": 20261210,
+      "records": 9592,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "355406.00"
+      },
+      "compileMs": 757,
+      "rssMB": 213,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 20,
+        "autoPct": 83.3,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 1,
+        "rolesSilentWrong": 0,
+        "questions": 7,
+        "answers": 7,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 0
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 10592,
+        "fullContextTokensEst": 529252,
+        "indexMs": 103.5,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 192,
+            "retrievedNeeded": 8,
+            "recall": 4.2,
+            "contextTokensEst": 906,
+            "queryMs": 16.4,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 192,
+            "retrievedNeeded": 12,
+            "recall": 6.3,
+            "contextTokensEst": 5149,
+            "queryMs": 11.4,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 2206,
+            "retrievedNeededMax": 100,
+            "recall": 4.5,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 1325,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 3.5,
+            "tokensEst": 922
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 2.2,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 2.4,
+            "tokensEst": 1143
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.2,
+            "tokensEst": 1252
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 529.5,
+            "tokensEst": 747
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 4.4,
+            "tokensEst": 827
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 5.1,
+            "tokensEst": 82
+          }
+        ],
+        "totalCallMs": 548.3,
+        "totalTokensEst": 7403,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    },
+    {
+      "size": 10000,
+      "seed": 11,
+      "records": 9599,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "346806.00"
+      },
+      "compileMs": 871,
+      "rssMB": 263,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 20,
+        "autoPct": 83.3,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 1,
+        "rolesSilentWrong": 0,
+        "questions": 7,
+        "answers": 7,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 0
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 10599,
+        "fullContextTokensEst": 529422,
+        "indexMs": 61.6,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 288,
+            "retrievedNeeded": 8,
+            "recall": 2.8,
+            "contextTokensEst": 853,
+            "queryMs": 10.7,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 288,
+            "retrievedNeeded": 14,
+            "recall": 4.9,
+            "contextTokensEst": 5102,
+            "queryMs": 10.9,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 2215,
+            "retrievedNeededMax": 100,
+            "recall": 4.5,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 1165,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 4.1,
+            "tokensEst": 922
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 4.2,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 3.2,
+            "tokensEst": 1140
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.8,
+            "tokensEst": 1257
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 486,
+            "tokensEst": 747
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 9.3,
+            "tokensEst": 833
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 2.9,
+            "tokensEst": 82
+          }
+        ],
+        "totalCallMs": 511.5,
+        "totalTokensEst": 7411,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    },
+    {
+      "size": 10000,
+      "seed": 12,
+      "records": 9587,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "573502.00"
+      },
+      "compileMs": 870,
+      "rssMB": 356,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 20,
+        "autoPct": 83.3,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 1,
+        "rolesSilentWrong": 0,
+        "questions": 7,
+        "answers": 7,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 0
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 10587,
+        "fullContextTokensEst": 529479,
+        "indexMs": 85.4,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 265,
+            "retrievedNeeded": 8,
+            "recall": 3,
+            "contextTokensEst": 878,
+            "queryMs": 14.4,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 265,
+            "retrievedNeeded": 8,
+            "recall": 3,
+            "contextTokensEst": 5109,
+            "queryMs": 14.5,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 2209,
+            "retrievedNeededMax": 100,
+            "recall": 4.5,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 1130,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 5.7,
+            "tokensEst": 922
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 3,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 3.4,
+            "tokensEst": 1041
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.5,
+            "tokensEst": 1252
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 439.5,
+            "tokensEst": 747
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 4.2,
+            "tokensEst": 812
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 2.7,
+            "tokensEst": 82
+          }
+        ],
+        "totalCallMs": 460,
+        "totalTokensEst": 7286,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    },
+    {
+      "size": 100000,
+      "seed": 20261210,
+      "records": 95961,
+      "truth": {
+        "atRisk": 5,
+        "valueAtRisk": "411832.00"
+      },
+      "compileMs": 24340,
+      "rssMB": 759,
+      "semantics": {
+        "fields": 24,
+        "autoCorrect": 20,
+        "autoPct": 83.3,
+        "finalCorrect": 24,
+        "finalPct": 100,
+        "silentFieldErrors": 0,
+        "rolesAuto": 1,
+        "rolesSilentWrong": 0,
+        "questions": 7,
+        "answers": 7,
+        "relationships": {
+          "truth": 4,
+          "found": 4,
+          "spurious": 0
+        }
+      },
+      "A": {
+        "configItems": 42,
+        "breakdown": {
+          "columnMappings": 24,
+          "dateFormats": 4,
+          "joins": 4,
+          "receivablesColumns": 10
+        },
+        "accuracy": "exact by construction if the mapping is right (upper bound; not measured with a person)"
+      },
+      "B": {
+        "rows": 105961,
+        "fullContextTokensEst": 5330706,
+        "indexMs": 1023.8,
+        "tasks": {
+          "T1@20": {
+            "neededRows": 321,
+            "retrievedNeeded": 10,
+            "recall": 3.1,
+            "contextTokensEst": 785,
+            "queryMs": 164.4,
+            "sufficient": false
+          },
+          "T1@100": {
+            "neededRows": 321,
+            "retrievedNeeded": 10,
+            "recall": 3.1,
+            "contextTokensEst": 5035,
+            "queryMs": 160.8,
+            "sufficient": false
+          },
+          "T4@100": {
+            "neededRows": 22085,
+            "retrievedNeededMax": 100,
+            "recall": 0.5,
+            "sufficient": false
+          }
+        }
+      },
+      "C": {
+        "startupMs": 25328,
+        "toolListTokensEst": 2239,
+        "calls": [
+          {
+            "name": "enterprise_describe",
+            "ms": 8.3,
+            "tokensEst": 925
+          },
+          {
+            "name": "enterprise_detect_exceptions",
+            "ms": 2.5,
+            "tokensEst": 191
+          },
+          {
+            "name": "enterprise_assess_exposure",
+            "ms": 11.5,
+            "tokensEst": 1159
+          },
+          {
+            "name": "enterprise_get_evidence",
+            "ms": 1.8,
+            "tokensEst": 1252
+          },
+          {
+            "name": "enterprise_compare_interventions",
+            "ms": 31358,
+            "tokensEst": 748
+          },
+          {
+            "name": "enterprise_prepare_decision",
+            "ms": 9.4,
+            "tokensEst": 835
+          },
+          {
+            "name": "enterprise_query",
+            "ms": 4.7,
+            "tokensEst": 82
+          }
+        ],
+        "totalCallMs": 31396.2,
+        "totalTokensEst": 7431,
+        "answers": {
+          "T1": true,
+          "T2": true,
+          "T3": true,
+          "T4": true
+        },
+        "evidenceLinked": true,
+        "recommendation": "NOTIFY"
+      }
+    }
+  ]
+}

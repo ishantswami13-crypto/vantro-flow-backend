@@ -1,0 +1,1 @@
+{"server":"starlane_sales","tool":"enterprise_get_relationships","args":{"entity_id":"ite_22db4e2668","depth":2,"edge_types":["BUILT_FROM","SUPPLIES","DELIVERS"]}}

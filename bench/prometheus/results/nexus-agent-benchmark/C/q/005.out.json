@@ -1,0 +1,1 @@
+{"ok":false,"error":{"code":"STALE","message":"That result was computed from data that has since changed. Ask again for the current answer.","detail":{"computed_from":"6768fe6afd150224","current":"4c0887fff95c304f","next":"the cited rows may have changed; ask the finding again and use its new evidence_refs"},"audit_ref":"1:bce31f738d8c"}}

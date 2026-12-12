@@ -1,0 +1,1 @@
+{ "agent_id": "agent:kestrel-planner", "on_behalf_of": "gm@kestrel.example", "tenant_id": "tenant_kestrel_demo", "scopes": ["enterprise:read", "sales:values", "purchasing:costs", "decisions:prepare"] }

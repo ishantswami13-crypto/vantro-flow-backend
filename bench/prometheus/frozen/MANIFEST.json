@@ -1,0 +1,50 @@
+{
+ "purpose": "Prometheus II held-out evaluation set (Veyra Motion Controls, fictional). Frozen before final testing.",
+ "generator": "bench/prometheus/veyra.js",
+ "seed": 1777,
+ "frozen_at": "2026-12-11T03:07:32.000Z",
+ "sets": {
+  "veyra-heldout-1k": {
+   "records": 908,
+   "files": {
+    "VMC-articles.csv": "2757a0e539f7a42e5df6e9ed381a9b38187714c22bcf0ea1f2e63e60f176c647",
+    "VMC-structure.csv": "aabb4281b22adc3707d5d5661589f68ce1b433f8d9388d2b08667cb8a6d8ca24",
+    "VMC-contracts.csv": "79f70e3d375143110d43f3d4ebd8fe8869a2ecb6542a55a7fb43743bf3b0f512",
+    "VMC-supply.csv": "e9c2fa9fed01e160510ebbabb4e97d0f35f240d1811954607432171adff020ec",
+    "VMC-supply@2026-12-11.csv": "aecea577e5eb3206fcd06a45df104fd91ed232ac326f9b63913ff991a3db1d27",
+    "VMC-receivables.csv": "e7c7bc2836e45f774351641b79f35b4aaf1f5137828eb2c997189fb008eeb64f",
+    "VMC-collections.csv": "4097fb644ae1a7ef613236e28c4d2b0affad6144a9f43359d5e3e247bad2fec5"
+   },
+   "truth_sha256": "d39605e532aeac8ca704ba37aa578514e1290b087c3ee077366c42ac895bd8ce",
+   "stored": "bench/prometheus/frozen/veyra-heldout-1k/"
+  },
+  "veyra-heldout-10k": {
+   "records": 9104,
+   "files": {
+    "VMC-articles.csv": "727d8077a2d1951e7870143a15adf11c0f39798cdcfa0ba89380faa51463dea2",
+    "VMC-structure.csv": "9f5b52cc164d41032efe81c46478afaf29839fd98c6b085409c127b34ed6c0ed",
+    "VMC-contracts.csv": "58e0f74e48a5dce0e21664f89c054e24e615b676a3daa8d0f16ca01b1f2a2839",
+    "VMC-supply.csv": "7f6859bedf2ddb4e261778485e2b56d2e9924f10fb622cd54066ef8405505a2d",
+    "VMC-supply@2026-12-11.csv": "81f47ecf1734f1461d22d0006852f64c5282f4ac555b17f782767e54409961b7",
+    "VMC-receivables.csv": "1299138a7082f81e6cd46e2eabf81a204e5912e0afa02cefb44f38e2c1361cc9",
+    "VMC-collections.csv": "2678b421ca581a67b144f1509e8b0ceeec5c7b8b1baabd6fd8b007f4f2948edc"
+   },
+   "truth_sha256": "bfe27032fa08414bd02d7b10af367046c0458738edd01bc5738378bbc57ff228",
+   "stored": "bench/prometheus/frozen/veyra-heldout-10k/"
+  },
+  "veyra-heldout-100k": {
+   "records": 91099,
+   "files": {
+    "VMC-articles.csv": "3120533a4ecfb5b11e9badbdd4b86ad4fc7d2a83bc1840b26ef123f503a666f2",
+    "VMC-structure.csv": "98acb86427b384f14bf97560ad28d8ca407b6429bc0a748904231694f9323e33",
+    "VMC-contracts.csv": "9dc973e52c8f8d5d53def61ec282e0b955be5a7adae329fa82a749f13db840d0",
+    "VMC-supply.csv": "ff1d1b7b13634e8b3682ba96f7feb89545c8ac4973a6afeac9db36886a138494",
+    "VMC-supply@2026-12-11.csv": "86ddab883f37ff2728200f5e800d94b578038b7aeb7558ed4a36c1982488eb3d",
+    "VMC-receivables.csv": "c370c24bdf40ffa4fb112743a25384a972394d9504047ff308a8ff7c8db6346e",
+    "VMC-collections.csv": "5f78a37a5287be6f3854a590aed488cb60fb1dea4fdf2f343d72d0ee484b1379"
+   },
+   "truth_sha256": "0a605456cd81dd79202490b4f2d74ed87d11e764a3eb3d59768fb4babdd2a9ec",
+   "stored": "regenerate with seed (too large to commit); hashes must match"
+  }
+ }
+}

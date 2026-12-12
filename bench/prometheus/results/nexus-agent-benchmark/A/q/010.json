@@ -1,0 +1,1 @@
+{"task":1,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_contracts WHERE UPPER(TRIM(\"Article Ident\")) IN ('VM-ENC2020','VM-SDR700','VM-MCU701','VM-HMI702','VM-HMI710') OR \"Article Ident\" LIKE '%ENC2020%'"}}

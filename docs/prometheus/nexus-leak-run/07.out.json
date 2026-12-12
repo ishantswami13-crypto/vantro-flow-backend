@@ -1,0 +1,241 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_context_packet",
+  "args": {
+   "task": "customer_position",
+   "subject_id": "cus_0427ad3718"
+  }
+ },
+ "ms": 5,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"task\":\"customer_position\",\"subject\":{\"customer_id\":\"cus_0427ad3718\",\"name\":\"Indore Textile Looms Pvt Ltd\"},\"entities\":[{\"id\":\"cus_0427ad3718\",\"type\":\"customer\",\"label\":\"Indore Textile Looms Pvt Ltd\",\"role\":\"subject\"}],\"relationships\":[{\"from\":\"cus_0427ad3718\",\"to\":\"ord_24c7f3f404\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_adb8ba10c9\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_d0abd7618c\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_e1d4584600\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_9b509889da\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_5cb6b3cf0a\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_4734cad354\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_58f550f97e\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_b831e0f4f7\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_4549e65dde\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"ord_f08656cfe1\",\"type\":\"ORDERED\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"cus_0427ad3718\",\"to\":\"inv_7c6cafc6f0\",\"type\":\"BILLED\",\"basis\":\"EXACT_NORMALISED_NAME_MATCH\"},{\"from\":\"cus_0427ad3718\",\"to\":\"inv_a39b593ef5\",\"type\":\"BILLED\",\"basis\":\"EXACT_NORMALISED_NAME_MATCH\"}],\"state\":{\"open_order_lines\":11,\"lines_at_risk_from_supplier_delays\":0,\"undated_lines\":0},\"changes\":[],\"constraints\":[{\"kind\":\"EXTERNAL_COMMUNICATION\",\"id\":\"VMC-COMMS\",\"text\":\"Nothing is sent to a customer without a named approver.\"},{\"kind\":\"CREDIT_HOLD\",\"id\":\"VMC-CREDIT\",\"text\":\"No dispatch to accounts with bills over 90 days overdue without finance.\"}],\"economics\":{\"open_order_value\":{\"value_text\":\"983059.00\",\"value\":983059,\"currency\":\"INR\"},\"outstanding\":{\"value_text\":\"78000.00\",\"value\":78000,\"currency\":\"INR\"},\"overdue\":{\"value_text\":\"78000.00\",\"value\":78000,\"currency\":\"INR\"},\"over_90_days\":false,\"bills\":[{\"bill\":\"VMC/30043\",\"outstanding\":42850,\"due\":\"2026-10-27\",\"days_overdue\":47},{\"bill\":\"VMC/30103\",\"outstanding\":35150,\"due\":\"2026-11-13\",\"days_overdue\":30}]},\"evidence\":[{\"file\":\"VMC-contracts.csv\",\"row\":21,\"supports\":\"VC-88119\"},{\"file\":\"VMC-contracts.csv\",\"row\":24,\"supports\":\"VC-88122\"},{\"file\":\"VMC-contracts.csv\",\"row\":81,\"supports\":\"VC-88179\"},{\"file\":\"VMC-contracts.csv\",\"row\":88,\"supports\":\"VC-88186\"},{\"file\":\"VMC-contracts.csv\",\"row\":101,\"supports\":\"VC-88199\"},{\"file\":\"VMC-contracts.csv\",\"row\":194,\"supports\":\"VC-88292\"},{\"file\":\"VMC-contracts.csv\",\"row\":287,\"supports\":\"VC-88385\"},{\"file\":\"VMC-contracts.csv\",\"row\":321,\"supports\":\"VC-88419\"},{\"file\":\"VMC-contracts.csv\",\"row\":394,\"supports\":\"VC-88492\"},{\"file\":\"VMC-contracts.csv\",\"row\":429,\"supports\":\"VC-88527\"},{\"file\":\"VMC-contracts.csv\",\"row\":439,\"supports\":\"VC-88537\"},{\"file\":\"VMC-receivables.csv\",\"row\":35},{\"file\":\"VMC-receivables.csv\",\"row\":95}],\"uncertainties\":[],\"withheld\":[],\"packet_stats\":{\"entities\":1,\"relationships\":13,\"evidence\":13},\"workspace_version\":18,\"audit_ref\":\"6:70fd2804afac\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "task": "customer_position",
+   "subject": {
+    "customer_id": "cus_0427ad3718",
+    "name": "Indore Textile Looms Pvt Ltd"
+   },
+   "entities": [
+    {
+     "id": "cus_0427ad3718",
+     "type": "customer",
+     "label": "Indore Textile Looms Pvt Ltd",
+     "role": "subject"
+    }
+   ],
+   "relationships": [
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_24c7f3f404",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_adb8ba10c9",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_d0abd7618c",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_e1d4584600",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_9b509889da",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_5cb6b3cf0a",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_4734cad354",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_58f550f97e",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_b831e0f4f7",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_4549e65dde",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "ord_f08656cfe1",
+     "type": "ORDERED",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "inv_7c6cafc6f0",
+     "type": "BILLED",
+     "basis": "EXACT_NORMALISED_NAME_MATCH"
+    },
+    {
+     "from": "cus_0427ad3718",
+     "to": "inv_a39b593ef5",
+     "type": "BILLED",
+     "basis": "EXACT_NORMALISED_NAME_MATCH"
+    }
+   ],
+   "state": {
+    "open_order_lines": 11,
+    "lines_at_risk_from_supplier_delays": 0,
+    "undated_lines": 0
+   },
+   "changes": [],
+   "constraints": [
+    {
+     "kind": "EXTERNAL_COMMUNICATION",
+     "id": "VMC-COMMS",
+     "text": "Nothing is sent to a customer without a named approver."
+    },
+    {
+     "kind": "CREDIT_HOLD",
+     "id": "VMC-CREDIT",
+     "text": "No dispatch to accounts with bills over 90 days overdue without finance."
+    }
+   ],
+   "economics": {
+    "open_order_value": {
+     "value_text": "983059.00",
+     "value": 983059,
+     "currency": "INR"
+    },
+    "outstanding": {
+     "value_text": "78000.00",
+     "value": 78000,
+     "currency": "INR"
+    },
+    "overdue": {
+     "value_text": "78000.00",
+     "value": 78000,
+     "currency": "INR"
+    },
+    "over_90_days": false,
+    "bills": [
+     {
+      "bill": "VMC/30043",
+      "outstanding": 42850,
+      "due": "2026-10-27",
+      "days_overdue": 47
+     },
+     {
+      "bill": "VMC/30103",
+      "outstanding": 35150,
+      "due": "2026-11-13",
+      "days_overdue": 30
+     }
+    ]
+   },
+   "evidence": [
+    {
+     "file": "VMC-contracts.csv",
+     "row": 21,
+     "supports": "VC-88119"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 24,
+     "supports": "VC-88122"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 81,
+     "supports": "VC-88179"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 88,
+     "supports": "VC-88186"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 101,
+     "supports": "VC-88199"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 194,
+     "supports": "VC-88292"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 287,
+     "supports": "VC-88385"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 321,
+     "supports": "VC-88419"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 394,
+     "supports": "VC-88492"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 429,
+     "supports": "VC-88527"
+    },
+    {
+     "file": "VMC-contracts.csv",
+     "row": 439,
+     "supports": "VC-88537"
+    },
+    {
+     "file": "VMC-receivables.csv",
+     "row": 35
+    },
+    {
+     "file": "VMC-receivables.csv",
+     "row": 95
+    }
+   ],
+   "uncertainties": [],
+   "withheld": [],
+   "packet_stats": {
+    "entities": 1,
+    "relationships": 13,
+    "evidence": 13
+   },
+   "workspace_version": 18,
+   "audit_ref": "6:70fd2804afac"
+  }
+ }
+}

@@ -1,0 +1,1 @@
+{"task":7,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_contracts WHERE \"Article Ident\" IN (\"VM-ENC2020\",\"VM-SDR700\",\"VM-MCU701\",\"VM-HMI702\",\"VM-HMI710\") ORDER BY \"Article Ident\""}}

@@ -1,0 +1,373 @@
+{
+ "request": {
+  "server": "starlane_sales",
+  "tool": "enterprise_get_relationships",
+  "args": {
+   "entity_id": "ite_22db4e2668",
+   "depth": 2,
+   "edge_types": [
+    "BUILT_FROM",
+    "SUPPLIES",
+    "DELIVERS"
+   ]
+  }
+ },
+ "ms": 5,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"root\":{\"id\":\"ite_22db4e2668\",\"type\":\"item\",\"label\":\"Servo drive 1kW g1\"},\"nodes\":[{\"id\":\"ite_22db4e2668\",\"type\":\"item\",\"label\":\"Servo drive 1kW g1\",\"sku\":\"VM-SDR700\"},{\"id\":\"ite_0eb59f3f86\",\"type\":\"item\",\"label\":\"Connector set M23 rev C\",\"sku\":\"VM-CON2025\"},{\"id\":\"ite_4804b14b01\",\"type\":\"item\",\"label\":\"Servo motor 400W rev C\",\"sku\":\"VM-SVM2021\"},{\"id\":\"ite_a81a2e5275\",\"type\":\"item\",\"label\":\"Control board rev C\",\"sku\":\"VM-CTL2023\"},{\"id\":\"ite_e88173cca4\",\"type\":\"item\",\"label\":\"Power stage PCB rev B\",\"sku\":\"VM-PCB2012\"},{\"id\":\"ite_75dad20de5\",\"type\":\"item\",\"label\":\"HMI display 7in rev C\",\"sku\":\"VM-DSP2029\"},{\"id\":\"ite_a1e666c427\",\"type\":\"item\",\"label\":\"Axis kit compact g1\",\"sku\":\"VM-AXS703\"},{\"id\":\"ite_a66765138f\",\"type\":\"item\",\"label\":\"Operator panel dual axis g1\",\"sku\":\"VM-HMI710\"},{\"id\":\"pur_714ae7669e\",\"type\":\"purchase_line\",\"label\":\"VSA-5526\"},{\"id\":\"pur_87c3734495\",\"type\":\"purchase_line\",\"label\":\"VSA-5555\"},{\"id\":\"pur_41e4df3e27\",\"type\":\"purchase_line\",\"label\":\"VSA-5584\"},{\"id\":\"ite_f62114749e\",\"type\":\"item\",\"label\":\"Servo drive 4kW g1\",\"sku\":\"VM-SDR708\"},{\"id\":\"pur_7344b2d483\",\"type\":\"purchase_line\",\"label\":\"VSA-5522\"},{\"id\":\"pur_5e4d5dd0f9\",\"type\":\"purchase_line\",\"label\":\"VSA-5551\"},{\"id\":\"pur_2888bb72b3\",\"type\":\"purchase_line\",\"label\":\"VSA-5580\"},{\"id\":\"ite_419b7ad856\",\"type\":\"item\",\"label\":\"Axis kit safety g1\",\"sku\":\"VM-AXS711\"},{\"id\":\"pur_ecaaab8b95\",\"type\":\"purchase_line\",\"label\":\"VSA-5524\"},{\"id\":\"pur_45f518b2a7\",\"type\":\"purchase_line\",\"label\":\"VSA-5553\"},{\"id\":\"pur_f4ee46bd72\",\"type\":\"purchase_line\",\"label\":\"VSA-5582\"},{\"id\":\"ite_97324ad32f\",\"type\":\"item\",\"label\":\"Servo drive dual axis g1\",\"sku\":\"VM-SDR704\"},{\"id\":\"pur_972242fab8\",\"type\":\"purchase_line\",\"label\":\"VSA-5513\"},{\"id\":\"pur_e919beed03\",\"type\":\"purchase_line\",\"label\":\"VSA-5542\"},{\"id\":\"pur_53d6a24930\",\"type\":\"purchase_line\",\"label\":\"VSA-5571\"},{\"id\":\"pur_4a775c231e\",\"type\":\"purchase_line\",\"label\":\"VSA-5600\"},{\"id\":\"ite_116f39f505\",\"type\":\"item\",\"label\":\"Operator panel 4kW g1\",\"sku\":\"VM-HMI702\"},{\"id\":\"pur_622d59479b\",\"type\":\"purchase_line\",\"label\":\"VSA-5530\"},{\"id\":\"pur_35f40ff150\",\"type\":\"purchase_line\",\"label\":\"VSA-5559\"},{\"id\":\"pur_b91a17eeff\",\"type\":\"purchase_line\",\"label\":\"VSA-5588\"}],\"edges\":[{\"from\":\"ite_22db4e2668\",\"to\":\"ite_0eb59f3f86\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":3},{\"from\":\"ite_22db4e2668\",\"to\":\"ite_4804b14b01\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":3},{\"from\":\"ite_22db4e2668\",\"to\":\"ite_a81a2e5275\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":3},{\"from\":\"ite_22db4e2668\",\"to\":\"ite_e88173cca4\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":3},{\"from\":\"ite_22db4e2668\",\"to\":\"ite_75dad20de5\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":2},{\"from\":\"ite_a1e666c427\",\"to\":\"ite_0eb59f3f86\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":3},{\"from\":\"ite_a66765138f\",\"to\":\"ite_0eb59f3f86\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":1},{\"from\":\"pur_714ae7669e\",\"to\":\"ite_0eb59f3f86\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_87c3734495\",\"to\":\"ite_0eb59f3f86\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_41e4df3e27\",\"to\":\"ite_0eb59f3f86\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"ite_a1e666c427\",\"to\":\"ite_4804b14b01\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":3},{\"from\":\"ite_f62114749e\",\"to\":\"ite_4804b14b01\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":2},{\"from\":\"pur_7344b2d483\",\"to\":\"ite_4804b14b01\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_5e4d5dd0f9\",\"to\":\"ite_4804b14b01\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_2888bb72b3\",\"to\":\"ite_4804b14b01\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"ite_419b7ad856\",\"to\":\"ite_a81a2e5275\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":2},{\"from\":\"pur_ecaaab8b95\",\"to\":\"ite_a81a2e5275\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_45f518b2a7\",\"to\":\"ite_a81a2e5275\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_f4ee46bd72\",\"to\":\"ite_a81a2e5275\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"ite_97324ad32f\",\"to\":\"ite_e88173cca4\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":1},{\"from\":\"pur_972242fab8\",\"to\":\"ite_e88173cca4\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_e919beed03\",\"to\":\"ite_e88173cca4\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_53d6a24930\",\"to\":\"ite_e88173cca4\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_4a775c231e\",\"to\":\"ite_e88173cca4\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"ite_116f39f505\",\"to\":\"ite_75dad20de5\",\"type\":\"BUILT_FROM\",\"basis\":\"REFERENCE_IN_SOURCE\",\"qty_per_unit\":2},{\"from\":\"pur_622d59479b\",\"to\":\"ite_75dad20de5\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_35f40ff150\",\"to\":\"ite_75dad20de5\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"},{\"from\":\"pur_b91a17eeff\",\"to\":\"ite_75dad20de5\",\"type\":\"DELIVERS\",\"basis\":\"REFERENCE_IN_SOURCE\"}],\"truncated\":false,\"workspace_version\":18,\"audit_ref\":\"5:56129048668d\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "root": {
+    "id": "ite_22db4e2668",
+    "type": "item",
+    "label": "Servo drive 1kW g1"
+   },
+   "nodes": [
+    {
+     "id": "ite_22db4e2668",
+     "type": "item",
+     "label": "Servo drive 1kW g1",
+     "sku": "VM-SDR700"
+    },
+    {
+     "id": "ite_0eb59f3f86",
+     "type": "item",
+     "label": "Connector set M23 rev C",
+     "sku": "VM-CON2025"
+    },
+    {
+     "id": "ite_4804b14b01",
+     "type": "item",
+     "label": "Servo motor 400W rev C",
+     "sku": "VM-SVM2021"
+    },
+    {
+     "id": "ite_a81a2e5275",
+     "type": "item",
+     "label": "Control board rev C",
+     "sku": "VM-CTL2023"
+    },
+    {
+     "id": "ite_e88173cca4",
+     "type": "item",
+     "label": "Power stage PCB rev B",
+     "sku": "VM-PCB2012"
+    },
+    {
+     "id": "ite_75dad20de5",
+     "type": "item",
+     "label": "HMI display 7in rev C",
+     "sku": "VM-DSP2029"
+    },
+    {
+     "id": "ite_a1e666c427",
+     "type": "item",
+     "label": "Axis kit compact g1",
+     "sku": "VM-AXS703"
+    },
+    {
+     "id": "ite_a66765138f",
+     "type": "item",
+     "label": "Operator panel dual axis g1",
+     "sku": "VM-HMI710"
+    },
+    {
+     "id": "pur_714ae7669e",
+     "type": "purchase_line",
+     "label": "VSA-5526"
+    },
+    {
+     "id": "pur_87c3734495",
+     "type": "purchase_line",
+     "label": "VSA-5555"
+    },
+    {
+     "id": "pur_41e4df3e27",
+     "type": "purchase_line",
+     "label": "VSA-5584"
+    },
+    {
+     "id": "ite_f62114749e",
+     "type": "item",
+     "label": "Servo drive 4kW g1",
+     "sku": "VM-SDR708"
+    },
+    {
+     "id": "pur_7344b2d483",
+     "type": "purchase_line",
+     "label": "VSA-5522"
+    },
+    {
+     "id": "pur_5e4d5dd0f9",
+     "type": "purchase_line",
+     "label": "VSA-5551"
+    },
+    {
+     "id": "pur_2888bb72b3",
+     "type": "purchase_line",
+     "label": "VSA-5580"
+    },
+    {
+     "id": "ite_419b7ad856",
+     "type": "item",
+     "label": "Axis kit safety g1",
+     "sku": "VM-AXS711"
+    },
+    {
+     "id": "pur_ecaaab8b95",
+     "type": "purchase_line",
+     "label": "VSA-5524"
+    },
+    {
+     "id": "pur_45f518b2a7",
+     "type": "purchase_line",
+     "label": "VSA-5553"
+    },
+    {
+     "id": "pur_f4ee46bd72",
+     "type": "purchase_line",
+     "label": "VSA-5582"
+    },
+    {
+     "id": "ite_97324ad32f",
+     "type": "item",
+     "label": "Servo drive dual axis g1",
+     "sku": "VM-SDR704"
+    },
+    {
+     "id": "pur_972242fab8",
+     "type": "purchase_line",
+     "label": "VSA-5513"
+    },
+    {
+     "id": "pur_e919beed03",
+     "type": "purchase_line",
+     "label": "VSA-5542"
+    },
+    {
+     "id": "pur_53d6a24930",
+     "type": "purchase_line",
+     "label": "VSA-5571"
+    },
+    {
+     "id": "pur_4a775c231e",
+     "type": "purchase_line",
+     "label": "VSA-5600"
+    },
+    {
+     "id": "ite_116f39f505",
+     "type": "item",
+     "label": "Operator panel 4kW g1",
+     "sku": "VM-HMI702"
+    },
+    {
+     "id": "pur_622d59479b",
+     "type": "purchase_line",
+     "label": "VSA-5530"
+    },
+    {
+     "id": "pur_35f40ff150",
+     "type": "purchase_line",
+     "label": "VSA-5559"
+    },
+    {
+     "id": "pur_b91a17eeff",
+     "type": "purchase_line",
+     "label": "VSA-5588"
+    }
+   ],
+   "edges": [
+    {
+     "from": "ite_22db4e2668",
+     "to": "ite_0eb59f3f86",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 3
+    },
+    {
+     "from": "ite_22db4e2668",
+     "to": "ite_4804b14b01",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 3
+    },
+    {
+     "from": "ite_22db4e2668",
+     "to": "ite_a81a2e5275",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 3
+    },
+    {
+     "from": "ite_22db4e2668",
+     "to": "ite_e88173cca4",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 3
+    },
+    {
+     "from": "ite_22db4e2668",
+     "to": "ite_75dad20de5",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 2
+    },
+    {
+     "from": "ite_a1e666c427",
+     "to": "ite_0eb59f3f86",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 3
+    },
+    {
+     "from": "ite_a66765138f",
+     "to": "ite_0eb59f3f86",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 1
+    },
+    {
+     "from": "pur_714ae7669e",
+     "to": "ite_0eb59f3f86",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_87c3734495",
+     "to": "ite_0eb59f3f86",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_41e4df3e27",
+     "to": "ite_0eb59f3f86",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "ite_a1e666c427",
+     "to": "ite_4804b14b01",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 3
+    },
+    {
+     "from": "ite_f62114749e",
+     "to": "ite_4804b14b01",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 2
+    },
+    {
+     "from": "pur_7344b2d483",
+     "to": "ite_4804b14b01",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_5e4d5dd0f9",
+     "to": "ite_4804b14b01",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_2888bb72b3",
+     "to": "ite_4804b14b01",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "ite_419b7ad856",
+     "to": "ite_a81a2e5275",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 2
+    },
+    {
+     "from": "pur_ecaaab8b95",
+     "to": "ite_a81a2e5275",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_45f518b2a7",
+     "to": "ite_a81a2e5275",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_f4ee46bd72",
+     "to": "ite_a81a2e5275",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "ite_97324ad32f",
+     "to": "ite_e88173cca4",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 1
+    },
+    {
+     "from": "pur_972242fab8",
+     "to": "ite_e88173cca4",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_e919beed03",
+     "to": "ite_e88173cca4",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_53d6a24930",
+     "to": "ite_e88173cca4",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_4a775c231e",
+     "to": "ite_e88173cca4",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "ite_116f39f505",
+     "to": "ite_75dad20de5",
+     "type": "BUILT_FROM",
+     "basis": "REFERENCE_IN_SOURCE",
+     "qty_per_unit": 2
+    },
+    {
+     "from": "pur_622d59479b",
+     "to": "ite_75dad20de5",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_35f40ff150",
+     "to": "ite_75dad20de5",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    },
+    {
+     "from": "pur_b91a17eeff",
+     "to": "ite_75dad20de5",
+     "type": "DELIVERS",
+     "basis": "REFERENCE_IN_SOURCE"
+    }
+   ],
+   "truncated": false,
+   "workspace_version": 18,
+   "audit_ref": "5:56129048668d"
+  }
+ }
+}

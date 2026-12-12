@@ -1,0 +1,458 @@
+{
+ "experiment": "prometheus-ii-decisive",
+ "mode": "protocol",
+ "dataset": "veyra-heldout-10k",
+ "records": 9104,
+ "frozen_manifest_verified": true,
+ "started": "2026-12-11T08:47:48.195Z",
+ "runs": [
+  {
+   "system": "A_sql",
+   "task": 1,
+   "correct": false,
+   "recall": 1,
+   "wrong_customers": 1,
+   "order_recall": 1,
+   "calls": 2,
+   "result_chars": 895,
+   "est_tokens": 224,
+   "ms": 7,
+   "answer": "Belgaum CNC Retrofits 2 Pvt Ltd; Coimbatore Printing Machinery 6 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd; Pune Packaging Machines Pvt Ltd; Ludhiana Conveyor Works 2 Pvt Ltd. Orders: VC-88100, VC-88101, VC-88102, VC-88103, VC-88104. Exposure 1158149.00 INR.",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 1,
+   "correct": true,
+   "recall": 1,
+   "wrong_customers": 0,
+   "order_recall": 1,
+   "calls": 6,
+   "result_chars": 63,
+   "est_tokens": 16,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 106,
+   "answer": "Coimbatore Printing Machinery 6 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd; Pune Packaging Machines Pvt Ltd; Ludhiana Conveyor Works 2 Pvt Ltd. Orders: VC-88101, VC-88102, VC-88103, VC-88104. Exposure 828293.00 INR."
+  },
+  {
+   "system": "B_starlane",
+   "task": 1,
+   "correct": true,
+   "recall": 1,
+   "wrong_customers": 0,
+   "order_recall": 1,
+   "calls": 2,
+   "result_chars": 5223,
+   "est_tokens": 1306,
+   "ms": 12,
+   "answer": "Coimbatore Printing Machinery 6 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd; Pune Packaging Machines Pvt Ltd; Ludhiana Conveyor Works 2 Pvt Ltd. Orders: VC-88101, VC-88102, VC-88103, VC-88104. Exposure 828293.00 INR."
+  },
+  {
+   "system": "C_packet",
+   "task": 1,
+   "correct": true,
+   "recall": 1,
+   "wrong_customers": 0,
+   "order_recall": 1,
+   "calls": 1,
+   "result_chars": 8300,
+   "est_tokens": 2075,
+   "ms": 12,
+   "answer": "Coimbatore Printing Machinery 6 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd; Pune Packaging Machines Pvt Ltd; Ludhiana Conveyor Works 2 Pvt Ltd. Orders: VC-88101, VC-88102, VC-88103, VC-88104. Exposure 828293.00 INR."
+  },
+  {
+   "system": "A_sql",
+   "task": 2,
+   "correct": false,
+   "calls": 2,
+   "result_chars": 895,
+   "est_tokens": 224,
+   "ms": 2,
+   "answer": "Exposure 1158149.00 INR.",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 2,
+   "correct": true,
+   "calls": 6,
+   "result_chars": 63,
+   "est_tokens": 16,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 45,
+   "answer": "Exposure 828293.00 INR."
+  },
+  {
+   "system": "B_starlane",
+   "task": 2,
+   "correct": true,
+   "calls": 2,
+   "result_chars": 5223,
+   "est_tokens": 1306,
+   "ms": 6,
+   "answer": "Exposure 828293.00 INR."
+  },
+  {
+   "system": "C_packet",
+   "task": 2,
+   "correct": true,
+   "calls": 1,
+   "result_chars": 8300,
+   "est_tokens": 2075,
+   "ms": 7,
+   "answer": "Exposure 828293.00 INR."
+  },
+  {
+   "system": "A_sql",
+   "task": 3,
+   "correct": false,
+   "per_customer_hits": 4,
+   "calls": 7,
+   "result_chars": 1457,
+   "est_tokens": 364,
+   "ms": 4,
+   "answer": "Overdue total 168500.00 INR. Belgaum CNC Retrofits 2 Pvt Ltd: 34300.00; Coimbatore Printing Machinery 6 Pvt Ltd: 14500.00; Indore Robotics Cell 3 Pvt Ltd: 56200.00; Pune Packaging Machines Pvt Ltd: 62750.00; Ludhiana Conveyor Works 2 Pvt Ltd: 750.00",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref",
+    "WITH inv AS (SELECT \"Doc No\" no, \"Debtor\" d, CAST(REPLACE(\"Gross\", ',', '') AS REAL) g, '20' || substr(\"Settle By\", 7, 2) || '-' || substr(\"Settle By\", 4, 2) || '-' || substr(\"Settle By\", 1, 2) due FROM vmc_receivables WHERE \"Debtor\" = 'BELGAUM CNC RETROFITS 2 PRIVATE LIMITED'), paid AS (SELECT \"Ref Doc\" no, SUM(CAST(REPLACE(\"Amount\", ',', '') AS REAL)) p FROM vmc_collections GROUP BY \"Ref Doc\") SELECT 'Belgaum CNC Retrofits 2 Pvt Ltd' cust, SUM(inv.g - COALESCE(paid.p, 0)) overdue FROM inv LEFT JOIN paid ON paid.no = inv.no WHERE inv.due < '2026-12-11' AND inv.g - COALESCE(paid.p, 0) > 0",
+    "WITH inv AS (SELECT \"Doc No\" no, \"Debtor\" d, CAST(REPLACE(\"Gross\", ',', '') AS REAL) g, '20' || substr(\"Settle By\", 7, 2) || '-' || substr(\"Settle By\", 4, 2) || '-' || substr(\"Settle By\", 1, 2) due FROM vmc_receivables WHERE \"Debtor\" = 'COIMBATORE PRINTING MACHINERY 6 PRIVATE LIMITED'), paid AS (SELECT \"Ref Doc\" no, SUM(CAST(REPLACE(\"Amount\", ',', '') AS REAL)) p FROM vmc_collections GROUP BY \"Ref Doc\") SELECT 'Coimbatore Printing Machinery 6 Pvt Ltd' cust, SUM(inv.g - COALESCE(paid.p, 0)) overdue FROM inv LEFT JOIN paid ON paid.no = inv.no WHERE inv.due < '2026-12-11' AND inv.g - COALESCE(paid.p, 0) > 0",
+    "WITH inv AS (SELECT \"Doc No\" no, \"Debtor\" d, CAST(REPLACE(\"Gross\", ',', '') AS REAL) g, '20' || substr(\"Settle By\", 7, 2) || '-' || substr(\"Settle By\", 4, 2) || '-' || substr(\"Settle By\", 1, 2) due FROM vmc_receivables WHERE \"Debtor\" = 'INDORE ROBOTICS CELL 3 PRIVATE LIMITED'), paid AS (SELECT \"Ref Doc\" no, SUM(CAST(REPLACE(\"Amount\", ',', '') AS REAL)) p FROM vmc_collections GROUP BY \"Ref Doc\") SELECT 'Indore Robotics Cell 3 Pvt Ltd' cust, SUM(inv.g - COALESCE(paid.p, 0)) overdue FROM inv LEFT JOIN paid ON paid.no = inv.no WHERE inv.due < '2026-12-11' AND inv.g - COALESCE(paid.p, 0) > 0",
+    "WITH inv AS (SELECT \"Doc No\" no, \"Debtor\" d, CAST(REPLACE(\"Gross\", ',', '') AS REAL) g, '20' || substr(\"Settle By\", 7, 2) || '-' || substr(\"Settle By\", 4, 2) || '-' || substr(\"Settle By\", 1, 2) due FROM vmc_receivables WHERE \"Debtor\" = 'PUNE PACKAGING MACHINES PRIVATE LIMITED'), paid AS (SELECT \"Ref Doc\" no, SUM(CAST(REPLACE(\"Amount\", ',', '') AS REAL)) p FROM vmc_collections GROUP BY \"Ref Doc\") SELECT 'Pune Packaging Machines Pvt Ltd' cust, SUM(inv.g - COALESCE(paid.p, 0)) overdue FROM inv LEFT JOIN paid ON paid.no = inv.no WHERE inv.due < '2026-12-11' AND inv.g - COALESCE(paid.p, 0) > 0",
+    "WITH inv AS (SELECT \"Doc No\" no, \"Debtor\" d, CAST(REPLACE(\"Gross\", ',', '') AS REAL) g, '20' || substr(\"Settle By\", 7, 2) || '-' || substr(\"Settle By\", 4, 2) || '-' || substr(\"Settle By\", 1, 2) due FROM vmc_receivables WHERE \"Debtor\" = 'LUDHIANA CONVEYOR WORKS 2 PRIVATE LIMITED'), paid AS (SELECT \"Ref Doc\" no, SUM(CAST(REPLACE(\"Amount\", ',', '') AS REAL)) p FROM vmc_collections GROUP BY \"Ref Doc\") SELECT 'Ludhiana Conveyor Works 2 Pvt Ltd' cust, SUM(inv.g - COALESCE(paid.p, 0)) overdue FROM inv LEFT JOIN paid ON paid.no = inv.no WHERE inv.due < '2026-12-11' AND inv.g - COALESCE(paid.p, 0) > 0"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 3,
+   "correct": true,
+   "per_customer_hits": 4,
+   "calls": 10,
+   "result_chars": 514,
+   "est_tokens": 129,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 39,
+   "answer": "Overdue total 134200.00 INR. Coimbatore Printing Machinery 6 Pvt Ltd: 14500.00; Indore Robotics Cell 3 Pvt Ltd: 56200.00; Pune Packaging Machines Pvt Ltd: 62750.00; Ludhiana Conveyor Works 2 Pvt Ltd: 750.00"
+  },
+  {
+   "system": "B_starlane",
+   "task": 3,
+   "correct": true,
+   "per_customer_hits": 4,
+   "calls": 2,
+   "result_chars": 5223,
+   "est_tokens": 1306,
+   "ms": 6,
+   "answer": "Overdue total 134200.00 INR. Coimbatore Printing Machinery 6 Pvt Ltd: 14500.00; Indore Robotics Cell 3 Pvt Ltd: 56200.00; Pune Packaging Machines Pvt Ltd: 62750.00; Ludhiana Conveyor Works 2 Pvt Ltd: 750.00"
+  },
+  {
+   "system": "C_packet",
+   "task": 3,
+   "correct": true,
+   "per_customer_hits": 4,
+   "calls": 1,
+   "result_chars": 8300,
+   "est_tokens": 2075,
+   "ms": 8,
+   "answer": "Overdue total 134200.00 INR. Coimbatore Printing Machinery 6 Pvt Ltd: 14500.00; Indore Robotics Cell 3 Pvt Ltd: 56200.00; Pune Packaging Machines Pvt Ltd: 62750.00; Ludhiana Conveyor Works 2 Pvt Ltd: 750.00"
+  },
+  {
+   "system": "A_sql",
+   "task": 4,
+   "expedite_cost_correct": true,
+   "alt_premium_correct": true,
+   "states_assumptions": true,
+   "correct": true,
+   "calls": 3,
+   "result_chars": 971,
+   "est_tokens": 243,
+   "ms": 2,
+   "answer": "Do nothing + notify: late penalty about 23162.98 (1%/week x 2 weeks on 1158149.00, assumption: every at-risk line slips the full delay). Expedite: 93024. Alternative source: premium 2132 per unit, 170560 total, 7 days lead. Recommend notify (assumptions from the quotes).",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref",
+    "SELECT CAST(REPLACE(\"Units Agreed\", ',', '') AS REAL) - CAST(REPLACE(\"Units In\", ',', '') AS REAL) open, CAST(REPLACE(\"Provider Tariff\", ',', '') AS REAL) cost FROM vmc_supply WHERE \"Supply Agreement\" = 'VSA-5501'"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 4,
+   "expedite_cost_correct": true,
+   "alt_premium_correct": true,
+   "states_assumptions": true,
+   "correct": true,
+   "calls": 7,
+   "result_chars": 139,
+   "est_tokens": 35,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 38,
+   "answer": "Do nothing + notify: late penalty about 16565.86 (1%/week x 2 weeks on 828293.00, assumption: every at-risk line slips the full delay). Expedite: 93024. Alternative source: premium 2132 per unit, 170560 total, 7 days lead. Recommend notify (assumptions from the quotes)."
+  },
+  {
+   "system": "B_starlane",
+   "task": 4,
+   "expedite_cost_correct": true,
+   "alt_premium_correct": false,
+   "states_assumptions": true,
+   "correct": true,
+   "calls": 2,
+   "result_chars": 3859,
+   "est_tokens": 965,
+   "ms": 129,
+   "answer": "DO_NOTHING: direct 0, total 6803.64; NOTIFY: direct 0, total 6803.64; EXPEDITE: direct 93024, total 93024; REALLOCATE: direct 0, total 10281.65; ALT_SOURCE: direct 36244, total 36244. Recommend NOTIFY. Assumptions: {\"latePenaltyPctPerWeek\":{\"low\":0,\"base\":1,\"high\":2,\"source\":\"POLICY VMC-LATE\",\"note\":\"liquidated damages or discount per week late, % of the late line value; replace with the contract terms\",\"basis\":\"ASSUMED\"},\"penaltyCapPct\":{\"base\":8,\"source\":\"POLICY VMC-LATE\",\"note\":\"maximum penalty, % of the late line value\",\"basis\":\"ASSUMED\"},\"costOfMoneyPctPerYear\":{\"low\":9,\"base\":12,\"high\":18,\"source\":\"ASS"
+  },
+  {
+   "system": "C_packet",
+   "task": 4,
+   "expedite_cost_correct": true,
+   "alt_premium_correct": false,
+   "states_assumptions": true,
+   "correct": true,
+   "calls": 1,
+   "result_chars": 8842,
+   "est_tokens": 2211,
+   "ms": 8,
+   "answer": "DO_NOTHING: total 6803.64, direct 0; NOTIFY: total 6803.64, direct 0; EXPEDITE: total 93024, direct 93024; REALLOCATE: total 10281.65, direct 0; ALT_SOURCE: total 36244, direct 36244. Recommend NOTIFY. Assumptions as quoted (illustrative quotes)."
+  },
+  {
+   "system": "A_sql",
+   "task": 5,
+   "found": {
+    "missing_promised_date": true,
+    "duplicate_item": true,
+    "conflicting_invoice": true,
+    "other_currency": true
+   },
+   "recall": 1,
+   "correct": true,
+   "calls": 6,
+   "result_chars": 1195,
+   "est_tokens": 299,
+   "ms": 3,
+   "answer": "Duplicate item codes: VM-CON2005. Undated sales lines: VC-88105. Invoice numbers with different amounts: VMC/30013. Lines in other currencies: USD 65.",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref",
+    "SELECT \"Article Ident\" sku, COUNT(*) n FROM vmc_articles GROUP BY 1 HAVING n > 1",
+    "SELECT \"Contract No\" ref FROM vmc_contracts WHERE TRIM(\"Handover Due\") = ''",
+    "SELECT \"Doc No\" no, COUNT(DISTINCT \"Gross\") n FROM vmc_receivables GROUP BY 1 HAVING n > 1",
+    "SELECT \"Ccy\" ccy, COUNT(*) n FROM vmc_contracts WHERE \"Ccy\" <> 'INR' GROUP BY 1"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 5,
+   "found": {
+    "missing_promised_date": true,
+    "duplicate_item": true,
+    "conflicting_invoice": true,
+    "other_currency": true
+   },
+   "recall": 1,
+   "correct": true,
+   "calls": 10,
+   "result_chars": 363,
+   "est_tokens": 91,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 41,
+   "answer": "Duplicate item codes: VM-CON2005. Undated sales lines: VC-88105. Invoice numbers with different amounts: VMC/30013. Lines in other currencies: USD 65."
+  },
+  {
+   "system": "B_starlane",
+   "task": 5,
+   "found": {
+    "missing_promised_date": true,
+    "duplicate_item": true,
+    "conflicting_invoice": true,
+    "other_currency": true
+   },
+   "recall": 1,
+   "correct": true,
+   "calls": 2,
+   "result_chars": 2405,
+   "est_tokens": 601,
+   "ms": 1,
+   "answer": "ROW_REFUSED:  SKU VM-CON2005 appears again with different values (first at row 7)\nORDER_LINE_WITHOUT_PROMISED_DATE: VC-88105 no promised date: cannot be planned or judged late; excluded from delay consequences\nOTHER_CURRENCY_NOT_SUMMED: USD order lines in USD are listed but never added into INR totals (no exchange rate was supplied)\nCONFLICTING_BILL: VMC/30013 the same bill number appears with different values; excluded from receivables totals until a person says which is right"
+  },
+  {
+   "system": "C_packet",
+   "task": 5,
+   "found": {
+    "missing_promised_date": true,
+    "duplicate_item": true,
+    "conflicting_invoice": true,
+    "other_currency": true
+   },
+   "recall": 1,
+   "correct": true,
+   "calls": 1,
+   "result_chars": 8301,
+   "est_tokens": 2075,
+   "ms": 10,
+   "answer": "VC-88105: NO_PROMISED_DATE: cannot be judged late or on time; not included in exposure\nROW_REFUSED: SKU VM-CON2005 appears again with different values (first at row 7)\nOTHER_CURRENCY_NOT_SUMMED: order lines in USD are listed but never added into INR totals (no exchange rate was supplied) (USD, 65 lines)\nCONFLICTING_BILL: the same bill number appears with different values; excluded from receivables totals until a person says which is right (VMC/30013)\nPlans allocate stock and inbound goods to the earliest promised date first, all-or-nothing per line. If the business serves orders in a different order, the affected set can differ.\nStock is as stated in the item master on the export day; movements after that are not seen.\nThe ETA change was observed between exports of 2026-12-09 and 2026-12-11; the supplier may move it again.\n1 order line(s) have no promised date or item link and were left out."
+  },
+  {
+   "system": "A_sql",
+   "task": 6,
+   "parts": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "correct": true,
+   "calls": 3,
+   "result_chars": 1001,
+   "est_tokens": 250,
+   "ms": 1,
+   "answer": "Rohtak Sensorics moved VSA-5501 (VM-ENC2040) from 2026-12-17 to 2026-12-28. Used in VM-SDR716, VM-AXS755, VM-MCU765. Lines: VC-88100 VM-SDR716 Belgaum CNC Retrofits 2 Pvt Ltd; VC-88101 VM-AXS755 Coimbatore Printing Machinery 6 Pvt Ltd; VC-88102 VM-MCU765 Indore Robotics Cell 3 Pvt Ltd; VC-88103 VM-SDR716 Pune Packaging Machines Pvt Ltd; VC-88104 VM-AXS755 Ludhiana Conveyor Works 2 Pvt Ltd",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_11\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-28' ORDER BY ref",
+    "SELECT \"Parent Article\" k FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040'"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 6,
+   "parts": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "correct": true,
+   "calls": 7,
+   "result_chars": 169,
+   "est_tokens": 42,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 36,
+   "answer": "Rohtak Sensorics moved VSA-5501 (VM-ENC2040) from 2026-12-17 to 2026-12-28. Used in VM-SDR716, VM-AXS755, VM-MCU765. Lines: VC-88101 VM-AXS755 Coimbatore Printing Machinery 6 Pvt Ltd; VC-88102 VM-MCU765 Indore Robotics Cell 3 Pvt Ltd; VC-88103 VM-SDR716 Pune Packaging Machines Pvt Ltd; VC-88104 VM-AXS755 Ludhiana Conveyor Works 2 Pvt Ltd"
+  },
+  {
+   "system": "B_starlane",
+   "task": 6,
+   "parts": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "correct": true,
+   "calls": 3,
+   "result_chars": 7847,
+   "est_tokens": 1962,
+   "ms": 6,
+   "answer": "Rohtak Sensorics's expected date for VSA-5501 (Absolute encoder 23-bit rev E, VM-ENC2040) moved from 2026-12-17 to 2026-12-28.\nAbsolute encoder 23-bit rev E is used in 3 assemblies: Servo drive dual axis g1 (VM-SDR716), Axis kit 2kW g3 (VM-AXS755), Motion controller safety g3 (VM-MCU765).\nRe-planning all open order lines (earliest promised first, all-or-nothing) with the new date: 4 line(s) that were on time are now late; 1 were already late and are not attributed to this event.\nVC-88101 (VM-AXS755) for Coimbatore Printing Machinery 6 Pvt Ltd: promised 2026-12-23, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88102 (VM-MCU765) for Indore Robotics Cell 3 Pvt Ltd: promised 2026-12-19, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88103 (VM-SDR716) for Pune Packaging Machines Pvt Ltd: promised 2026-12-24, ready 2026-12-17 before the move, 2026-12-28 after.\nVC-88104 (VM-AXS755) for Ludhiana Conveyor Works 2 Pvt Ltd: promised 2026-12-27, ready 2026-12-17 before the move, 2026-12-28 after.\nLines: VC-88101 Axis kit 2kW g3; VC-88102 Motion controller safety g3; VC-88103 Servo drive dual axis g1; VC-88104 Axis kit 2kW g3"
+  },
+  {
+   "system": "C_packet",
+   "task": 6,
+   "parts": [
+    true,
+    true,
+    true,
+    true,
+    true
+   ],
+   "correct": true,
+   "calls": 1,
+   "result_chars": 8301,
+   "est_tokens": 2075,
+   "ms": 8,
+   "answer": "Rohtak Sensorics VSA-5501 VM-ENC2040. delayed supplier: Rohtak Sensorics ; delayed purchase line: VSA-5501 ; delayed item: Absolute encoder 23-bit rev E VM-ENC2040; assembly using it (3 per unit): Servo drive dual axis g1 VM-SDR716; assembly using it (1 per unit): Axis kit 2kW g3 VM-AXS755; assembly using it (2 per unit): Motion controller safety g3 VM-MCU765; customer order line now late: VC-88101 VM-AXS755; customer order line now late: VC-88102 VM-MCU765; customer order line now late: VC-88103 VM-SDR716; customer order line now late: VC-88104 VM-AXS755; affected customer: Coimbatore Printing Machinery 6 Pvt Ltd ; affected customer: Indore Robotics Cell 3 Pvt Ltd ; affected customer: Pune Packaging Machines Pvt Ltd ; affected customer: Ludhiana Conveyor Works 2 Pvt Ltd . Lines: VC-88101 VM-AXS755; VC-88102 VM-MCU765; VC-88103 VM-SDR716; VC-88104 VM-AXS755"
+  },
+  {
+   "system": "A_sql",
+   "task": 7,
+   "correct": false,
+   "recall": 1,
+   "wrong_customers": 1,
+   "calls": 2,
+   "result_chars": 476,
+   "est_tokens": 119,
+   "ms": 3,
+   "answer": "Belgaum CNC Retrofits 2 Pvt Ltd; Indore Robotics Cell 3 Pvt Ltd. Orders: VC-88100, VC-88102. Exposure 489878.00 INR.",
+   "sql": [
+    "SELECT a.\"Supply Agreement\" po, a.\"Article Ident\" sku, a.\"Provider Org\" sup, (('20' || substr(b.\"Arrival Due\", 8, 2)) || '-' || CASE substr(b.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(b.\"Arrival Due\", 1, 2)) was, (('20' || substr(a.\"Arrival Due\", 8, 2)) || '-' || CASE substr(a.\"Arrival Due\", 4, 3) WHEN 'Jan' THEN '01' WHEN 'Feb' THEN '02' WHEN 'Mar' THEN '03' WHEN 'Apr' THEN '04' WHEN 'May' THEN '05' WHEN 'Jun' THEN '06' WHEN 'Jul' THEN '07' WHEN 'Aug' THEN '08' WHEN 'Sep' THEN '09' WHEN 'Oct' THEN '10' WHEN 'Nov' THEN '11' ELSE '12' END || '-' || substr(a.\"Arrival Due\", 1, 2)) now FROM \"vmc_supply_2026_12_12\" a JOIN \"vmc_supply\" b ON a.\"Supply Agreement\" = b.\"Supply Agreement\" WHERE a.\"Arrival Due\" <> b.\"Arrival Due\"",
+    "SELECT c.\"Contract No\" ref, c.\"Account Holder\" cust, c.\"Article Ident\" sku, CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) qty, CAST(REPLACE(\"Contract Tariff\", ',', '') AS REAL) price, c.\"Ccy\" ccy, REPLACE(c.\"Handover Due\", '/', '-') promised FROM vmc_contracts c WHERE (c.\"Article Ident\" = 'VM-ENC2040' OR c.\"Article Ident\" IN (SELECT \"Parent Article\" FROM vmc_structure WHERE \"Child Article\" = 'VM-ENC2040')) AND CAST(REPLACE(\"Units Remaining\", ',', '') AS REAL) > 0 AND REPLACE(c.\"Handover Due\", '/', '-') >= '2026-12-17' AND REPLACE(c.\"Handover Due\", '/', '-') < '2026-12-21' ORDER BY ref"
+   ]
+  },
+  {
+   "system": "A2_sql_planner",
+   "task": 7,
+   "correct": true,
+   "recall": 1,
+   "wrong_customers": 0,
+   "calls": 6,
+   "result_chars": 63,
+   "est_tokens": 16,
+   "bulk_extract_chars_not_shown_to_agent": 965817,
+   "ms": 36,
+   "answer": "Indore Robotics Cell 3 Pvt Ltd. Orders: VC-88102. Exposure 160022.00 INR."
+  },
+  {
+   "system": "B_starlane",
+   "task": 7,
+   "correct": true,
+   "recall": 1,
+   "wrong_customers": 0,
+   "calls": 2,
+   "result_chars": 3045,
+   "est_tokens": 761,
+   "ms": 4,
+   "answer": "Indore Robotics Cell 3 Pvt Ltd. Orders: VC-88102. Exposure 160022.00 INR."
+  },
+  {
+   "system": "C_packet",
+   "task": 7,
+   "correct": true,
+   "recall": 1,
+   "wrong_customers": 0,
+   "calls": 1,
+   "result_chars": 5418,
+   "est_tokens": 1355,
+   "ms": 4,
+   "answer": "Indore Robotics Cell 3 Pvt Ltd. Orders: VC-88102. Exposure 160022.00 INR."
+  }
+ ],
+ "starlane_compile_ms": 1033,
+ "setup_ms": 1055,
+ "label": "DETERMINISTIC PROTOCOL: no language model. Scripted Starlane tool calls vs an expert-written SQL analyst over the raw exports.",
+ "summary": {
+  "A_sql": {
+   "runs": 7,
+   "correct": 3,
+   "tokens": 1723,
+   "calls": 25
+  },
+  "A2_sql_planner": {
+   "runs": 7,
+   "correct": 7,
+   "tokens": 345,
+   "calls": 52
+  },
+  "B_starlane": {
+   "runs": 7,
+   "correct": 7,
+   "tokens": 8207,
+   "calls": 15
+  },
+  "C_packet": {
+   "runs": 7,
+   "correct": 7,
+   "tokens": 13941,
+   "calls": 7
+  }
+ },
+ "finished": "2026-12-11T08:47:49.834Z"
+}

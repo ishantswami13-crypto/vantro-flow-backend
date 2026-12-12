@@ -1,0 +1,1032 @@
+{
+ "company": "Veyra Motion Controls Pvt Ltd (fictional)",
+ "asOfDay": "2026-12-09",
+ "snapshotDay": "2026-12-11",
+ "records": 908,
+ "oracle": {
+  "delays": [
+   {
+    "poRef": "VSA-5501",
+    "sku": "VM-ENC2020",
+    "fromDay": "2026-12-17",
+    "toDay": "2026-12-28",
+    "atRisk": [
+     "VC-88100",
+     "VC-88101",
+     "VC-88102",
+     "VC-88103",
+     "VC-88104"
+    ],
+    "valueAtRisk": 1085133,
+    "customers": [
+     "Belgaum Packaging Machines Pvt Ltd",
+     "Coimbatore Textile Looms Pvt Ltd",
+     "Indore Textile Looms Pvt Ltd",
+     "Pune CNC Retrofits Pvt Ltd",
+     "Vapi CNC Retrofits Pvt Ltd"
+    ]
+   }
+  ],
+  "belowCost": [],
+  "overdue": [
+   "VC-88598"
+  ],
+  "belowCostOtherCurrency": [
+   "VC-88164",
+   "VC-88177",
+   "VC-88473",
+   "VC-88500",
+   "VC-88504",
+   "VC-88546"
+  ]
+ },
+ "planted": {
+  "delay": {
+   "poRef": "VSA-5501",
+   "sku": "VM-ENC2020",
+   "supplier": "Rohtak Sensorics",
+   "days": 11
+  },
+  "missingPromised": "VC-88105",
+  "duplicateSku": "VM-CON2005",
+  "conflictingInvoice": "VMC/30013",
+  "usdLines": 6
+ },
+ "receivables": {
+  "Pune Packaging Machines Pvt Ltd": {
+   "outstandingP": 5387100,
+   "overdueP": 52600
+  },
+  "Rajkot Packaging Machines Pvt Ltd": {
+   "outstandingP": 3805700,
+   "overdueP": 2530700
+  },
+  "Coimbatore Packaging Machines Pvt Ltd": {
+   "outstandingP": 11980000,
+   "overdueP": 7790000
+  },
+  "Hosur Packaging Machines Pvt Ltd": {
+   "outstandingP": 6343000,
+   "overdueP": 6343000
+  },
+  "Aurangabad Packaging Machines Pvt Ltd": {
+   "outstandingP": 7986000,
+   "overdueP": 3215000
+  },
+  "Vapi Packaging Machines Pvt Ltd": {
+   "outstandingP": 6728000,
+   "overdueP": 6185000
+  },
+  "Faridabad Packaging Machines Pvt Ltd": {
+   "outstandingP": 6266100,
+   "overdueP": 963900
+  },
+  "Belgaum Packaging Machines Pvt Ltd": {
+   "outstandingP": 6943900,
+   "overdueP": 5798900
+  },
+  "Indore Packaging Machines Pvt Ltd": {
+   "outstandingP": 4385000,
+   "overdueP": 2845000
+  },
+  "Jamshedpur Packaging Machines Pvt Ltd": {
+   "outstandingP": 1065000,
+   "overdueP": 890000
+  },
+  "Sanand Packaging Machines Pvt Ltd": {
+   "outstandingP": 5560000,
+   "overdueP": 5560000
+  },
+  "Pune CNC Retrofits Pvt Ltd": {
+   "outstandingP": 3435000,
+   "overdueP": 1210000
+  },
+  "Rajkot CNC Retrofits Pvt Ltd": {
+   "outstandingP": 1210400,
+   "overdueP": 1210400
+  },
+  "Coimbatore CNC Retrofits Pvt Ltd": {
+   "outstandingP": 7595000,
+   "overdueP": 7595000
+  },
+  "Ludhiana CNC Retrofits Pvt Ltd": {
+   "outstandingP": 4425000,
+   "overdueP": 3170000
+  },
+  "Aurangabad CNC Retrofits Pvt Ltd": {
+   "outstandingP": 6185000,
+   "overdueP": 4205000
+  },
+  "Belgaum CNC Retrofits Pvt Ltd": {
+   "outstandingP": 2230000,
+   "overdueP": 2230000
+  },
+  "Indore CNC Retrofits Pvt Ltd": {
+   "outstandingP": 1945000,
+   "overdueP": 1285000
+  },
+  "Jamshedpur CNC Retrofits Pvt Ltd": {
+   "outstandingP": 11210000,
+   "overdueP": 7725000
+  },
+  "Sanand CNC Retrofits Pvt Ltd": {
+   "outstandingP": 2368100,
+   "overdueP": 2368100
+  },
+  "Rajkot Textile Looms Pvt Ltd": {
+   "outstandingP": 5107900,
+   "overdueP": 5107900
+  },
+  "Coimbatore Textile Looms Pvt Ltd": {
+   "outstandingP": 4392600,
+   "overdueP": 3635000
+  },
+  "Hosur Textile Looms Pvt Ltd": {
+   "outstandingP": 8854500,
+   "overdueP": 5304000
+  },
+  "Aurangabad Textile Looms Pvt Ltd": {
+   "outstandingP": 6801500,
+   "overdueP": 4636100
+  },
+  "Vapi Textile Looms Pvt Ltd": {
+   "outstandingP": 2550000,
+   "overdueP": 0
+  },
+  "Faridabad Textile Looms Pvt Ltd": {
+   "outstandingP": 5065000,
+   "overdueP": 1575000
+  },
+  "Belgaum Textile Looms Pvt Ltd": {
+   "outstandingP": 3690300,
+   "overdueP": 0
+  },
+  "Indore Textile Looms Pvt Ltd": {
+   "outstandingP": 712800,
+   "overdueP": 712800
+  },
+  "Jamshedpur Textile Looms Pvt Ltd": {
+   "outstandingP": 2394900,
+   "overdueP": 619900
+  },
+  "Sanand Textile Looms Pvt Ltd": {
+   "outstandingP": 6384800,
+   "overdueP": 6384800
+  },
+  "Pune Bottling Systems Pvt Ltd": {
+   "outstandingP": 2602100,
+   "overdueP": 0
+  },
+  "Rajkot Bottling Systems Pvt Ltd": {
+   "outstandingP": 1265000,
+   "overdueP": 1265000
+  },
+  "Coimbatore Bottling Systems Pvt Ltd": {
+   "outstandingP": 5990000,
+   "overdueP": 3185000
+  },
+  "Hosur Bottling Systems Pvt Ltd": {
+   "outstandingP": 5515000,
+   "overdueP": 5515000
+  },
+  "Vapi Bottling Systems Pvt Ltd": {
+   "outstandingP": 7595000,
+   "overdueP": 3525000
+  },
+  "Faridabad Bottling Systems Pvt Ltd": {
+   "outstandingP": 7060500,
+   "overdueP": 3168000
+  },
+  "Belgaum Bottling Systems Pvt Ltd": {
+   "outstandingP": 6955000,
+   "overdueP": 6955000
+  },
+  "Jamshedpur Bottling Systems Pvt Ltd": {
+   "outstandingP": 3149000,
+   "overdueP": 2619000
+  },
+  "Sanand Bottling Systems Pvt Ltd": {
+   "outstandingP": 4150300,
+   "overdueP": 800300
+  },
+  "Pune Press Automation Pvt Ltd": {
+   "outstandingP": 3875000,
+   "overdueP": 2095000
+  },
+  "Rajkot Press Automation Pvt Ltd": {
+   "outstandingP": 5386700,
+   "overdueP": 4370000
+  },
+  "Coimbatore Press Automation Pvt Ltd": {
+   "outstandingP": 1875000,
+   "overdueP": 1875000
+  },
+  "Ludhiana Press Automation Pvt Ltd": {
+   "outstandingP": 1720500,
+   "overdueP": 0
+  },
+  "Hosur Press Automation Pvt Ltd": {
+   "outstandingP": 2720900,
+   "overdueP": 1530900
+  },
+  "Vapi Press Automation Pvt Ltd": {
+   "outstandingP": 4725000,
+   "overdueP": 4725000
+  },
+  "Faridabad Press Automation Pvt Ltd": {
+   "outstandingP": 4310000,
+   "overdueP": 4310000
+  },
+  "Belgaum Press Automation Pvt Ltd": {
+   "outstandingP": 2865000,
+   "overdueP": 250000
+  },
+  "Indore Press Automation Pvt Ltd": {
+   "outstandingP": 4995000,
+   "overdueP": 4995000
+  },
+  "Jamshedpur Press Automation Pvt Ltd": {
+   "outstandingP": 1755000,
+   "overdueP": 0
+  },
+  "Sanand Press Automation Pvt Ltd": {
+   "outstandingP": 2050000,
+   "overdueP": 2050000
+  },
+  "Hosur CNC Retrofits Pvt Ltd": {
+   "outstandingP": 1315000,
+   "overdueP": 1315000
+  },
+  "Vapi CNC Retrofits Pvt Ltd": {
+   "outstandingP": 7240000,
+   "overdueP": 7240000
+  },
+  "Faridabad CNC Retrofits Pvt Ltd": {
+   "outstandingP": 980100,
+   "overdueP": 270100
+  },
+  "Pune Textile Looms Pvt Ltd": {
+   "outstandingP": 6030000,
+   "overdueP": 6030000
+  },
+  "Ludhiana Textile Looms Pvt Ltd": {
+   "outstandingP": 3362000,
+   "overdueP": 1372000
+  },
+  "Ludhiana Bottling Systems Pvt Ltd": {
+   "outstandingP": 2970000,
+   "overdueP": 0
+  },
+  "Aurangabad Bottling Systems Pvt Ltd": {
+   "outstandingP": 4285000,
+   "overdueP": 0
+  },
+  "Indore Bottling Systems Pvt Ltd": {
+   "outstandingP": 1320000,
+   "overdueP": 0
+  }
+ },
+ "customerAliases": [
+  [
+   "PUNE PACKAGING MACHINES PRIVATE LIMITED",
+   "Pune Packaging Machines Pvt Ltd"
+  ],
+  [
+   "RAJKOT PACKAGING MACHINES PRIVATE LIMITED",
+   "Rajkot Packaging Machines Pvt Ltd"
+  ],
+  [
+   "COIMBATORE PACKAGING MACHINES PRIVATE LIMITED",
+   "Coimbatore Packaging Machines Pvt Ltd"
+  ],
+  [
+   "LUDHIANA PACKAGING MACHINES PRIVATE LIMITED",
+   "Ludhiana Packaging Machines Pvt Ltd"
+  ],
+  [
+   "HOSUR PACKAGING MACHINES PRIVATE LIMITED",
+   "Hosur Packaging Machines Pvt Ltd"
+  ],
+  [
+   "AURANGABAD PACKAGING MACHINES PRIVATE LIMITED",
+   "Aurangabad Packaging Machines Pvt Ltd"
+  ],
+  [
+   "VAPI PACKAGING MACHINES PRIVATE LIMITED",
+   "Vapi Packaging Machines Pvt Ltd"
+  ],
+  [
+   "FARIDABAD PACKAGING MACHINES PRIVATE LIMITED",
+   "Faridabad Packaging Machines Pvt Ltd"
+  ],
+  [
+   "BELGAUM PACKAGING MACHINES PRIVATE LIMITED",
+   "Belgaum Packaging Machines Pvt Ltd"
+  ],
+  [
+   "INDORE PACKAGING MACHINES PRIVATE LIMITED",
+   "Indore Packaging Machines Pvt Ltd"
+  ],
+  [
+   "JAMSHEDPUR PACKAGING MACHINES PRIVATE LIMITED",
+   "Jamshedpur Packaging Machines Pvt Ltd"
+  ],
+  [
+   "SANAND PACKAGING MACHINES PRIVATE LIMITED",
+   "Sanand Packaging Machines Pvt Ltd"
+  ],
+  [
+   "PUNE CNC RETROFITS PRIVATE LIMITED",
+   "Pune CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "RAJKOT CNC RETROFITS PRIVATE LIMITED",
+   "Rajkot CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "COIMBATORE CNC RETROFITS PRIVATE LIMITED",
+   "Coimbatore CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "LUDHIANA CNC RETROFITS PRIVATE LIMITED",
+   "Ludhiana CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "HOSUR CNC RETROFITS PRIVATE LIMITED",
+   "Hosur CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "AURANGABAD CNC RETROFITS PRIVATE LIMITED",
+   "Aurangabad CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "VAPI CNC RETROFITS PRIVATE LIMITED",
+   "Vapi CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "FARIDABAD CNC RETROFITS PRIVATE LIMITED",
+   "Faridabad CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "BELGAUM CNC RETROFITS PRIVATE LIMITED",
+   "Belgaum CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "INDORE CNC RETROFITS PRIVATE LIMITED",
+   "Indore CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "JAMSHEDPUR CNC RETROFITS PRIVATE LIMITED",
+   "Jamshedpur CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "SANAND CNC RETROFITS PRIVATE LIMITED",
+   "Sanand CNC Retrofits Pvt Ltd"
+  ],
+  [
+   "PUNE TEXTILE LOOMS PRIVATE LIMITED",
+   "Pune Textile Looms Pvt Ltd"
+  ],
+  [
+   "RAJKOT TEXTILE LOOMS PRIVATE LIMITED",
+   "Rajkot Textile Looms Pvt Ltd"
+  ],
+  [
+   "COIMBATORE TEXTILE LOOMS PRIVATE LIMITED",
+   "Coimbatore Textile Looms Pvt Ltd"
+  ],
+  [
+   "LUDHIANA TEXTILE LOOMS PRIVATE LIMITED",
+   "Ludhiana Textile Looms Pvt Ltd"
+  ],
+  [
+   "HOSUR TEXTILE LOOMS PRIVATE LIMITED",
+   "Hosur Textile Looms Pvt Ltd"
+  ],
+  [
+   "AURANGABAD TEXTILE LOOMS PRIVATE LIMITED",
+   "Aurangabad Textile Looms Pvt Ltd"
+  ],
+  [
+   "VAPI TEXTILE LOOMS PRIVATE LIMITED",
+   "Vapi Textile Looms Pvt Ltd"
+  ],
+  [
+   "FARIDABAD TEXTILE LOOMS PRIVATE LIMITED",
+   "Faridabad Textile Looms Pvt Ltd"
+  ],
+  [
+   "BELGAUM TEXTILE LOOMS PRIVATE LIMITED",
+   "Belgaum Textile Looms Pvt Ltd"
+  ],
+  [
+   "INDORE TEXTILE LOOMS PRIVATE LIMITED",
+   "Indore Textile Looms Pvt Ltd"
+  ],
+  [
+   "JAMSHEDPUR TEXTILE LOOMS PRIVATE LIMITED",
+   "Jamshedpur Textile Looms Pvt Ltd"
+  ],
+  [
+   "SANAND TEXTILE LOOMS PRIVATE LIMITED",
+   "Sanand Textile Looms Pvt Ltd"
+  ],
+  [
+   "PUNE BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Pune Bottling Systems Pvt Ltd"
+  ],
+  [
+   "RAJKOT BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Rajkot Bottling Systems Pvt Ltd"
+  ],
+  [
+   "COIMBATORE BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Coimbatore Bottling Systems Pvt Ltd"
+  ],
+  [
+   "LUDHIANA BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Ludhiana Bottling Systems Pvt Ltd"
+  ],
+  [
+   "HOSUR BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Hosur Bottling Systems Pvt Ltd"
+  ],
+  [
+   "AURANGABAD BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Aurangabad Bottling Systems Pvt Ltd"
+  ],
+  [
+   "VAPI BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Vapi Bottling Systems Pvt Ltd"
+  ],
+  [
+   "FARIDABAD BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Faridabad Bottling Systems Pvt Ltd"
+  ],
+  [
+   "BELGAUM BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Belgaum Bottling Systems Pvt Ltd"
+  ],
+  [
+   "INDORE BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Indore Bottling Systems Pvt Ltd"
+  ],
+  [
+   "JAMSHEDPUR BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Jamshedpur Bottling Systems Pvt Ltd"
+  ],
+  [
+   "SANAND BOTTLING SYSTEMS PRIVATE LIMITED",
+   "Sanand Bottling Systems Pvt Ltd"
+  ],
+  [
+   "PUNE PRESS AUTOMATION PRIVATE LIMITED",
+   "Pune Press Automation Pvt Ltd"
+  ],
+  [
+   "RAJKOT PRESS AUTOMATION PRIVATE LIMITED",
+   "Rajkot Press Automation Pvt Ltd"
+  ],
+  [
+   "COIMBATORE PRESS AUTOMATION PRIVATE LIMITED",
+   "Coimbatore Press Automation Pvt Ltd"
+  ],
+  [
+   "LUDHIANA PRESS AUTOMATION PRIVATE LIMITED",
+   "Ludhiana Press Automation Pvt Ltd"
+  ],
+  [
+   "HOSUR PRESS AUTOMATION PRIVATE LIMITED",
+   "Hosur Press Automation Pvt Ltd"
+  ],
+  [
+   "AURANGABAD PRESS AUTOMATION PRIVATE LIMITED",
+   "Aurangabad Press Automation Pvt Ltd"
+  ],
+  [
+   "VAPI PRESS AUTOMATION PRIVATE LIMITED",
+   "Vapi Press Automation Pvt Ltd"
+  ],
+  [
+   "FARIDABAD PRESS AUTOMATION PRIVATE LIMITED",
+   "Faridabad Press Automation Pvt Ltd"
+  ],
+  [
+   "BELGAUM PRESS AUTOMATION PRIVATE LIMITED",
+   "Belgaum Press Automation Pvt Ltd"
+  ],
+  [
+   "INDORE PRESS AUTOMATION PRIVATE LIMITED",
+   "Indore Press Automation Pvt Ltd"
+  ],
+  [
+   "JAMSHEDPUR PRESS AUTOMATION PRIVATE LIMITED",
+   "Jamshedpur Press Automation Pvt Ltd"
+  ],
+  [
+   "SANAND PRESS AUTOMATION PRIVATE LIMITED",
+   "Sanand Press Automation Pvt Ltd"
+  ]
+ ],
+ "deskOf": {
+  "VC-88100": "West",
+  "VC-88101": "South",
+  "VC-88102": "South",
+  "VC-88103": "North",
+  "VC-88104": "North",
+  "VC-88105": "South",
+  "VC-88106": "East",
+  "VC-88107": "North",
+  "VC-88108": "North",
+  "VC-88109": "East",
+  "VC-88110": "West",
+  "VC-88111": "North",
+  "VC-88112": "West",
+  "VC-88113": "West",
+  "VC-88114": "East",
+  "VC-88115": "North",
+  "VC-88116": "East",
+  "VC-88117": "West",
+  "VC-88118": "North",
+  "VC-88119": "North",
+  "VC-88120": "West",
+  "VC-88121": "East",
+  "VC-88122": "West",
+  "VC-88123": "West",
+  "VC-88124": "North",
+  "VC-88125": "North",
+  "VC-88126": "North",
+  "VC-88127": "South",
+  "VC-88128": "South",
+  "VC-88129": "South",
+  "VC-88130": "North",
+  "VC-88131": "West",
+  "VC-88132": "East",
+  "VC-88133": "East",
+  "VC-88134": "West",
+  "VC-88135": "East",
+  "VC-88136": "North",
+  "VC-88137": "North",
+  "VC-88138": "South",
+  "VC-88139": "East",
+  "VC-88140": "North",
+  "VC-88141": "South",
+  "VC-88142": "South",
+  "VC-88143": "East",
+  "VC-88144": "West",
+  "VC-88145": "North",
+  "VC-88146": "South",
+  "VC-88147": "South",
+  "VC-88148": "West",
+  "VC-88149": "West",
+  "VC-88150": "South",
+  "VC-88151": "West",
+  "VC-88152": "West",
+  "VC-88153": "South",
+  "VC-88154": "North",
+  "VC-88155": "East",
+  "VC-88156": "East",
+  "VC-88157": "South",
+  "VC-88158": "South",
+  "VC-88159": "East",
+  "VC-88160": "South",
+  "VC-88161": "South",
+  "VC-88162": "East",
+  "VC-88163": "East",
+  "VC-88164": "South",
+  "VC-88165": "West",
+  "VC-88166": "West",
+  "VC-88167": "West",
+  "VC-88168": "North",
+  "VC-88169": "East",
+  "VC-88170": "West",
+  "VC-88171": "North",
+  "VC-88172": "West",
+  "VC-88173": "South",
+  "VC-88174": "South",
+  "VC-88175": "North",
+  "VC-88176": "West",
+  "VC-88177": "West",
+  "VC-88178": "South",
+  "VC-88179": "South",
+  "VC-88180": "South",
+  "VC-88181": "West",
+  "VC-88182": "South",
+  "VC-88183": "North",
+  "VC-88184": "South",
+  "VC-88185": "North",
+  "VC-88186": "West",
+  "VC-88187": "East",
+  "VC-88188": "South",
+  "VC-88189": "West",
+  "VC-88190": "South",
+  "VC-88191": "South",
+  "VC-88192": "South",
+  "VC-88193": "East",
+  "VC-88194": "West",
+  "VC-88195": "West",
+  "VC-88196": "West",
+  "VC-88197": "South",
+  "VC-88198": "East",
+  "VC-88199": "West",
+  "VC-88200": "East",
+  "VC-88201": "East",
+  "VC-88202": "South",
+  "VC-88203": "South",
+  "VC-88204": "East",
+  "VC-88205": "South",
+  "VC-88206": "West",
+  "VC-88207": "East",
+  "VC-88208": "South",
+  "VC-88209": "East",
+  "VC-88210": "South",
+  "VC-88211": "East",
+  "VC-88212": "East",
+  "VC-88213": "East",
+  "VC-88214": "North",
+  "VC-88215": "North",
+  "VC-88216": "South",
+  "VC-88217": "South",
+  "VC-88218": "North",
+  "VC-88219": "South",
+  "VC-88220": "East",
+  "VC-88221": "North",
+  "VC-88222": "East",
+  "VC-88223": "South",
+  "VC-88224": "West",
+  "VC-88225": "South",
+  "VC-88226": "East",
+  "VC-88227": "North",
+  "VC-88228": "West",
+  "VC-88229": "East",
+  "VC-88230": "West",
+  "VC-88231": "East",
+  "VC-88232": "East",
+  "VC-88233": "East",
+  "VC-88234": "South",
+  "VC-88235": "East",
+  "VC-88236": "North",
+  "VC-88237": "West",
+  "VC-88238": "South",
+  "VC-88239": "North",
+  "VC-88240": "North",
+  "VC-88241": "South",
+  "VC-88242": "South",
+  "VC-88243": "East",
+  "VC-88244": "South",
+  "VC-88245": "South",
+  "VC-88246": "East",
+  "VC-88247": "North",
+  "VC-88248": "West",
+  "VC-88249": "South",
+  "VC-88250": "South",
+  "VC-88251": "South",
+  "VC-88252": "North",
+  "VC-88253": "West",
+  "VC-88254": "West",
+  "VC-88255": "South",
+  "VC-88256": "North",
+  "VC-88257": "West",
+  "VC-88258": "South",
+  "VC-88259": "West",
+  "VC-88260": "South",
+  "VC-88261": "East",
+  "VC-88262": "East",
+  "VC-88263": "North",
+  "VC-88264": "North",
+  "VC-88265": "West",
+  "VC-88266": "South",
+  "VC-88267": "West",
+  "VC-88268": "North",
+  "VC-88269": "North",
+  "VC-88270": "East",
+  "VC-88271": "South",
+  "VC-88272": "North",
+  "VC-88273": "South",
+  "VC-88274": "North",
+  "VC-88275": "East",
+  "VC-88276": "West",
+  "VC-88277": "South",
+  "VC-88278": "North",
+  "VC-88279": "North",
+  "VC-88280": "South",
+  "VC-88281": "East",
+  "VC-88282": "South",
+  "VC-88283": "North",
+  "VC-88284": "South",
+  "VC-88285": "East",
+  "VC-88286": "West",
+  "VC-88287": "South",
+  "VC-88288": "East",
+  "VC-88289": "South",
+  "VC-88290": "South",
+  "VC-88291": "West",
+  "VC-88292": "South",
+  "VC-88293": "West",
+  "VC-88294": "South",
+  "VC-88295": "West",
+  "VC-88296": "South",
+  "VC-88297": "East",
+  "VC-88298": "North",
+  "VC-88299": "North",
+  "VC-88300": "North",
+  "VC-88301": "North",
+  "VC-88302": "North",
+  "VC-88303": "West",
+  "VC-88304": "North",
+  "VC-88305": "West",
+  "VC-88306": "East",
+  "VC-88307": "North",
+  "VC-88308": "West",
+  "VC-88309": "South",
+  "VC-88310": "East",
+  "VC-88311": "North",
+  "VC-88312": "East",
+  "VC-88313": "East",
+  "VC-88314": "West",
+  "VC-88315": "South",
+  "VC-88316": "North",
+  "VC-88317": "North",
+  "VC-88318": "West",
+  "VC-88319": "West",
+  "VC-88320": "East",
+  "VC-88321": "South",
+  "VC-88322": "East",
+  "VC-88323": "East",
+  "VC-88324": "East",
+  "VC-88325": "South",
+  "VC-88326": "West",
+  "VC-88327": "South",
+  "VC-88328": "West",
+  "VC-88329": "North",
+  "VC-88330": "South",
+  "VC-88331": "South",
+  "VC-88332": "South",
+  "VC-88333": "North",
+  "VC-88334": "North",
+  "VC-88335": "East",
+  "VC-88336": "East",
+  "VC-88337": "West",
+  "VC-88338": "East",
+  "VC-88339": "South",
+  "VC-88340": "East",
+  "VC-88341": "North",
+  "VC-88342": "West",
+  "VC-88343": "West",
+  "VC-88344": "East",
+  "VC-88345": "South",
+  "VC-88346": "North",
+  "VC-88347": "South",
+  "VC-88348": "West",
+  "VC-88349": "North",
+  "VC-88350": "South",
+  "VC-88351": "East",
+  "VC-88352": "East",
+  "VC-88353": "South",
+  "VC-88354": "South",
+  "VC-88355": "South",
+  "VC-88356": "North",
+  "VC-88357": "West",
+  "VC-88358": "South",
+  "VC-88359": "East",
+  "VC-88360": "East",
+  "VC-88361": "North",
+  "VC-88362": "West",
+  "VC-88363": "East",
+  "VC-88364": "West",
+  "VC-88365": "South",
+  "VC-88366": "South",
+  "VC-88367": "East",
+  "VC-88368": "South",
+  "VC-88369": "North",
+  "VC-88370": "South",
+  "VC-88371": "South",
+  "VC-88372": "West",
+  "VC-88373": "South",
+  "VC-88374": "East",
+  "VC-88375": "North",
+  "VC-88376": "South",
+  "VC-88377": "East",
+  "VC-88378": "East",
+  "VC-88379": "East",
+  "VC-88380": "West",
+  "VC-88381": "West",
+  "VC-88382": "South",
+  "VC-88383": "West",
+  "VC-88384": "North",
+  "VC-88385": "South",
+  "VC-88386": "East",
+  "VC-88387": "South",
+  "VC-88388": "East",
+  "VC-88389": "South",
+  "VC-88390": "South",
+  "VC-88391": "East",
+  "VC-88392": "West",
+  "VC-88393": "South",
+  "VC-88394": "East",
+  "VC-88395": "East",
+  "VC-88396": "North",
+  "VC-88397": "East",
+  "VC-88398": "South",
+  "VC-88399": "East",
+  "VC-88400": "West",
+  "VC-88401": "West",
+  "VC-88402": "North",
+  "VC-88403": "West",
+  "VC-88404": "West",
+  "VC-88405": "West",
+  "VC-88406": "East",
+  "VC-88407": "South",
+  "VC-88408": "West",
+  "VC-88409": "West",
+  "VC-88410": "North",
+  "VC-88411": "South",
+  "VC-88412": "West",
+  "VC-88413": "North",
+  "VC-88414": "West",
+  "VC-88415": "South",
+  "VC-88416": "North",
+  "VC-88417": "North",
+  "VC-88418": "South",
+  "VC-88419": "West",
+  "VC-88420": "East",
+  "VC-88421": "North",
+  "VC-88422": "South",
+  "VC-88423": "East",
+  "VC-88424": "South",
+  "VC-88425": "South",
+  "VC-88426": "South",
+  "VC-88427": "North",
+  "VC-88428": "East",
+  "VC-88429": "North",
+  "VC-88430": "South",
+  "VC-88431": "West",
+  "VC-88432": "West",
+  "VC-88433": "North",
+  "VC-88434": "East",
+  "VC-88435": "North",
+  "VC-88436": "South",
+  "VC-88437": "East",
+  "VC-88438": "East",
+  "VC-88439": "South",
+  "VC-88440": "North",
+  "VC-88441": "West",
+  "VC-88442": "North",
+  "VC-88443": "East",
+  "VC-88444": "South",
+  "VC-88445": "East",
+  "VC-88446": "East",
+  "VC-88447": "East",
+  "VC-88448": "North",
+  "VC-88449": "North",
+  "VC-88450": "South",
+  "VC-88451": "South",
+  "VC-88452": "South",
+  "VC-88453": "East",
+  "VC-88454": "North",
+  "VC-88455": "South",
+  "VC-88456": "East",
+  "VC-88457": "South",
+  "VC-88458": "West",
+  "VC-88459": "North",
+  "VC-88460": "North",
+  "VC-88461": "West",
+  "VC-88462": "South",
+  "VC-88463": "South",
+  "VC-88464": "South",
+  "VC-88465": "West",
+  "VC-88466": "South",
+  "VC-88467": "West",
+  "VC-88468": "North",
+  "VC-88469": "North",
+  "VC-88470": "West",
+  "VC-88471": "West",
+  "VC-88472": "West",
+  "VC-88473": "South",
+  "VC-88474": "South",
+  "VC-88475": "South",
+  "VC-88476": "West",
+  "VC-88477": "South",
+  "VC-88478": "South",
+  "VC-88479": "North",
+  "VC-88480": "East",
+  "VC-88481": "South",
+  "VC-88482": "West",
+  "VC-88483": "South",
+  "VC-88484": "East",
+  "VC-88485": "North",
+  "VC-88486": "South",
+  "VC-88487": "North",
+  "VC-88488": "North",
+  "VC-88489": "West",
+  "VC-88490": "West",
+  "VC-88491": "North",
+  "VC-88492": "North",
+  "VC-88493": "West",
+  "VC-88494": "West",
+  "VC-88495": "North",
+  "VC-88496": "South",
+  "VC-88497": "West",
+  "VC-88498": "West",
+  "VC-88499": "East",
+  "VC-88500": "North",
+  "VC-88501": "West",
+  "VC-88502": "East",
+  "VC-88503": "West",
+  "VC-88504": "South",
+  "VC-88505": "South",
+  "VC-88506": "North",
+  "VC-88507": "West",
+  "VC-88508": "North",
+  "VC-88509": "North",
+  "VC-88510": "North",
+  "VC-88511": "North",
+  "VC-88512": "East",
+  "VC-88513": "East",
+  "VC-88514": "East",
+  "VC-88515": "West",
+  "VC-88516": "North",
+  "VC-88517": "North",
+  "VC-88518": "East",
+  "VC-88519": "North",
+  "VC-88520": "East",
+  "VC-88521": "North",
+  "VC-88522": "South",
+  "VC-88523": "East",
+  "VC-88524": "South",
+  "VC-88525": "North",
+  "VC-88526": "West",
+  "VC-88527": "East",
+  "VC-88528": "West",
+  "VC-88529": "East",
+  "VC-88530": "East",
+  "VC-88531": "North",
+  "VC-88532": "North",
+  "VC-88533": "West",
+  "VC-88534": "East",
+  "VC-88535": "North",
+  "VC-88536": "South",
+  "VC-88537": "West",
+  "VC-88538": "East",
+  "VC-88539": "East",
+  "VC-88540": "South",
+  "VC-88541": "North",
+  "VC-88542": "West",
+  "VC-88543": "South",
+  "VC-88544": "East",
+  "VC-88545": "West",
+  "VC-88546": "East",
+  "VC-88547": "North",
+  "VC-88548": "North",
+  "VC-88549": "East",
+  "VC-88550": "North",
+  "VC-88551": "North",
+  "VC-88552": "West",
+  "VC-88553": "South",
+  "VC-88554": "West",
+  "VC-88555": "North",
+  "VC-88556": "South",
+  "VC-88557": "North",
+  "VC-88558": "West",
+  "VC-88559": "South",
+  "VC-88560": "West",
+  "VC-88561": "South",
+  "VC-88562": "North",
+  "VC-88563": "West",
+  "VC-88564": "West",
+  "VC-88565": "East",
+  "VC-88566": "North",
+  "VC-88567": "East",
+  "VC-88568": "South",
+  "VC-88569": "North",
+  "VC-88570": "East",
+  "VC-88571": "South",
+  "VC-88572": "East",
+  "VC-88573": "East",
+  "VC-88574": "East",
+  "VC-88575": "North",
+  "VC-88576": "East",
+  "VC-88577": "North",
+  "VC-88578": "East",
+  "VC-88579": "East",
+  "VC-88580": "North",
+  "VC-88581": "East",
+  "VC-88582": "North",
+  "VC-88583": "East",
+  "VC-88584": "West",
+  "VC-88585": "East",
+  "VC-88586": "North",
+  "VC-88587": "South",
+  "VC-88588": "North",
+  "VC-88589": "North",
+  "VC-88590": "South",
+  "VC-88591": "West",
+  "VC-88592": "North",
+  "VC-88593": "West",
+  "VC-88594": "East",
+  "VC-88595": "North",
+  "VC-88596": "North",
+  "VC-88597": "North",
+  "VC-88598": "West"
+ }
+}
