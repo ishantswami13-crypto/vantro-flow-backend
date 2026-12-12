@@ -13116,8 +13116,8 @@ ${sheetsHtml}
     res.send(buf);
 
   } catch (err) {
-    console.error('Report export error:', err);
-    res.status(500).json({ error: 'Export failed: ' + err.message });
+    logRouteError(req, err);
+    res.status(500).json({ error: 'Export failed. Try again, or choose CSV.' });
   }
 });
 
