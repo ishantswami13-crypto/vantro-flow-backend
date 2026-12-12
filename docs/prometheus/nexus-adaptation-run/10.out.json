@@ -1,0 +1,31 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_detect_exceptions",
+  "args": {
+   "types": [
+    "COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY"
+   ],
+   "limit": 5
+  }
+ },
+ "ms": 4,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exceptions\":[],\"total\":0,\"truncated\":false,\"workspace_version\":18,\"audit_ref\":\"9:ada1ce9dda37\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exceptions": [],
+   "total": 0,
+   "truncated": false,
+   "workspace_version": 18,
+   "audit_ref": "9:ada1ce9dda37"
+  }
+ }
+}

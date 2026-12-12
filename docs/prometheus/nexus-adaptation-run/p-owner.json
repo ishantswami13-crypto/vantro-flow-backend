@@ -1,0 +1,1 @@
+{"agent_id":"agent:ops-analyst","on_behalf_of_user_id":"e5ffc6a0-6df5-4f68-8d66-30d046c02552","scopes":["enterprise:read","sales:values","receivables:read","purchasing:costs","decisions:prepare"],"budget":{"max_calls":40}}

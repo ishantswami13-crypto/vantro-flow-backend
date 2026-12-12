@@ -1,0 +1,14 @@
+{"n":"001.json","task":1,"tool":"(list)","chars":925,"ms":1,"ok":true}
+{"n":"002.json","task":1,"tool":"read_notes","chars":1119,"ms":0,"ok":true}
+{"n":"003.json","task":1,"tool":"list_tables","chars":1299,"ms":0,"ok":true}
+{"n":"004.json","task":1,"tool":"run_sql","chars":382,"ms":0,"ok":true}
+{"n":"005.json","task":1,"tool":"run_sql","chars":102,"ms":0,"ok":false}
+{"n":"006.json","task":1,"tool":"run_sql","chars":152,"ms":1,"ok":true}
+{"n":"007.json","task":6,"tool":"run_sql","chars":5620,"ms":1,"ok":true}
+{"n":"008.json","task":6,"tool":"run_sql","chars":6387,"ms":0,"ok":true}
+{"n":"009.json","task":1,"tool":"run_sql","chars":105,"ms":0,"ok":false}
+{"n":"010.json","task":1,"tool":"run_sql","chars":1668,"ms":1,"ok":true}
+{"n":"011.json","task":1,"tool":"run_sql","chars":138,"ms":0,"ok":true}
+{"n":"012.json","task":1,"tool":"run_sql","chars":1831,"ms":1,"ok":true}
+{"n":"013.json","task":3,"tool":"run_sql","chars":12675,"ms":1,"ok":true}
+{"n":"014.json","task":5,"tool":"run_sql","chars":305,"ms":1,"ok":true}

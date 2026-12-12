@@ -1,0 +1,1 @@
+{"server":"starlane","tool":"enterprise_query","args":{"entity":"order_line","measure":"sum_value","filters":[{"field":"promised","op":"before","value":"2026-12-13"}]}}

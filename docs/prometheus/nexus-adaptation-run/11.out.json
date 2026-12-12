@@ -1,0 +1,243 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_detect_exceptions",
+  "args": {
+   "types": [
+    "OVERDUE_COMMITMENT",
+    "SALE_BELOW_COST"
+   ],
+   "limit": 20
+  }
+ },
+ "ms": 3,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"as_of\":\"2026-12-13\",\"workspace_digest\":\"0bf31826d74f34f6\",\"computed_by\":\"deterministic (Deep Core); no language model\",\"exceptions\":[{\"id\":\"exc_57d30c7da7\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88292 for Indore Textile Looms Pvt Ltd was promised for 2026-12-12 and 2 is still open\",\"value\":117366,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":194}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_4fd5a82e1c\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88210 for Vapi Packaging Machines Pvt Ltd was promised for 2026-12-11 and 1 is still open\",\"value\":112956,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":112}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_27a99f2706\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88445 for Pune Bottling Systems Pvt Ltd was promised for 2026-12-11 and 1 is still open\",\"value\":112956,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":347}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_17f9d54761\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88565 for Coimbatore Packaging Machines Pvt Ltd was promised for 2026-12-12 and 2 is still open\",\"value\":74106,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":467}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_03531eb36b\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88436 for Coimbatore Textile Looms Pvt Ltd was promised for 2026-12-12 and 4 is still open\",\"value\":62636,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":338}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_7c3422be0b\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88395 for Faridabad CNC Retrofits Pvt Ltd was promised for 2026-12-11 and 4 is still open\",\"value\":62216,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":297}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_8234548817\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88216 for Sanand Packaging Machines Pvt Ltd was promised for 2026-12-12 and 1 is still open\",\"value\":48345,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":118}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_c7704adb91\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88361 for Vapi Bottling Systems Pvt Ltd was promised for 2026-12-11 and 3 is still open\",\"value\":43428,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":263}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_69aab1ca0c\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88457 for Ludhiana Packaging Machines Pvt Ltd was promised for 2026-12-11 and 8 is still open\",\"value\":36120,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":359}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_b9961a30cd\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88296 for Vapi Textile Looms Pvt Ltd was promised for 2026-12-12 and 3 is still open\",\"value\":30870,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":198}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_4e82014f48\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88352 for Vapi Bottling Systems Pvt Ltd was promised for 2026-12-12 and 2 is still open\",\"value\":21728,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":254}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_61e19a838f\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88161 for Belgaum CNC Retrofits Pvt Ltd was promised for 2026-12-12 and 8 is still open\",\"value\":18200,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":63}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_42585e5384\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88598 for Sanand CNC Retrofits Pvt Ltd was promised for 2026-12-05 and 4 is still open\",\"value\":9100,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":500}],\"basis\":\"DERIVED from source rows\"},{\"id\":\"exc_9afe4a5e54\",\"type\":\"OVERDUE_COMMITMENT\",\"title\":\"VC-88344 for Hosur Textile Looms Pvt Ltd was promised for 2026-12-11 and 4 is still open\",\"value\":6132,\"currency\":\"INR\",\"orders_affected\":1,\"evidence_refs\":[{\"file\":\"VMC-contracts.csv\",\"row\":246}],\"basis\":\"DERIVED from source rows\"}],\"total\":14,\"truncated\":false,\"workspace_version\":18,\"audit_ref\":\"10:5047abe597e8\"}"
+   }
+  ],
+  "structuredContent": {
+   "as_of": "2026-12-13",
+   "workspace_digest": "0bf31826d74f34f6",
+   "computed_by": "deterministic (Deep Core); no language model",
+   "exceptions": [
+    {
+     "id": "exc_57d30c7da7",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88292 for Indore Textile Looms Pvt Ltd was promised for 2026-12-12 and 2 is still open",
+     "value": 117366,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 194
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_4fd5a82e1c",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88210 for Vapi Packaging Machines Pvt Ltd was promised for 2026-12-11 and 1 is still open",
+     "value": 112956,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 112
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_27a99f2706",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88445 for Pune Bottling Systems Pvt Ltd was promised for 2026-12-11 and 1 is still open",
+     "value": 112956,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 347
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_17f9d54761",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88565 for Coimbatore Packaging Machines Pvt Ltd was promised for 2026-12-12 and 2 is still open",
+     "value": 74106,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 467
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_03531eb36b",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88436 for Coimbatore Textile Looms Pvt Ltd was promised for 2026-12-12 and 4 is still open",
+     "value": 62636,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 338
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_7c3422be0b",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88395 for Faridabad CNC Retrofits Pvt Ltd was promised for 2026-12-11 and 4 is still open",
+     "value": 62216,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 297
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_8234548817",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88216 for Sanand Packaging Machines Pvt Ltd was promised for 2026-12-12 and 1 is still open",
+     "value": 48345,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 118
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_c7704adb91",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88361 for Vapi Bottling Systems Pvt Ltd was promised for 2026-12-11 and 3 is still open",
+     "value": 43428,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 263
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_69aab1ca0c",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88457 for Ludhiana Packaging Machines Pvt Ltd was promised for 2026-12-11 and 8 is still open",
+     "value": 36120,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 359
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_b9961a30cd",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88296 for Vapi Textile Looms Pvt Ltd was promised for 2026-12-12 and 3 is still open",
+     "value": 30870,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 198
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_4e82014f48",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88352 for Vapi Bottling Systems Pvt Ltd was promised for 2026-12-12 and 2 is still open",
+     "value": 21728,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 254
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_61e19a838f",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88161 for Belgaum CNC Retrofits Pvt Ltd was promised for 2026-12-12 and 8 is still open",
+     "value": 18200,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 63
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_42585e5384",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88598 for Sanand CNC Retrofits Pvt Ltd was promised for 2026-12-05 and 4 is still open",
+     "value": 9100,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 500
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    },
+    {
+     "id": "exc_9afe4a5e54",
+     "type": "OVERDUE_COMMITMENT",
+     "title": "VC-88344 for Hosur Textile Looms Pvt Ltd was promised for 2026-12-11 and 4 is still open",
+     "value": 6132,
+     "currency": "INR",
+     "orders_affected": 1,
+     "evidence_refs": [
+      {
+       "file": "VMC-contracts.csv",
+       "row": 246
+      }
+     ],
+     "basis": "DERIVED from source rows"
+    }
+   ],
+   "total": 14,
+   "truncated": false,
+   "workspace_version": 18,
+   "audit_ref": "10:5047abe597e8"
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_get_decision",
+  "args": {
+   "proposal_id": "prp_2b1c364641"
+  }
+ },
+ "ms": 4,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"error\":{\"code\":\"STALE\",\"message\":\"That result was computed from data that has since changed. Ask again for the current answer.\",\"detail\":{\"computed_in_version\":17,\"computed_from\":\"1e327c7bd5c29a12\",\"current\":\"0bf31826d74f34f6\",\"current_version\":18,\"changed\":\"20 units of VSA-5501 arrive today\",\"withdrawn\":\"this proposal no longer holds and must not be acted on\",\"next\":\"call enterprise_detect_exceptions, then enterprise_prepare_decision on the current exception\"},\"audit_ref\":\"7:457b3c034dfc\"}}"
+   }
+  ],
+  "structuredContent": {
+   "error": {
+    "code": "STALE",
+    "message": "That result was computed from data that has since changed. Ask again for the current answer.",
+    "detail": {
+     "computed_in_version": 17,
+     "computed_from": "1e327c7bd5c29a12",
+     "current": "0bf31826d74f34f6",
+     "current_version": 18,
+     "changed": "20 units of VSA-5501 arrive today",
+     "withdrawn": "this proposal no longer holds and must not be acted on",
+     "next": "call enterprise_detect_exceptions, then enterprise_prepare_decision on the current exception"
+    },
+    "audit_ref": "7:457b3c034dfc"
+   }
+  },
+  "isError": true
+ }
+}

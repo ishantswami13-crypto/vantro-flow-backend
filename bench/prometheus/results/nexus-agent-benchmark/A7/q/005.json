@@ -1,0 +1,1 @@
+{"task":7,"tool":"run_sql","args":{"sql":"SELECT * FROM vmc_articles"}}

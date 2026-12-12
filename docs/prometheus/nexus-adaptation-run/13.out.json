@@ -1,0 +1,29 @@
+{
+ "request": {
+  "server": "starlane",
+  "tool": "enterprise_prepare_decision",
+  "args": {
+   "exception_id": "exc_57d30c7da7"
+  }
+ },
+ "ms": 2,
+ "response": {
+  "content": [
+   {
+    "type": "text",
+    "text": "{\"error\":{\"code\":\"INVALID_ARGUMENT\",\"message\":\"The request does not match the tool contract.\",\"detail\":{\"reason\":\"this tool applies to supplier-delay exceptions\"},\"audit_ref\":\"12:4e34f42dfe80\"}}"
+   }
+  ],
+  "structuredContent": {
+   "error": {
+    "code": "INVALID_ARGUMENT",
+    "message": "The request does not match the tool contract.",
+    "detail": {
+     "reason": "this tool applies to supplier-delay exceptions"
+    },
+    "audit_ref": "12:4e34f42dfe80"
+   }
+  },
+  "isError": true
+ }
+}
