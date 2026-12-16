@@ -142,6 +142,7 @@ function droppedLines(a) {
     if (tot.length) bits.push(`${tot.length} total row${tot.length === 1 ? '' : 's'} (${[...new Set(tot.map((d) => `"${d.label}"`))].join(', ')})`);
     out.push(`${t.name}: ${bits.join(' and ')} not read as data. Row numbers in this report do not count them.`);
   }
+  out.push(...(a.locationNotes || []));
   return out.length ? ['', ...out] : [];
 }
 
@@ -272,9 +273,11 @@ function leftOutShort(step2) {
   const role = Object.fromEntries(((step2 && step2.tables) || []).map((t) => [t.name, t.role]));
   const o = rows.filter((r) => role[r.table] === 'orders').length;
   const p = rows.filter((r) => role[r.table] === 'purchase_lines').length;
-  if (!o && !p) return null;
-  const bits = [o ? `${o} customer-order row${o === 1 ? '' : 's'}` : null, p ? `${p} purchase-order row${p === 1 ? '' : 's'}` : null].filter(Boolean);
-  return `${bits.join(' and ')} could not be used and ${o + p === 1 ? 'is' : 'are'} not in these figures (listed with the reason under "What the files are"). Check ${o + p === 1 ? 'it' : 'them'} with the customer.`;
+  const m = rows.filter((r) => role[r.table] === 'products' || role[r.table] === 'components').length;
+  if (!o && !p && !m) return null;
+  const bits = [o ? `${o} customer-order row${o === 1 ? '' : 's'}` : null, p ? `${p} purchase-order row${p === 1 ? '' : 's'}` : null, m ? `${m} item-master or BOM row${m === 1 ? '' : 's'}` : null].filter(Boolean);
+  const n = o + p + m;
+  return `${bits.join(', ').replace(/, ([^,]*)$/, ' and $1')} could not be used and ${n === 1 ? 'is' : 'are'} not in these figures (listed with the reason under "What the files are"). Check ${n === 1 ? 'it' : 'them'} with the customer.`;
 }
 
 function summary(res, a, change, cash = null) {
@@ -720,6 +723,42 @@ function closedLines(inputs) {
   return ['', ...[...by].map(([k, xs]) => { const [table, kind] = k.split('|'); return `${table}: ${xs.slice(0, 8).map((x) => `${x.ref} (${x.status === 'cancelled' ? 'cancelled' : kind === 'orders' ? x.status : 'closed'})`).join(', ')}${xs.length > 8 ? ` and ${xs.length - 8} more` : ''} ${xs.length === 1 ? 'is' : 'are'} marked so in the file and not counted as ${kind === 'orders' ? 'open demand' : 'supply'}.`; })];
 }
 
+const LOCATION = /^(godown|go down|warehouse|location|loc|store|branch|site|plant|bin|depot|倉庫|仓库|庫別|库别|倉別|仓别|儲位|库位|location name|godown name|warehouse name)$/i;
+function mergeLocationRows(first, tables) {
+  const notes = [];
+  const s2 = first.trace && first.trace.steps.find((x) => x.n === 2);
+  const rej = ((s2 && s2.rejectedRows) || []).filter((r) => /appears again with different values/.test(String(r.reason)));
+  if (!rej.length || !first.model) return { tables, notes };
+  const cur = [...M.current(first.model).values()];
+  const out = tables.map((t) => {
+    if (!rej.some((r) => r.table === t.name)) return t;
+    const isProducts = cur.some((x) => x.predicate === 'tableRole' && x.subject && (x.subject.table || x.subject) === t.name && x.object === 'products' && M.USABLE.has(x.status));
+    if (!isProducts) return t;
+    const col = (f) => { const x = cur.find((y) => y.predicate === 'columnMeaning' && y.subject && y.subject.table === t.name && y.subject.field === f && M.USABLE.has(y.status)); return x ? t.headers.indexOf(x.object) : -1; };
+    const ski = col('sku');
+    const qi = col('on_hand');
+    const li = t.headers.findIndex((h) => LOCATION.test(String(h).trim()));
+    if (ski < 0 || qi < 0 || li < 0) return t;
+    const groups = new Map();
+    t.rows.forEach((r, i) => { const k = String(r[ski] || '').trim().toLowerCase(); if (!k) return; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(i); });
+    const drop = new Set();
+    const rows = t.rows.map((r) => r.slice());
+    for (const [, idx] of groups) {
+      if (idx.length < 2) continue;
+      const same = idx.every((i) => t.rows[i].every((v, c) => c === li || c === qi || String(v).trim() === String(t.rows[idx[0]][c]).trim()));
+      const qs = idx.map((i) => LI.parseMoney(t.rows[i][qi]).value);
+      if (!same || qs.some((q) => q == null || !Number.isFinite(Number(q)))) continue;
+      const total = Math.round(qs.reduce((x, y) => x + Number(y), 0) * 1000) / 1000;
+      rows[idx[0]][qi] = String(total);
+      for (const i of idx.slice(1)) drop.add(i);
+      notes.push(`${t.name}: ${t.rows[idx[0]][ski]} is listed per ${t.headers[li].toLowerCase()} (${idx.map((i, n) => `${t.rows[i][li] || '?'} ${qs[n]}`).join(', ')}); stock added up to ${total}.`);
+    }
+    if (!drop.size) return t;
+    return { ...t, rows: rows.filter((_, i) => !drop.has(i)) };
+  });
+  return { tables: out, notes };
+}
+
 const STATE_WORD = { BROKEN: 'late', NOT_COVERED: 'not covered', TIGHT: 'tight', SAFE: 'safe', UNKNOWN: 'unknown' };
 function changeLines(ch, fmt, currency) {
   const lines = [`## Since the last check (${ch.since})`, ''];
@@ -841,7 +880,12 @@ function replay(argv) {
   const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null, buildSlots: Object.keys(a.slots).length ? a.slots : null };
 
   // Pass 1: meaning only (no snapshot). Stops at step 2 while questions are open.
-  const first = run({ ...base, snapshot: null });
+  let first = run({ ...base, snapshot: null });
+  // Stock listed per godown / warehouse: one item on several rows that differ
+  // only in the location and the quantity. Added up per item, said in the
+  // report, then read again. Any other difference stays a refused row.
+  const merged = mergeLocationRows(first, tables);
+  if (merged.notes.length) { base.tables = merged.tables; a.tables = merged.tables; a.locationNotes = merged.notes; first = run({ ...base, snapshot: null }); }
   const open = [...questionsFrom(first.model), ...(rp ? receivablesQuestions(rp.p).filter((q) => !answers[q.id]) : [])];
   if (open.length) {
     const file = writeQuestions(a.out, open, Object.fromEntries(Object.entries(answers)));

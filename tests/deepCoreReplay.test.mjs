@@ -198,7 +198,7 @@ try {
       // The Allzone files carry a duplicate SKU row and a PO line of -5: both are named, not silently dropped.
       assert.match(r.summary, /Rows left out because they could not be used \(2\):/);
       assert.match(r.summary, /3-meridian-open-purchase-orders\.csv, row 5: ordered quantity "-5" is negative/);
-      assert.match(r.summary, /## In short\n[\s\S]*- 1 purchase-order row could not be used and is not in these figures[\s\S]*## What the files are/);
+      assert.match(r.summary, /## In short\n[\s\S]*- 1 purchase-order row and 1 item-master or BOM row could not be used and are not in these figures[\s\S]*## What the files are/);
       // Promise check on the same files: SO-106 is in stock and only its date (21 Nov) has passed,
       // so its note offers to ship now and gives no supplier reason.
       const o = replay([md, '--as-of', '2026-11-23']);
@@ -451,6 +451,13 @@ try {
     const dup = run((x) => (/^Kit SKU/.test(x) ? x.replace(/KIT-OFF,LED-40W,10\r?\n/, (m) => m + m) : x));
     assert.deepEqual(sig(dup), sig(plain));
     assert.match(dup.summary, /2-meridian-kit-bom\.csv: 1 row is the same as an earlier row and counted once \(row 3\)\. If a part is really needed on both rows, put the total in one row's quantity\./);
+    // Stock listed per godown: LED-40W on two rows (Main 80, Branch 40) is added up to 120,
+    // said, and gives the same promise check as the single-row master.
+    const gd = run((x) => (/^Item Code/.test(x) ? 'Item Code,Description,Godown,UOM,Closing Qty,Sale Rate\nLED-40W,LED Panel 40W,Main,pcs,80,"1,250.50"\nDRV-24V,LED Driver 24V,Main,pcs,0,480\nCBL-2.5,Cable 2.5mm,Main,m,1000.5,32.75\nKIT-OFF,Office Lighting Kit,Main,kit,0,15000\nLED-40W,LED Panel 40W,Branch,pcs,40,"1,250.50"\n' : x));
+    assert.equal(gd.status, 'DONE', gd.error || '');
+    assert.deepEqual(sig(gd), sig(plain));
+    assert.match(gd.summary, /1-meridian-item-master\.csv: LED-40W is listed per godown \(Main 80, Branch 40\); stock added up to 120\./);
+    assert.doesNotMatch(gd.summary, /item-master or BOM row/, 'nothing refused');
     // An item code typed differently in the SO export ("LED 40W" for LED-40W) is never linked
     // by guess: the lines are counted as not checked, and the likely match is named.
     const typo = run((x) => (/^SO,/.test(x) ? x.replace(/LED-40W/g, 'LED 40W') : x));
