@@ -144,6 +144,10 @@ Tally allows negative closing stock (more issued than received), written "-20" o
 
 A unique column of whole amounts written as money ("2,450,000.00") was taken as a key, so a PO's "Unit Cost" that happened to equal the item master's "Std Cost" became a reference: the customer was asked whether it pointed at Std Cost, and after a correct "no" the unit cost stayed unread. On the Taiwan files it was worse: the line amount (金額) was proposed as the unit cost. A number column needs fewer than half its values money-shaped to count as an identifier now. Kestrel demo: 4 questions instead of 5, Unit Cost read, every result identical (findings, schedule, options, totals). Variants: fewer questions in all 8; Taiwan worst case 7 to 5 questions and 1 to 0 corrections; held-out 19 to 15 and 9 to 8 (`results/mfg-variants-run-3.txt`). Tally, Meridian and benchmark outputs unchanged.
 
+## Prices written with their unit
+
+A rate column exported as "450/pcs" or "₹450 per Nos" was not read as a number, so every order showed no value and the option money added up to 0 with no warning. When at least half a numeric-looking column ends in a per-unit suffix, the suffix is dropped and the file note names the column. If no price is read at all, "In short" now says so first, so a 0 total is never taken as "nothing at risk".
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).

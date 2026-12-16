@@ -49,7 +49,7 @@ const { promiseSnapshot, comparePromiseSnapshots } = require('../../lib/domain/d
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const { expandBom } = require('../../lib/domain/decisions/commitments');
 const M = require('../../lib/domain/semantics/model');
-const { dropNonDataRows, excelSerialDates } = require('../../lib/domain/semantics/tableClean');
+const { dropNonDataRows, excelSerialDates, perUnitNumbers } = require('../../lib/domain/semantics/tableClean');
 
 const TENANT = 'tenant_replay';
 const people = {
@@ -128,7 +128,8 @@ function readTable(file) {
   // Repeated page headers and total rows are not data (see tableClean.js).
   const c = dropNonDataRows({ headers: r.headers, rows: r.rows });
   const x = excelSerialDates({ headers: r.headers, rows: c.rows });
-  return { name: path.basename(file), headers: r.headers, rows: x.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}) };
+  const u = perUnitNumbers({ headers: r.headers, rows: x.rows });
+  return { name: path.basename(file), headers: r.headers, rows: u.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}), ...(u.converted.length ? { perUnit: u.converted } : {}) };
 }
 
 // One line per file that had rows which are not data, so nothing is dropped silently.
@@ -136,6 +137,7 @@ function droppedLines(a) {
   const out = [];
   for (const t of a.tables || []) {
     for (const d of t.serialDates || []) out.push(`${t.name}: "${d.header}" held spreadsheet day numbers (${d.example}); read as dates.`);
+    for (const d of t.perUnit || []) out.push(`${t.name}: "${d.header}" is written with its unit ("${d.example}"); read as the number.`);
     if (!t.dropped) continue;
     const n = (k) => t.dropped.filter((d) => d.kind === k);
     const bits = [];
@@ -521,6 +523,7 @@ function delayInShort(res, a, cash, proj) {
   const f = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   const comb = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
   const out = [a.noStock || null];
+  if (f && f.assessment && f.assessment.atRisk && f.assessment.atRisk.length && f.assessment.atRisk.every((l) => l.value == null)) out.push('**No price was read for the late orders**, so the value at risk below is not known (shown as 0). If the order file has a price column, it was not recognised.');
   if (comb) out.push(`**${fmt(comb.money.amount)}** of customer orders become late with all the moved shipments together (${listOrders(comb.affected.orders)}).`);
   if (f) out.push(`**${fmt(f.money.amount)}** of customer orders (${listOrders(f.affected.orders)}) become late because ${f.affected.supplier} moved ${f.affected.purchaseLine} by ${f.assessment.delayDays} days.`);
   if (!f && !comb) out.push('No customer order that was on time becomes late from this change.');
@@ -544,6 +547,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const T = board.totals;
   const n = (k) => (T[k] ? T[k].lines : 0);
   const out = [a.noStock || null];
+  if (board.lines.length && board.lines.every((l) => l.value == null)) out.push('**No price was read from the order file**, so no values are shown or added up. If it has a price column, it was not recognised: check its heading and values.');
   if (changes) {
     const bits = [];
     if (changes.worse.length) bits.push(`${changes.worse.length} promise${changes.worse.length === 1 ? '' : 's'} got worse (${listOrders([...new Set(changes.worse.map((l) => l.orderId))])})`);

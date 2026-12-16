@@ -473,6 +473,33 @@ try {
     assert.equal(ser.status, 'DONE', ser.error || '');
     assert.deepEqual(sig(ser), sig(plain));
     assert.match(ser.summary, /3-meridian-open-purchase-orders\.csv: "ETA" held spreadsheet day numbers \(46353 = 2026-11-27\); read as dates\./);
+    // Prices written with their unit ("1,250.50/pcs"): read as the number, same promise check and values.
+    const pu = run((x) => x.replace(/"([\d,]+\.\d\d)"/g, (m, v) => `"${v}/pcs"`));
+    assert.equal(pu.status, 'DONE', pu.error || '');
+    assert.deepEqual(sig(pu), sig(plain));
+    assert.match(pu.summary, /4-meridian-open-sales-orders\.csv: "Rate" is written with its unit \("1,250\.50\/pcs"\); read as the number\./);
+    // No usable price in the order file: "Ln" is proposed (it matches the junk item row's price 1),
+    // the person rejects it, and the report says no values are shown instead of showing 0s.
+    {
+      const md = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-noprice-'));
+      try {
+        for (const f of fs.readdirSync(MER).filter((x) => x.endsWith('.csv'))) {
+          let x = fs.readFileSync(path.join(MER, f), 'utf8');
+          if (/^SO,/.test(x)) x = x.replace(/"([\d,]+\.\d\d)"/g, '"see quote"').replace(/,(\d+(?:\.\d+)?),(INR|USD),/g, ',see quote,$2,');
+          fs.writeFileSync(path.join(md, f), x);
+        }
+        const nargs = [md, '--as-of', '2026-11-23'];
+        const q = replay(nargs);
+        assert.equal(q.questions.find((x) => x.id === 'field:4-meridian-open-sales-orders.csv:unit_price').proposed, 'Ln');
+        const af = path.join(md, 'northmore-replay/answers.json');
+        const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+        for (const id of Object.keys(t.answers)) t.answers[id] = id.endsWith(':unit_price') ? { ...t.answers[id], decision: 'REJECT' } : { ...t.answers[id], ...(mm.answers[id] || { decision: 'CONFIRM' }) };
+        fs.writeFileSync(af, JSON.stringify(t));
+        const r = replay(nargs);
+        assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+        assert.match(r.summary, /## In short\n\n- \*\*No price was read from the order file\*\*, so no values are shown or added up\./);
+      } finally { fs.rmSync(md, { recursive: true, force: true }); }
+    }
     // An item code typed differently in the SO export ("LED 40W" for LED-40W) is never linked
     // by guess: the lines are counted as not checked, and the likely match is named.
     const typo = run((x) => (/^SO,/.test(x) ? x.replace(/LED-40W/g, 'LED 40W') : x));
