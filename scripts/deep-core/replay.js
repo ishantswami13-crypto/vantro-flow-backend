@@ -440,6 +440,58 @@ function supplierQuestions(tol, track, inputs) {
   return lines;
 }
 
+// "In short": the three or four lines an owner reads first, placed above
+// "What the files are". Every figure repeats one shown in full below.
+function withInShort(md, bullets) {
+  const b = bullets.filter(Boolean);
+  if (!b.length) return md;
+  const at = md.indexOf('\n## What the files are');
+  if (at < 0) return md;
+  return `${md.slice(0, at)}\n## In short\n\n${b.map((x) => `- ${x}`).join('\n')}\n${md.slice(at)}`;
+}
+const listOrders = (ids) => (ids.length > 3 ? `${ids.slice(0, 3).join(', ')} and ${ids.length - 3} more` : ids.join(', '));
+
+function delayInShort(res, a, cash, proj) {
+  const fmt = money(a.currency);
+  const f = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+  const comb = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
+  const out = [];
+  if (comb) out.push(`**${fmt(comb.money.amount)}** of customer orders become late with all the moved shipments together (${listOrders(comb.affected.orders)}).`);
+  if (f) out.push(`**${fmt(f.money.amount)}** of customer orders (${listOrders(f.affected.orders)}) become late because ${f.affected.supplier} moved ${f.affected.purchaseLine} by ${f.assessment.delayDays} days.`);
+  if (!f && !comb) out.push('No customer order that was on time becomes late from this change.');
+  const ps = f && f.partialShipment;
+  if (ps && ps.lines.length) out.push(`If customers take part shipments, the late part is ${fmt(ps.amountIfAccepted)}: ${ps.lines.map((l) => `${l.orderId} can ship ${l.onTimeQty} of ${l.quantity} on time`).join('; ')}.`);
+  const s6 = (res.trace.steps.find((x) => x.n === 6) || {});
+  const opts = s6.options || [];
+  const rec = opts.find((o) => o.key === (s6.recommendation || {}).key);
+  const dn = opts.find((o) => o.key === 'DO_NOTHING');
+  if (rec) out.push(`Cheapest option: **${rec.label}**, expected ${fmt(rec.totalBase)}${dn && rec.key !== 'DO_NOTHING' && rec.key !== 'NOTIFY' ? ` against ${fmt(dn.totalBase)} for doing nothing` : ''}${dn && !opts.some((o) => o.lateLines < dn.lateLines) ? '; no option compared saves an order, so get an expedite quote' : ''}.`);
+  const owe = cash && cash.customers.filter((c) => c.overdue > 0)[0];
+  if (owe) out.push(`${owe.customer} already owes ${fmt(owe.overdue)} overdue; shipping the late order unpaid would take them to ${fmt(owe.exposureIfDispatched)}.`);
+  const pf = proj && proj.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED') || (proj && proj.findings[0]);
+  if (pf) out.push(`If suppliers also slip as they usually do, ${fmt(pf.money.amount)} more could be late (a projection from past receipts).`);
+  return out;
+}
+
+function outlookInShort(a, board, tol, track, watch, proj) {
+  const fmt = money(a.currency);
+  const T = board.totals;
+  const n = (k) => (T[k] ? T[k].lines : 0);
+  const out = [`${board.lines.length} open order lines: **${n('BROKEN')} late**, ${n('NOT_COVERED')} not covered by stock or open POs, ${n('TIGHT')} tight (${board.tightDays} days or less to spare), ${n('SAFE')} safe.`];
+  const late = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED');
+  if (late.length) out.push(`Late or not covered now: ${listOrders([...new Set(late.map((l) => l.orderId))])} (${fmt((T.BROKEN ? T.BROKEN.value : 0) + (T.NOT_COVERED ? T.NOT_COVERED.value : 0))}). These customers are better told now than when they chase.`);
+  const tight = tol.find((t) => t.slackDays != null);
+  if (tight) {
+    const tr = (track || []).find((x) => x.key === (normalizeName(tight.supplier || '') || String(tight.supplier || '').toLowerCase()));
+    out.push(`Least room: ${tight.poRef} (${tight.supplier}) can arrive ${tight.slackDays} day${tight.slackDays === 1 ? '' : 's'} late before ${listOrders(tight.firstLate.map((o) => o.orderId))} goes late${tr && tr.predicts && tr.p80LateDays > tight.slackDays ? `, and this supplier usually slips ${tr.p80LateDays}` : ''}.`);
+  }
+  const pf = proj && (proj.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED') || proj.findings[0]);
+  if (pf) out.push(`If suppliers slip as they usually do, ${fmt(pf.money.amount)} of orders that are on time now would be late (a projection from past receipts).`);
+  const w = watch && watch.customers[0];
+  if (w) out.push(`${w.customer} owes ${fmt(w.overdue)} overdue and has ${fmt(w.valueShippingSoon)} of orders ready to ship within 14 days.`);
+  return out;
+}
+
 function historyJson(hist, proj, tol = null) {
   return { file: hist.file, columns: hist.columns, dateOrders: hist.dateOrders, receipts: hist.receipts.length, notReceived: hist.notReceived, rejected: hist.rejected, track: hist.track.map(({ rows, ...t }) => t), projection: proj ? { moved: proj.moved, unmatchedSuppliers: proj.unmatchedSuppliers, findings: proj.findings.map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected.orders })) } : null, ...(tol ? { slipTolerance: tol } : {}) };
 }
@@ -580,7 +632,7 @@ function replay(argv) {
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
     const watch = position ? { totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
-    const md = outlookSummary(first, a, hist, proj, tol, board, watch);
+    const md = withInShort(outlookSummary(first, a, hist, proj, tol, board, watch), outlookInShort(a, board, tol, hist ? hist.track : null, watch, proj));
     fs.mkdirSync(a.out, { recursive: true });
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
@@ -625,6 +677,7 @@ function replay(argv) {
     const moves = ((res.trace.steps.find((x) => x.n === 3) || {}).events || []).map((e) => ({ ...e, supplier: (res.inputs.inbound.find((l) => l.poRef === e.poRef) || {}).supplier }));
     md = [...parts, '', ...historySection(hist, proj, money(a.currency), true, tol, moves), ...(tail ? ['', tail] : [])].join('\n');
   }
+  md = withInShort(md, delayInShort(res, a, cash, proj));
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));
   fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders, evidence: f.evidence })), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);

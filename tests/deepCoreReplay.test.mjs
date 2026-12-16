@@ -56,6 +56,7 @@ try {
     assert.match(md, /TWD 10,210,000/);
     assert.match(md, /PLACEHOLDER/, 'default contract terms are labelled');
     assert.match(md, /0 messages sent/);
+    assert.match(md, /## In short\n\n- \*\*TWD 10,210,000\*\* of customer orders \(SO-26-7001, SO-26-7002\) become late because Arcwell Robotics moved PO-26-2611 by 28 days\./);
     const html = fs.readFileSync(path.join(dir, 'northmore-replay/replay-report.html'), 'utf8');
     assert.match(html, /<h1>Supplier-delay replay<\/h1>/);
     assert.match(html, /TWD 10,210,000/);
@@ -140,6 +141,9 @@ try {
     // Only Arcwell's line is tight against its usual slip: one drafted question, nothing sent.
     assert.match(r.summary, /- \*\*Arcwell Robotics\*\*: "Please confirm the delivery date for PO-26-2611 \(4 x ROB-6A\), due 18 Dec 2026: we need it by 30 Dec 2026 at the latest\. Can you hold this date\?"/);
     assert.doesNotMatch(r.summary, /\*\*Lumina Vision\*\*: "Please/);
+    // The top-of-page summary comes before the file list and names the tightest PO.
+    assert.ok(r.summary.indexOf('## In short') > -1 && r.summary.indexOf('## In short') < r.summary.indexOf('## What the files are'));
+    assert.match(r.summary, /Least room: PO-26-2611 \(Arcwell Robotics\) can arrive 12 days late before SO-26-7001 goes late, and this supplier usually slips 15/);
   });
   check('with a stated delay, the projection leaves the stated PO alone and adds nothing here', () => {
     const r = replay([...args, '--history', HIST]);
@@ -185,6 +189,7 @@ try {
       assert.deepEqual(f.partialShipment.lines, [{ orderId: 'SO-102', onTimeQty: 10, quantity: 150 }]);
       assert.equal(f.partialShipment.amountIfAccepted, 250070);
       assert.match(r.summary, /the late part is INR 250,070: SO-102 can ship 10 of 150 on time/);
+      assert.match(r.summary, /## In short\n[\s\S]*If customers take part shipments, the late part is INR 250,070: SO-102 can ship 10 of 150 on time\.[\s\S]*## What the files are/);
       // The Allzone files carry a duplicate SKU row and a PO line of -5: both are named, not silently dropped.
       assert.match(r.summary, /Rows left out because they could not be used \(2\):/);
       assert.match(r.summary, /3-meridian-open-purchase-orders\.csv, row 5: ordered quantity "-5" is negative/);
