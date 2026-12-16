@@ -128,6 +128,12 @@ try {
     assert.equal(c.money.amount, 3450000);
     assert.match(r.summary, /TWD 3,450,000/);
     assert.match(r.summary, /projection from the track record, not a date the supplier has given/);
+    // Room per PO: robots 18 Dec + 21-day build = 8 Jan vs SO-26-7001's 20 Jan,
+    // so 12 days; Arcwell usually slips 15, so it is flagged.
+    const t = Object.fromEntries(r.tolerance.map((x) => [x.poRef, x.slackDays]));
+    assert.deepEqual(t, { 'PO-26-2611': 12, 'PO-26-2614': 22, 'PO-26-2612': 23, 'PO-26-2613': 63 });
+    assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \| 12 days \(until 2026-12-30\) \| 15 days \| \*\*Ask now\*\*/);
+    assert.doesNotMatch(r.summary, /PO-26-2614[^\n]*Ask now/, 'Delta usually slips 3 days and has 22');
   });
   check('with a stated delay, the projection leaves the stated PO alone and adds nothing here', () => {
     const r = replay([...args, '--history', HIST]);

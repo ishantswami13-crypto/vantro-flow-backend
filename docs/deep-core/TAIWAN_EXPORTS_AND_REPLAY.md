@@ -80,6 +80,10 @@ Projection ("if suppliers slip as usual"): each open line from a supplier with a
 
 Checks: `lib/domain/discovery/supplierReliability.test.mjs` (8, hand-worked) and three replay tests.
 
+## How much room each open PO has
+
+`lib/domain/discovery/slipTolerance.js`: for each open purchase line, the plan is re-run with that line 1, 2, 3 ... days later (others held) until an order that is on time now goes late, up to 90 days. Linear, not bisection, so it is exact under earliest-promise-first allocation. With `--history`, the replay prints it next to each supplier's usual slip and marks **Ask now** where the usual slip is larger than the room. Kestrel: PO-26-2611 has 12 days (until 30 Dec), Arcwell usually slips 15, so SO-26-7001 is flagged; Delta (22 days of room, slips 3) is not. Checks: `slipTolerance.test.mjs` (3) and the replay outlook test.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.

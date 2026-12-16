@@ -41,6 +41,8 @@ const { readLedgerFile } = LI;
 const { fromLedgerRecords, creditExposureAtRisk } = require('../../lib/domain/discovery/receivables');
 const { run } = require('../../lib/domain/semantics/pipeline');
 const SR = require('../../lib/domain/discovery/supplierReliability');
+const { slipTolerance } = require('../../lib/domain/discovery/slipTolerance');
+const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const M = require('../../lib/domain/semantics/model');
 
 const TENANT = 'tenant_replay';
@@ -302,7 +304,7 @@ function summary(res, a, change, cash = null) {
 }
 
 // Supplier track record and the usual-slip projection, as summary lines.
-function historySection(hist, proj, fmt, afterChange) {
+function historySection(hist, proj, fmt, afterChange, tol = null) {
   const pct = (x) => `${Math.round(x * 100)}%`;
   const lines = ['## Supplier track record (from past receipts)', ''];
   lines.push(`${hist.file}: ${hist.receipts.length} received lines read (columns ${Object.entries(hist.columns).map(([f, h]) => `${f} = ${h}`).join(', ')})${hist.notReceived ? `; ${hist.notReceived} not yet received, left out` : ''}${hist.rejected.length ? `; ${hist.rejected.length} row(s) could not be read (rows ${hist.rejected.map((r) => r.row).join(', ')})` : ''}.`);
@@ -312,6 +314,7 @@ function historySection(hist, proj, fmt, afterChange) {
   for (const t of hist.track) lines.push(`| ${t.supplier} | ${t.receipts} | ${pct(t.onTimeShare)} | ${days(t.medianLateDays)} | ${days(t.p80LateDays)} | ${days(t.maxLateDays)} |`);
   const few = hist.track.filter((t) => !t.predicts);
   if (few.length) lines.push('', `Too few receipts to predict (fewer than 5): ${few.map((t) => t.supplier).join(', ')}. Their open lines are left on their stated dates.`);
+  if (tol && tol.length) lines.push('', ...toleranceLines(tol, hist.track, fmt));
   if (!proj) return lines;
   lines.push('', `## ${afterChange ? 'On top of that: if' : 'If'} suppliers slip as usual`, '');
   if (!proj.moved.length) { lines.push('No open purchase line is from a supplier that usually runs late, so nothing moves.'); return lines; }
@@ -331,16 +334,33 @@ function historySection(hist, proj, fmt, afterChange) {
   return lines;
 }
 
-function historyJson(hist, proj) {
-  return { file: hist.file, columns: hist.columns, dateOrders: hist.dateOrders, receipts: hist.receipts.length, notReceived: hist.notReceived, rejected: hist.rejected, track: hist.track.map(({ rows, ...t }) => t), projection: proj ? { moved: proj.moved, unmatchedSuppliers: proj.unmatchedSuppliers, findings: proj.findings.map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected.orders })) } : null };
+// How far each open PO can slip before an on-time order goes late, next to
+// how far that supplier usually slips.
+function toleranceLines(tol, track, fmt) {
+  const byKey = new Map((track || []).map((t) => [t.key, t]));
+  const lines = ['## How much room each open purchase order has', '', 'Days each open line can arrive late before a customer order that is on time now becomes late (every other line held on its date).', '', '| PO | Supplier | Expected | Can slip | Usually slips (80%) | |', '|---|---|---|---:|---:|---|'];
+  for (const t of tol) {
+    const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
+    const usual = !tr ? 'no history' : !tr.predicts ? `too few receipts (${tr.receipts})` : tr.p80LateDays <= 0 ? 'on time' : `${tr.p80LateDays} days`;
+    const room = t.slackDays == null ? `over ${t.searchedDays} days` : `${t.slackDays} day${t.slackDays === 1 ? '' : 's'} (until ${t.lastSafeDay})`;
+    let verdict = '';
+    if (t.slackDays != null && tr && tr.predicts && tr.p80LateDays > t.slackDays) verdict = `**Ask now**: a usual slip makes ${t.firstLate.map((o) => o.orderId).join(', ')} late (${fmt(t.valueAtRisk)})`;
+    else if (t.slackDays != null) verdict = `then ${t.firstLate.map((o) => `${o.orderId} (${o.customerName})`).join(', ')} goes late`;
+    lines.push(`| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${usual} | ${verdict} |`);
+  }
+  return lines;
 }
 
-function outlookSummary(first, a, hist, proj) {
+function historyJson(hist, proj, tol = null) {
+  return { file: hist.file, columns: hist.columns, dateOrders: hist.dateOrders, receipts: hist.receipts.length, notReceived: hist.notReceived, rejected: hist.rejected, track: hist.track.map(({ rows, ...t }) => t), projection: proj ? { moved: proj.moved, unmatchedSuppliers: proj.unmatchedSuppliers, findings: proj.findings.map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected.orders })) } : null, ...(tol ? { slipTolerance: tol } : {}) };
+}
+
+function outlookSummary(first, a, hist, proj, tol) {
   const s2 = first.trace.steps.find((x) => x.n === 2) || {};
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
   const lines = ['# Supplier track record and outlook', '', `Exports taken ${a.asOf}. Currency ${a.currency}. A projection from past receipts; nothing was sent and no supplier has changed a date.`, '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
-  lines.push('', ...historySection(hist, proj, money(a.currency), false));
+  lines.push('', ...historySection(hist, proj, money(a.currency), false, tol));
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   lines.push('', '0 model calls. 0 messages sent.');
   return lines.join('\n');
@@ -376,12 +396,13 @@ function replay(argv) {
     // Outlook only: no change stated; what if each supplier slips as usual.
     if (!first.inputs) return { status: 'ERROR', exitCode: 1, error: `the files could not be read into a plan (${first.reason || 'unknown reason'})` };
     const proj = SR.projectUsualSlips(first.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history) });
-    const md = outlookSummary(first, a, hist, proj);
+    const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
+    const md = outlookSummary(first, a, hist, proj, tol);
     fs.mkdirSync(a.out, { recursive: true });
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Supplier track record and outlook' }));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Supplier outlook from past receipts. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, history: historyJson(hist, proj) }, null, 2)}\n`);
-    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist.track };
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Supplier outlook from past receipts. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, history: historyJson(hist, proj, tol) }, null, 2)}\n`);
+    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist.track, tolerance: tol };
   }
   let change;
   if (a.later) {
@@ -405,15 +426,17 @@ function replay(argv) {
     cash = { totals: position.recv.totals, rejectedRows: position.rejected, customers: creditExposureAtRisk(position.recv, f, { costOfMoneyPctPerYear: money ? money.base : 12 }) };
   }
   let proj = null;
+  let tol = null;
   if (hist && res.inputs) {
+    tol = slipTolerance(res.inputs, { asOfDay: a.asOf });
     const moved = new Set(((res.trace.steps.find((x) => x.n === 3) || {}).events || []).map((e) => e.poRef));
     // Lines the customer already moved keep their stated date and are not projected again.
     proj = SR.projectUsualSlips(res.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history), skipPoRefs: moved });
   }
-  const md = hist ? `${summary(res, a, change, cash)}\n\n${historySection(hist, proj, money(a.currency), true).join('\n')}` : summary(res, a, change, cash);
+  const md = hist ? `${summary(res, a, change, cash)}\n\n${historySection(hist, proj, money(a.currency), true, tol).join('\n')}` : summary(res, a, change, cash);
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));
-  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })), ...(hist ? { history: historyJson(hist, proj) } : {}) }, null, 2)}\n`);
+  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
   const hasCombined = (res.findings || []).some((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
   return { status: res.ok || hasCombined ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok || hasCombined ? 0 : 3, summary: md, out: a.out, result: res };
 }
