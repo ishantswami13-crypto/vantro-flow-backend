@@ -58,6 +58,34 @@ const ZH = {
 const zhHeader = (file, h) => (file === FILES[3] && h === 'Order Qty' ? '訂單數量' : ZH[h] || h);
 const roc = (iso) => (/^\d{4}-\d\d-\d\d$/.test(iso) ? `${Number(iso.slice(0, 4)) - 1911}/${iso.slice(5, 7)}/${iso.slice(8, 10)}` : iso);
 
+// Simplified Chinese (mainland Kingdee / Yonyou style) headers.
+const ZH_CN = {
+  'Part No': '物料编码', Description: '物料名称', UoM: '计量单位', 'On Hand': '库存数量', 'Std Cost': '标准售价',
+  Parent: '父项物料', Child: '子项物料', 'Qty Per': '单位用量',
+  'PO No': '采购订单号', Line: '行号', Vendor: '供应商', 'Order Qty': '采购数量', 'Recv Qty': '已入库数量', 'Vendor Promise': '交货日期', 'Unit Cost': '采购单价', Curr: '币别',
+  'SO No': '销售订单号', Customer: '客户', 'Open Qty': '未发货数量', 'Unit Price': '销售单价', 'Ship By': '约定交货日',
+};
+const zhCnHeader = (file, h) => (file === FILES[3] && h === 'Order Qty' ? '销售数量' : ZH_CN[h] || h);
+// HELD OUT: Chinese synonyms deliberately NOT in Starlane's vocabulary
+// (checked below). Tests whether structure, values and partial matches carry
+// a file whose words Starlane has never seen.
+const ZH_HELDOUT = {
+  'Part No': '物品代碼', Description: '物品說明', UoM: '計價單位', 'On Hand': '結存', 'Std Cost': '參考成本',
+  Parent: '上階品號', Child: '下階品號', 'Qty Per': '每台用量',
+  'PO No': '進料憑單', Line: '項', Vendor: '協力廠', 'Order Qty': '訂購量', 'Recv Qty': '實收量', 'Vendor Promise': '承諾交期', 'Unit Cost': '進料單價', Curr: '貨幣',
+  'SO No': '案號', Customer: '業主', 'Open Qty': '尚欠量', 'Unit Price': '報價', 'Ship By': '交機日',
+};
+const zhHeldoutHeader = (file, h) => (file === FILES[3] && h === 'Order Qty' ? '台數' : ZH_HELDOUT[h] || h);
+// Chinese names for the synthetic companies and items (still fictional).
+const ZH_NAMES = {
+  'Arcwell Robotics': '弧威機器人股份有限公司', 'Lumina Vision': '明視光電有限公司', 'Guardline Safety': '守線安全科技有限公司', 'Delta Controls Trading': '德泰控制貿易有限公司',
+  'Brightline Optics': '亮線光學股份有限公司', 'Harbor Fasteners': '港灣扣件工業有限公司', 'Precision Shafts Co': '精密軸件股份有限公司', 'Northgate Valve': '北門閥門有限公司', 'Eastbay Machining': '東灣精密加工有限公司',
+  'Machine-tending cell, 6-axis, twin CNC': '六軸雙機台上下料工作站', 'Compact loading cell, single CNC': '單機台精簡上料工作站', 'Vision inspection station': '視覺檢測站',
+  '6-axis robot arm 12 kg with controller': '六軸機械手臂含控制器', 'Dual pneumatic gripper': '雙氣動夾爪', '2D vision camera kit': '二維視覺相機組', 'Safety fence and light curtain kit': '安全圍籬與光柵組', 'Cell PLC and HMI': '工作站控制器與人機介面',
+};
+const cjkDate = (iso) => (/^\d{4}-\d\d-\d\d$/.test(iso) ? `${Number(iso.slice(0, 4))}年${Number(iso.slice(5, 7))}月${Number(iso.slice(8, 10))}日` : iso);
+const fullWidth = (s) => String(s).replace(/[0-9/]/g, (c) => String.fromCharCode(c.charCodeAt(0) + 0xFEE0));
+
 function base() {
   const files = Object.fromEntries(FILES.map((f) => [f, readCsv(f)]));
   return { files, later: parse(fs.readFileSync(path.join(BASE, man.snapshot.file))), rename: {}, oracle: BASE_ORACLE };
@@ -82,6 +110,33 @@ function mapDates(v, fn) {
   return v;
 }
 
+// Replace values in named columns (by original header) with fn(value).
+function mapValues(v, cols, fn) {
+  for (const f of FILES) {
+    for (const h of cols) {
+      const name = (v.rename[f] || {})[h] || h;
+      const i = v.files[f][0].indexOf(name);
+      if (i < 0) continue;
+      for (const r of v.files[f].slice(1)) r[i] = fn(r[i]);
+      if (f === FILES[2]) for (const r of v.later.slice(1)) r[i] = fn(r[i]);
+    }
+  }
+  return v;
+}
+// Extra columns a real PO / SO export carries: buyer, remarks, tax, line amount.
+function addNoise(v, names) {
+  for (const f of [FILES[2], FILES[3]]) {
+    const extra = names[f];
+    const head = v.files[f][0];
+    const qi = head.indexOf((v.rename[f] || {})['Order Qty'] || 'Order Qty');
+    const pi = head.indexOf((v.rename[f] || {})[f === FILES[2] ? 'Unit Cost' : 'Unit Price'] || (f === FILES[2] ? 'Unit Cost' : 'Unit Price'));
+    const fill = (r, i) => (i === 0 ? extra : [f === FILES[2] ? '林' : '陳', '', '5%', (Number(String(r[qi]).replace(/[^0-9.]/g, '')) * Number(String(r[pi]).replace(/[^0-9.]/g, ''))).toFixed(2)]);
+    v.files[f] = v.files[f].map((r, i) => [...r, ...fill(r, i)]);
+    if (f === FILES[2]) v.later = v.later.map((r, i) => [...r, ...fill(r, i)]);
+  }
+  return v;
+}
+
 const VARIANTS = {
   'base (demo files)': () => base(),
   'shuffled columns + noise columns': () => {
@@ -99,6 +154,9 @@ const VARIANTS = {
   },
   'Traditional Chinese headers (Taiwan ERP style)': () => mapHeaders(base(), zhHeader),
   'ROC calendar dates (115/12/18)': () => mapDates(base(), roc),
+  'Simplified Chinese headers, Chinese names, 年月日 dates (mainland supplier)': () => mapDates(mapValues(mapHeaders(base(), zhCnHeader), ['Vendor', 'Customer', 'Description'], (x) => ZH_NAMES[x] || x), cjkDate),
+  'Taiwan worst case: Traditional headers, ROC full-width dates, Chinese names, buyer/remarks/tax/amount columns': () => addNoise(mapDates(mapValues(mapHeaders(base(), zhHeader), ['Vendor', 'Customer', 'Description'], (x) => ZH_NAMES[x] || x), (x) => fullWidth(roc(x))), { [FILES[2]]: ['採購人員', '備註', '稅率', '金額'], [FILES[3]]: ['業務人員', '備註', '稅率', '金額'] }),
+  'HELD OUT: Chinese synonyms not in the vocabulary': () => mapHeaders(base(), zhHeldoutHeader),
   'partial receipt recorded in Recv Qty': () => {
     // 1 robot of PO-26-2611 already received and counted in On Hand (1 -> 2).
     // Truth: on hand 2, 3 still to come on 15 Jan. SO-7003 and SO-7001 can
@@ -169,7 +227,16 @@ function score(name, mk) {
   };
 }
 
+// Leakage rule: a held-out header must not be a term Starlane already knows.
+function heldoutLeakage() {
+  const { allTerms, norm } = require('../../lib/domain/semantics/lexicon');
+  const lex = allTerms();
+  return [...new Set([...Object.values(ZH_HELDOUT), '台數'])].filter((h) => lex.has(norm(h)));
+}
+
 function main() {
+  const leaked = heldoutLeakage();
+  if (leaked.length) { console.error(`Held-out headers found in the vocabulary (leakage): ${leaked.join(', ')}`); process.exitCode = 1; }
   const results = Object.entries(VARIANTS).map(([n, mk]) => score(n, mk));
   if (process.argv.includes('--json')) { process.stdout.write(`${JSON.stringify(results, null, 2)}\n`); return results; }
   console.log('Kestrel manufacturing demo: independent variants (SYNTHETIC)\n');
@@ -184,7 +251,7 @@ function main() {
     console.log(`  ${x.ms} ms\n`);
   }
   const ok = results.filter((x) => x.outcome === 'CORRECT').length;
-  console.log(`${ok} of ${results.length} variants correct.`);
+  console.log(`${ok} of ${results.length} variants correct. ${results.filter((x) => x.outcome === 'WRONG ANSWER').length} wrong answers. Held-out leakage: ${leaked.length ? leaked.join(', ') : 'none'}.`);
   return results;
 }
 

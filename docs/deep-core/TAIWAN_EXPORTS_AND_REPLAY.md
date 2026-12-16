@@ -1,0 +1,55 @@
+# Taiwan / China exports and the customer replay
+
+Status: on branch `claude/project-thread-4r5kh5`, stacked on PR #108. SYNTHETIC data only.
+
+## What changed
+
+| Gap (from `EVALUATION_RESULTS.md`, 10 Dec) | Fix |
+|---|---|
+| ROC calendar dates (`115/12/18`) not read | `ledgerImport.parseDateWithOrder` reads a three-digit leading year as ROC (+1911), `年月日` dates (Gregorian and ROC) and full-width digits. Two-digit ROC years (before 2011) are **not** read: they collide with day/month/year. `detectDateOrder` reports `calendar: 'ROC'` with the reason. Shared by the receivables, operational and Deep Core imports. |
+| Traditional Chinese headers stopped the import | `lib/domain/operations/headerVocabularyZh.js`: Digiwin / TIPTOP (Traditional) and Kingdee / Yonyou (Simplified) column names, merged into the importer's field aliases. CJK headers match by containment as a *partial* match only (`採購數量(PCS)` is suggested, never silently accepted). Chinese status words (未結案, 已結案, 作廢). |
+| Correcting a file's role left it blocked (`unknown field "order_ref"`) | `discover(..., { roles })` holds person-decided roles fixed; `model.rederiveFields` supersedes the old role's column meanings (history kept) and adds the new role's. The pipeline does this after every role correction. |
+| "Buyer" column on a PO export refused a person's "yes, these are purchase orders" | "Buyer" (and 採購人員 / 采购员) names the purchasing agent on a PO export, so it no longer counts as a contradiction. "SO No" on a PO file still does. |
+| (found today) Chinese, Arabic and Hindi names all normalised to `""` | Ported PR #102's Unicode `normalizeName` (identical code) so the two stacks merge cleanly. Before: every Chinese customer was one entity and the replay named the wrong customer on the at-risk path. |
+| Chinese names were not "text" | Profiles count letters in any script; 4+ Han characters count as a multi-word name. |
+
+## Variant benchmark (`node bench/deep-core/mfg-variants.js`)
+
+Before (10 Dec, run 1): 2 of 5 correct. Now (run 2): **8 of 8 correct, 0 wrong answers, 0 silent wrong meanings.**
+
+| Variant | Questions | Corrections |
+|---|---:|---:|
+| Base demo files | 5 | 0 |
+| Shuffled columns + noise (Buyer, Remarks, Tax %) | 6 | 0 |
+| Traditional Chinese headers | 6 | 0 |
+| ROC dates | 5 | 0 |
+| Simplified Chinese headers, Chinese names, 年月日 dates (new) | 5 | 0 |
+| Taiwan worst case: Traditional headers + full-width ROC dates + Chinese names + buyer/remarks/tax/amount columns (new) | 7 | 1 |
+| **Held out**: Chinese synonyms not in the vocabulary (new; leakage check enforced) | 19 | 9 |
+| Partial receipt | 5 | 0 |
+
+Read honestly: the Traditional/Simplified variants use standard ERP words that are now in the vocabulary, so they test the vocabulary. The held-out variant uses words Starlane has never seen; it is correct only because a simulated steward answers 9 corrections from ground truth, and role correction now re-derives the columns. With a real person that is about 19 questions for four files. Same author wrote the variants and the fixes.
+
+Unchanged, checked before/after: Tally Apex demo, Meridian (Allzone) PoC, Kestrel (HHO) demo outputs identical; held-out benchmark (`bench/deep-core/run.js`) identical; tally variants identical.
+
+## Customer replay (`scripts/deep-core/replay.js`)
+
+For the paid supplier-delay replays (Pneumatics India, Allzone, HHO): point it at a folder of the customer's own exports.
+
+```
+node scripts/deep-core/replay.js ./customer-files --as-of 2026-09-15 --currency INR \
+  --delay PO-2291=2026-10-20 --build FG-100=5
+```
+
+1. First run writes `starlane-replay/questions.md` and an `answers.json` template and stops (exit 2). Nothing is pre-answered.
+2. The customer fills in CONFIRM / CORRECT (+ value) / REJECT. A contradicted reading needs `"override": true` and a reason.
+3. Second run writes `replay-summary.md` (files understood, what changed, at-risk orders with the supplier→PO→item→order→customer path, value, options compared, every assumption labelled PLACEHOLDER or given, uncertainty) and `replay-result.json`.
+
+Either `--delay PO=YYYY-MM-DD` (the delay the customer remembers) or `--later <file>` (a second export). Contract terms via `--assumptions terms.json` (same shape as the demo manifests). Pure and local: no database, network or model; the prepared action is simulated; delete the folder at the end.
+
+## Not done
+
+- Build lead time applies to the top-level assembly only (sub-assemblies not chained).
+- A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.
+- Integration with PR #102's `lib/import/locale.js` (localized dates for the receivables mapper) when the stacks merge: both now read `2026年3月12日`; only this branch reads ROC.
+- No real Taiwanese export has been tested. Vocabulary is from ERP conventions, not customer files.

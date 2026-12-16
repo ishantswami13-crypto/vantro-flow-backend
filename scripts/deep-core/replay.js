@@ -1,0 +1,246 @@
+#!/usr/bin/env node
+'use strict';
+// Supplier-delay replay on a customer's own exports, for a paid review.
+//
+// Point it at a folder of the files a customer already has (item master,
+// BOM, open purchase orders, open sales orders; CSV or XLSX, English or
+// Chinese headers, any date style Starlane reads) and say what changed:
+// either a later export of the purchase orders, or the delay itself
+// (PO-26-2611 moved to 2027-01-15). It works out what each file and column
+// means, asks only what it cannot prove, and when every question is
+// answered, reports which customer orders the delay puts at risk, what that
+// costs, and the options compared.
+//
+//   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --delay PO-26-2611=2027-01-15
+//   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --later later/po.csv --later-day 2026-12-11
+//   options: --currency TWD  --build CELL-MT6=21 (repeatable)  --assumptions terms.json
+//            --answers answers.json (default <out>/answers.json)  --out <dir> (default <folder>/starlane-replay)
+//
+// First run: if anything needs a person, it writes <out>/questions.md and an
+// answers.json template and stops (exit 2). The customer (or you, with them)
+// fills in each "decision" (CONFIRM, CORRECT with "object", or REJECT) and
+// runs it again. Answers are kept, so each run only asks what is still open.
+//
+// Pure and local: no database, no network, no model calls, nothing sent.
+// The prepared action is SIMULATED, never executed. Delete <out> and the
+// folder at the end of the review.
+
+const fs = require('fs');
+const path = require('path');
+const { readLedgerFile } = require('../../lib/domain/decisions/ledgerImport');
+const { run } = require('../../lib/domain/semantics/pipeline');
+const M = require('../../lib/domain/semantics/model');
+
+const TENANT = 'tenant_replay';
+const people = {
+  steward: { id: 'customer-steward', tenantId: TENANT, roles: ['data_steward'] },
+  maker: { id: 'starlane-analyst', tenantId: TENANT, roles: ['operations'] },
+  checker: { id: 'customer-owner', tenantId: TENANT, roles: ['owner'] },
+};
+const DECISIONS = new Set(['CONFIRM', 'CORRECT', 'REJECT']);
+const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
+
+class UsageError extends Error {}
+
+function parseArgs(argv) {
+  const a = { folder: null, asOf: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, assumptions: null, answers: null, out: null };
+  for (let i = 0; i < argv.length; i++) {
+    const k = argv[i];
+    const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
+    if (k === '--as-of') a.asOf = v();
+    else if (k === '--later') a.later = v();
+    else if (k === '--later-day') a.laterDay = v();
+    else if (k === '--delay') { const [po, day] = v().split('='); a.delays.push({ po, day }); }
+    else if (k === '--currency') a.currency = v().toUpperCase();
+    else if (k === '--build') { const [sku, d] = v().split('='); a.build[sku] = { days: Number(d), source: 'STATED by the customer for this replay' }; }
+    else if (k === '--assumptions') a.assumptions = v();
+    else if (k === '--answers') a.answers = v();
+    else if (k === '--out') a.out = v();
+    else if (k.startsWith('--')) throw new UsageError(`unknown option ${k}`);
+    else if (!a.folder) a.folder = k;
+    else throw new UsageError(`unexpected argument ${k}`);
+  }
+  if (!a.folder) throw new UsageError('give the folder of export files');
+  if (!a.asOf || !ISO_DAY.test(a.asOf)) throw new UsageError('--as-of YYYY-MM-DD is required: the date the exports were taken');
+  if (!a.later && !a.delays.length) throw new UsageError('say what changed: --delay PO=YYYY-MM-DD or --later <file>');
+  if (a.later && a.delays.length) throw new UsageError('use --later or --delay, not both');
+  for (const d of a.delays) if (!d.po || !ISO_DAY.test(d.day || '')) throw new UsageError(`--delay must be PO=YYYY-MM-DD, got "${d.po}=${d.day}"`);
+  for (const [sku, b] of Object.entries(a.build)) if (!Number.isFinite(b.days) || b.days < 0) throw new UsageError(`--build ${sku} needs a whole number of days`);
+  if (a.laterDay && !ISO_DAY.test(a.laterDay)) throw new UsageError('--later-day must be YYYY-MM-DD');
+  a.out = a.out || path.join(a.folder, 'starlane-replay');
+  a.answers = a.answers || path.join(a.out, 'answers.json');
+  return a;
+}
+
+function readTable(file) {
+  const r = readLedgerFile(fs.readFileSync(file), path.basename(file));
+  if (r.ok === false || !r.headers) throw new UsageError(`${path.basename(file)}: ${r.error || 'could not be read'}`);
+  return { name: path.basename(file), headers: r.headers, rows: r.rows };
+}
+
+function loadFolder(folder, exclude) {
+  const skip = new Set((exclude || []).map((f) => path.resolve(f)));
+  const files = fs.readdirSync(folder).filter((f) => /\.(csv|xlsx|xls)$/i.test(f)).map((f) => path.join(folder, f)).filter((f) => !skip.has(path.resolve(f))).sort();
+  if (!files.length) throw new UsageError(`no .csv or .xlsx files in ${folder}`);
+  return files.map(readTable);
+}
+
+function loadAnswers(file) {
+  if (!fs.existsSync(file)) return {};
+  const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+  const out = {};
+  for (const [id, x] of Object.entries(raw.answers || raw)) {
+    if (!x || !DECISIONS.has(String(x.decision || '').toUpperCase())) continue;
+    const decision = String(x.decision).toUpperCase();
+    out[id] = { decision, ...(decision === 'CORRECT' ? { object: x.object } : {}), ...(x.reason ? { reason: x.reason } : {}), ...(x.override ? { override: true } : {}) };
+  }
+  return out;
+}
+
+// The delay a customer remembers, applied to the purchase-order file with the
+// mapping the model holds: every open line of that PO gets the new date.
+function laterFromDelays(model, tables, delays) {
+  const cur = M.current(model);
+  const role = [...cur.values()].find((a) => a.predicate === 'tableRole' && a.object === 'purchase_lines' && M.USABLE.has(a.status));
+  if (!role) return { error: 'no file is confirmed as the purchase orders yet' };
+  const table = tables.find((t) => t.name === role.subject.table);
+  const map = M.toImportMapping(model, table.name, { strict: true });
+  if (!map.ok) return { error: `the purchase-order file still has open questions (${map.blockedBy.join(', ')})` };
+  const pi = table.headers.indexOf(map.mapping.po_ref);
+  const di = table.headers.indexOf(map.mapping.expected_date);
+  const rows = table.rows.map((r) => r.slice());
+  const applied = [];
+  for (const d of delays) {
+    let n = 0;
+    for (const r of rows) if (String(r[pi]).trim().toUpperCase() === d.po.trim().toUpperCase()) { r[di] = d.day; n += 1; }
+    applied.push({ po: d.po, newDay: d.day, lines: n });
+  }
+  return { of: table.name, headers: table.headers, rows, applied };
+}
+
+function questionsFrom(model) {
+  return M.questions(model).map((q) => ({
+    id: q.assertionId,
+    question: q.text,
+    proposed: q.proposed,
+    alternatives: q.alternatives || [],
+    evidence: (q.evidence || []).map((e) => `${e.kind}: ${e.text}`),
+    contradicted: (q.evidence || []).some((e) => e.kind === 'CONFLICT'),
+  }));
+}
+
+function writeQuestions(out, qs, answers) {
+  fs.mkdirSync(out, { recursive: true });
+  const template = { _how: 'For each question set decision to CONFIRM (the proposal is right), CORRECT (give the right value in object) or REJECT (this file/column has no such meaning). A question marked contradicted needs override: true and a reason to confirm.', answers: { ...answers } };
+  for (const q of qs) if (!template.answers[q.id]) template.answers[q.id] = { question: q.question, proposed: q.proposed, alternatives: q.alternatives, decision: '', object: '', reason: '' };
+  const file = path.join(out, 'answers.json');
+  fs.writeFileSync(file, `${JSON.stringify(template, null, 2)}\n`);
+  const md = ['# Questions before the replay can run', '', 'Starlane could not prove these from the files alone. Answer each in answers.json, then run the replay again.', ''];
+  qs.forEach((q, i) => {
+    md.push(`## ${i + 1}. ${q.question}`, '', `Proposed: ${q.proposed == null ? '(none found)' : typeof q.proposed === 'object' ? JSON.stringify(q.proposed) : q.proposed}`);
+    if (q.alternatives.length) md.push(`Other readings: ${q.alternatives.map((x) => (typeof x === 'object' ? JSON.stringify(x) : x)).join(', ')}`);
+    if (q.contradicted) md.push('', '**The files contradict this reading.** Confirming needs `"override": true` and a reason.');
+    md.push('', 'Evidence:', ...q.evidence.map((e) => `- ${e}`), '');
+  });
+  fs.writeFileSync(path.join(out, 'questions.md'), `${md.join('\n')}\n`);
+  return file;
+}
+
+const money = (cur) => (n) => `${cur} ${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+
+function summary(res, a, change) {
+  const fmt = money(a.currency);
+  const s = (n) => res.trace.steps.find((x) => x.n === n) || {};
+  const lines = ['# Supplier-delay replay', '', `Exports taken ${a.asOf}. Currency ${a.currency}. Nothing was sent; the prepared action is simulated.`, ''];
+  lines.push('## What the files are', '');
+  const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
+  for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
+  lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
+  lines.push('', '## What changed', '');
+  for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
+  if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
+  if (!res.ok) {
+    lines.push('', `## Result: no supplier-delay exception (${res.reason})`, '', 'Either the delay does not reach any customer order before its promised date, or a file or column needed for the link is missing. Check that the delayed item (or an assembly built from it) has open customer orders.');
+    return lines.join('\n');
+  }
+  const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+  lines.push('', `## ${f.title}`, '', `Value of the orders at risk: **${fmt(f.money.amount)}**`, '');
+  for (const p of s(4).paths || []) lines.push(`- ${p}`);
+  const b = s(3).buildLead;
+  if (b) {
+    lines.push('', `Build time after the last part arrives: ${b.applied.map((x) => `${x.sku} ${x.days} days`).join(', ') || 'none applied'}${b.unresolved.length ? `; not found in the item list: ${b.unresolved.join(', ')}` : ''}.`);
+  } else lines.push('', 'No build time was given: an order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
+  lines.push('', '## Options compared', '', '| Option | Late lines | Direct cost | Expected total | Range |', '|---|---:|---:|---:|---|');
+  for (const o of s(6).options || []) lines.push(`| ${o.label} | ${o.lateLines} | ${fmt(o.directCost)} | ${fmt(o.totalBase)} | ${fmt(o.totalRange.low)} to ${fmt(o.totalRange.high)} |`);
+  const rec = s(6).recommendation || {};
+  lines.push('', `Recommended: **${rec.label || rec.key}**${rec.reason ? `. ${rec.reason}` : ''}`);
+  for (const x of s(6).sensitivity || []) lines.push(`- ${x.statement}`);
+  lines.push('', '## Assumptions (replace placeholders with the real terms)', '');
+  for (const [k, v] of Object.entries(s(6).assumptions || {})) {
+    const val = v && typeof v === 'object' ? Object.entries(v).filter(([kk]) => !['source', 'note'].includes(kk)).map(([kk, vv]) => `${kk} ${vv}`).join(', ') : v;
+    lines.push(`- ${k}: ${val}${v && v.source === 'ASSUMPTION' ? ' (PLACEHOLDER)' : ' (given)'}${v && v.note ? `. ${v.note}` : ''}`);
+  }
+  lines.push('', '## Uncertainty', '');
+  for (const u of [].concat(f.uncertainty || [])) {
+    const text = typeof u === 'string' ? u : u.text || JSON.stringify(u);
+    // With --delay there is no second export: the date came from the customer.
+    lines.push(`- ${change.applied && /observed between exports/.test(text) ? 'The new date was stated by the customer for this replay; the supplier may move it again.' : text}`);
+  }
+  lines.push('', `Run time ${res.trace.totalMs} ms. 0 model calls. 0 messages sent.`);
+  return lines.join('\n');
+}
+
+function replay(argv) {
+  const a = parseArgs(argv);
+  const tables = loadFolder(a.folder, a.later ? [a.later] : []);
+  const answers = loadAnswers(a.answers);
+  const assumptions = a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {};
+  const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null };
+
+  // Pass 1: meaning only (no snapshot). Stops at step 2 while questions are open.
+  const first = run({ ...base, snapshot: null });
+  const open = questionsFrom(first.model);
+  if (first.stoppedAt === 2 || open.some((q) => q.id.startsWith('role:') || /:(po_ref|expected_date|order_ref|promised_date|sku|quantity|customer_name|supplier_name)$/.test(q.id))) {
+    if (open.length) {
+      const file = writeQuestions(a.out, open, Object.fromEntries(Object.entries(answers)));
+      return { status: 'QUESTIONS', exitCode: 2, questions: open, answersFile: file };
+    }
+  }
+
+  let change;
+  if (a.later) {
+    const t = readTable(a.later);
+    const of = (first.model && [...M.current(first.model).values()].find((x) => x.predicate === 'tableRole' && x.object === 'purchase_lines' && M.USABLE.has(x.status)));
+    if (!of) return { status: 'ERROR', exitCode: 1, error: 'no file is confirmed as the purchase orders' };
+    change = { of: of.subject.table, headers: t.headers, rows: t.rows, day: a.laterDay || a.asOf };
+  } else {
+    const l = laterFromDelays(first.model, tables, a.delays);
+    if (l.error) return { status: 'ERROR', exitCode: 1, error: l.error };
+    const missing = l.applied.filter((x) => !x.lines);
+    if (missing.length) return { status: 'ERROR', exitCode: 1, error: `PO not found in ${l.of}: ${missing.map((x) => x.po).join(', ')}` };
+    change = { ...l, day: a.asOf };
+  }
+  const res = run({ ...base, snapshot: { of: change.of, day: change.day, headers: change.headers, rows: change.rows } });
+  fs.mkdirSync(a.out, { recursive: true });
+  const md = summary(res, a, change);
+  fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
+  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })) }, null, 2)}\n`);
+  return { status: res.ok ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok ? 0 : 3, summary: md, out: a.out, result: res };
+}
+
+if (require.main === module) {
+  try {
+    const r = replay(process.argv.slice(2));
+    if (r.status === 'QUESTIONS') {
+      console.log(`${r.questions.length} question(s) need the customer before the replay can run:`);
+      r.questions.forEach((q, i) => console.log(`  ${i + 1}. ${q.question}  (proposed: ${typeof q.proposed === 'object' ? JSON.stringify(q.proposed) : q.proposed})`));
+      console.log(`\nAnswer them in ${r.answersFile} (details in questions.md next to it), then run again.`);
+    } else if (r.status === 'ERROR') console.error(`Cannot run the replay: ${r.error}`);
+    else console.log(`${r.summary}\n\nWritten: ${path.join(r.out, 'replay-summary.md')} and replay-result.json`);
+    process.exitCode = r.exitCode;
+  } catch (e) {
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--currency INR] [--build SKU=days] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+  }
+}
+
+module.exports = { replay, parseArgs };
