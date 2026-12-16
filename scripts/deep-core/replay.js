@@ -49,7 +49,7 @@ const { promiseSnapshot, comparePromiseSnapshots } = require('../../lib/domain/d
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const { expandBom } = require('../../lib/domain/decisions/commitments');
 const M = require('../../lib/domain/semantics/model');
-const { dropNonDataRows, excelSerialDates, perUnitNumbers } = require('../../lib/domain/semantics/tableClean');
+const { dropNonDataRows, excelSerialDates, perUnitNumbers, nilAsZero } = require('../../lib/domain/semantics/tableClean');
 
 const TENANT = 'tenant_replay';
 const people = {
@@ -128,8 +128,9 @@ function readTable(file) {
   // Repeated page headers and total rows are not data (see tableClean.js).
   const c = dropNonDataRows({ headers: r.headers, rows: r.rows });
   const x = excelSerialDates({ headers: r.headers, rows: c.rows });
-  const u = perUnitNumbers({ headers: r.headers, rows: x.rows });
-  return { name: path.basename(file), headers: r.headers, rows: u.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}), ...(u.converted.length ? { perUnit: u.converted } : {}) };
+  const n = nilAsZero({ headers: r.headers, rows: x.rows });
+  const u = perUnitNumbers({ headers: r.headers, rows: n.rows });
+  return { name: path.basename(file), headers: r.headers, rows: u.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}), ...(u.converted.length ? { perUnit: u.converted } : {}), ...(n.converted.length ? { nilZero: n.converted } : {}) };
 }
 
 // One line per file that had rows which are not data, so nothing is dropped silently.
@@ -137,6 +138,7 @@ function droppedLines(a) {
   const out = [];
   for (const t of a.tables || []) {
     for (const d of t.serialDates || []) out.push(`${t.name}: "${d.header}" held spreadsheet day numbers (${d.example}); read as dates.`);
+    for (const d of t.nilZero || []) out.push(`${t.name}: "${d.header}" has "${d.example}" on ${d.count} row${d.count === 1 ? '' : 's'}; read as 0.`);
     for (const d of t.perUnit || []) out.push(`${t.name}: "${d.header}" is written with its unit ("${d.example}"); read as the number.`);
     if (!t.dropped) continue;
     const n = (k) => t.dropped.filter((d) => d.kind === k);

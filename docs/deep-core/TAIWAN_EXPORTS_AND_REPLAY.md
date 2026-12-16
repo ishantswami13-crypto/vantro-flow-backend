@@ -148,6 +148,12 @@ A unique column of whole amounts written as money ("2,450,000.00") was taken as 
 
 A rate column exported as "450/pcs" or "₹450 per Nos" was not read as a number, so every order showed no value and the option money added up to 0 with no warning. When at least half a numeric-looking column ends in a per-unit suffix, the suffix is dropped and the file note names the column. If no price is read at all, "In short" now says so first, so a 0 total is never taken as "nothing at risk".
 
+## Zero written "Nil", and headings in capitals
+
+Tally and hand-kept sheets write zero stock as "Nil". That one word made the whole "Closing Qty" column look like text, so no stock was read and every order showed late (the report did say "no stock column was read" first, but the answer was still wrong). In a column whose other values are all numbers, "Nil", "None" and "Zero" now read as 0 and the file note names them. A column of only "Nil" is left alone.
+
+A person correcting a column types its heading as they see it. On a file headed "ORDERED" or "Ordered:", the answer "Ordered" was refused as "not in the file" and the file was blocked. When exactly one heading matches ignoring case, spaces and a trailing colon or full stop, that heading is used. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).

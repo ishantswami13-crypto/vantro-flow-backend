@@ -478,6 +478,18 @@ try {
     assert.equal(pu.status, 'DONE', pu.error || '');
     assert.deepEqual(sig(pu), sig(plain));
     assert.match(pu.summary, /4-meridian-open-sales-orders\.csv: "Rate" is written with its unit \("1,250\.50\/pcs"\); read as the number\./);
+    // Zero written "Nil" in the stock column: read as 0 and said, not the whole column unread.
+    const nil = run((x) => (/^Item Code/.test(x) ? x.replace(/,0,/g, ',Nil,') : x));
+    assert.equal(nil.status, 'DONE', nil.error || '');
+    assert.deepEqual(sig(nil), sig(plain));
+    assert.match(nil.summary, /1-meridian-item-master\.csv: "Closing Qty" has "Nil" on 2 rows; read as 0\./);
+    assert.doesNotMatch(nil.summary, /No stock column was read/);
+    // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
+    for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
+      const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });
+      assert.equal(up.status, 'DONE', up.error || '');
+      assert.deepEqual(sig(up), sig(plain));
+    }
     // No usable price in the order file: "Ln" is proposed (it matches the junk item row's price 1),
     // the person rejects it, and the report says no values are shown instead of showing 0s.
     {
