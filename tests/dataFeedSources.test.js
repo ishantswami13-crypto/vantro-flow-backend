@@ -395,8 +395,12 @@ test('end to end: Tally bridge, Xero, an SFTP folder and an emailed report feed 
 
   // ── SFTP ──────────────────────────────────────────────────────────────
   const { utils } = require('ssh2');
-  const key1 = utils.generateKeyPairSync('ed25519').private;
-  const key2 = utils.generateKeyPairSync('ed25519').private;
+  // ssh2 now and then generates an ed25519 key its own parser rejects
+  // ("Malformed OpenSSH private key", about 1 in a few hundred): take the
+  // next one. The keys only stand in for a real server's host key.
+  const hostKey = () => { for (;;) { const k = utils.generateKeyPairSync('ed25519').private; if (!(utils.parseKey(k) instanceof Error)) return k; } };
+  const key1 = hostKey();
+  const key2 = hostKey();
   const files = {
     'stock-2026-11-01.csv': { data: Buffer.from('Item Code,Item Name,Closing Stock\r\nVLV-25,Valve 25mm,40\r\n'), mtime: 1761955200 },
     'stock-2026-11-02.csv': { data: Buffer.from('Item Code,Item Name,Closing Stock\r\nVLV-25,Valve 25mm,38\r\nVLV-32,Valve 32mm,12\r\n'), mtime: 1762041600 },
