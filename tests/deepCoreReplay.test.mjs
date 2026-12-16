@@ -478,6 +478,27 @@ try {
       assert.match(r.summary, /## In short\n[\s\S]*PO-26-2611 is marked closed or cancelled in the PO export and not counted as supply\./);
     } finally { fs.rmSync(cd, { recursive: true, force: true }); }
   });
+  check('POs past their date and not received: counted as arriving today, named, room from today', () => {
+    const od = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-overdue-'));
+    try {
+      for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(KESTREL, f), path.join(od, f));
+      const oargs = [od, '--as-of', '2026-12-20', '--currency', 'TWD', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7'];
+      assert.equal(replay(oargs).status, 'QUESTIONS');
+      // Ten days later most PO dates are past, so the expected-date column is asked, not proposed: the person names it.
+      const af = path.join(od, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id] = id.endsWith(':expected_date') ? { ...t.answers[id], decision: 'CORRECT', object: 'Vendor Promise' } : { ...t.answers[id], decision: (man.answers[id] || { decision: 'CONFIRM' }).decision };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(oargs);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      // Robots due 18 Dec, counted from 20 Dec; SO-26-7001 needs a cell by 20 Jan, 21-day build: by 30 Dec, 10 days.
+      const arc = r.tolerance.find((x) => x.poRef === 'PO-26-2611');
+      assert.deepEqual([arc.overdueDays, arc.slackDays, arc.lastSafeDay], [2, 10, '2026-12-30']);
+      assert.match(r.summary, /\*\*3 open PO lines are past their date and not received\*\*: PO-26-2611 \(Arcwell Robotics, 2 days over\), PO-26-2612 \(Lumina Vision, 4 days over\), PO-26-2614 \(Delta Controls Trading, 3 days over\)\. The plan counts them as arriving today; ask for a date\./);
+      assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \(\*\*2 days overdue\*\*\) \| 10 days \(until 2026-12-30\) \|/);
+      assert.match(r.summary, /- \*\*Arcwell Robotics\*\*: "Please confirm the delivery date for PO-26-2611 \(4 x ROB-6A\), due 18 Dec 2026 and not yet received: we need it by 30 Dec 2026 at the latest\. When will you deliver\?"/);
+    } finally { fs.rmSync(od, { recursive: true, force: true }); }
+  });
   check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
     const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };
     const csv = boardCsv({ lines: [l] });

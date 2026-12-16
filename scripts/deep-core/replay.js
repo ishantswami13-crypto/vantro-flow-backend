@@ -432,7 +432,7 @@ function historySection(hist, proj, fmt, afterChange, tol = null, moves = []) {
 // how far that supplier usually slips.
 function toleranceLines(tol, track, fmt) {
   const byKey = new Map((track || []).map((t) => [t.key, t]));
-  const lines = ['## How much room each open purchase order has', '', 'Days each open line can arrive late before a customer order that is on time now becomes late (every other line held on its date; after any change above).', ''];
+  const lines = ['## How much room each open purchase order has', '', `Days each open line can arrive late before a customer order that is on time now becomes late (every other line held on its date; after any change above).${tol.some((t) => t.overdueDays) ? ' A line past its date and not received is counted as arriving today, so its room starts today.' : ''}`, ''];
   lines.push(...(track ? ['| PO | Supplier | Expected | Can slip | Usually slips (80%) | |', '|---|---|---|---:|---:|---|'] : ['| PO | Supplier | Expected | Can slip | |', '|---|---|---|---:|---|']));
   const LIMIT = 30;
   const list = tol.length <= LIMIT ? tol : tol.filter((t) => t.slackDays != null).slice(0, LIMIT);
@@ -443,7 +443,8 @@ function toleranceLines(tol, track, fmt) {
     let verdict = '';
     if (t.slackDays != null && tr && tr.predicts && tr.p80LateDays > t.slackDays) verdict = `**Ask now**: a usual slip makes ${t.firstLate.map((o) => o.orderId).join(', ')} late (${fmt(t.valueAtRisk)})`;
     else if (t.slackDays != null) verdict = `then ${t.firstLate.map((o) => `${o.orderId} (${o.customerName})`).join(', ')} goes late`;
-    lines.push(track ? `| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${usual} | ${verdict} |` : `| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${verdict} |`);
+    const exp = `${t.expectedAt}${t.overdueDays ? ` (**${t.overdueDays} day${t.overdueDays === 1 ? '' : 's'} overdue**)` : ''}`;
+    lines.push(track ? `| ${t.poRef} | ${t.supplier} | ${exp} | ${room} | ${usual} | ${verdict} |` : `| ${t.poRef} | ${t.supplier} | ${exp} | ${room} | ${verdict} |`);
   }
   if (list.length < tol.length) lines.push('', `${tol.length - list.length} more open line(s) not listed (the tightest ${list.length} are shown; lines with no limit within ${tol[0].searchedDays} days are left out). Every line is in replay-result.json.`);
   return lines;
@@ -456,7 +457,7 @@ function supplierQuestions(tol, track, inputs) {
   const pick = tol.filter((t) => {
     if (t.slackDays == null) return false;
     const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
-    return t.slackDays <= 7 || (tr && tr.predicts && tr.p80LateDays > t.slackDays);
+    return t.slackDays <= 7 || t.overdueDays > 0 || (tr && tr.predicts && tr.p80LateDays > t.slackDays);
   });
   if (!pick.length) return [];
   const by = new Map();
@@ -467,9 +468,9 @@ function supplierQuestions(tol, track, inputs) {
       const l = (inputs.inbound || []).find((x) => x.purchaseLineId === t.purchaseLineId) || {};
       const open = Number(l.quantity) - Number(l.receivedQuantity || 0);
       const p = (inputs.products || []).find((x) => x.id === l.productId) || {};
-      return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
+      return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}${t.overdueDays ? ` and not yet received` : ''}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
     });
-    lines.push(`- **${sup}**: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?"`);
+    lines.push(`- **${sup}**: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. ${ts.some((t) => t.overdueDays) ? 'When will you deliver?' : `Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?`}"`);
   }
   return lines;
 }
@@ -554,6 +555,8 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   }
   const late = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED');
   if (late.length) out.push(`Late or not covered now: ${listOrders([...new Set(late.map((l) => l.orderId))])} (${fmt((T.BROKEN ? T.BROKEN.value : 0) + (T.NOT_COVERED ? T.NOT_COVERED.value : 0))}). These customers are better told now than when they chase.`);
+  const over = tol.filter((t) => t.overdueDays);
+  if (over.length) out.push(`**${over.length} open PO line${over.length === 1 ? ' is' : 's are'} past ${over.length === 1 ? 'its' : 'their'} date and not received**: ${over.slice(0, 3).map((t) => `${t.poRef} (${t.supplier}, ${t.overdueDays} day${t.overdueDays === 1 ? '' : 's'} over)`).join(', ')}${over.length > 3 ? ` and ${over.length - 3} more` : ''}. The plan counts ${over.length === 1 ? 'it' : 'them'} as arriving today; ask for a date.`);
   const tight = tol.find((t) => t.slackDays != null);
   if (tight) {
     const tr = (track || []).find((x) => x.key === (normalizeName(tight.supplier || '') || String(tight.supplier || '').toLowerCase()));
