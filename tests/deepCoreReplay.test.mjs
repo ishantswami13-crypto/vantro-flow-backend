@@ -178,11 +178,23 @@ try {
       assert.match(r.summary, /the late part is INR 250,070: SO-102 can ship 10 of 150 on time/);
     } finally { fs.rmSync(md, { recursive: true, force: true }); }
   });
+  check('no change given: the promise check, every open order as the plan stands, hand-checked', () => {
+    const r = replay(args.filter((x, i) => !(x === '--delay' || args[i - 1] === '--delay')));
+    assert.equal(r.status, 'DONE', r.error || '');
+    const by = Object.fromEntries(r.board.lines.map((l) => [l.orderId, l]));
+    // SO-26-7001: robots 18 Dec + 21 days = 8 Jan vs 20 Jan. SO-26-7006 has no promise date.
+    assert.deepEqual([by['SO-26-7001'].state, by['SO-26-7001'].slackDays], ['SAFE', 12]);
+    assert.equal(by['SO-26-7006'].state, 'UNKNOWN');
+    assert.equal(r.board.totals.SAFE.value, 16570000);
+    assert.match(r.summary, /# Promise check/);
+    assert.match(r.summary, /No supplier change was given/);
+    assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \| 12 days \(until 2026-12-30\) \| then SO-26-7001/);
+    assert.match(r.summary, /Add --history/);
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);
     assert.throws(() => replay([dir, '--delay', 'X=2027-01-01']), /--as-of/);
-    assert.throws(() => replay([dir, '--as-of', '2026-12-10']), /what changed/);
     assert.throws(() => replay([dir, '--as-of', '2026-12-10', '--delay', 'X=15/01/2027']), /PO=YYYY-MM-DD/);
   });
 } finally {

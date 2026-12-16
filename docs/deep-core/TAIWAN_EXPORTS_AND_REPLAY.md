@@ -88,6 +88,10 @@ Checks: `lib/domain/discovery/supplierReliability.test.mjs` (8, hand-worked) and
 
 The planner still reserves whole order lines (all-or-nothing), so statuses and every at-risk total are unchanged. It now also reports, per late line, how many units could still ship by the promise as a part shipment (`onTimeQty`): for a bought item, the units that arrive by then; for a built item, the units whose parts arrive by the promise minus the build path; with build slots, the units whose slot finishes by then. A line supply cannot cover gets no figure. Findings carry `partialShipment.amountIfAccepted` (the late units only), and the replay prints one line only when some units can ship. Meridian (Allzone files): 262,575 at risk; SO-102 can ship 10 of 150 panels by 29 Nov, so the late part is 250,070. Checks: `partialShipment.test.mjs` (5) and a Meridian replay test.
 
+## Promise check (replay with no change given)
+
+`node scripts/deep-core/replay.js <folder> --as-of <day>` with no `--delay` or `--later` no longer refuses: it prints every open customer order as the plan stands (`lib/domain/discovery/promiseBoard.js`): late, not covered by stock or open POs, tight (3 days or less to spare), safe, or unknown (no promise date), with the margin in days and the POs each order waits on, then the room per open PO. Totals add the base currency only and count other currencies separately. Meridian: 1 late (SO-106, promise already passed), 4 tight (395,821), PO-A1 has 2 days of room before SO-102 goes late. Checks: `promiseBoard.test.mjs` (3) and a replay test.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.

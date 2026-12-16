@@ -13,6 +13,8 @@
 //
 //   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --delay PO-26-2611=2027-01-15
 //   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --later later/po.csv --later-day 2026-12-11
+//   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10   (no change: the promise check,
+//            every open order late / tight / safe, and how much room each open PO has)
 //   cash too: --receivables outstanding.csv (Tally Bills Receivable or any
 //            outstanding-invoices export) adds what each at-risk customer owes
 //   capacity: --slots CELL-MT6=1 (units built at the same time; needs --build)
@@ -42,6 +44,7 @@ const { fromLedgerRecords, creditExposureAtRisk } = require('../../lib/domain/di
 const { run } = require('../../lib/domain/semantics/pipeline');
 const SR = require('../../lib/domain/discovery/supplierReliability');
 const { slipTolerance } = require('../../lib/domain/discovery/slipTolerance');
+const { promiseBoard } = require('../../lib/domain/discovery/promiseBoard');
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const M = require('../../lib/domain/semantics/model');
 
@@ -104,7 +107,6 @@ function parseArgs(argv) {
   }
   if (!a.folder) throw new UsageError('give the folder of export files');
   if (!a.asOf || !ISO_DAY.test(a.asOf)) throw new UsageError('--as-of YYYY-MM-DD is required: the date the exports were taken');
-  if (!a.later && !a.delays.length && !a.history) throw new UsageError('say what changed: --delay PO=YYYY-MM-DD or --later <file> (or give --history alone for the usual-slip outlook)');
   if (a.later && a.delays.length) throw new UsageError('use --later or --delay, not both');
   for (const d of a.delays) if (!d.po || !ISO_DAY.test(d.day || '')) throw new UsageError(`--delay must be PO=YYYY-MM-DD, got "${d.po}=${d.day}"`);
   for (const [sku, b] of Object.entries(a.build)) if (!Number.isFinite(b.days) || b.days < 0) throw new UsageError(`--build ${sku} needs a whole number of days`);
@@ -348,7 +350,8 @@ function historySection(hist, proj, fmt, afterChange, tol = null) {
 // how far that supplier usually slips.
 function toleranceLines(tol, track, fmt) {
   const byKey = new Map((track || []).map((t) => [t.key, t]));
-  const lines = ['## How much room each open purchase order has', '', 'Days each open line can arrive late before a customer order that is on time now becomes late (every other line held on its date).', '', '| PO | Supplier | Expected | Can slip | Usually slips (80%) | |', '|---|---|---|---:|---:|---|'];
+  const lines = ['## How much room each open purchase order has', '', 'Days each open line can arrive late before a customer order that is on time now becomes late (every other line held on its date).', ''];
+  lines.push(...(track ? ['| PO | Supplier | Expected | Can slip | Usually slips (80%) | |', '|---|---|---|---:|---:|---|'] : ['| PO | Supplier | Expected | Can slip | |', '|---|---|---|---:|---|']));
   for (const t of tol) {
     const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
     const usual = !tr ? 'no history' : !tr.predicts ? `too few receipts (${tr.receipts})` : tr.p80LateDays <= 0 ? 'on time' : `${tr.p80LateDays} days`;
@@ -356,7 +359,7 @@ function toleranceLines(tol, track, fmt) {
     let verdict = '';
     if (t.slackDays != null && tr && tr.predicts && tr.p80LateDays > t.slackDays) verdict = `**Ask now**: a usual slip makes ${t.firstLate.map((o) => o.orderId).join(', ')} late (${fmt(t.valueAtRisk)})`;
     else if (t.slackDays != null) verdict = `then ${t.firstLate.map((o) => `${o.orderId} (${o.customerName})`).join(', ')} goes late`;
-    lines.push(`| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${usual} | ${verdict} |`);
+    lines.push(track ? `| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${usual} | ${verdict} |` : `| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${verdict} |`);
   }
   return lines;
 }
@@ -365,12 +368,34 @@ function historyJson(hist, proj, tol = null) {
   return { file: hist.file, columns: hist.columns, dateOrders: hist.dateOrders, receipts: hist.receipts.length, notReceived: hist.notReceived, rejected: hist.rejected, track: hist.track.map(({ rows, ...t }) => t), projection: proj ? { moved: proj.moved, unmatchedSuppliers: proj.unmatchedSuppliers, findings: proj.findings.map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected.orders })) } : null, ...(tol ? { slipTolerance: tol } : {}) };
 }
 
-function outlookSummary(first, a, hist, proj, tol) {
+function boardLines(board, fmt, currency) {
+  const T = board.totals;
+  const n = (k) => (T[k] ? T[k].lines : 0);
+  const v = (k) => (T[k] ? `${fmt(T[k].value)}${T[k].otherCurrencyLines ? `; ${T[k].otherCurrencyLines} in another currency not added` : ''}` : fmt(0));
+  const lines = ['## Promise check: every open customer order as the plan stands', ''];
+  lines.push(`${n('BROKEN')} already late (${v('BROKEN')}), ${n('NOT_COVERED')} not covered by stock or open POs (${v('NOT_COVERED')}), ${n('TIGHT')} tight with ${board.tightDays} days or less to spare (${v('TIGHT')}), ${n('SAFE')} safe (${v('SAFE')})${n('UNKNOWN') ? `, ${n('UNKNOWN')} with no promise date or item link` : ''}.`, '');
+  const STATE = { BROKEN: '**Late**', NOT_COVERED: '**Not covered**', TIGHT: 'Tight', SAFE: 'Safe', UNKNOWN: 'Unknown' };
+  lines.push('| Order | Customer | Item | Value | Promised | Ready | Margin | | Waits on |', '|---|---|---|---:|---|---|---:|---|---|');
+  for (const l of board.lines) {
+    const dd = (x) => `${x} day${x === 1 ? '' : 's'}`;
+    const margin = l.slackDays == null ? '' : l.slackDays < 0 ? `${dd(-l.slackDays)} late` : dd(l.slackDays);
+    const waits = l.state === 'UNKNOWN' ? (l.neededBy ? 'item not linked' : 'no promise date') : l.state === 'BROKEN' && l.neededBy < board.asOfDay && !l.waitsOn.length ? 'in stock; the promise date has already passed' : l.waitsOn.map((w) => `${w.poRef} (${w.supplier || 'supplier?'}, ${w.expectedAt || 'no date'})`).join(', ') || (l.state === 'NOT_COVERED' ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.itemId}`).join(', ')}` : 'stock');
+    lines.push(`| ${l.orderId} | ${l.customerName} | ${l.productName} | ${l.value == null ? '' : l.currency && l.currency !== currency ? money(l.currency)(l.value) : fmt(l.value)} | ${l.neededBy || ''} | ${l.readyAt || ''} | ${margin} | ${STATE[l.state]} | ${waits} |`);
+  }
+  const part = board.lines.filter((l) => l.state === 'BROKEN' && l.onTimeQty > 0);
+  if (part.length) lines.push('', `Part shipments possible on late lines: ${part.map((l) => `${l.orderId} ${l.onTimeQty} of ${l.quantity}`).join('; ')}.`);
+  return lines;
+}
+
+function outlookSummary(first, a, hist, proj, tol, board) {
   const s2 = first.trace.steps.find((x) => x.n === 2) || {};
+  const fmt = money(a.currency);
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
-  const lines = ['# Supplier track record and outlook', '', `Exports taken ${a.asOf}. Currency ${a.currency}. A projection from past receipts; nothing was sent and no supplier has changed a date.`, '', '## What the files are', ''];
+  const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
-  lines.push('', ...historySection(hist, proj, money(a.currency), false, tol));
+  lines.push('', ...boardLines(board, fmt, a.currency));
+  if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
+  else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   lines.push('', '0 model calls. 0 messages sent.');
   return lines.join('\n');
@@ -402,17 +427,19 @@ function replay(argv) {
   const position = rp ? receivablesPosition(rp, answers, a.asOf) : null;
   if (position && position.error) return { status: 'ERROR', exitCode: 1, error: position.error };
 
-  if (hist && !a.later && !a.delays.length) {
-    // Outlook only: no change stated; what if each supplier slips as usual.
+  if (!a.later && !a.delays.length) {
+    // No change stated: the promise check, room per PO and, with a receipt
+    // history, what happens if each supplier slips as usual.
     if (!first.inputs) return { status: 'ERROR', exitCode: 1, error: `the files could not be read into a plan (${first.reason || 'unknown reason'})` };
-    const proj = SR.projectUsualSlips(first.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history) });
+    const proj = hist ? SR.projectUsualSlips(first.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history) }) : null;
     const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
-    const md = outlookSummary(first, a, hist, proj, tol);
+    const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
+    const md = outlookSummary(first, a, hist, proj, tol, board);
     fs.mkdirSync(a.out, { recursive: true });
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
-    fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Supplier track record and outlook' }));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Supplier outlook from past receipts. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, history: historyJson(hist, proj, tol) }, null, 2)}\n`);
-    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist.track, tolerance: tol };
+    fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board };
   }
   let change;
   if (a.later) {
@@ -462,7 +489,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD [--delay PO=YYYY-MM-DD | --later <file>] [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 
