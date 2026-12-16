@@ -82,7 +82,7 @@ Checks: `lib/domain/discovery/supplierReliability.test.mjs` (8, hand-worked) and
 
 ## How much room each open PO has
 
-`lib/domain/discovery/slipTolerance.js`: for each open purchase line, the plan is re-run with that line 1, 2, 3 ... days later (others held) until an order that is on time now goes late, up to 90 days. Linear, not bisection, so it is exact under earliest-promise-first allocation. With `--history`, the replay prints it next to each supplier's usual slip and marks **Ask now** where the usual slip is larger than the room. Kestrel: PO-26-2611 has 12 days (until 30 Dec), Arcwell usually slips 15, so SO-26-7001 is flagged; Delta (22 days of room, slips 3) is not. Checks: `slipTolerance.test.mjs` (3) and the replay outlook test.
+`lib/domain/discovery/slipTolerance.js`: for each open purchase line, the plan is re-run with that line 1, 2, 3 ... days later (others held) until an order that is on time now goes late, up to 90 days. Only the days where the plan can change are planned: where the moved line passes another line of the same item, or passes an on-time order's promise minus its build path; lines whose item no on-time order needs are not planned at all (items feeding a slotted build are scanned day by day). Checked equal to trying every day on 200 random plans in the tests (and 4,000 once by hand). On a synthetic 300-PO / 1,000-order book this took 6 s instead of 69 s. With `--history`, the replay prints it next to each supplier's usual slip and marks **Ask now** where the usual slip is larger than the room. Kestrel: PO-26-2611 has 12 days (until 30 Dec), Arcwell usually slips 15, so SO-26-7001 is flagged; Delta (22 days of room, slips 3) is not. Checks: `slipTolerance.test.mjs` (3) and the replay outlook test.
 
 ## Part shipments
 
