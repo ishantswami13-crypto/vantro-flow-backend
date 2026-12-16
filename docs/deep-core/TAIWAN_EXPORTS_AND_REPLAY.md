@@ -84,6 +84,10 @@ Checks: `lib/domain/discovery/supplierReliability.test.mjs` (8, hand-worked) and
 
 `lib/domain/discovery/slipTolerance.js`: for each open purchase line, the plan is re-run with that line 1, 2, 3 ... days later (others held) until an order that is on time now goes late, up to 90 days. Linear, not bisection, so it is exact under earliest-promise-first allocation. With `--history`, the replay prints it next to each supplier's usual slip and marks **Ask now** where the usual slip is larger than the room. Kestrel: PO-26-2611 has 12 days (until 30 Dec), Arcwell usually slips 15, so SO-26-7001 is flagged; Delta (22 days of room, slips 3) is not. Checks: `slipTolerance.test.mjs` (3) and the replay outlook test.
 
+## Part shipments
+
+The planner still reserves whole order lines (all-or-nothing), so statuses and every at-risk total are unchanged. It now also reports, per late line, how many units could still ship by the promise as a part shipment (`onTimeQty`): for a bought item, the units that arrive by then; for a built item, the units whose parts arrive by the promise minus the build path; with build slots, the units whose slot finishes by then. A line supply cannot cover gets no figure. Findings carry `partialShipment.amountIfAccepted` (the late units only), and the replay prints one line only when some units can ship. Meridian (Allzone files): 262,575 at risk; SO-102 can ship 10 of 150 panels by 29 Nov, so the late part is 250,070. Checks: `partialShipment.test.mjs` (5) and a Meridian replay test.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.

@@ -155,6 +155,29 @@ try {
       assert.equal(ok.status, 'DONE');
     } finally { fs.rmSync(hf, { force: true }); }
   });
+  check('Meridian (Allzone files): part shipments shown only where units can still ship, hand-checked', () => {
+    const MER = path.join(ROOT, 'bench/deep-core/datasets/meridian');
+    const md = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-mer-'));
+    try {
+      for (const f of fs.readdirSync(MER).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(MER, f), path.join(md, f));
+      const mm = JSON.parse(fs.readFileSync(path.join(MER, 'manifest.json'), 'utf8'));
+      const margs = [md, '--as-of', '2026-11-23', '--later', path.join(MER, 'later/3-meridian-open-purchase-orders.csv'), '--later-day', '2026-11-24'];
+      assert.equal(replay(margs).status, 'QUESTIONS');
+      const af = path.join(md, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], ...(mm.answers[id] || { decision: 'CONFIRM' }) };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(margs);
+      assert.equal(r.status, 'DONE', r.error || '');
+      const f = r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+      // SO-102 150 x 1,250.50 = 187,575 and SO-103 5 x 15,000 = 75,000.
+      assert.equal(f.money.amount, 262575, 'the at-risk value is unchanged');
+      // 10 of SO-102's panels can still ship by 29 Nov: late part 140 x 1,250.50 + 75,000.
+      assert.deepEqual(f.partialShipment.lines, [{ orderId: 'SO-102', onTimeQty: 10, quantity: 150 }]);
+      assert.equal(f.partialShipment.amountIfAccepted, 250070);
+      assert.match(r.summary, /the late part is INR 250,070: SO-102 can ship 10 of 150 on time/);
+    } finally { fs.rmSync(md, { recursive: true, force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);

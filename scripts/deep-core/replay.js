@@ -223,6 +223,12 @@ function writeQuestions(out, qs, answers) {
 
 const money = (cur) => (n) => `${cur} ${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
+// Only when some late line could ship part of its quantity on time.
+function partialLine(p, fmt) {
+  if (!p || !p.lines.length) return null;
+  return `If these customers take part shipments, the late part is ${fmt(p.amountIfAccepted)}: ${p.lines.map((l) => `${l.orderId} can ship ${l.onTimeQty} of ${l.quantity} on time`).join('; ')}. Ask before splitting; the plan still reserves whole lines.`;
+}
+
 function summary(res, a, change, cash = null) {
   const fmt = money(a.currency);
   const s = (n) => res.trace.steps.find((x) => x.n === n) || {};
@@ -240,6 +246,8 @@ function summary(res, a, change, cash = null) {
     for (const l of combined.assessment.atRisk) {
       lines.push(`- ${l.orderId} (${l.customerName}, ${fmt(l.value)}): promised ${l.neededBy}, ready ${l.plannedReadyAt} before, ${l.readyAt || 'not covered'} now. ${l.savedByUndoingOneOf.length ? `On time again if ${l.savedByUndoingOneOf.join(' or ')} keeps its date.` : 'Late unless more than one of these shipments keeps its date.'}${l.onlyTogether ? ' Late only because of the combination.' : ''}`);
     }
+    const cp = partialLine(combined.partialShipment, fmt);
+    if (cp) lines.push('', cp);
     if (!res.ok) lines.push('', 'No single shipment, on its own, makes an order late, so the options below are not compared. Ask the suppliers which dates they can hold, then replay with those.');
   }
   if (!res.ok) {
@@ -250,6 +258,8 @@ function summary(res, a, change, cash = null) {
   const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   if (combined) lines.push('', 'The options below are compared for the largest single delay:');
   lines.push('', `## ${f.title}`, '', `Value of the orders at risk: **${fmt(f.money.amount)}**`, '');
+  const partial = partialLine(f.partialShipment, fmt);
+  if (partial) lines.push(partial, '');
   for (const p of s(4).paths || []) lines.push(`- ${p.replace(/ -> /g, ' → ')}`);
   const already = (f.assessment && f.assessment.alreadyAtRisk) || [];
   if (already.length) lines.push('', `Already late before this delay (not counted above): ${already.map((l) => `${l.orderId} (${fmt(l.value)}, ready ${l.plannedReadyAt || 'not covered'} vs promised ${l.neededBy})`).join('; ')}.`);
