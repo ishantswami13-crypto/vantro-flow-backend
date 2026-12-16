@@ -229,13 +229,13 @@ function summary(res, a, change, cash = null) {
   }
   if (!res.ok) {
     if (combined) return lines.join('\n');
-    lines.push('', `## Result: no supplier-delay exception (${res.reason})`, '', 'Either the delay does not reach any customer order before its promised date, or a file or column needed for the link is missing. Check that the delayed item (or an assembly built from it) has open customer orders.');
+    lines.push('', `## Result: no supplier-delay exception (${res.reason})`, '', `Either the delay does not reach any customer order before its promised date, or a file or column needed for the link is missing. Check that the delayed item (or an assembly built from it) has open customer orders.${Object.keys(a.build).length ? '' : ' No build time was given: an assembled order counts as ready the day its last part arrives. If assembly and testing take days, pass --build SKU=days; that alone can turn a harmless delay into a late order.'}`);
     return lines.join('\n');
   }
   const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   if (combined) lines.push('', 'The options below are compared for the largest single delay:');
   lines.push('', `## ${f.title}`, '', `Value of the orders at risk: **${fmt(f.money.amount)}**`, '');
-  for (const p of s(4).paths || []) lines.push(`- ${p}`);
+  for (const p of s(4).paths || []) lines.push(`- ${p.replace(/ -> /g, ' → ')}`);
   const already = (f.assessment && f.assessment.alreadyAtRisk) || [];
   if (already.length) lines.push('', `Already late before this delay (not counted above): ${already.map((l) => `${l.orderId} (${fmt(l.value)}, ready ${l.plannedReadyAt || 'not covered'} vs promised ${l.neededBy})`).join('; ')}.`);
   const b = s(3).buildLead;
@@ -258,14 +258,25 @@ function summary(res, a, change, cash = null) {
     }
   }
   lines.push('', '## Options compared', '', '| Option | Late lines | Direct cost | Expected total | Range |', '|---|---:|---:|---:|---|');
-  for (const o of s(6).options || []) lines.push(`| ${o.label} | ${o.lateLines} | ${fmt(o.directCost)} | ${fmt(o.totalBase)} | ${fmt(o.totalRange.low)} to ${fmt(o.totalRange.high)} |`);
+  const opts = s(6).options || [];
+  for (const o of opts) lines.push(`| ${o.label} | ${o.lateLines} | ${o.directCost == null ? 'not quoted' : fmt(o.directCost)} | ${fmt(o.totalBase)} | ${Math.round(o.totalRange.low) === Math.round(o.totalRange.high) ? 'fixed terms' : `${fmt(o.totalRange.low)} to ${fmt(o.totalRange.high)}`} |`);
   const rec = s(6).recommendation || {};
-  lines.push('', `Recommended: **${rec.label || rec.key}**${rec.reason ? `. ${rec.reason}` : ''}`);
-  for (const x of s(6).sensitivity || []) lines.push(`- ${x.statement}`);
+  lines.push('', `Recommended: **${rec.label || (opts.find((o) => o.key === rec.key) || {}).label || rec.key}**${rec.reason ? `. ${rec.reason}` : ''}`);
+  // The engine's statements name options by key and print raw numbers.
+  const label = Object.fromEntries(opts.map((o) => [o.key, `"${o.label}"`]));
+  const plain = (t) => String(t).replace(/\b(DO_NOTHING|NOTIFY|EXPEDITE|REALLOCATE|ALT_SOURCE)\b/g, (k) => label[k] || k)
+    .replace(/\b(up to|paying up to) (\d+(?:\.\d+)?)\b/g, (m, w, n) => `${w} ${fmt(n)}`);
+  for (const x of s(6).sensitivity || []) lines.push(`- ${plain(x.statement)}`);
   lines.push('', '## Assumptions (replace placeholders with the real terms)', '');
+  const NAMES = { latePenaltyPctPerWeek: 'Late-delivery penalty, % of the late value per week', penaltyCapPct: 'Penalty cap, % of the late value', costOfMoneyPctPerYear: 'Cost of money, % a year', expedite: 'Expedite quote', altSource: 'Other supplier' };
+  const range = (v) => (v.low != null && v.high != null && (v.low !== v.base || v.high !== v.base) ? `${v.base} (range ${v.low} to ${v.high})` : `${v.base}`);
   for (const [k, v] of Object.entries(s(6).assumptions || {})) {
-    const val = v && typeof v === 'object' ? Object.entries(v).filter(([kk]) => !['source', 'note'].includes(kk)).map(([kk, vv]) => `${kk} ${vv}`).join(', ') : v;
-    lines.push(`- ${k}: ${val}${v && v.source === 'ASSUMPTION' ? ' (PLACEHOLDER)' : ' (given)'}${v && v.note ? `. ${v.note}` : ''}`);
+    if (!v || typeof v !== 'object') continue;
+    let val;
+    if (k === 'expedite') val = v.available ? `deliver by ${v.newDay} for ${v.cost == null ? 'an unquoted cost' : fmt(v.cost)}` : 'none given';
+    else if (k === 'altSource') val = v.available ? `${v.supplier || 'another supplier'}, ${v.leadDays} days, ${v.unitPremium == null ? 'premium not quoted' : `${fmt(v.unitPremium)} extra per unit`}` : 'none given';
+    else val = range(v);
+    lines.push(`- ${NAMES[k] || k}: ${val}${v.source === 'ASSUMPTION' ? ' (PLACEHOLDER)' : ' (given)'}${v.note ? `. ${v.note[0].toUpperCase()}${v.note.slice(1)}` : ''}`);
   }
   lines.push('', '## Uncertainty', '');
   for (const u of [].concat(f.uncertainty || [])) {
@@ -320,6 +331,7 @@ function replay(argv) {
   }
   const md = summary(res, a, change, cash);
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
+  fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));
   fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })) }, null, 2)}\n`);
   const hasCombined = (res.findings || []).some((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
   return { status: res.ok || hasCombined ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok || hasCombined ? 0 : 3, summary: md, out: a.out, result: res };
@@ -333,7 +345,7 @@ if (require.main === module) {
       r.questions.forEach((q, i) => console.log(`  ${i + 1}. ${q.question}  (proposed: ${typeof q.proposed === 'object' ? JSON.stringify(q.proposed) : q.proposed})`));
       console.log(`\nAnswer them in ${r.answersFile} (details in questions.md next to it), then run again.`);
     } else if (r.status === 'ERROR') console.error(`Cannot run the replay: ${r.error}`);
-    else console.log(`${r.summary}\n\nWritten: ${path.join(r.out, 'replay-summary.md')} and replay-result.json`);
+    else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
     if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;

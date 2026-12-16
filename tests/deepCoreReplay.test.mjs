@@ -53,6 +53,11 @@ try {
     assert.match(md, /TWD 10,210,000/);
     assert.match(md, /PLACEHOLDER/, 'default contract terms are labelled');
     assert.match(md, /0 messages sent/);
+    const html = fs.readFileSync(path.join(dir, 'northmore-replay/replay-report.html'), 'utf8');
+    assert.match(html, /<h1>Supplier-delay replay<\/h1>/);
+    assert.match(html, /TWD 10,210,000/);
+    assert.match(html, /<table>/);
+    assert.doesNotMatch(html, /<script|https?:\/\//, 'offline page: no scripts, no network');
   });
   check('a PO that is not in the file is an error, never a silent no-op', () => {
     const r = replay([...args.slice(0, 5), '--delay', 'PO-NOPE=2027-01-15']);
