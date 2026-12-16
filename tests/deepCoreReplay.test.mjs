@@ -502,6 +502,34 @@ try {
       assert.equal(up.status, 'DONE', up.error || '');
       assert.deepEqual(sig(up), sig(plain));
     }
+    // Extra files in the folder. One with the same columns as the order file is read with it
+    // (rows in both counted once); a summary sheet the person answers as none of the lists is left
+    // out instead of blocking the check.
+    {
+      const md = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-extra-'));
+      try {
+        for (const f of fs.readdirSync(MER).filter((x) => x.endsWith('.csv'))) fs.writeFileSync(path.join(md, f), fs.readFileSync(path.join(MER, f), 'utf8'));
+        const so = fs.readFileSync(path.join(MER, '4-meridian-open-sales-orders.csv'), 'utf8').split(/\r?\n/);
+        fs.writeFileSync(path.join(md, '5-orders-part-2.csv'), `${so[0]}\n${so[1]}\n`);
+        fs.writeFileSync(path.join(md, '6-summary.csv'), 'Party,Orders,Value\nKiran Electricals,2,137555\nPioneer Builders,1,187575\n');
+        const nargs = [md, '--as-of', '2026-11-23'];
+        const q = replay(nargs);
+        const rq = q.questions.find((x) => x.id === 'role:6-summary.csv');
+        assert.ok(rq && rq.proposed === null, 'the summary sheet is asked about, with nothing proposed');
+        assert.ok(!q.questions.some((x) => x.id.includes('5-orders-part-2')), 'the second part is not asked about');
+        const af = path.join(md, 'northmore-replay/answers.json');
+        const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+        for (const id of Object.keys(t.answers)) t.answers[id] = id.includes('6-summary') ? { ...t.answers[id], decision: 'REJECT' } : { ...t.answers[id], ...(mm.answers[id] || { decision: 'CONFIRM' }) };
+        fs.writeFileSync(af, JSON.stringify(t));
+        const r = replay(nargs);
+        assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+        assert.deepEqual(sig(r), sig(plain));
+        assert.match(r.summary, /4-meridian-open-sales-orders\.csv: 5-orders-part-2\.csv has the same columns and is read with it as one list/);
+        assert.match(r.summary, /4-meridian-open-sales-orders\.csv: 1 row is the same as an earlier row and counted once \(row 8\)/);
+        assert.match(r.summary, /- 6-summary\.csv: left out \(answered as none of these lists\)/);
+        assert.match(r.summary, /6-summary\.csv was left out, as answered/);
+      } finally { fs.rmSync(md, { recursive: true, force: true }); }
+    }
     // No usable price in the order file: "Ln" is proposed (it matches the junk item row's price 1),
     // the person rejects it, and the report says no values are shown instead of showing 0s.
     {

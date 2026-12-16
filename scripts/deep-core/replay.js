@@ -137,6 +137,7 @@ function readTable(file) {
 function droppedLines(a) {
   const out = [];
   for (const t of a.tables || []) {
+    for (const st of t.stacked || []) out.push(`${t.name}: ${st.name} has the same columns and is read with it as one list (its ${st.rows} row${st.rows === 1 ? '' : 's'} are numbered on from row ${st.fromRow} here).`);
     for (const d of t.serialDates || []) out.push(`${t.name}: "${d.header}" held spreadsheet day numbers (${d.example}); read as dates.`);
     for (const d of t.nilZero || []) out.push(`${t.name}: "${d.header}" has "${d.example}" on ${d.count} row${d.count === 1 ? '' : 's'}; read as 0.`);
     for (const d of t.perUnit || []) out.push(`${t.name}: "${d.header}" is written with its unit ("${d.example}"); read as the number.`);
@@ -156,7 +157,27 @@ function loadFolder(folder, exclude) {
   const skip = new Set((exclude || []).map((f) => path.resolve(f)));
   const files = fs.readdirSync(folder).filter((f) => /\.(csv|xlsx|xls)$/i.test(f)).map((f) => path.join(folder, f)).filter((f) => !skip.has(path.resolve(f))).sort();
   if (!files.length) throw new UsageError(`no .csv or .xlsx files in ${folder}`);
-  return files.map(readTable);
+  return stackSameShape(files.map(readTable));
+}
+
+// One list exported in parts ("orders-nov.csv", "orders-dec.csv"): files
+// with exactly the same column headings are read as one list, under the
+// first file's name, and said. Otherwise the second file gets no role (each
+// kind of list is read from one file) and its rows are silently not used.
+// A row that is in both parts is counted once by the importer and named.
+function stackSameShape(tables) {
+  const shape = (t) => t.headers.map((h) => String(h).replace(/\s+/g, ' ').trim().toLowerCase()).join('\u0001');
+  const out = [];
+  const byShape = new Map();
+  for (const t of tables) {
+    const k = shape(t);
+    const first = byShape.get(k);
+    if (!first) { byShape.set(k, t); out.push(t); continue; }
+    (first.stacked || (first.stacked = [])).push({ name: t.name, fromRow: first.rows.length + 2, rows: t.rows.length });
+    first.rows = [...first.rows, ...t.rows];
+    for (const key of ['dropped', 'serialDates', 'perUnit', 'nilZero']) if (t[key]) first[key] = [...(first[key] || []), ...t[key]];
+  }
+  return out;
 }
 
 function loadAnswers(file) {
@@ -168,6 +189,7 @@ function loadAnswers(file) {
     const decision = String(x.decision).toUpperCase();
     // Nothing was proposed, so there is nothing to confirm: the answer must
     // name the column (CORRECT) or say there is none (REJECT).
+    if (decision === 'CONFIRM' && x.proposed === null && id.startsWith('role:')) throw new AnswerError(`${file}: "${x.question || id}" has no proposal to confirm. Use CORRECT with "object" set to one of products, components, orders, purchase_lines, or REJECT to leave the file out.`);
     if (decision === 'CONFIRM' && x.proposed === null) throw new AnswerError(`${file}: "${x.question || id}" has no proposal to confirm. Use CORRECT with "object" set to the right column${(x.alternatives || []).length ? ` (one of: ${x.alternatives.join(', ')})` : ''}, or REJECT if the file has no such column.`);
     if (decision === 'CORRECT' && (x.object == null || x.object === '')) throw new AnswerError(`${file}: "${x.question || id}" is marked CORRECT but "object" is empty. Put the right value in "object".`);
     out[id] = { decision, ...(decision === 'CORRECT' ? { object: x.object } : {}), ...(x.reason ? { reason: x.reason } : {}), ...(x.override ? { override: true } : {}) };
@@ -280,10 +302,12 @@ function leftOutShort(step2) {
   const o = rows.filter((r) => role[r.table] === 'orders').length;
   const p = rows.filter((r) => role[r.table] === 'purchase_lines').length;
   const m = rows.filter((r) => role[r.table] === 'products' || role[r.table] === 'components').length;
-  if (!o && !p && !m) return null;
+  const ex = (step2 && step2.excludedFiles) || [];
+  const exNote = ex.length ? `${ex.join(', ')} ${ex.length === 1 ? 'was' : 'were'} left out, as answered: if ${ex.length === 1 ? 'it holds' : 'they hold'} open orders or POs, copy the rows into the main file and run again.` : null;
+  if (!o && !p && !m) return exNote;
   const bits = [o ? `${o} customer-order row${o === 1 ? '' : 's'}` : null, p ? `${p} purchase-order row${p === 1 ? '' : 's'}` : null, m ? `${m} item-master or BOM row${m === 1 ? '' : 's'}` : null].filter(Boolean);
   const n = o + p + m;
-  return `${bits.join(', ').replace(/, ([^,]*)$/, ' and $1')} could not be used and ${n === 1 ? 'is' : 'are'} not in these figures (listed with the reason under "What the files are"). Check ${n === 1 ? 'it' : 'them'} with the customer.`;
+  return `${bits.join(', ').replace(/, ([^,]*)$/, ' and $1')} could not be used and ${n === 1 ? 'is' : 'are'} not in these figures (listed with the reason under "What the files are"). Check ${n === 1 ? 'it' : 'them'} with the customer.${exNote ? ` ${exNote}` : ''}`;
 }
 
 function summary(res, a, change, cash = null) {
@@ -292,7 +316,7 @@ function summary(res, a, change, cash = null) {
   const lines = ['# Supplier-delay replay', '', `Exports taken ${a.asOf}. Currency ${a.currency}. Nothing was sent; the prepared action is simulated.`, ...(a.currencyNote ? ['', a.currencyNote] : []), ''];
   lines.push('## What the files are', '');
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
-  for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
+  for (const t of s(2).tables || []) if ((s(2).excludedFiles || []).includes(t.name)) lines.push(`- ${t.name}: left out (answered as none of these lists)`); else lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push(...droppedLines(a), ...rejectedLines(s(2)), ...duplicateLines(s(2)), ...closedLines(res.inputs), ...unlinkedLines(res.inputs));
@@ -894,7 +918,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   const fmt = money(a.currency);
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
-  for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
+  for (const t of s2.tables || []) lines.push(`- ${t.name}: ${(s2.excludedFiles || []).includes(t.name) ? 'left out (answered as none of these lists)' : ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push(...droppedLines(a), ...rejectedLines(s2), ...duplicateLines(s2), ...closedLines(first.inputs), ...unlinkedLines(first.inputs));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));

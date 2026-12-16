@@ -162,6 +162,16 @@ Indian exports often write the same party as "Kiran Electricals" on one order an
 
 An open PO line with a blank ETA was imported but not counted as supply (the planner cannot place it in time), and the report said nothing: the order it was meant for showed "not covered by stock or open POs", which was false, and no supplier was asked. Now "In short" names each undated line and the late or uncovered orders that need its item (directly or as a kit part), and the supplier draft asks for a date. The plan itself is unchanged: an undated line is still not counted. Demos, variants and benchmark unchanged.
 
+## Extra files in the folder
+
+Each kind of list is read from one file. A second order file ("orders part 2") got no role and an unanswerable question ("Is it a list of null?"); confirming it errored and rejecting it blocked the whole check. A summary sheet dropped in the same folder did the same. Now:
+
+- Files with exactly the same column headings are read as one list, under the first file's name, and said. A row in both parts is counted once and named.
+- A file that reads as no list, or as a kind already read from another file, gets a plain question that says which ("It reads most like open customer order lines, but those are already read from another file").
+- Answering REJECT leaves that file out instead of blocking the rest, and "In short" says it was left out.
+
+Demos, variants and benchmark unchanged. A second order file with different columns is still not merged: its rows must be copied into the main file.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).
