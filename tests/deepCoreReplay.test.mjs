@@ -491,6 +491,11 @@ try {
     assert.match(nm.summary, /counted as one customer .*"Kiran Electricals" = "M\/s KIRAN ELECTRICALS PVT LTD"\./);
     assert.match(nm.summary, /- \*\*Lumen Imports\*\* \(also written "LUMEN IMPORTS PVT\. LTD\."\): "Please confirm the delivery dates for PO-A1 .*; and PO-A2 /);
     assert.equal((nm.summary.match(/^- \*\*Lumen Imports/gm) || []).length, 1);
+    // A PO line with no expected date is not supply: said first, with the order it leaves uncovered and a draft asking for a date.
+    const nd = run((x) => x.replace('PO-A2,1,Volta Components,DRV-24V,200,50,2026-11-26', 'PO-A2,1,Volta Components,DRV-24V,200,50,'));
+    assert.equal(nd.status, 'DONE', nd.error || '');
+    assert.match(nd.summary, /- \*\*1 open PO line has no expected date\*\* and is not counted as supply: PO-A2 \(Volta Components, 150 x DRV-24V\)\. Orders that need it show late or not covered until a date is added: SO-103\. Ask the supplier for a date\./);
+    assert.match(nd.summary, /- \*\*Volta Components\*\*: "Please give us a delivery date for PO-A2 \(150 x DRV-24V\): we have none on record\. When will you deliver\?"/);
     // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
     for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
       const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });

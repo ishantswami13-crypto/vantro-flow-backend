@@ -480,6 +480,29 @@ function byName(items, nameOf) {
 }
 const alsoWritten = (g) => (g.also.size ? ` (also written ${[...g.also].map((x) => `"${x}"`).join(', ')})` : '');
 
+// Open PO lines with no expected date: the planner cannot place them in
+// time, so they are not counted as supply. Said, with the orders that need
+// the same item (directly or as a kit part), so "not covered" is not read
+// as "nothing on order".
+function undatedPOs(inputs) {
+  return ((inputs && inputs.inbound) || []).filter((l) => !l.expectedAt && Number(l.quantity) - Number(l.receivedQuantity || 0) > 0);
+}
+function undatedShort(inputs, board) {
+  const u = undatedPOs(inputs);
+  if (!u.length) return null;
+  const prods = new Set(u.map((l) => l.productId).filter(Boolean));
+  const parts = (pid, seen = new Set()) => {
+    if (!pid || seen.has(pid)) return [];
+    seen.add(pid);
+    return [pid, ...(inputs.bom || []).filter((b) => b.finished_product_id === pid).flatMap((b) => parts(b.component_product_id, seen))];
+  };
+  const ol = new Map((inputs.orderLines || []).map((o) => [o.orderLineId, o]));
+  const hit = board ? board.lines.filter((l) => (l.state === 'BROKEN' || l.state === 'NOT_COVERED') && parts((ol.get(l.orderLineId) || {}).productId).some((p) => prods.has(p))) : [];
+  const one = u.length === 1;
+  const named = u.slice(0, 3).map((l) => `${l.poRef} (${l.supplier}, ${Number(l.quantity) - Number(l.receivedQuantity || 0)} x ${l.sku || l.itemName || 'item'})`).join(', ');
+  return `**${u.length} open PO line${one ? ' has' : 's have'} no expected date** and ${one ? 'is' : 'are'} not counted as supply: ${named}${u.length > 3 ? ` and ${u.length - 3} more` : ''}.${hit.length ? ` Orders that need ${one ? 'it' : 'them'} show late or not covered until a date is added: ${listOrders([...new Set(hit.map((l) => l.orderId))])}.` : ''} Ask ${new Set(u.map((l) => nameKey(l.supplier))).size > 1 ? 'the suppliers' : 'the supplier'} for a date.`;
+}
+
 function supplierQuestions(tol, track, inputs) {
   const byKey = new Map((track || []).map((t) => [t.key, t]));
   const pick = tol.filter((t) => {
@@ -487,8 +510,9 @@ function supplierQuestions(tol, track, inputs) {
     const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
     return t.slackDays <= 7 || t.overdueDays > 0 || (tr && tr.predicts && tr.p80LateDays > t.slackDays);
   });
-  if (!pick.length) return [];
-  const by = byName(pick, (t) => t.supplier);
+  const undated = undatedPOs(inputs).map((l) => ({ supplier: l.supplier, poRef: l.poRef, purchaseLineId: l.purchaseLineId, undated: true }));
+  if (!pick.length && !undated.length) return [];
+  const by = byName([...pick, ...undated], (t) => t.supplier);
   const lines = ['## Questions to ask suppliers now', '', 'Drafts from the plan, for the owner or buyer to send in their own words. Nothing is sent from here.', ''];
   for (const g of by.values()) {
     const ts = g.items;
@@ -496,9 +520,12 @@ function supplierQuestions(tol, track, inputs) {
       const l = (inputs.inbound || []).find((x) => x.purchaseLineId === t.purchaseLineId) || {};
       const open = Number(l.quantity) - Number(l.receivedQuantity || 0);
       const p = (inputs.products || []).find((x) => x.id === l.productId) || {};
+      if (t.undated) return `${t.poRef} (${open} x ${p.sku || p.name || l.sku || l.itemName || 'item'})${ts.every((x) => x.undated) ? '' : ', for which we have no date'}`;
       return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}${t.overdueDays ? ` and not yet received` : ''}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
     });
-    lines.push(`- **${g.name}**${alsoWritten(g)}: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. ${ts.some((t) => t.overdueDays) ? 'When will you deliver?' : `Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?`}"`);
+    const ask = ts.some((t) => t.overdueDays || t.undated);
+    if (ts.every((t) => t.undated)) { lines.push(`- **${g.name}**${alsoWritten(g)}: "Please give us a delivery date for ${items.join(' and ')}: we have none on record. When will you deliver?"`); continue; }
+    lines.push(`- **${g.name}**${alsoWritten(g)}: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. ${ask ? 'When will you deliver?' : `Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?`}"`);
   }
   return lines;
 }
@@ -559,6 +586,7 @@ function delayInShort(res, a, cash, proj) {
   if (owe) out.push(`${owe.customer} already owes ${fmt(owe.overdue)} overdue; shipping the late order unpaid would take them to ${fmt(owe.exposureIfDispatched)}.`);
   const pf = proj && proj.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED') || (proj && proj.findings[0]);
   if (pf) out.push(`If suppliers also slip as they usually do, ${fmt(pf.money.amount)} more could be late (a projection from past receipts).`);
+  out.push(a.undated || null);
   out.push(leftOutShort(res.trace.steps.find((x) => x.n === 2)));
   return out;
 }
@@ -587,6 +615,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   if (late.length) out.push(`Late or not covered now: ${listOrders([...new Set(late.map((l) => l.orderId))])} (${fmt((T.BROKEN ? T.BROKEN.value : 0) + (T.NOT_COVERED ? T.NOT_COVERED.value : 0))}). These customers are better told now than when they chase.`);
   const over = tol.filter((t) => t.overdueDays);
   if (over.length) out.push(`**${over.length} open PO line${over.length === 1 ? ' is' : 's are'} past ${over.length === 1 ? 'its' : 'their'} date and not received**: ${over.slice(0, 3).map((t) => `${t.poRef} (${t.supplier}, ${t.overdueDays} day${t.overdueDays === 1 ? '' : 's'} over)`).join(', ')}${over.length > 3 ? ` and ${over.length - 3} more` : ''}. The plan counts ${over.length === 1 ? 'it' : 'them'} as arriving today; ask for a date.`);
+  out.push(a.undated || null);
   const tight = tol.find((t) => t.slackDays != null);
   if (tight) {
     const tr = (track || []).find((x) => x.key === (normalizeName(tight.supplier || '') || String(tight.supplier || '').toLowerCase()));
@@ -975,6 +1004,7 @@ function replay(argv) {
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
     a.leftOut = leftOutShort(first.trace.steps.find((x) => x.n === 2));
     a.closedByStatus = first.inputs.closedByStatus || [];
+    a.undated = undatedShort(first.inputs, board);
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;
@@ -1027,6 +1057,7 @@ function replay(argv) {
     const moves = ((res.trace.steps.find((x) => x.n === 3) || {}).events || []).map((e) => ({ ...e, supplier: (res.inputs.inbound.find((l) => l.poRef === e.poRef) || {}).supplier }));
     md = [...parts, '', ...historySection(hist, proj, money(a.currency), true, tol, moves), ...(tail ? ['', tail] : [])].join('\n');
   }
+  a.undated = undatedShort(res.inputs, null);
   md = withInShort(md, delayInShort(res, a, cash, proj));
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));
