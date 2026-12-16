@@ -263,7 +263,18 @@ function rejectedLines(step2) {
   const rows = (step2 && step2.rejectedRows) || [];
   if (!rows.length) return [];
   const CAP = 15;
-  return ['', `Rows left out because they could not be used (${rows.length}):`, ...rows.slice(0, CAP).map((r) => `- ${r.table}, row ${r.row}: ${r.reason}`), ...(rows.length > CAP ? [`- and ${rows.length - CAP} more (all in replay-result.json)`] : [])];
+  return ['', `Rows left out because they could not be used (${rows.length}):`, ...rows.slice(0, CAP).map((r) => `- ${r.table}, row ${r.row}: ${String(r.reason).replace('; add a line number column if one order has the same item twice', '; if the order has this item twice, or in two deliveries with different dates, give each its own line number in a column headed "Line" or "Line No"')}`), ...(rows.length > CAP ? [`- and ${rows.length - CAP} more (all in replay-result.json)`] : [])];
+}
+
+// For "In short": rows of order and PO files that are not in any figure.
+function leftOutShort(step2) {
+  const rows = (step2 && step2.rejectedRows) || [];
+  const role = Object.fromEntries(((step2 && step2.tables) || []).map((t) => [t.name, t.role]));
+  const o = rows.filter((r) => role[r.table] === 'orders').length;
+  const p = rows.filter((r) => role[r.table] === 'purchase_lines').length;
+  if (!o && !p) return null;
+  const bits = [o ? `${o} customer-order row${o === 1 ? '' : 's'}` : null, p ? `${p} purchase-order row${p === 1 ? '' : 's'}` : null].filter(Boolean);
+  return `${bits.join(' and ')} could not be used and ${o + p === 1 ? 'is' : 'are'} not in these figures (listed with the reason under "What the files are"). Check ${o + p === 1 ? 'it' : 'them'} with the customer.`;
 }
 
 function summary(res, a, change, cash = null) {
@@ -518,6 +529,7 @@ function delayInShort(res, a, cash, proj) {
   if (owe) out.push(`${owe.customer} already owes ${fmt(owe.overdue)} overdue; shipping the late order unpaid would take them to ${fmt(owe.exposureIfDispatched)}.`);
   const pf = proj && proj.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED') || (proj && proj.findings[0]);
   if (pf) out.push(`If suppliers also slip as they usually do, ${fmt(pf.money.amount)} more could be late (a projection from past receipts).`);
+  out.push(leftOutShort(res.trace.steps.find((x) => x.n === 2)));
   return out;
 }
 
@@ -546,6 +558,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   if (pf) out.push(`If suppliers slip as they usually do, ${fmt(pf.money.amount)} of orders that are on time now would be late (a projection from past receipts).`);
   const w = watch && watch.customers[0];
   if (w) out.push(`${w.customer} owes ${fmt(w.overdue)} overdue and has ${fmt(w.valueShippingSoon)} of orders ready to ship within 14 days.`);
+  out.push(a.leftOut || null);
   return out;
 }
 
@@ -795,6 +808,7 @@ function replay(argv) {
     const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
+    a.leftOut = leftOutShort(first.trace.steps.find((x) => x.n === 2));
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;

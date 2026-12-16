@@ -198,6 +198,7 @@ try {
       // The Allzone files carry a duplicate SKU row and a PO line of -5: both are named, not silently dropped.
       assert.match(r.summary, /Rows left out because they could not be used \(2\):/);
       assert.match(r.summary, /3-meridian-open-purchase-orders\.csv, row 5: ordered quantity "-5" is negative/);
+      assert.match(r.summary, /## In short\n[\s\S]*- 1 purchase-order row could not be used and is not in these figures[\s\S]*## What the files are/);
       // Promise check on the same files: SO-106 is in stock and only its date (21 Nov) has passed,
       // so its note offers to ship now and gives no supplier reason.
       const o = replay([md, '--as-of', '2026-11-23']);
