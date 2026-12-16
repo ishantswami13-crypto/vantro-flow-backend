@@ -13,6 +13,8 @@
 //
 //   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --delay PO-26-2611=2027-01-15
 //   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --later later/po.csv --later-day 2026-12-11
+//   cash too: --receivables outstanding.csv (Tally Bills Receivable or any
+//            outstanding-invoices export) adds what each at-risk customer owes
 //   options: --currency TWD  --build CELL-MT6=21 (repeatable)  --assumptions terms.json
 //            --answers answers.json (default <out>/answers.json)  --out <dir> (default <folder>/starlane-replay)
 //
@@ -27,7 +29,9 @@
 
 const fs = require('fs');
 const path = require('path');
-const { readLedgerFile } = require('../../lib/domain/decisions/ledgerImport');
+const LI = require('../../lib/domain/decisions/ledgerImport');
+const { readLedgerFile } = LI;
+const { fromLedgerRecords, creditExposureAtRisk } = require('../../lib/domain/discovery/receivables');
 const { run } = require('../../lib/domain/semantics/pipeline');
 const M = require('../../lib/domain/semantics/model');
 
@@ -43,12 +47,13 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const a = { folder: null, asOf: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, assumptions: null, answers: null, out: null };
+  const a = { folder: null, asOf: null, receivables: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, assumptions: null, answers: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
     if (k === '--as-of') a.asOf = v();
     else if (k === '--later') a.later = v();
+    else if (k === '--receivables') a.receivables = v();
     else if (k === '--later-day') a.laterDay = v();
     else if (k === '--delay') { const [po, day] = v().split('='); a.delays.push({ po, day }); }
     else if (k === '--currency') a.currency = v().toUpperCase();
@@ -118,6 +123,38 @@ function laterFromDelays(model, tables, delays) {
   return { of: table.name, headers: table.headers, rows, applied };
 }
 
+// Outstanding invoices, read by the receivables importer. Its own open
+// questions are asked in the same answers.json as receivables:<key>.
+function receivablesPreview(file, asOf) {
+  const buf = fs.readFileSync(file);
+  const p = LI.previewLedger(buf, path.basename(file), { asOf: Date.parse(`${asOf}T00:00:00Z`) });
+  if (!p.ok) return { error: `${path.basename(file)}: ${p.error || 'could not be read'}` };
+  return { p, rows: readLedgerFile(buf, path.basename(file)).rows };
+}
+function receivablesQuestions(p) {
+  return (p.proposal.needsConfirmation || []).filter((q) => q.blocking !== false).map((q) => ({
+    id: `receivables:${q.key}`, question: `Receivables file: ${q.message}`, proposed: q.header || (q.key.startsWith('dateOrder:') ? 'DMY' : true),
+    alternatives: q.key.startsWith('dateOrder:') ? ['MDY'] : [], evidence: [`VALUE: ${q.reason}`], contradicted: false,
+  }));
+}
+function receivablesPosition(rp, answers, asOf) {
+  const input = JSON.parse(JSON.stringify(rp.p.suggestedInput));
+  for (const [id, ans] of Object.entries(answers)) {
+    if (!id.startsWith('receivables:')) continue;
+    const key = id.slice('receivables:'.length);
+    if (key.startsWith('field:')) {
+      const field = key.slice(6);
+      if (ans.decision === 'CORRECT') input.mapping[field] = ans.object;
+      if (ans.decision === 'REJECT') delete input.mapping[field];
+    } else if (key.startsWith('dateOrder:') && ans.decision === 'CORRECT') input.dateOrders[key.slice(10)] = ans.object;
+    else if (key === 'assumption:all_open') input.allOpen = ans.decision === 'CONFIRM';
+  }
+  const v = LI.validateMapping(rp.p.file.columns, input);
+  if (v.errors && v.errors.length) return { error: `receivables file: ${v.errors.join('; ')}` };
+  const n = LI.normalizeRows(rp.p.file.columns, rp.rows, v, { asOf: Date.parse(`${asOf}T00:00:00Z`) });
+  return { recv: fromLedgerRecords(n.records, { asOfDay: asOf }), rejected: n.rejected.length };
+}
+
 function questionsFrom(model) {
   return M.questions(model).map((q) => ({
     id: q.assertionId,
@@ -148,7 +185,7 @@ function writeQuestions(out, qs, answers) {
 
 const money = (cur) => (n) => `${cur} ${Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
 
-function summary(res, a, change) {
+function summary(res, a, change, cash = null) {
   const fmt = money(a.currency);
   const s = (n) => res.trace.steps.find((x) => x.n === n) || {};
   const lines = ['# Supplier-delay replay', '', `Exports taken ${a.asOf}. Currency ${a.currency}. Nothing was sent; the prepared action is simulated.`, ''];
@@ -170,6 +207,18 @@ function summary(res, a, change) {
   if (b) {
     lines.push('', `Build time after the last part arrives: ${b.applied.map((x) => `${x.sku} ${x.days} days`).join(', ') || 'none applied'}${b.unresolved.length ? `; not found in the item list: ${b.unresolved.join(', ')}` : ''}.`);
   } else lines.push('', 'No build time was given: an order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
+  if (cash) {
+    const t = cash.totals;
+    lines.push('', '## Cash: what the same customers already owe', '', `Receivables export: ${t.bills} open invoices, ${t.customers} customers, outstanding ${fmt(t.outstanding)}, overdue ${fmt(t.overdue)}${cash.rejectedRows ? `; ${cash.rejectedRows} row(s) could not be read and are left out` : ''}.`, '');
+    if (!cash.customers.length) lines.push('None of the customers with late orders has an open invoice in the export (names matched exactly or by legal-name key, never fuzzily).');
+    for (const x of cash.customers) {
+      lines.push(`- **${x.customer}**: orders ${fmt(x.orderValueAtRisk)} now late; already owes ${fmt(x.outstanding)} (${fmt(x.overdue)} overdue${x.oldestOverdueBill ? `, oldest ${x.oldestOverdueBill.bill} at ${x.oldestOverdueBill.daysOverdue} days` : ''}). If the late order ships unpaid, exposure is ${fmt(x.exposureIfDispatched)}. Overdue carrying cost ${fmt(x.carryingCostPerDay)} a day.`);
+    }
+    if (cash.customers.length) {
+      const pct = (cash.customers[0].basis.match(/([\d.]+)% a year/) || [])[1];
+      lines.push('', `Carrying cost = overdue x ${pct}% a year / 365. The rate is the cost-of-money assumption below; replace it with the business's borrowing rate.`);
+    }
+  }
   lines.push('', '## Options compared', '', '| Option | Late lines | Direct cost | Expected total | Range |', '|---|---:|---:|---:|---|');
   for (const o of s(6).options || []) lines.push(`| ${o.label} | ${o.lateLines} | ${fmt(o.directCost)} | ${fmt(o.totalBase)} | ${fmt(o.totalRange.low)} to ${fmt(o.totalRange.high)} |`);
   const rec = s(6).recommendation || {};
@@ -192,20 +241,22 @@ function summary(res, a, change) {
 
 function replay(argv) {
   const a = parseArgs(argv);
-  const tables = loadFolder(a.folder, a.later ? [a.later] : []);
+  const tables = loadFolder(a.folder, [a.later, a.receivables].filter(Boolean));
+  const rp = a.receivables ? receivablesPreview(a.receivables, a.asOf) : null;
+  if (rp && rp.error) return { status: 'ERROR', exitCode: 1, error: rp.error };
   const answers = loadAnswers(a.answers);
   const assumptions = a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {};
   const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null };
 
   // Pass 1: meaning only (no snapshot). Stops at step 2 while questions are open.
   const first = run({ ...base, snapshot: null });
-  const open = questionsFrom(first.model);
-  if (first.stoppedAt === 2 || open.some((q) => q.id.startsWith('role:') || /:(po_ref|expected_date|order_ref|promised_date|sku|quantity|customer_name|supplier_name)$/.test(q.id))) {
-    if (open.length) {
-      const file = writeQuestions(a.out, open, Object.fromEntries(Object.entries(answers)));
-      return { status: 'QUESTIONS', exitCode: 2, questions: open, answersFile: file };
-    }
+  const open = [...questionsFrom(first.model), ...(rp ? receivablesQuestions(rp.p).filter((q) => !answers[q.id]) : [])];
+  if (open.length) {
+    const file = writeQuestions(a.out, open, Object.fromEntries(Object.entries(answers)));
+    return { status: 'QUESTIONS', exitCode: 2, questions: open, answersFile: file };
   }
+  const position = rp ? receivablesPosition(rp, answers, a.asOf) : null;
+  if (position && position.error) return { status: 'ERROR', exitCode: 1, error: position.error };
 
   let change;
   if (a.later) {
@@ -222,9 +273,15 @@ function replay(argv) {
   }
   const res = run({ ...base, snapshot: { of: change.of, day: change.day, headers: change.headers, rows: change.rows } });
   fs.mkdirSync(a.out, { recursive: true });
-  const md = summary(res, a, change);
+  let cash = null;
+  if (position && res.ok) {
+    const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+    const money = res.comparison && res.comparison.assumptions.costOfMoneyPctPerYear;
+    cash = { totals: position.recv.totals, rejectedRows: position.rejected, customers: creditExposureAtRisk(position.recv, f, { costOfMoneyPctPerYear: money ? money.base : 12 }) };
+  }
+  const md = summary(res, a, change, cash);
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
-  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })) }, null, 2)}\n`);
+  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })) }, null, 2)}\n`);
   return { status: res.ok ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok ? 0 : 3, summary: md, out: a.out, result: res };
 }
 
@@ -239,7 +296,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten: ${path.join(r.out, 'replay-summary.md')} and replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--currency INR] [--build SKU=days] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 

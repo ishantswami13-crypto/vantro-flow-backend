@@ -47,9 +47,16 @@ node scripts/deep-core/replay.js ./customer-files --as-of 2026-09-15 --currency 
 
 Either `--delay PO=YYYY-MM-DD` (the delay the customer remembers) or `--later <file>` (a second export). Contract terms via `--assumptions terms.json` (same shape as the demo manifests). Pure and local: no database, network or model; the prepared action is simulated; delete the folder at the end.
 
+### Cash with delivery risk (`--receivables`)
+
+Add `--receivables outstanding.csv` (Tally Bills Receivable as CSV/XLSX, or any outstanding-invoices export). It is read by the production receivables importer (its questions join `answers.json` as `receivables:*`), and for each customer with a late order the summary shows what they already owe, how much is overdue and the oldest bill, the exposure if the late order ships unpaid, and the overdue carrying cost at the stated cost of money. Customers are matched across files by exact name or the legal-name key ("Northgate Valve Pvt Ltd" = "Northgate Valve"), never fuzzily.
+
+## Sub-assembly build times
+
+`--build` (and the manifests' `buildDays`) now chain: a part inside a sub-assembly waits for the sub-assembly's build days and then the finished item's (`commitments.bomPathLead`). A part used on two paths takes the longer one. With build days for the top item only, results are unchanged (Kestrel demo identical). Checked by `lib/domain/decisions/subAssemblyLead.test.mjs` (5 hand-worked cases).
+
 ## Not done
 
-- Build lead time applies to the top-level assembly only (sub-assemblies not chained).
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.
 - Integration with PR #102's `lib/import/locale.js` (localized dates for the receivables mapper) when the stacks merge: both now read `2026年3月12日`; only this branch reads ROC.
 - No real Taiwanese export has been tested. Vocabulary is from ERP conventions, not customer files.

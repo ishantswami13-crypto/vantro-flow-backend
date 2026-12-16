@@ -64,6 +64,24 @@ try {
     assert.equal(r.status, 'DONE');
     assert.equal(r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 10210000);
   });
+  check('with a receivables export: what each at-risk customer already owes (hand-checked)', () => {
+    const rf = path.join(os.tmpdir(), `outstanding-${process.pid}.csv`);
+    fs.writeFileSync(rf, 'Party,Bill Ref,Bill Date,Due on,Pending Amount\nNorthgate Valve Pvt Ltd,INV-7710,15/09/2026,15/10/2026,"1,240,000.00"\nPrecision Shafts Co,INV-7744,20/11/2026,20/12/2026,"350,000.00"\nHarbor Fasteners,INV-7701,01/09/2026,01/10/2026,"90,000.00"\n');
+    try {
+      const r = replay([...args, '--receivables', rf]);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      const json = JSON.parse(fs.readFileSync(path.join(dir, 'starlane-replay/replay-result.json'), 'utf8'));
+      const by = Object.fromEntries(json.cash.customers.map((x) => [x.customer, x]));
+      // "Northgate Valve Pvt Ltd" in accounts = "Northgate Valve" in orders (legal-name key).
+      assert.equal(by['Northgate Valve Pvt Ltd'].orderValueAtRisk, 6760000);
+      assert.equal(by['Northgate Valve Pvt Ltd'].overdue, 1240000);
+      assert.equal(by['Northgate Valve Pvt Ltd'].oldestOverdueBill.daysOverdue, 56); // 15 Oct -> 10 Dec
+      assert.equal(by['Northgate Valve Pvt Ltd'].exposureIfDispatched, 8000000);
+      assert.equal(by['Northgate Valve Pvt Ltd'].carryingCostPerDay, 407.67); // 1,240,000 x 12% / 365
+      assert.equal(by['Precision Shafts Co'].overdue, 0, 'not yet due is outstanding, not overdue');
+      assert.ok(!by['Harbor Fasteners'], 'a customer with no late order is not listed');
+    } finally { fs.rmSync(rf, { force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([dir, '--delay', 'X=2027-01-01']), /--as-of/);
     assert.throws(() => replay([dir, '--as-of', '2026-12-10']), /what changed/);
