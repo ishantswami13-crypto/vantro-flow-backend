@@ -286,7 +286,7 @@ function summary(res, a, change, cash = null) {
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...droppedLines(a), ...rejectedLines(s(2)), ...duplicateLines(s(2)), ...unlinkedLines(res.inputs));
+  lines.push(...droppedLines(a), ...rejectedLines(s(2)), ...duplicateLines(s(2)), ...closedLines(res.inputs), ...unlinkedLines(res.inputs));
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
@@ -550,7 +550,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const unk = board.lines.filter((l) => l.state === 'UNKNOWN');
   if (unk.length) {
     const noItem = unk.filter((l) => l.neededBy).length;
-    out.push(`**${unk.length} line${unk.length === 1 ? '' : 's'} could not be checked** (${[noItem ? `${noItem} with an item not found in the item master` : null, unk.length - noItem ? `${unk.length - noItem} with no promise date` : null].filter(Boolean).join(', ')}): ${listOrders([...new Set(unk.map((l) => l.orderId))])}. They are not in the counts as late or safe.`);
+    out.push(`**${unk.length} line${unk.length === 1 ? '' : 's'} could not be checked** (${[noItem ? `${noItem} with an item not found in the item master` : null, unk.length - noItem ? `${unk.length - noItem} with no promise date` : null].filter(Boolean).join(', ')}): ${listOrders([...new Set(unk.map((l) => l.orderId))])}. ${unk.length === 1 ? 'It is' : 'They are'} not in the counts as late or safe.`);
   }
   const late = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED');
   if (late.length) out.push(`Late or not covered now: ${listOrders([...new Set(late.map((l) => l.orderId))])} (${fmt((T.BROKEN ? T.BROKEN.value : 0) + (T.NOT_COVERED ? T.NOT_COVERED.value : 0))}). These customers are better told now than when they chase.`);
@@ -564,6 +564,8 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const w = watch && watch.customers[0];
   if (w) out.push(`${w.customer} owes ${fmt(w.overdue)} overdue and has ${fmt(w.valueShippingSoon)} of orders ready to ship within 14 days.`);
   out.push(a.leftOut || null);
+  const cpo = ((a.closedByStatus || []).filter((x) => x.kind === 'purchase_lines'));
+  if (cpo.length) out.push(`${listOrders([...new Set(cpo.map((x) => x.ref))])} ${cpo.length === 1 ? 'is' : 'are'} marked closed or cancelled in the PO export and not counted as supply.`);
   return out;
 }
 
@@ -706,6 +708,15 @@ function duplicateLines(step2) {
   return d.length ? ['', ...d.map((x) => `${x.table}: ${x.count} row${x.count === 1 ? ' is' : 's are'} the same as an earlier row and counted once (row${x.rows.length === 1 ? '' : 's'} ${x.rows.join(', ')}${x.count > x.rows.length ? ' ...' : ''}).${x.kind === 'components' ? ' If a part is really needed on both rows, put the total in one row\'s quantity.' : ''}`)] : [];
 }
 
+// Lines the export marks closed or cancelled: left out of supply and demand, by name.
+function closedLines(inputs) {
+  const c = (inputs && inputs.closedByStatus) || [];
+  if (!c.length) return [];
+  const by = new Map();
+  for (const x of c) { const k = `${x.table}|${x.kind}`; if (!by.has(k)) by.set(k, []); by.get(k).push(x); }
+  return ['', ...[...by].map(([k, xs]) => { const [table, kind] = k.split('|'); return `${table}: ${xs.slice(0, 8).map((x) => `${x.ref} (${x.status === 'cancelled' ? 'cancelled' : kind === 'orders' ? x.status : 'closed'})`).join(', ')}${xs.length > 8 ? ` and ${xs.length - 8} more` : ''} ${xs.length === 1 ? 'is' : 'are'} marked so in the file and not counted as ${kind === 'orders' ? 'open demand' : 'supply'}.`; })];
+}
+
 const STATE_WORD = { BROKEN: 'late', NOT_COVERED: 'not covered', TIGHT: 'tight', SAFE: 'safe', UNKNOWN: 'unknown' };
 function changeLines(ch, fmt, currency) {
   const lines = [`## Since the last check (${ch.since})`, ''];
@@ -748,7 +759,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...droppedLines(a), ...rejectedLines(s2), ...duplicateLines(s2), ...unlinkedLines(first.inputs));
+  lines.push(...droppedLines(a), ...rejectedLines(s2), ...duplicateLines(s2), ...closedLines(first.inputs), ...unlinkedLines(first.inputs));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
   const roll = rollupLines(customerRollup(board, watch ? watch.recv : null, a.currency), fmt);
@@ -849,6 +860,7 @@ function replay(argv) {
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
     a.leftOut = leftOutShort(first.trace.steps.find((x) => x.n === 2));
+    a.closedByStatus = first.inputs.closedByStatus || [];
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;

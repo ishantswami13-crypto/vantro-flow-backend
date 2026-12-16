@@ -277,19 +277,10 @@ try {
       // A part-delivered order: 4 of 10 motors still to deliver.
       const so = path.join(td, '4-apex-so-outstanding.csv');
       fs.writeFileSync(so, fs.readFileSync(so, 'utf8').replace('MTR-5HP,10,10,', 'MTR-5HP,10,4,'));
-      // Where it disagrees, "Pending" (outstanding <= ordered, and not equal) is proposed as
-      // the open quantity, and a person confirms it: a count that is never above the
-      // quantity is not taken on its own.
-      const q2 = replay(targs);
-      assert.equal(q2.status, 'QUESTIONS', q2.error || '');
-      assert.deepEqual(q2.questions.map((q) => [q.id, q.proposed]), [['field:4-apex-so-outstanding.csv:outstanding_quantity', 'Pending']]);
-      const af2 = path.join(td, 'northmore-replay/answers.json');
-      const t2 = JSON.parse(fs.readFileSync(af2, 'utf8'));
-      t2.answers['field:4-apex-so-outstanding.csv:outstanding_quantity'].decision = 'CONFIRM';
-      fs.writeFileSync(af2, JSON.stringify(t2));
       const r2 = replay(targs);
       assert.equal(r2.status, 'DONE', r2.error || JSON.stringify(r2.questions));
-      // Confirmed, there is nothing to warn about: SO/26-27/0419 now needs 4 motors,
+      // Where it disagrees, discovery reads it as the open quantity without a question: never
+      // above ordered, and equal to it on the lines not yet touched. SO/26-27/0419 now needs 4 motors,
       // all from stock, and only the pump sets (12 x 62,000) are put at risk.
       assert.doesNotMatch(r2.summary, /was not read/);
       assert.equal(r2.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 744000);
@@ -467,6 +458,25 @@ try {
     assert.deepEqual(typo.board.lines.filter((l) => l.state === 'UNKNOWN').map((l) => l.orderId).sort(), ['SO-101', 'SO-102', 'SO-104', 'SO-106']);
     assert.match(typo.summary, /## In short\n[\s\S]*\*\*4 lines could not be checked\*\* \(4 with an item not found in the item master\)/);
     assert.match(typo.summary, /- "LED 40W" on SO-106, SO-101, SO-102 and 1 more \(4-meridian-open-sales-orders\.csv, rows 2, 3, 4, 6\); probably LED-40W \(same letters and digits\)/);
+  });
+  check('a PO line the export marks cancelled is not counted as supply, and is named', () => {
+    const cd = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-cancel-'));
+    try {
+      for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) {
+        let t = fs.readFileSync(path.join(KESTREL, f), 'utf8');
+        if (/open-po/.test(f)) t = `${t.trimEnd().split(/\r?\n/).map((l, i) => (i === 0 ? `${l},Status` : `${l},${l.startsWith('PO-26-2611') ? 'Cancelled' : 'Open'}`)).join('\n')}\n`;
+        fs.writeFileSync(path.join(cd, f), t);
+      }
+      fs.mkdirSync(path.join(cd, 'northmore-replay'));
+      fs.copyFileSync(path.join(dir, 'northmore-replay/answers.json'), path.join(cd, 'northmore-replay/answers.json'));
+      const r = replay([cd, '--as-of', '2026-12-10', '--currency', 'TWD', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7']);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      // Without Arcwell's 4 robots (2 in stock), the three cell orders that need robots cannot all be covered.
+      const by = Object.fromEntries(r.board.lines.map((l) => [l.orderId, l.state]));
+      assert.deepEqual([by['SO-26-7001'], by['SO-26-7002'], by['SO-26-7005']], ['NOT_COVERED', 'NOT_COVERED', 'NOT_COVERED']);
+      assert.match(r.summary, /3-kestrel-open-po\.csv: PO-26-2611 \(cancelled\) is marked so in the file and not counted as supply\./);
+      assert.match(r.summary, /## In short\n[\s\S]*PO-26-2611 is marked closed or cancelled in the PO export and not counted as supply\./);
+    } finally { fs.rmSync(cd, { recursive: true, force: true }); }
   });
   check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
     const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };

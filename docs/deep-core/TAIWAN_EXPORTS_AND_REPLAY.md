@@ -114,7 +114,7 @@ Exports printed to CSV (Tally and many ERPs) repeat the header at each page and 
 
 ## A line-number column is not the open quantity
 
-Found by probing the Meridian files with one order split into two lines: once "Ln" held 1 and 2 instead of always 1, it was ACCEPTED with no question as the quantity still to deliver, because small whole numbers are always below the ordered quantity. Every order then counted 1 or 2 units. A column shaped like line numbers (whole numbers from 1, small, almost no gaps) now gets no evidence from that comparison, so it can only become the open quantity by its name or a person's answer. The same probe found the wider gap: a count such as "Boxes" (2 to 12, always below Qty) was also ACCEPTED as the open quantity. The open and received quantities change every total, so they are now ACCEPTED only with their name ("Open Qty", "Received"); otherwise the column is proposed and a person confirms it. Demos and the benchmark are unchanged; variants are 8/8 correct with one more question in one of them ("Recv Qty" is confirmed rather than taken; `results/mfg-variants-run-4.txt`); Tally files with a part-delivered "Pending" ask one question. The replay also says in "In short" how many order and PO rows were left out, and a repeated order line now gets advice that matches what the importer reads ("a column headed Line or Line No").
+Found by probing the Meridian files with one order split into two lines: once "Ln" held 1 and 2 instead of always 1, it was ACCEPTED with no question as the quantity still to deliver, because small whole numbers are always below the ordered quantity. Every order then counted 1 or 2 units. A column shaped like line numbers (whole numbers from 1, small, almost no gaps) now gets no evidence from that comparison, so it can only become the open quantity by its name or a person's answer. The same probe found the wider gap: a count such as "Boxes" (2 to 12, always below Qty) was also ACCEPTED as the open quantity. The open and received quantities change every total, so without their name they are now ACCEPTED only when the values tie them to the ordered quantity (equal to it on some lines; for received, 0 on some), otherwise proposed for a person. Demos, variants and the benchmark (43 questions, 0 silent wrong) are unchanged. The replay also says in "In short" how many order and PO rows were left out, and a repeated order line now gets advice that matches what the importer reads ("a column headed Line or Line No").
 
 ## Item codes typed differently
 
@@ -123,6 +123,10 @@ When an order or PO line's item is not in the item master ("LED 40W" in the SO e
 ## Rows that repeat an earlier row
 
 The importer counts a row identical to an earlier one once (in a bill of materials, the same part, product and quantity twice). That was silent; the replay now says it per file with the row numbers, and for a bill of materials adds that if the part is really needed on both rows, the total goes in one row's quantity. Planning is unchanged.
+
+## Closed and cancelled lines
+
+A Status column ("Status", "Line Status", 狀態 ...) whose values are words the importer knows (Open, Pending, Closed, Short Closed, Cancelled, 已結案 ...) is now read. PO lines marked closed or cancelled are not counted as supply and order lines marked dispatched, delivered or cancelled are not counted as demand; each is named in the files section and, for POs, in "In short". Before, a cancelled PO still counted as arriving: on the Kestrel files with PO-26-2611 cancelled, the promise check said every order was safe; now SO-26-7001, SO-26-7002 and SO-26-7005 are not covered. No demo file has a status column, so demos, variants and the benchmark are unchanged.
 
 ## Money columns are not identifiers
 
