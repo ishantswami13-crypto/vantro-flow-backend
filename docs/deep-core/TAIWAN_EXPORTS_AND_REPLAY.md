@@ -130,7 +130,7 @@ A Status column ("Status", "Line Status", 狀態 ...) whose values are words the
 
 ## POs past their date
 
-An open PO line whose date has passed and is not received is planned as arriving today (the planner's rule). The room table used to leave such lines out, so on the Kestrel files run on 20 Dec (three POs 2 to 4 days overdue) the report showed only Guardline's line with 63 days and said nothing about the overdue ones. Now each overdue line is in the room table with "N days overdue" and its room counted from today (Arcwell: 10 days, until 30 Dec), "In short" names the overdue lines, and the drafted supplier question asks "When will you deliver?". The breakpoint search still equals the day-by-day scan (test with an overdue line).
+An open PO line whose date has passed and is not received is planned as arriving today (the planner's rule). The room table used to leave such lines out, so on the Kestrel files run on 20 Dec (three POs 2 to 4 days overdue) the report showed only Guardline's line with 63 days and said nothing about the overdue ones. Now each overdue line is in the room table with "N days overdue" and its room counted from today (Arcwell: 10 days, until 30 Dec), "In short" names the overdue lines, and the drafted supplier question asks "When will you deliver?". The breakpoint search still equals the day-by-day scan (test with an overdue line). On such a late book the PO file's date column was also no longer proposed as the expected date ("mostly in the future" fails), so the person had to type the header; the only date column of an open-lines file is now proposed for confirmation (never accepted on that alone). Demos, variants and benchmark unchanged.
 
 ## Money columns are not identifiers
 

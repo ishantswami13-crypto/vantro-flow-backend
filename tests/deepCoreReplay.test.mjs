@@ -483,11 +483,14 @@ try {
     try {
       for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(KESTREL, f), path.join(od, f));
       const oargs = [od, '--as-of', '2026-12-20', '--currency', 'TWD', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7'];
-      assert.equal(replay(oargs).status, 'QUESTIONS');
-      // Ten days later most PO dates are past, so the expected-date column is asked, not proposed: the person names it.
+      const q = replay(oargs);
+      assert.equal(q.status, 'QUESTIONS');
+      // Ten days later most PO dates are past, so "mostly in the future" no longer points at the
+      // expected date; as the file's only date column it is still proposed, for a person to confirm.
+      assert.equal(q.questions.find((x) => x.id === 'field:3-kestrel-open-po.csv:expected_date').proposed, 'Vendor Promise');
       const af = path.join(od, 'northmore-replay/answers.json');
       const t = JSON.parse(fs.readFileSync(af, 'utf8'));
-      for (const id of Object.keys(t.answers)) t.answers[id] = id.endsWith(':expected_date') ? { ...t.answers[id], decision: 'CORRECT', object: 'Vendor Promise' } : { ...t.answers[id], decision: (man.answers[id] || { decision: 'CONFIRM' }).decision };
+      for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], decision: (man.answers[id] || { decision: 'CONFIRM' }).decision };
       fs.writeFileSync(af, JSON.stringify(t));
       const r = replay(oargs);
       assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
