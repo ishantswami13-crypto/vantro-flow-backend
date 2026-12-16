@@ -239,6 +239,7 @@ function summary(res, a, change, cash = null) {
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
+  for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
@@ -408,12 +409,39 @@ function outlookSummary(first, a, hist, proj, tol, board) {
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
+  for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push('', ...boardLines(board, fmt, a.currency));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   lines.push('', '0 model calls. 0 messages sent.');
   return lines.join('\n');
+}
+
+// A column left unread that looks like the open (orders) or received
+// (purchase lines) quantity. If its values differ from the ordered quantity
+// the replay may be counting delivered units as still open: say so.
+const UNREAD = { orders: { re: /^(pending|balance|open|remaining|outstanding|undelivered|to deliver)\b/i, field: 'quantity', what: 'quantity still to deliver' }, purchase_lines: { re: /^(recv|received|grn|inward|receipt)\b/i, field: 'quantity', what: 'quantity already received' } };
+function unreadQuantityWarnings(model, tables) {
+  const out = [];
+  if (!model) return out;
+  for (const a of M.current(model).values()) {
+    if (a.predicate !== 'tableRole' || !UNREAD[a.object] || !M.USABLE.has(a.status)) continue;
+    const t = tables.find((x) => x.name === a.subject.table);
+    const map = t && M.toImportMapping(model, t.name, { strict: true });
+    if (!map || !map.ok) continue;
+    const used = new Set(Object.values(map.mapping));
+    const qi = t.headers.indexOf(map.mapping[UNREAD[a.object].field]);
+    for (const [i, h] of t.headers.entries()) {
+      if (used.has(h) || !UNREAD[a.object].re.test(String(h).trim())) continue;
+      const num = (v) => Number(String(v == null ? '' : v).replace(/,/g, ''));
+      const differ = t.rows.filter((r) => String(r[i] == null ? '' : r[i]).trim() !== '' && qi >= 0 && num(r[i]) !== (a.object === 'purchase_lines' ? 0 : num(r[qi]))).length;
+      out.push(differ
+        ? `"${h}" in ${t.name} looks like the ${UNREAD[a.object].what} and was not read. On ${differ} row(s) it differs from ${a.object === 'purchase_lines' ? 'zero' : 'the ordered quantity'}, so the figures above may count ${a.object === 'purchase_lines' ? 'goods already received as still to come' : 'delivered units as still open'}. Check this column with the customer before relying on the numbers.`
+        : `"${h}" in ${t.name} looks like the ${UNREAD[a.object].what} and was not read; on every row it ${a.object === 'purchase_lines' ? 'is zero or blank' : 'equals the ordered quantity'}, so nothing changes.`);
+    }
+  }
+  return out;
 }
 
 function replay(argv) {
@@ -449,6 +477,7 @@ function replay(argv) {
     const proj = hist ? SR.projectUsualSlips(first.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history) }) : null;
     const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
+    a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
     const md = outlookSummary(first, a, hist, proj, tol, board);
     fs.mkdirSync(a.out, { recursive: true });
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
@@ -470,6 +499,7 @@ function replay(argv) {
     change = { ...l, day: a.asOf };
   }
   const res = run({ ...base, snapshot: { of: change.of, day: change.day, headers: change.headers, rows: change.rows } });
+  a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
   fs.mkdirSync(a.out, { recursive: true });
   let cash = null;
   if (position && res.ok) {

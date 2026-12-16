@@ -211,6 +211,17 @@ try {
       assert.match(r.summary, /only an earlier delivery can\. To compare that, ask Shree Motors what delivering earlier would cost and get a price and lead time from another supplier\./);
       // SO/26-27/0419: 6 of 10 motors on time; late part 4 x 24,900 + 744,000.
       assert.match(r.summary, /the late part is INR 843,600: SO\/26-27\/0419 can ship 6 of 10 on time/);
+      assert.match(r.summary, /"Pending" in 4-apex-so-outstanding\.csv looks like the quantity still to deliver and was not read; on every row it equals the ordered quantity, so nothing changes\./);
+      // A part-delivered order: 4 of 10 motors still to deliver.
+      const so = path.join(td, '4-apex-so-outstanding.csv');
+      fs.writeFileSync(so, fs.readFileSync(so, 'utf8').replace('MTR-5HP,10,10,', 'MTR-5HP,10,4,'));
+      const r2 = replay(targs);
+      assert.equal(r2.status, 'DONE', r2.error || JSON.stringify(r2.questions));
+      // Where it disagrees, discovery reads it as the open quantity (outstanding <= ordered,
+      // and not equal), so there is nothing to warn about: SO/26-27/0419 now needs 4 motors,
+      // all from stock, and only the pump sets (12 x 62,000) are put at risk.
+      assert.doesNotMatch(r2.summary, /was not read/);
+      assert.equal(r2.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 744000);
     } finally { fs.rmSync(td, { recursive: true, force: true }); }
   });
   check('bad arguments are refused with a usage message', () => {

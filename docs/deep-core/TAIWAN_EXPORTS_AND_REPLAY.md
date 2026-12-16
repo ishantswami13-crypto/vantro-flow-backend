@@ -94,7 +94,7 @@ The planner still reserves whole order lines (all-or-nothing), so statuses and e
 
 ## Not done
 
-- A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.
+- A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).
 - Integration with PR #102's `lib/import/locale.js` (localized dates for the receivables mapper) when the stacks merge: both now read `2026年3月12日`; only this branch reads ROC.
 - The usual-slip projection treats each supplier's lateness as the same for every item and season; it does not learn trends. 80% is fixed, not a flag yet.
 - No real Taiwanese export has been tested. Vocabulary is from ERP conventions, not customer files.
