@@ -530,6 +530,31 @@ try {
         assert.match(r.summary, /6-summary\.csv was left out, as answered/);
       } finally { fs.rmSync(md, { recursive: true, force: true }); }
     }
+    // One workbook, one list per sheet: every sheet is read (named "file.xlsx [Sheet]"), same promise check.
+    {
+      const XLSX = require('xlsx');
+      const md = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-wb-'));
+      try {
+        const wb = XLSX.utils.book_new();
+        for (const f of fs.readdirSync(MER).filter((x) => x.endsWith('.csv')).sort()) {
+          const w = XLSX.read(fs.readFileSync(path.join(MER, f), 'utf8'), { type: 'string', raw: true });
+          XLSX.utils.book_append_sheet(wb, w.Sheets[w.SheetNames[0]], f.replace(/^\d-meridian-|\.csv$/g, ''));
+        }
+        XLSX.writeFile(wb, path.join(md, 'meridian.xlsx'));
+        const nargs = [md, '--as-of', '2026-11-23'];
+        const q = replay(nargs);
+        assert.deepEqual(q.questions.map((x) => x.id).sort(), ['field:meridian.xlsx [open-purchase-orders]:quantity', 'field:meridian.xlsx [open-sales-orders]:promised_date']);
+        const af = path.join(md, 'northmore-replay/answers.json');
+        const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+        t.answers['field:meridian.xlsx [open-purchase-orders]:quantity'] = { ...t.answers['field:meridian.xlsx [open-purchase-orders]:quantity'], decision: 'CORRECT', object: 'Ordered' };
+        t.answers['field:meridian.xlsx [open-sales-orders]:promised_date'].decision = 'CONFIRM';
+        fs.writeFileSync(af, JSON.stringify(t));
+        const r = replay(nargs);
+        assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+        assert.deepEqual(sig(r), sig(plain));
+        assert.match(r.summary, /- meridian\.xlsx \[kit-bom\]: bill of materials/);
+      } finally { fs.rmSync(md, { recursive: true, force: true }); }
+    }
     // No usable price in the order file: "Ln" is proposed (it matches the junk item row's price 1),
     // the person rejects it, and the report says no values are shown instead of showing 0s.
     {

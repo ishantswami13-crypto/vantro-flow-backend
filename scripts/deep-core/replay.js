@@ -39,7 +39,7 @@
 const fs = require('fs');
 const path = require('path');
 const LI = require('../../lib/domain/decisions/ledgerImport');
-const { readLedgerFile } = LI;
+const { readLedgerFile, readLedgerSheets } = LI;
 const { fromLedgerRecords, creditExposureAtRisk, dispatchWatch } = require('../../lib/domain/discovery/receivables');
 const { run } = require('../../lib/domain/semantics/pipeline');
 const SR = require('../../lib/domain/discovery/supplierReliability');
@@ -125,12 +125,26 @@ function parseArgs(argv) {
 function readTable(file) {
   const r = readLedgerFile(fs.readFileSync(file), path.basename(file));
   if (r.ok === false || !r.headers) throw new UsageError(`${path.basename(file)}: ${r.error || 'could not be read'}`);
+  return cleanTable(path.basename(file), r);
+}
+
+// A workbook with one list per sheet (items, BOM, POs, orders) gives one
+// table per sheet, named "file.xlsx [Sheet]"; reading only the first sheet
+// would drop the rest without a word. One sheet keeps the file's name.
+function readTables(file) {
+  const sheets = readLedgerSheets(fs.readFileSync(file), path.basename(file));
+  const bad = sheets.find((r) => r.ok === false || !r.headers);
+  if (bad) throw new UsageError(`${path.basename(file)}: ${bad.error || 'could not be read'}`);
+  return sheets.map((r) => cleanTable(sheets.length > 1 ? `${path.basename(file)} [${r.sheet}]` : path.basename(file), r));
+}
+
+function cleanTable(name, r) {
   // Repeated page headers and total rows are not data (see tableClean.js).
   const c = dropNonDataRows({ headers: r.headers, rows: r.rows });
   const x = excelSerialDates({ headers: r.headers, rows: c.rows });
   const n = nilAsZero({ headers: r.headers, rows: x.rows });
   const u = perUnitNumbers({ headers: r.headers, rows: n.rows });
-  return { name: path.basename(file), headers: r.headers, rows: u.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}), ...(u.converted.length ? { perUnit: u.converted } : {}), ...(n.converted.length ? { nilZero: n.converted } : {}) };
+  return { name, headers: r.headers, rows: u.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}), ...(u.converted.length ? { perUnit: u.converted } : {}), ...(n.converted.length ? { nilZero: n.converted } : {}) };
 }
 
 // One line per file that had rows which are not data, so nothing is dropped silently.
@@ -157,7 +171,7 @@ function loadFolder(folder, exclude) {
   const skip = new Set((exclude || []).map((f) => path.resolve(f)));
   const files = fs.readdirSync(folder).filter((f) => /\.(csv|xlsx|xls)$/i.test(f)).map((f) => path.join(folder, f)).filter((f) => !skip.has(path.resolve(f))).sort();
   if (!files.length) throw new UsageError(`no .csv or .xlsx files in ${folder}`);
-  return stackSameShape(files.map(readTable));
+  return stackSameShape(files.flatMap(readTables));
 }
 
 // One list exported in parts ("orders-nov.csv", "orders-dec.csv"): files

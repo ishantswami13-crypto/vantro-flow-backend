@@ -172,6 +172,10 @@ Each kind of list is read from one file. A second order file ("orders part 2") g
 
 Demos, variants and benchmark unchanged. A second order file with different columns is still not merged: its rows must be copied into the main file.
 
+## Workbooks with one list per sheet
+
+A customer who keeps items, BOM, POs and orders as sheets of one .xlsx had only the first sheet read; the other lists were dropped with no word, and the run then failed for lack of orders and POs. Every sheet with a header row is now its own table, named "file.xlsx [Sheet]" (a one-sheet workbook keeps the file name, so earlier answers still apply). Sheets with the same columns are read as one list, as with files. The Meridian files as one workbook give the same promise check. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).
