@@ -182,6 +182,9 @@ try {
       assert.deepEqual(f.partialShipment.lines, [{ orderId: 'SO-102', onTimeQty: 10, quantity: 150 }]);
       assert.equal(f.partialShipment.amountIfAccepted, 250070);
       assert.match(r.summary, /the late part is INR 250,070: SO-102 can ship 10 of 150 on time/);
+      // The Allzone files carry a duplicate SKU row and a PO line of -5: both are named, not silently dropped.
+      assert.match(r.summary, /Rows left out because they could not be used \(2\):/);
+      assert.match(r.summary, /3-meridian-open-purchase-orders\.csv, row 5: ordered quantity "-5" is negative/);
     } finally { fs.rmSync(md, { recursive: true, force: true }); }
   });
   check('no change given: the promise check, every open order as the plan stands, hand-checked', () => {

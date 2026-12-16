@@ -232,6 +232,15 @@ function partialLine(p, fmt) {
   return `If these customers take part shipments, the late part is ${fmt(p.amountIfAccepted)}: ${p.lines.map((l) => `${l.orderId} can ship ${l.onTimeQty} of ${l.quantity} on time`).join('; ')}. Ask before splitting; the plan still reserves whole lines.`;
 }
 
+// Rows the import refused, in the customer's words: they are left out of
+// every number, so the customer should see them.
+function rejectedLines(step2) {
+  const rows = (step2 && step2.rejectedRows) || [];
+  if (!rows.length) return [];
+  const CAP = 15;
+  return ['', `Rows left out because they could not be used (${rows.length}):`, ...rows.slice(0, CAP).map((r) => `- ${r.table}, row ${r.row}: ${r.reason}`), ...(rows.length > CAP ? [`- and ${rows.length - CAP} more (all in replay-result.json)`] : [])];
+}
+
 function summary(res, a, change, cash = null) {
   const fmt = money(a.currency);
   const s = (n) => res.trace.steps.find((x) => x.n === n) || {};
@@ -241,6 +250,7 @@ function summary(res, a, change, cash = null) {
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
+  lines.push(...rejectedLines(s(2)));
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
@@ -444,6 +454,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null) {
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
+  lines.push(...rejectedLines(s2));
   lines.push('', ...boardLines(board, fmt, a.currency));
   if (watch) lines.push('', ...watchLines(watch, fmt));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
