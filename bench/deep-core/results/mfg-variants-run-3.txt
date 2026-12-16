@@ -1,0 +1,55 @@
+Kestrel manufacturing demo: independent variants (SYNTHETIC)
+
+base (demo files)
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 4, corrections 0, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:Recv Qty (received_quantity)
+  28.5 ms
+
+shuffled columns + noise columns
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 5, corrections 0, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:Recv Qty (received_quantity)
+  12.3 ms
+
+Traditional Chinese headers (Taiwan ERP style)
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 5, corrections 0, silent wrong meanings 0
+  7.4 ms
+
+ROC calendar dates (115/12/18)
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 4, corrections 0, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:Recv Qty (received_quantity)
+  6.3 ms
+
+Simplified Chinese headers, Chinese names, 年月日 dates (mainland supplier)
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 4, corrections 0, silent wrong meanings 0
+  8 ms
+
+Taiwan worst case: Traditional headers, ROC full-width dates, Chinese names, buyer/remarks/tax/amount columns
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 5, corrections 0, silent wrong meanings 0
+  6.5 ms
+
+HELD OUT: Chinese synonyms not in the vocabulary
+  outcome: CORRECT
+  at risk: SO-26-7001, SO-26-7002 (expected SO-26-7001, SO-26-7002), value 10210000 (expected 10210000)
+  questions 15, corrections 8, silent wrong meanings 0
+  important columns left unread: 3-kestrel-open-po.csv:項 (line_ref); 3-kestrel-open-po.csv:訂購量 (quantity); 3-kestrel-open-po.csv:實收量 (received_quantity); 4-kestrel-open-so.csv:項 (line_ref); 4-kestrel-open-so.csv:台數 (quantity); 4-kestrel-open-so.csv:尚欠量 (outstanding_quantity)
+  14.6 ms
+
+partial receipt recorded in Recv Qty
+  outcome: CORRECT
+  at risk: SO-26-7002 (expected SO-26-7002), value 6760000 (expected 6760000)
+  questions 4, corrections 0, silent wrong meanings 0
+  17.2 ms
+
+8 of 8 variants correct. 0 wrong answers. Held-out leakage: none.

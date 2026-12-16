@@ -28,6 +28,9 @@ try {
     assert.ok(r.questions.length >= 1);
     const t = JSON.parse(fs.readFileSync(r.answersFile, 'utf8'));
     for (const q of r.questions) assert.equal(t.answers[q.id].decision, '', 'no answer is pre-filled');
+    // "Std Cost" (2,450,000.00) is money, not an identifier: "Unit Cost" on the PO is read as the
+    // unit cost, not offered as a reference to the item master.
+    assert.ok(!r.questions.some((q) => q.id === 'ref:3-kestrel-open-po.csv:Unit Cost'), 'no money column is treated as a key');
     assert.ok(fs.existsSync(path.join(dir, 'northmore-replay/questions.md')));
     assert.ok(!fs.existsSync(path.join(dir, 'northmore-replay/replay-summary.md')));
   });
@@ -288,6 +291,33 @@ try {
       assert.match(r.summary, /## Before you ship/);
       assert.match(r.summary, /does not hold or send anything/);
     } finally { fs.rmSync(rf, { force: true }); }
+  });
+  check('Taiwan worst case (Traditional headers, Chinese names, full-width ROC dates) with a Chinese GRN history', () => {
+    const { VARIANTS, FILES } = require('../bench/deep-core/mfg-variants');
+    const v = VARIANTS[Object.keys(VARIANTS).find((k) => k.startsWith('Taiwan worst'))]();
+    const tw = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-tw-'));
+    try {
+      const csv = (rows) => `${rows.map((r) => r.map((c) => (/[,"\n]/.test(String(c)) ? `"${String(c).replace(/"/g, '""')}"` : c)).join(',')).join('\n')}\n`;
+      for (const f of FILES) fs.writeFileSync(path.join(tw, f), csv(v.files[f]));
+      const targs = [tw, '--as-of', '2026-12-10', '--currency', 'TWD', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7', '--history', path.join(KESTREL, 'history/grn-history-zh-tw.csv')];
+      const q = replay(targs);
+      assert.equal(q.status, 'QUESTIONS');
+      assert.ok(!q.questions.some((x) => /金額/.test(x.question)), 'the line amount is not proposed as the unit cost');
+      const af = path.join(tw, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id].decision = 'CONFIRM';
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(targs);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      // Same outlook as the English files: the Arcwell (弧威) line has 12 days of room
+      // and usually slips 15, so SO-26-7001 (3,450,000) is flagged.
+      assert.equal(r.tolerance.find((x) => x.poRef === 'PO-26-2611').slackDays, 12);
+      assert.equal(r.track.find((x) => x.supplier === '弧威機器人股份有限公司').p80LateDays, 15);
+      assert.match(r.summary, /\*\*Ask now\*\*: a usual slip makes SO-26-7001 late \(TWD 3,450,000\)/);
+      const d = replay([...targs, '--delay', 'PO-26-2611=2027-01-15']);
+      assert.equal(d.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 10210000);
+      assert.match(d.summary, /For 弧威機器人股份有限公司, the 28-day move of PO-26-2611 is longer than anything in its 5 past receipts/);
+    } finally { fs.rmSync(tw, { recursive: true, force: true }); }
   });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);

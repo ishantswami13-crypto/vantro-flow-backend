@@ -92,6 +92,10 @@ The planner still reserves whole order lines (all-or-nothing), so statuses and e
 
 `node scripts/deep-core/replay.js <folder> --as-of <day>` with no `--delay` or `--later` no longer refuses: it prints every open customer order as the plan stands (`lib/domain/discovery/promiseBoard.js`): late, not covered by stock or open POs, tight (3 days or less to spare), safe, or unknown (no promise date), with the margin in days and the POs each order waits on, then the room per open PO. Totals add the base currency only and count other currencies separately. Meridian: 1 late (SO-106, promise already passed), 4 tight (395,821), PO-A1 has 2 days of room before SO-102 goes late. Checks: `promiseBoard.test.mjs` (3) and a replay test.
 
+## Money columns are not identifiers
+
+A unique column of whole amounts written as money ("2,450,000.00") was taken as a key, so a PO's "Unit Cost" that happened to equal the item master's "Std Cost" became a reference: the customer was asked whether it pointed at Std Cost, and after a correct "no" the unit cost stayed unread. On the Taiwan files it was worse: the line amount (金額) was proposed as the unit cost. A number column needs fewer than half its values money-shaped to count as an identifier now. Kestrel demo: 4 questions instead of 5, Unit Cost read, every result identical (findings, schedule, options, totals). Variants: fewer questions in all 8; Taiwan worst case 7 to 5 questions and 1 to 0 corrections; held-out 19 to 15 and 9 to 8 (`results/mfg-variants-run-3.txt`). Tally, Meridian and benchmark outputs unchanged.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).
