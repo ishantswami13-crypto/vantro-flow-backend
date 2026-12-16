@@ -59,6 +59,14 @@ Add `--receivables outstanding.csv` (Tally Bills Receivable as CSV/XLSX, or any 
 
 `--slots CELL-MT6=1` says how many units of an item can be built at the same time (assembly bays, integration teams). Each built unit holds a slot for that item's build days; a unit whose parts are in waits for the next free slot (`planFulfilment({ buildSlots })`). Absent = unlimited, the earlier behaviour. On the Kestrel files with one bay, the 28-day robot delay puts SO-26-7001 and SO-26-7005 at risk (NT$6,970,000) and shows SO-26-7002 was already late before it (ready 19 Feb vs 29 Jan); hand-checked in `tests/deepCoreReplay.test.mjs`. The Kestrel demo itself is unchanged. Checks: `lib/domain/decisions/buildSlots.test.mjs`.
 
+## Quotes and contract terms as flags
+
+`--expedite 2026-12-28:60000`, `--alt-source 10:95000:Local distributor`, `--penalty 0.5:5` (% per week : cap %), `--cost-of-money 4` (% a year). Given terms are labelled given; anything missing stays a labelled PLACEHOLDER. With the Kestrel manifest's base-case terms the replay reproduces the HHO demo's totals exactly (do nothing 84,464; expedite 60,000; reallocate 118,720; other supplier 285,000), checked in `tests/deepCoreReplay.test.mjs`.
+
+## Several shipments moved at once
+
+Each single-delay finding holds the other moved shipments fixed, so an order late only because two parts slipped together appears in none of them. `COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED` (exceptions.js) compares the plan with every moved shipment on its earlier date against now, counts each order once, marks the ones late only because of the combination, and says which single shipment keeping its date would save each order. Emitted only when two or more shipments moved, so every single-delay demo is unchanged. Checks: `lib/domain/discovery/combinedDelays.test.mjs`. The replay prints it when you pass several `--delay`s.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.

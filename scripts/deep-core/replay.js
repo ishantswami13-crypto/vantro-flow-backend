@@ -16,6 +16,8 @@
 //   cash too: --receivables outstanding.csv (Tally Bills Receivable or any
 //            outstanding-invoices export) adds what each at-risk customer owes
 //   capacity: --slots CELL-MT6=1 (units built at the same time; needs --build)
+//   terms:  --expedite 2026-12-28:60000  --alt-source 10:95000:Local distributor
+//           --penalty 0.5:5 (%/week:cap%)  --cost-of-money 4 (%/year)
 //   options: --currency TWD  --build CELL-MT6=21 (repeatable)  --assumptions terms.json
 //            --answers answers.json (default <out>/answers.json)  --out <dir> (default <folder>/northmore-replay)
 //
@@ -48,7 +50,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const a = { folder: null, asOf: null, receivables: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, assumptions: null, answers: null, out: null };
+  const a = { folder: null, asOf: null, receivables: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
@@ -61,6 +63,24 @@ function parseArgs(argv) {
     else if (k === '--build') { const [sku, d] = v().split('='); a.build[sku] = { days: Number(d), source: 'STATED by the customer for this replay' }; }
     else if (k === '--slots') { const [sku, n] = v().split('='); a.slots[sku] = { slots: Number(n), source: 'STATED by the customer for this replay' }; }
     else if (k === '--assumptions') a.assumptions = v();
+    else if (k === '--expedite') {
+      const [day, cost] = v().split(':');
+      if (!ISO_DAY.test(day || '') || !(Number(cost) >= 0)) throw new UsageError('--expedite must be YYYY-MM-DD:cost (the date the supplier can deliver by, and what it costs)');
+      a.terms.expedite = { available: true, newDay: day, cost: Number(cost), source: 'QUOTE', note: 'supplier quote given for this replay' };
+    } else if (k === '--alt-source') {
+      const [days, premium, ...name] = v().split(':');
+      if (!(Number.isInteger(Number(days)) && Number(days) >= 0) || !(Number(premium) >= 0)) throw new UsageError('--alt-source must be days:premium-per-unit[:supplier name]');
+      a.terms.altSource = { available: true, leadDays: Number(days), unitPremium: Number(premium), supplier: name.join(':') || null, source: 'QUOTE', note: 'other supplier quote given for this replay' };
+    } else if (k === '--penalty') {
+      const [pct, cap] = v().split(':');
+      if (!(Number(pct) >= 0)) throw new UsageError('--penalty must be percent-per-week[:cap percent]');
+      a.terms.latePenaltyPctPerWeek = { low: Number(pct), base: Number(pct), high: Number(pct), source: 'CONTRACT', note: 'late-delivery penalty from the contract' };
+      if (cap != null) a.terms.penaltyCapPct = { base: Number(cap), source: 'CONTRACT', note: 'penalty cap from the contract' };
+    } else if (k === '--cost-of-money') {
+      const pct = Number(v());
+      if (!(pct >= 0)) throw new UsageError('--cost-of-money must be a percent a year');
+      a.terms.costOfMoneyPctPerYear = { low: pct, base: pct, high: pct, source: 'GIVEN', note: 'the business\'s own borrowing rate' };
+    }
     else if (k === '--answers') a.answers = v();
     else if (k === '--out') a.out = v();
     else if (k.startsWith('--')) throw new UsageError(`unknown option ${k}`);
@@ -199,11 +219,21 @@ function summary(res, a, change, cash = null) {
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
+  const combined = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
+  if (combined) {
+    lines.push('', `## All moved shipments together: ${fmt(combined.money.amount)} of orders now late`, '', `${combined.title}. Each order is counted once.`, '');
+    for (const l of combined.assessment.atRisk) {
+      lines.push(`- ${l.orderId} (${l.customerName}, ${fmt(l.value)}): promised ${l.neededBy}, ready ${l.plannedReadyAt} before, ${l.readyAt || 'not covered'} now. ${l.savedByUndoingOneOf.length ? `On time again if ${l.savedByUndoingOneOf.join(' or ')} keeps its date.` : 'Late unless more than one of these shipments keeps its date.'}${l.onlyTogether ? ' Late only because of the combination.' : ''}`);
+    }
+    if (!res.ok) lines.push('', 'No single shipment, on its own, makes an order late, so the options below are not compared. Ask the suppliers which dates they can hold, then replay with those.');
+  }
   if (!res.ok) {
+    if (combined) return lines.join('\n');
     lines.push('', `## Result: no supplier-delay exception (${res.reason})`, '', 'Either the delay does not reach any customer order before its promised date, or a file or column needed for the link is missing. Check that the delayed item (or an assembly built from it) has open customer orders.');
     return lines.join('\n');
   }
   const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+  if (combined) lines.push('', 'The options below are compared for the largest single delay:');
   lines.push('', `## ${f.title}`, '', `Value of the orders at risk: **${fmt(f.money.amount)}**`, '');
   for (const p of s(4).paths || []) lines.push(`- ${p}`);
   const already = (f.assessment && f.assessment.alreadyAtRisk) || [];
@@ -253,7 +283,8 @@ function replay(argv) {
   const rp = a.receivables ? receivablesPreview(a.receivables, a.asOf) : null;
   if (rp && rp.error) return { status: 'ERROR', exitCode: 1, error: rp.error };
   const answers = loadAnswers(a.answers);
-  const assumptions = a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {};
+  // Flags override the file; anything not given stays a labelled placeholder.
+  const assumptions = { ...(a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {}), ...a.terms };
   const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null, buildSlots: Object.keys(a.slots).length ? a.slots : null };
 
   // Pass 1: meaning only (no snapshot). Stops at step 2 while questions are open.
@@ -290,7 +321,8 @@ function replay(argv) {
   const md = summary(res, a, change, cash);
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })) }, null, 2)}\n`);
-  return { status: res.ok ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok ? 0 : 3, summary: md, out: a.out, result: res };
+  const hasCombined = (res.findings || []).some((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
+  return { status: res.ok || hasCombined ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok || hasCombined ? 0 : 3, summary: md, out: a.out, result: res };
 }
 
 if (require.main === module) {
@@ -304,7 +336,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten: ${path.join(r.out, 'replay-summary.md')} and replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 

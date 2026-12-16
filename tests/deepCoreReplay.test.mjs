@@ -95,7 +95,20 @@ try {
     assert.deepEqual(f.assessment.alreadyAtRisk.map((l) => [l.orderId, l.plannedReadyAt]), [['SO-26-7002', '2027-02-19']]);
     assert.match(r.summary, /Already late before this delay/);
   });
+  check('quotes and contract terms as flags give the HHO demo\'s base-case totals', () => {
+    const r = replay([...args, '--expedite', '2026-12-28:60000', '--alt-source', '10:95000:Local distributor', '--penalty', '0.5:5', '--cost-of-money', '4']);
+    assert.equal(r.status, 'DONE');
+    const tot = Object.fromEntries(r.result.comparison.options.map((o) => [o.key, o.money.totalBase]));
+    // Same numbers as scripts/deep-core/mfg-demo.js (manifest base case).
+    assert.equal(Math.round(tot.DO_NOTHING), 84464);
+    assert.equal(tot.EXPEDITE, 60000);
+    assert.equal(Math.round(tot.REALLOCATE), 118720);
+    assert.equal(tot.ALT_SOURCE, 285000);
+    assert.equal(r.result.comparison.recommendation.key, 'EXPEDITE');
+    assert.doesNotMatch(r.summary, /PLACEHOLDER/, 'every term was given');
+  });
   check('bad arguments are refused with a usage message', () => {
+    assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);
     assert.throws(() => replay([dir, '--delay', 'X=2027-01-01']), /--as-of/);
     assert.throws(() => replay([dir, '--as-of', '2026-12-10']), /what changed/);
