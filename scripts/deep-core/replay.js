@@ -334,6 +334,10 @@ function summary(res, a, change, cash = null) {
   }
   const st = s(6).stress;
   if (st && st.scenario) lines.push(`- If ${(f.affected && f.affected.supplier) || 'the supplier'} slips 7 more days (${st.scenario.replace(/^supplier slips 7 more days, to /, 'to ')}), doing nothing leaves ${st.doNothingLateLines} line(s) late, worth ${fmt(st.doNothingLateValue)}.`);
+  // Customer notes when the recommendation leaves the orders late (telling
+  // them is then the action); not when an option would keep them on time.
+  const atRiskRows = ((f.assessment && f.assessment.atRisk) || []).map((l) => ({ ...l, onTimeQty: l.onTimeQtyNow }));
+  if (recOpt && dn && recOpt.lateLines >= dn.lateLines && atRiskRows.length) lines.push('', ...customerNotes(atRiskRows));
   lines.push('', '## Assumptions (replace placeholders with the real terms)', '');
   const NAMES = { latePenaltyPctPerWeek: 'Late-delivery penalty, % of the late value per week', penaltyCapPct: 'Penalty cap, % of the late value', costOfMoneyPctPerYear: 'Cost of money, % a year', expedite: 'Expedite quote', altSource: 'Other supplier' };
   const range = (v) => (v.low != null && v.high != null && (v.low !== v.base || v.high !== v.base) ? `${v.base} (range ${v.low} to ${v.high})` : `${v.base}`);
@@ -428,7 +432,6 @@ function supplierQuestions(tol, track, inputs) {
   if (!pick.length) return [];
   const by = new Map();
   for (const t of pick) { if (!by.has(t.supplier)) by.set(t.supplier, []); by.get(t.supplier).push(t); }
-  const fmtDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   const lines = ['## Questions to ask suppliers now', '', 'Drafts from the plan, for the owner or buyer to send in their own words. Nothing is sent from here.', ''];
   for (const [sup, ts] of by) {
     const items = ts.map((t) => {
@@ -438,6 +441,31 @@ function supplierQuestions(tol, track, inputs) {
       return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
     });
     lines.push(`- **${sup}**: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?"`);
+  }
+  return lines;
+}
+
+// Notes to customers whose order will be late: one draft per customer,
+// with the new expected date and, where some units can still go on time,
+// the part-shipment offer. Text for the owner to send in their own words;
+// nothing is sent from here. The supplier is not named (the owner's call).
+const fmtDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+function customerNotes(rows, { why = 'a delivery from our supplier is arriving late', asOfDay = null } = {}) {
+  if (!rows.length) return [];
+  const by = new Map();
+  for (const r of rows) { const k = r.customerName || 'Customer'; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const lines = ['## Notes to customers whose orders will be late', '', 'Drafts for the owner to send in their own words, by phone or WhatsApp. Nothing is sent from here. Telling a customer early, with a date, usually costs less goodwill than a missed date.', ''];
+  for (const [cust, rs] of by) {
+    // Ready now, only the promise date has passed: no supplier reason to give.
+    const ready = (r) => asOfDay && r.readyAt && r.readyAt <= asOfDay && !(r.waitsOn || []).length;
+    const parts = rs.map((r) => {
+      const what = `${r.orderId} (${r.quantity} x ${r.productName})${r.neededBy ? `, due ${fmtDay(r.neededBy)}` : ''}`;
+      if (ready(r)) return `about ${what}: it is ready and we can ship it now. Sorry it has gone past the date.`;
+      const when = r.readyAt ? `we now expect to ship it by ${fmtDay(r.readyAt)}` : 'we do not have a firm date yet and will confirm one within two days';
+      const part = r.onTimeQty > 0 && r.onTimeQty < r.quantity && r.neededBy ? ` We can ship ${r.onTimeQty} of the ${r.quantity} by ${fmtDay(r.neededBy)} and the rest ${r.readyAt ? `by ${fmtDay(r.readyAt)}` : 'when the material arrives'}, if a part shipment helps you.` : '';
+      return `about ${what}: ${when}.${part}`;
+    });
+    lines.push(`- **${cust}**: "A note ${parts.length > 1 ? `on ${parts.length} of your orders. First, ` : ''}${parts.join(' Next, ')}${rs.every(ready) ? ' Shall we send it today?"' : ` The reason: ${why}. We are working to bring this forward and will tell you as soon as the date changes."`}`);
   }
   return lines;
 }
@@ -609,6 +637,8 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
   const asks = supplierQuestions(tol, hist ? hist.track : null, first.inputs);
   if (asks.length) lines.push('', ...asks);
+  const lateRows = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED').map((l) => ({ ...l, readyAt: l.state === 'NOT_COVERED' ? null : l.readyAt }));
+  if (lateRows.length) lines.push('', ...customerNotes(lateRows.slice(0, 20), { asOfDay: a.asOf }), ...(lateRows.length > 20 ? ['', `Notes drafted for the first 20 late lines; ${lateRows.length - 20} more are in the table above.`] : []));
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   lines.push('', '0 model calls. 0 messages sent.');
   return lines.join('\n');

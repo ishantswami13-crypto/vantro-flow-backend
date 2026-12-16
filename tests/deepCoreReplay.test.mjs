@@ -56,6 +56,9 @@ try {
     assert.match(md, /TWD 10,210,000/);
     assert.match(md, /PLACEHOLDER/, 'default contract terms are labelled');
     assert.match(md, /0 messages sent/);
+    // Telling the customers is the recommendation: one draft each, with the new date (robots 15 Jan + 21 days).
+    assert.match(md, /- \*\*Precision Shafts Co\*\*: "A note about SO-26-7001 \(1 x Machine-tending cell, 6-axis, twin CNC\), due 20 Jan 2027: we now expect to ship it by 5 Feb 2027\. The reason: a delivery from our supplier is arriving late\./);
+    assert.doesNotMatch(md, /Arcwell[^\n]*"A note/, 'the supplier is not named in a customer note');
     assert.match(md, /## In short\n\n- \*\*TWD 10,210,000\*\* of customer orders \(SO-26-7001, SO-26-7002\) become late because Arcwell Robotics moved PO-26-2611 by 28 days\./);
     const html = fs.readFileSync(path.join(dir, 'northmore-replay/replay-report.html'), 'utf8');
     assert.match(html, /<h1>Supplier-delay replay<\/h1>/);
@@ -115,6 +118,7 @@ try {
     assert.equal(tot.ALT_SOURCE, 285000);
     assert.equal(r.result.comparison.recommendation.key, 'EXPEDITE');
     assert.doesNotMatch(r.summary, /PLACEHOLDER/, 'every term was given');
+    assert.doesNotMatch(r.summary, /Notes to customers/, 'the expedite keeps the orders on time: no late notes');
   });
   const HIST = path.join(KESTREL, 'history/grn-history.csv');
   check('receipt history alone: track record and the usual-slip outlook, hand-checked', () => {
@@ -189,10 +193,16 @@ try {
       assert.deepEqual(f.partialShipment.lines, [{ orderId: 'SO-102', onTimeQty: 10, quantity: 150 }]);
       assert.equal(f.partialShipment.amountIfAccepted, 250070);
       assert.match(r.summary, /the late part is INR 250,070: SO-102 can ship 10 of 150 on time/);
+      assert.match(r.summary, /- \*\*Pioneer Builders\*\*: "A note about SO-102 \(150 x LED Panel 40W\), due 29 Nov 2026: we now expect to ship it by 2 Dec 2026\. We can ship 10 of the 150 by 29 Nov 2026 and the rest by 2 Dec 2026, if a part shipment helps you\./);
       assert.match(r.summary, /## In short\n[\s\S]*If customers take part shipments, the late part is INR 250,070: SO-102 can ship 10 of 150 on time\.[\s\S]*## What the files are/);
       // The Allzone files carry a duplicate SKU row and a PO line of -5: both are named, not silently dropped.
       assert.match(r.summary, /Rows left out because they could not be used \(2\):/);
       assert.match(r.summary, /3-meridian-open-purchase-orders\.csv, row 5: ordered quantity "-5" is negative/);
+      // Promise check on the same files: SO-106 is in stock and only its date (21 Nov) has passed,
+      // so its note offers to ship now and gives no supplier reason.
+      const o = replay([md, '--as-of', '2026-11-23']);
+      assert.equal(o.status, 'DONE', o.error || '');
+      assert.match(o.summary, /- \*\*Kiran Electricals\*\*: "A note about SO-106 \(10 x LED Panel 40W\), due 21 Nov 2026: it is ready and we can ship it now\. Sorry it has gone past the date\. Shall we send it today\?"/);
     } finally { fs.rmSync(md, { recursive: true, force: true }); }
   });
   check('no change given: the promise check, every open order as the plan stands, hand-checked', () => {
