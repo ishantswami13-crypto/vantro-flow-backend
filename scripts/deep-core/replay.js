@@ -587,6 +587,54 @@ function previousSnapshot(a) {
   return { snap: JSON.parse(fs.readFileSync(file, 'utf8')), file };
 }
 
+// The promise board as a spreadsheet: every line, for the owner to sort and
+// filter in Excel. UTF-8 with a byte-order mark so Excel shows Chinese and
+// Hindi names correctly; formulas are neutralised (a cell starting = + - @).
+function boardCsv(board) {
+  const cell = (v) => {
+    let t = v == null ? '' : String(v);
+    if (/^[=+\-@]/.test(t) && !/^-?\d/.test(t)) t = `'${t}`;
+    return /[",\n]/.test(t) ? `"${t.replace(/"/g, '""')}"` : t;
+  };
+  const head = ['Order', 'Customer', 'Item', 'Quantity', 'Value', 'Currency', 'Promised', 'Ready', 'Days to spare', 'State', 'Waits on', 'Can ship on time'];
+  const rows = board.lines.map((l) => [l.orderId, l.customerName, l.productName, l.quantity, l.value, l.currency, l.neededBy, l.readyAt, l.slackDays, STATE_WORD[l.state], l.waitsOn.map((w) => `${w.poRef} (${w.supplier || '?'}, due ${w.expectedAt || '?'})`).join('; ') || (l.shortfalls.length ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.item}`).join('; ')}` : l.state === 'UNKNOWN' ? '' : 'stock'), l.onTimeQty]);
+  return `﻿${[head, ...rows].map((r) => r.map(cell).join(',')).join('\r\n')}\r\n`;
+}
+
+// Per customer: what is open, late, tight, and (with receivables) overdue.
+function customerRollup(board, recv, baseCurrency) {
+  const by = new Map();
+  for (const l of board.lines) {
+    const k = l.customerName || '?';
+    const c = by.get(k) || { customer: k, lines: 0, open: 0, late: 0, tight: 0, lateOrders: [], nextDue: null, other: 0 };
+    c.lines += 1;
+    if (l.value != null && (!baseCurrency || !l.currency || l.currency === baseCurrency)) {
+      c.open += l.value;
+      if (l.state === 'BROKEN' || l.state === 'NOT_COVERED') c.late += l.value;
+      if (l.state === 'TIGHT') c.tight += l.value;
+    } else if (l.value != null) c.other += 1;
+    if (l.state === 'BROKEN' || l.state === 'NOT_COVERED') c.lateOrders.push(l.orderId);
+    if (l.neededBy && (!c.nextDue || l.neededBy < c.nextDue)) c.nextDue = l.neededBy;
+    by.set(k, c);
+  }
+  // Same name match as everywhere else: exact, or by legal-name key; never fuzzy.
+  const owed = (name) => {
+    if (!recv) return null;
+    const key = normalizeName(name);
+    const c = recv.customers.find((x) => String(x.party).toLowerCase() === String(name).toLowerCase() || (key && normalizeName(x.party) === key));
+    return c ? c.overdue : null;
+  };
+  return [...by.values()].map((c) => ({ ...c, overdue: owed(c.customer) })).sort((x, y) => y.late - x.late || y.tight - x.tight || y.open - x.open);
+}
+function rollupLines(roll, fmt) {
+  if (roll.length < 2) return [];
+  const owes = roll.some((c) => c.overdue);
+  const lines = ['## By customer', '', 'Customers with the most late value first. Every line is also in promise-check.csv for Excel.', '', `| Customer | Open lines | Open value | Late or not covered | Tight | Next due |${owes ? ' Overdue now |' : ''}`, `|---|---:|---:|---:|---:|---|${owes ? '---:|' : ''}`];
+  for (const c of roll.slice(0, 15)) lines.push(`| ${c.customer} | ${c.lines} | ${fmt(c.open)}${c.other ? ` (+${c.other} in another currency)` : ''} | ${c.late ? `**${fmt(c.late)}** (${listOrders([...new Set(c.lateOrders)])})` : ''} | ${c.tight ? fmt(c.tight) : ''} | ${c.nextDue || ''} |${owes ? ` ${c.overdue ? fmt(c.overdue) : ''} |` : ''}`);
+  if (roll.length > 15) lines.push('', `${roll.length - 15} more customers in promise-check.csv.`);
+  return lines;
+}
+
 const STATE_WORD = { BROKEN: 'late', NOT_COVERED: 'not covered', TIGHT: 'tight', SAFE: 'safe', UNKNOWN: 'unknown' };
 function changeLines(ch, fmt, currency) {
   const lines = [`## Since the last check (${ch.since})`, ''];
@@ -632,6 +680,8 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   lines.push(...rejectedLines(s2));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
+  const roll = rollupLines(customerRollup(board, watch ? watch.recv : null, a.currency), fmt);
+  if (roll.length) lines.push('', ...roll);
   if (watch) lines.push('', ...watchLines(watch, fmt));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
@@ -726,7 +776,7 @@ function replay(argv) {
     const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
-    const watch = position ? { totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
+    const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;
     try { prev = previousSnapshot(a); } catch (e) { if (e instanceof UsageError || e instanceof SyntaxError) return { status: 'ERROR', exitCode: 1, error: e.message }; throw e; }
@@ -736,7 +786,8 @@ function replay(argv) {
     fs.writeFileSync(path.join(a.out, SNAP_DIR, `promise-check-${a.asOf}.json`), `${JSON.stringify(snapshot, null, 2)}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(watch ? { beforeYouShip: watch } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    fs.writeFileSync(path.join(a.out, 'promise-check.csv'), boardCsv(board));
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(watch ? { beforeYouShip: (({ recv, ...w }) => w)(watch) } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
     return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes };
   }
   let change;
@@ -793,11 +844,11 @@ if (require.main === module) {
       r.questions.forEach((q, i) => console.log(`  ${i + 1}. ${q.question}  (proposed: ${typeof q.proposed === 'object' ? JSON.stringify(q.proposed) : q.proposed})`));
       console.log(`\nAnswer them in ${r.answersFile} (details in questions.md next to it), then run again.`);
     } else if (r.status === 'ERROR') console.error(`Cannot run the replay: ${r.error}`);
-    else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json`);
+    else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json${fs.existsSync(path.join(r.out, 'promise-check.csv')) && !r.result ? ', promise-check.csv (every order line, for Excel)' : ''}`);
     process.exitCode = r.exitCode;
   } catch (e) {
     if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD [--delay PO=YYYY-MM-DD | --later <file>] [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--since <earlier promise check .json>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 
-module.exports = { replay, parseArgs };
+module.exports = { replay, parseArgs, boardCsv };

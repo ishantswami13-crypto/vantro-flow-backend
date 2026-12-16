@@ -104,6 +104,10 @@ Each promise check keeps a small snapshot (order lines with state and margin, op
 
 Drafts only, one per customer, for the owner to send in their own words: the order, its due date, the new expected ship date and, where some units can still go on time, the part-shipment offer ("We can ship 10 of the 150 by 29 Nov 2026 and the rest by 2 Dec 2026"). The supplier is not named. An order that is in stock and only past its date gets "it is ready and we can ship it now" with no supplier reason. In a delay replay the notes appear only when the recommended option leaves the orders late; with the HHO quotes (expedite recommended) none are written. Nothing is sent from the replay.
 
+## By customer, and the spreadsheet
+
+The promise check adds a table per customer (open lines and value, late or not covered value with the orders, tight value, next due date and, with `--receivables`, the overdue amount for every customer matched by exact name or legal-name key), most late value first. Every order line is also written to `northmore-replay/promise-check.csv` for Excel: UTF-8 with a byte-order mark so Chinese and Hindi names show correctly, and text starting with = + - @ is prefixed with a quote so the sheet never runs a formula from a customer's file.
+
 ## Money columns are not identifiers
 
 A unique column of whole amounts written as money ("2,450,000.00") was taken as a key, so a PO's "Unit Cost" that happened to equal the item master's "Std Cost" became a reference: the customer was asked whether it pointed at Std Cost, and after a correct "no" the unit cost stayed unread. On the Taiwan files it was worse: the line amount (金額) was proposed as the unit cost. A number column needs fewer than half its values money-shaped to count as an identifier now. Kestrel demo: 4 questions instead of 5, Unit Cost read, every result identical (findings, schedule, options, totals). Variants: fewer questions in all 8; Taiwan worst case 7 to 5 questions and 1 to 0 corrections; held-out 19 to 15 and 9 to 8 (`results/mfg-variants-run-3.txt`). Tally, Meridian and benchmark outputs unchanged.

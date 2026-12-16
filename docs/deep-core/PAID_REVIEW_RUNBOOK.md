@@ -49,7 +49,7 @@ Exit codes: 0 done, 1 error (message says which file and column), 2 questions op
 
 ## 4. Deliver
 
-`northmore-replay/replay-report.html` opens offline (no scripts, no network) and prints to A4 PDF. `replay-summary.md` is the same text. `replay-result.json` holds every line, including those the report only counts.
+`northmore-replay/replay-report.html` opens offline (no scripts, no network) and prints to A4 PDF. `replay-summary.md` is the same text. `replay-result.json` holds every line, including those the report only counts. After a promise check, `promise-check.csv` has every order line for the customer's own Excel.
 
 ## 5. After the review
 

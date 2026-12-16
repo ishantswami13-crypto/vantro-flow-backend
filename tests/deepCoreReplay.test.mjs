@@ -8,7 +8,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
-const { replay } = require('../scripts/deep-core/replay');
+const { replay, boardCsv } = require('../scripts/deep-core/replay');
 
 const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
 const KESTREL = path.join(ROOT, 'bench/deep-core/datasets/kestrel-cells');
@@ -345,6 +345,17 @@ try {
         [['Brightline Optics', 210000, 40, ['SO-26-7004'], 1070000]]);
       assert.match(r.summary, /## Before you ship/);
       assert.match(r.summary, /does not hold or send anything/);
+      // By customer, with every overdue amount (not only before-you-ship customers):
+      // Northgate: two cells 6,760,000 (SO-26-7002) + grippers 104,000 (SO-26-7006, no date);
+      // owes 1,240,000 overdue as "Northgate Valve Pvt Ltd". Precision Shafts owes 350,000, not yet due: blank.
+      assert.match(r.summary, /\| Precision Shafts Co \| 1 \| TWD 3,450,000 \|  \|  \| 2027-01-20 \|  \|/);
+      assert.match(r.summary, /\| Northgate Valve \| 2 \| TWD 6,864,000 \|  \|  \| 2027-01-29 \| TWD 1,240,000 \|/);
+      assert.ok(!('recv' in json.beforeYouShip), 'the full receivables ledger is not copied into the result');
+      const csv = fs.readFileSync(path.join(dir, 'northmore-replay/promise-check.csv'), 'utf8');
+      assert.ok(csv.startsWith('\ufeffOrder,Customer,Item,Quantity,Value'), 'BOM for Excel, then the header');
+      assert.match(csv, /\r\nSO-26-7001,Precision Shafts Co,"Machine-tending cell, 6-axis, twin CNC",1,3450000,TWD,2027-01-20,2027-01-08,12,safe,"PO-26-2611 \(Arcwell Robotics, due 2026-12-18\)",1\r\n/);
+      assert.match(csv, /\r\nSO-26-7004,Brightline Optics,Vision inspection station,1,860000,TWD,2026-12-30,2026-12-17,13,safe,stock,1\r\n/);
+      assert.equal(csv.trim().split('\r\n').length, 7, 'header + 6 open lines');
     } finally { fs.rmSync(rf, { force: true }); }
   });
   check('Taiwan worst case (Traditional headers, Chinese names, full-width ROC dates) with a Chinese GRN history', () => {
@@ -407,6 +418,11 @@ try {
       // Without the kit BOM, the kit order cannot be built from anything on record.
       assert.match(r.summary, /\| SO-103 \|[^\n]*\*\*Not covered\*\* \| short: 5 x KIT-OFF \|/);
     } finally { fs.rmSync(nd, { recursive: true, force: true }); }
+  });
+  check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
+    const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };
+    const csv = boardCsv({ lines: [l] });
+    assert.match(csv, /\r\n"'=HYPERLINK\(""http:\/\/x""\)",'@SUM\(A1\),'\+cmd,1,5,INR,2026-12-01,2026-12-04,-3,late,stock,0\r\n$/);
   });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
