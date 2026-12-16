@@ -208,6 +208,40 @@ try {
     assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \| 12 days \(until 2026-12-30\) \| then SO-26-7001/);
     assert.match(r.summary, /Add --history/);
   });
+  check('two promise checks a day apart: what got worse and which PO moved, hand-checked', () => {
+    const sd = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-since-'));
+    try {
+      for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(KESTREL, f), path.join(sd, f));
+      fs.mkdirSync(path.join(sd, 'northmore-replay'));
+      fs.copyFileSync(path.join(dir, 'northmore-replay/answers.json'), path.join(sd, 'northmore-replay/answers.json'));
+      const sargs = (day) => [sd, '--as-of', day, '--currency', 'TWD', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7'];
+      const r1 = replay(sargs('2026-12-10'));
+      assert.equal(r1.status, 'DONE', r1.error || '');
+      assert.equal(r1.changes, null, 'first check: nothing to compare with');
+      assert.doesNotMatch(r1.summary, /Since the last check/);
+      // Next day's export: Arcwell's PO-26-2611 now says 15 Jan instead of 18 Dec.
+      fs.copyFileSync(path.join(KESTREL, 'later/3-kestrel-open-po.csv'), path.join(sd, '3-kestrel-open-po.csv'));
+      const r2 = replay(sargs('2026-12-11'));
+      assert.equal(r2.status, 'DONE', r2.error || '');
+      // Robots 15 Jan + 21-day build = 5 Feb: SO-26-7001 (20 Jan) 16 days late, SO-26-7002 (29 Jan) 7 days late.
+      assert.deepEqual(r2.changes.worse.map((l) => [l.orderId, l.from, l.to, l.slackFrom, l.slackTo]), [['SO-26-7001', 'SAFE', 'BROKEN', 12, -16], ['SO-26-7002', 'SAFE', 'BROKEN', 21, -7]]);
+      assert.deepEqual(r2.changes.poMoves.map((m) => [m.poRef, m.from, m.to, m.days]), [['PO-26-2611', '2026-12-18', '2027-01-15', 28]]);
+      assert.deepEqual([r2.changes.better, r2.changes.newLines, r2.changes.closedLines], [[], [], []]);
+      assert.match(r2.summary, /## In short\n\n- Since the check on 2026-12-10: 2 promises got worse \(SO-26-7001, SO-26-7002\); 1 PO date moved later \(PO-26-2611 by 28 days\)\./);
+      assert.match(r2.summary, /- SO-26-7001 \(Precision Shafts Co, [^)]*TWD 3,450,000\): safe to \*\*late\*\*, 12 days to spare then, 16 days late now/);
+      assert.match(r2.summary, /- PO-26-2611 \(Arcwell Robotics, ROB-6A\): 2026-12-18 to 2027-01-15, 28 days later/);
+      // Same value as the stated-delay replay: the two routes agree.
+      assert.equal(r2.board.totals.BROKEN.value, 10210000);
+      // A rerun the same day still compares with the earlier day, not itself.
+      assert.equal(replay(sargs('2026-12-11')).changes.since, '2026-12-10');
+      // --since with a file that is not a promise check is refused.
+      const bad = path.join(sd, 'not-a-check.json');
+      fs.writeFileSync(bad, '{"hello":1}');
+      const r3 = replay([...sargs('2026-12-12'), '--since', bad]);
+      assert.equal(r3.status, 'ERROR');
+      assert.match(r3.error, /not a promise check/);
+    } finally { fs.rmSync(sd, { recursive: true, force: true }); }
+  });
   check('Apex (Tally files), no quotes given: the summary says plainly that no option compared saves an order', () => {
     const APX = path.join(ROOT, 'bench/deep-core/datasets/apex-tally');
     const td = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-apex-'));

@@ -33,6 +33,8 @@ node scripts/deep-core/replay.js ./acme --as-of 2026-12-10 --delay PO/26-27/311=
   --expedite 2026-12-12:38000 --alt-source "2:2100:Rajkot dealer" --penalty 0.5:5 --cost-of-money 11
 ```
 
+For a review that runs over several days, run the promise check on each day's fresh exports into the same folder: each check is kept in `northmore-replay/checks/promise-check-<day>.json`, and the next day's report opens with what changed since the last one (promises that got worse or better, PO dates and open quantities that moved, lines that are new or no longer open). `--since <file>` compares with a specific earlier check instead.
+
 The first run stops with exit code 2 and writes `northmore-replay/questions.md` and `answers.json`. Go through the questions **with the customer**: set each `decision` to `CONFIRM`, `CORRECT` (with `object`) or `REJECT`. Run again; answers are kept.
 
 Exit codes: 0 done, 1 error (message says which file and column), 2 questions open, 3 nothing at risk, 64 bad arguments.
@@ -51,7 +53,7 @@ Exit codes: 0 done, 1 error (message says which file and column), 2 questions op
 
 ## 5. After the review
 
-Delete the folder and `northmore-replay/` from your laptop, or hand them to the customer. Nothing was stored anywhere else.
+Delete the folder and `northmore-replay/` (including `checks/`, which holds each day's order lines and PO dates) from your laptop, or hand them to the customer. Nothing was stored anywhere else.
 
 ## What the replay does not do
 

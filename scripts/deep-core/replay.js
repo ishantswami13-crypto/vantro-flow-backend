@@ -45,6 +45,7 @@ const { run } = require('../../lib/domain/semantics/pipeline');
 const SR = require('../../lib/domain/discovery/supplierReliability');
 const { slipTolerance } = require('../../lib/domain/discovery/slipTolerance');
 const { promiseBoard } = require('../../lib/domain/discovery/promiseBoard');
+const { promiseSnapshot, comparePromiseSnapshots } = require('../../lib/domain/discovery/promiseChanges');
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const { expandBom } = require('../../lib/domain/decisions/commitments');
 const M = require('../../lib/domain/semantics/model');
@@ -62,7 +63,7 @@ class UsageError extends Error {}
 class AnswerError extends Error {}
 
 function parseArgs(argv) {
-  const a = { currencyGiven: false, folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
+  const a = { currencyGiven: false, folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, since: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
@@ -70,6 +71,7 @@ function parseArgs(argv) {
     else if (k === '--later') a.later = v();
     else if (k === '--receivables') a.receivables = v();
     else if (k === '--history') a.history = v();
+    else if (k === '--since') a.since = v();
     else if (k === '--history-columns') {
       for (const pair of v().split(',')) {
         const [field, ...h] = pair.split('=');
@@ -473,11 +475,20 @@ function delayInShort(res, a, cash, proj) {
   return out;
 }
 
-function outlookInShort(a, board, tol, track, watch, proj) {
+function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const fmt = money(a.currency);
   const T = board.totals;
   const n = (k) => (T[k] ? T[k].lines : 0);
-  const out = [`${board.lines.length} open order lines: **${n('BROKEN')} late**, ${n('NOT_COVERED')} not covered by stock or open POs, ${n('TIGHT')} tight (${board.tightDays} days or less to spare), ${n('SAFE')} safe.`];
+  const out = [];
+  if (changes) {
+    const bits = [];
+    if (changes.worse.length) bits.push(`${changes.worse.length} promise${changes.worse.length === 1 ? '' : 's'} got worse (${listOrders([...new Set(changes.worse.map((l) => l.orderId))])})`);
+    const late = changes.poMoves.filter((m) => m.days > 0);
+    if (late.length) bits.push(`${late.length} PO date${late.length === 1 ? '' : 's'} moved later (${late.slice(0, 2).map((m) => `${m.poRef} by ${m.days} days`).join(', ')}${late.length > 2 ? ` and ${late.length - 2} more` : ''})`);
+    if (changes.better.length) bits.push(`${changes.better.length} got better`);
+    out.push(bits.length ? `Since the check on ${changes.since}: ${bits.join('; ')}.` : `Since the check on ${changes.since}: no promise got worse and no PO moved later.`);
+  }
+  out.push(`${board.lines.length} open order lines: **${n('BROKEN')} late**, ${n('NOT_COVERED')} not covered by stock or open POs, ${n('TIGHT')} tight (${board.tightDays} days or less to spare), ${n('SAFE')} safe.`);
   const late = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED');
   if (late.length) out.push(`Late or not covered now: ${listOrders([...new Set(late.map((l) => l.orderId))])} (${fmt((T.BROKEN ? T.BROKEN.value : 0) + (T.NOT_COVERED ? T.NOT_COVERED.value : 0))}). These customers are better told now than when they chase.`);
   const tight = tol.find((t) => t.slackDays != null);
@@ -530,7 +541,60 @@ function watchLines(w, fmt) {
   return lines;
 }
 
-function outlookSummary(first, a, hist, proj, tol, board, watch = null) {
+// "Since the last check": kept snapshots live in <out>/checks/, one per
+// export day. The newest one from an earlier day is compared, or --since.
+const SNAP_DIR = 'checks';
+function previousSnapshot(a) {
+  if (a.since) {
+    const j = JSON.parse(fs.readFileSync(a.since, 'utf8'));
+    const snap = j.snapshot || j;
+    if (!snap || !Array.isArray(snap.lines) || !Array.isArray(snap.purchases)) throw new UsageError(`--since ${a.since} is not a promise check (no kept snapshot in it)`);
+    return { snap, file: a.since };
+  }
+  const dir = path.join(a.out, SNAP_DIR);
+  if (!fs.existsSync(dir)) return null;
+  const files = fs.readdirSync(dir).filter((f) => /^promise-check-\d{4}-\d{2}-\d{2}\.json$/.test(f) && f.slice(14, 24) < a.asOf).sort();
+  if (!files.length) return null;
+  const file = path.join(dir, files[files.length - 1]);
+  return { snap: JSON.parse(fs.readFileSync(file, 'utf8')), file };
+}
+
+const STATE_WORD = { BROKEN: 'late', NOT_COVERED: 'not covered', TIGHT: 'tight', SAFE: 'safe', UNKNOWN: 'unknown' };
+function changeLines(ch, fmt, currency) {
+  const lines = [`## Since the last check (${ch.since})`, ''];
+  const nothing = !ch.worse.length && !ch.better.length && !ch.newLines.length && !ch.closedLines.length && !ch.poMoves.length && !ch.poQtyChanges.length && !ch.newPurchases.length && !ch.closedPurchases.length;
+  if (nothing) { lines.push(`Nothing changed since the check on ${ch.since}: same open orders, same states, same PO dates and quantities.`); return lines; }
+  const margin = (x) => (x == null ? '?' : x < 0 ? `${-x} days late` : `${x} days to spare`);
+  const val = (l) => (l.value == null ? '' : `, ${l.currency && l.currency !== currency ? money(l.currency)(l.value) : fmt(l.value)}`);
+  if (ch.worse.length) {
+    lines.push(`**Got worse (${ch.worse.length}):**`, '');
+    for (const l of ch.worse) lines.push(`- ${l.orderId} (${l.customerName}, ${l.item}${val(l)}): ${STATE_WORD[l.from]} to **${STATE_WORD[l.to]}**, ${margin(l.slackFrom)} then, ${margin(l.slackTo)} now`);
+    lines.push('');
+  }
+  if (ch.poMoves.length) {
+    lines.push(`**Purchase order dates that moved (${ch.poMoves.length}):**`, '');
+    for (const m of ch.poMoves) lines.push(`- ${m.poRef} (${m.supplier || 'supplier?'}, ${m.item}): ${m.from} to ${m.to}, ${Math.abs(m.days)} day${Math.abs(m.days) === 1 ? '' : 's'} ${m.days > 0 ? 'later' : 'earlier'}`);
+    lines.push('');
+  }
+  if (ch.poQtyChanges.length) {
+    lines.push('Open PO quantities that changed (a receipt, or the PO was edited):', '');
+    for (const q of ch.poQtyChanges) lines.push(`- ${q.poRef} (${q.supplier || 'supplier?'}, ${q.item}): ${q.from} to ${q.to} still to come`);
+    lines.push('');
+  }
+  if (ch.better.length) {
+    lines.push(`Got better (${ch.better.length}):`, '');
+    for (const l of ch.better) lines.push(`- ${l.orderId} (${l.customerName}, ${l.item}): ${STATE_WORD[l.from]} to ${STATE_WORD[l.to]}, ${margin(l.slackTo)} now`);
+    lines.push('');
+  }
+  if (ch.newLines.length) lines.push(`New open order lines: ${ch.newLines.map((l) => `${l.orderId} (${STATE_WORD[l.state]})`).join(', ')}.`, '');
+  if (ch.closedLines.length) lines.push(`No longer open in the files (shipped, closed or cancelled; the files do not say which): ${ch.closedLines.map((l) => l.orderId).join(', ')}.`, '');
+  if (ch.newPurchases.length) lines.push(`New PO lines: ${ch.newPurchases.map((p) => `${p.poRef} (${p.supplier || 'supplier?'}, ${p.item}, due ${p.expectedAt || '?'})`).join(', ')}.`, '');
+  if (ch.closedPurchases.length) lines.push(`PO lines no longer open (received or cancelled): ${ch.closedPurchases.map((p) => `${p.poRef} (${p.item})`).join(', ')}.`, '');
+  while (lines[lines.length - 1] === '') lines.pop();
+  return lines;
+}
+
+function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes = null) {
   const s2 = first.trace.steps.find((x) => x.n === 2) || {};
   const fmt = money(a.currency);
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
@@ -538,6 +602,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null) {
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push(...rejectedLines(s2));
+  if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
   if (watch) lines.push('', ...watchLines(watch, fmt));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
@@ -632,12 +697,17 @@ function replay(argv) {
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
     const watch = position ? { totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
-    const md = withInShort(outlookSummary(first, a, hist, proj, tol, board, watch), outlookInShort(a, board, tol, hist ? hist.track : null, watch, proj));
-    fs.mkdirSync(a.out, { recursive: true });
+    const snapshot = promiseSnapshot(board, first.inputs);
+    let prev;
+    try { prev = previousSnapshot(a); } catch (e) { if (e instanceof UsageError || e instanceof SyntaxError) return { status: 'ERROR', exitCode: 1, error: e.message }; throw e; }
+    const changes = prev ? { ...comparePromiseSnapshots(prev.snap, snapshot), file: prev.file } : null;
+    const md = withInShort(outlookSummary(first, a, hist, proj, tol, board, watch, changes), outlookInShort(a, board, tol, hist ? hist.track : null, watch, proj, changes));
+    fs.mkdirSync(path.join(a.out, SNAP_DIR), { recursive: true });
+    fs.writeFileSync(path.join(a.out, SNAP_DIR, `promise-check-${a.asOf}.json`), `${JSON.stringify(snapshot, null, 2)}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, ...(watch ? { beforeYouShip: watch } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
-    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board };
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(watch ? { beforeYouShip: watch } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes };
   }
   let change;
   if (a.later) {
@@ -696,7 +766,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD [--delay PO=YYYY-MM-DD | --later <file>] [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD [--delay PO=YYYY-MM-DD | --later <file>] [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--since <earlier promise check .json>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 
