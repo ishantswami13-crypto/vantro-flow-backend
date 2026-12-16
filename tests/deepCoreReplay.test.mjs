@@ -137,6 +137,9 @@ try {
     assert.deepEqual(t, { 'PO-26-2611': 12, 'PO-26-2614': 22, 'PO-26-2612': 23, 'PO-26-2613': 63 });
     assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \| 12 days \(until 2026-12-30\) \| 15 days \| \*\*Ask now\*\*/);
     assert.doesNotMatch(r.summary, /PO-26-2614[^\n]*Ask now/, 'Delta usually slips 3 days and has 22');
+    // Only Arcwell's line is tight against its usual slip: one drafted question, nothing sent.
+    assert.match(r.summary, /- \*\*Arcwell Robotics\*\*: "Please confirm the delivery date for PO-26-2611 \(4 x ROB-6A\), due 18 Dec 2026: we need it by 30 Dec 2026 at the latest\. Can you hold this date\?"/);
+    assert.doesNotMatch(r.summary, /\*\*Lumina Vision\*\*: "Please/);
   });
   check('with a stated delay, the projection leaves the stated PO alone and adds nothing here', () => {
     const r = replay([...args, '--history', HIST]);

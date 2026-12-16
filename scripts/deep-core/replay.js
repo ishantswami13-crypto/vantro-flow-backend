@@ -409,6 +409,32 @@ function toleranceLines(tol, track, fmt) {
   return lines;
 }
 
+// One question per supplier whose open lines have little room: the date
+// the business needs, from the plan. Text only; nothing is sent.
+function supplierQuestions(tol, track, inputs) {
+  const byKey = new Map((track || []).map((t) => [t.key, t]));
+  const pick = tol.filter((t) => {
+    if (t.slackDays == null) return false;
+    const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
+    return t.slackDays <= 7 || (tr && tr.predicts && tr.p80LateDays > t.slackDays);
+  });
+  if (!pick.length) return [];
+  const by = new Map();
+  for (const t of pick) { if (!by.has(t.supplier)) by.set(t.supplier, []); by.get(t.supplier).push(t); }
+  const fmtDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+  const lines = ['## Questions to ask suppliers now', '', 'Drafts from the plan, for the owner or buyer to send in their own words. Nothing is sent from here.', ''];
+  for (const [sup, ts] of by) {
+    const items = ts.map((t) => {
+      const l = (inputs.inbound || []).find((x) => x.purchaseLineId === t.purchaseLineId) || {};
+      const open = Number(l.quantity) - Number(l.receivedQuantity || 0);
+      const p = (inputs.products || []).find((x) => x.id === l.productId) || {};
+      return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
+    });
+    lines.push(`- **${sup}**: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?"`);
+  }
+  return lines;
+}
+
 function historyJson(hist, proj, tol = null) {
   return { file: hist.file, columns: hist.columns, dateOrders: hist.dateOrders, receipts: hist.receipts.length, notReceived: hist.notReceived, rejected: hist.rejected, track: hist.track.map(({ rows, ...t }) => t), projection: proj ? { moved: proj.moved, unmatchedSuppliers: proj.unmatchedSuppliers, findings: proj.findings.map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected.orders })) } : null, ...(tol ? { slipTolerance: tol } : {}) };
 }
@@ -459,6 +485,8 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null) {
   if (watch) lines.push('', ...watchLines(watch, fmt));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
+  const asks = supplierQuestions(tol, hist ? hist.track : null, first.inputs);
+  if (asks.length) lines.push('', ...asks);
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   lines.push('', '0 model calls. 0 messages sent.');
   return lines.join('\n');
