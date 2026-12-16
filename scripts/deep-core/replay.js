@@ -413,7 +413,9 @@ function summary(res, a, change, cash = null) {
   // Customer notes when the recommendation leaves the orders late (telling
   // them is then the action); not when an option would keep them on time.
   const atRiskRows = ((f.assessment && f.assessment.atRisk) || []).map((l) => ({ ...l, onTimeQty: l.onTimeQtyNow }));
-  if (recOpt && dn && recOpt.lateLines >= dn.lateLines && atRiskRows.length) lines.push('', ...customerNotes(atRiskRows));
+  const oddRefs = new Set(oddDates(res.inputs, a.asOf).filter((x) => x.what === 'promised').map((x) => x.ref));
+  const noteRows = atRiskRows.filter((r) => !oddRefs.has(r.orderId));
+  if (recOpt && dn && recOpt.lateLines >= dn.lateLines && noteRows.length) lines.push('', ...customerNotes(noteRows));
   lines.push('', '## Assumptions (replace placeholders with the real terms)', '');
   const NAMES = { latePenaltyPctPerWeek: 'Late-delivery penalty, % of the late value per week', penaltyCapPct: 'Penalty cap, % of the late value', costOfMoneyPctPerYear: 'Cost of money, % a year', expedite: 'Expedite quote', altSource: 'Other supplier' };
   const range = (v) => (v.low != null && v.high != null && (v.low !== v.base || v.high !== v.base) ? `${v.base} (range ${v.low} to ${v.high})` : `${v.base}`);
@@ -608,7 +610,7 @@ function delayInShort(res, a, cash, proj) {
   const fmt = money(a.currency);
   const f = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   const comb = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
-  const out = [a.noStock || null, a.units || null];
+  const out = [a.noStock || null, oddDatesShort(a.oddDates || []), a.units || null];
   if (f && f.assessment && f.assessment.atRisk && f.assessment.atRisk.length && f.assessment.atRisk.every((l) => l.value == null)) out.push('**No price was read for the late orders**, so the value at risk below is not known (shown as 0). If the order file has a price column, it was not recognised.');
   if (comb) out.push(`**${fmt(comb.money.amount)}** of customer orders become late with all the moved shipments together (${listOrders(comb.affected.orders)}).`);
   if (f) out.push(`**${fmt(f.money.amount)}** of customer orders (${listOrders(f.affected.orders)}) become late because ${f.affected.supplier} moved ${f.affected.purchaseLine} by ${f.assessment.delayDays} days.`);
@@ -633,7 +635,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const fmt = money(a.currency);
   const T = board.totals;
   const n = (k) => (T[k] ? T[k].lines : 0);
-  const out = [a.noStock || null, a.units || null];
+  const out = [a.noStock || null, oddDatesShort(a.oddDates || []), a.units || null];
   if (board.lines.length && board.lines.every((l) => l.value == null)) out.push('**No price was read from the order file**, so no values are shown or added up. If it has a price column, it was not recognised: check its heading and values.');
   if (changes) {
     const bits = [];
@@ -845,6 +847,24 @@ function unitShort(list) {
   return `**Units differ on ${list.length} line${list.length === 1 ? '' : 's'}**: ${shown}${list.length > 3 ? `; and ${list.length - 3} more` : ''}. Quantities are compared as written, with no conversion: check ${list.length === 1 ? 'this line' : 'these lines'} or put the quantity in the stock unit.`;
 }
 
+// Dates that look mistyped (2016 for 2026, 2062 for 2026): a promise more
+// than a year before the export, or any date more than two years after it.
+// They are used as written, so one such order can take stock ahead of the
+// others; said first, and no customer note is drafted on such a date.
+function oddDates(inputs, asOfDay) {
+  if (!inputs || !asOfDay) return [];
+  const day = (d) => Math.round((Date.parse(`${d}T00:00:00Z`) - Date.parse(`${asOfDay}T00:00:00Z`)) / 86400000);
+  const out = [];
+  for (const o of inputs.orderLines || []) if (o.neededBy && (day(o.neededBy) < -365 || day(o.neededBy) > 730)) out.push({ ref: o.orderId, what: 'promised', date: o.neededBy, days: day(o.neededBy) });
+  for (const l of inputs.inbound || []) if (l.expectedAt && (day(l.expectedAt) < -365 || day(l.expectedAt) > 730)) out.push({ ref: l.poRef, what: 'expected', date: l.expectedAt, days: day(l.expectedAt) });
+  return out;
+}
+function oddDatesShort(list) {
+  if (!list.length) return null;
+  const yrs = (d) => { const y = Math.round(Math.abs(d) / 365); return y >= 2 ? `${y} years` : `${Math.abs(d)} days`; };
+  return `**${list.length} date${list.length === 1 ? ' looks' : 's look'} mistyped**: ${list.slice(0, 3).map((x) => `${x.ref} ${x.what} ${x.date} (${yrs(x.days)} ${x.days < 0 ? 'before' : 'after'} the export)`).join('; ')}${list.length > 3 ? `; and ${list.length - 3} more` : ''}. ${list.length === 1 ? 'It is' : 'They are'} used as written; check ${list.length === 1 ? 'it' : 'them'} in the export.`;
+}
+
 // Lines the export marks closed or cancelled: left out of supply and demand, by name.
 function closedLines(inputs) {
   const c = (inputs && inputs.closedByStatus) || [];
@@ -977,7 +997,8 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
   const asks = supplierQuestions(tol, hist ? hist.track : null, first.inputs);
   if (asks.length) lines.push('', ...asks);
-  const lateRows = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED').map((l) => ({ ...l, readyAt: l.state === 'NOT_COVERED' ? null : l.readyAt }));
+  const odd = new Set((a.oddDates || []).filter((x) => x.what === 'promised').map((x) => x.ref));
+  const lateRows = board.lines.filter((l) => (l.state === 'BROKEN' || l.state === 'NOT_COVERED') && !odd.has(l.orderId)).map((l) => ({ ...l, readyAt: l.state === 'NOT_COVERED' ? null : l.readyAt }));
   if (lateRows.length) lines.push('', ...customerNotes(lateRows.slice(0, 20), { asOfDay: a.asOf }), ...(lateRows.length > 20 ? ['', `Notes drafted for the first 20 late lines; ${lateRows.length - 20} more are in the table above.`] : []));
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   lines.push('', '0 model calls. 0 messages sent.');
@@ -1077,6 +1098,7 @@ function replay(argv) {
     a.closedByStatus = first.inputs.closedByStatus || [];
     a.undated = undatedShort(first.inputs, board);
     a.units = unitShort(unitMismatches(first.inputs, a.tables || tables));
+    a.oddDates = oddDates(first.inputs, a.asOf);
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;
@@ -1131,6 +1153,7 @@ function replay(argv) {
   }
   a.undated = undatedShort(res.inputs, null);
   a.units = unitShort(unitMismatches(res.inputs, a.tables || tables));
+  a.oddDates = oddDates(res.inputs, a.asOf);
   md = withInShort(md, delayInShort(res, a, cash, proj));
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));

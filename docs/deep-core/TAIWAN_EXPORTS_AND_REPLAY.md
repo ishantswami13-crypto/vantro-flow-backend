@@ -180,6 +180,10 @@ A customer who keeps items, BOM, POs and orders as sheets of one .xlsx had only 
 
 The plan has no unit conversion: an order for 10 Box of an item whose stock is counted in pcs was compared as 10 pcs, with no word. Where the item master and the order or PO file both have a unit column (UOM, Unit, UQC, 單位) and they disagree on a line, "In short" says so first and names the line. Spellings of one unit count as the same (Pcs, Nos, Each; m, Mtr; kg, Kgs). Nothing is converted. Demos, variants and benchmark unchanged; Kestrel gives no warning.
 
+## Dates that look mistyped
+
+A promise typed 2016-11-29 for 2026-11-29 made SO-102 "3650 days late", let it take stock ahead of SO-101 (which then showed late too), and drafted a customer note saying "due 29 Nov 2016". A promise more than a year before the export, or any promise or ETA more than two years after it, is now said first in "In short" ("2 dates look mistyped: SO-102 promised 2016-11-29 (10 years before the export)"), and no customer note is drafted on such a date. The dates are still used as written: nothing is guessed. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.

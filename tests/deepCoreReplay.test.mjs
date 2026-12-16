@@ -502,6 +502,12 @@ try {
     assert.deepEqual(sig(un), sig(plain));
     assert.match(un.summary, /## In short\n\n- \*\*Units differ on 1 line\*\*: SO-101 is in Box, LED-40W is counted in pcs\. Quantities are compared as written, with no conversion/);
     assert.doesNotMatch(plain.summary, /Units differ/);
+    // A year typo (2016 for 2026) is said first and gets no customer note; a 2062 ETA too.
+    const yt = run((x) => x.replace('2026-11-29', '2016-11-29').replace('PO-A3,1,Lumen Imports,CBL-2.5,500,,2026-12-03', 'PO-A3,1,Lumen Imports,CBL-2.5,500,,2062-12-03'));
+    assert.equal(yt.status, 'DONE', yt.error || '');
+    assert.match(yt.summary, /## In short\n\n- \*\*2 dates look mistyped\*\*: SO-102 promised 2016-11-29 \(10 years before the export\); PO-A3 expected 2062-12-03 \(36 years after the export\)\. They are used as written/);
+    assert.doesNotMatch(yt.summary, /- \*\*Pioneer Builders\*\*: "A note/);
+    assert.doesNotMatch(plain.summary, /mistyped/);
     // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
     for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
       const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });
