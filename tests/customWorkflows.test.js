@@ -37,7 +37,7 @@ test('a workflow cannot use a trigger, agent or action that is not built', () =>
   assert.match(comingSoonAction.errors[0], /not available yet/);
 
   for (const a of cw.ACTIONS.filter((x) => x.availability !== 'available')) assert.ok(a.reason, `${a.key} says why it is not available`);
-  // Every live action that reaches outside Starlane names the server flag that gates it.
+  // Every live action that reaches outside Northmore names the server flag that gates it.
   for (const a of cw.ACTIONS.filter((x) => x.availability === 'available' && x.external)) assert.ok(a.flag, `${a.key} is behind a flag`);
   assert.deepEqual(cw.ACTIONS.filter((x) => x.availability === 'available' && !x.external).map((x) => x.key), ['notify_owner', 'create_task']);
 });

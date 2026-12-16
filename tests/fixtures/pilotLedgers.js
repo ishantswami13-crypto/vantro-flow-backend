@@ -7,9 +7,9 @@
 //   slippingCustomer - one customer's payment delay has worsened and ₹4.2L
 //                      is overdue: exactly one decision should be found.
 //   healthy          - everyone pays on time, nothing material is overdue:
-//                      Starlane must say nothing needs attention.
+//                      Northmore must say nothing needs attention.
 //   noDueDates       - the same slipping story but no due dates or credit
-//                      days: Starlane must refuse to call anything overdue.
+//                      days: Northmore must refuse to call anything overdue.
 
 const { buildGoldenReceivables } = require('./goldenReceivables');
 

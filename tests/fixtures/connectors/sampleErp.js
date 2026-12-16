@@ -1,7 +1,7 @@
 'use strict';
 // A minimal connector for an imaginary ERP, written only against
 // lib/connectors/sdk.js. It exists to prove a new system can be added without
-// touching Starlane's core: this file is the whole integration.
+// touching Northmore's core: this file is the whole integration.
 //
 // The "ERP" is an in-memory object the test controls (failures, schema).
 const { defineConnector, ConnectorError } = require('../../../lib/connectors/sdk');

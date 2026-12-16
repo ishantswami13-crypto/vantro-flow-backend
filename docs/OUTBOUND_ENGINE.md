@@ -1,6 +1,6 @@
 # Outbound engine
 
-Starlane's outbound email pipeline: targets → verification → drafts → review →
+Northmore's outbound email pipeline: targets → verification → drafts → review →
 queue → rate-limited send → bounces and replies → follow-ups → learnings.
 Code: `lib/domain/outbound/`, API: `lib/routes/outreach.js` (`/api/outreach`),
 schema: `migrations/062_outbound_engine.sql` (additive, re-runnable).

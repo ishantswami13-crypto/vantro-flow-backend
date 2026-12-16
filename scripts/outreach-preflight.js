@@ -98,7 +98,7 @@ async function main() {
     console.log(JSON.stringify({ at: new Date().toISOString(), host, preflight: pre, exercise: exerciseResult && exerciseResult.rows, verdict }, null, 2));
   } else {
     const lines = [
-      'STARLANE OUTREACH PREFLIGHT',
+      'NORTHMORE OUTREACH PREFLIGHT',
       `run at ${new Date().toISOString()} against ${host}${opt('user') ? ` for tenant ${opt('user')}` : ' (all tenants; tenant-specific checks skipped, pass --user <id>)'}`,
       '',
       table(rows),

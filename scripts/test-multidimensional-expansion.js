@@ -1,5 +1,5 @@
 // FILE: scripts/test-multidimensional-expansion.js
-// STARLANE Multidimensional Intelligence Expansion — test suite.
+// NORTHMORE Multidimensional Intelligence Expansion — test suite.
 //
 // Real local dev DATABASE_URL. Creates its own fixtures and deletes them in
 // a finally block; every test verifies zero residual rows at the end.

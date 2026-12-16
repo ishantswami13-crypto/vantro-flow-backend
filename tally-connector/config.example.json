@@ -15,7 +15,7 @@
     "password": "",
     "token": ""
   },
-  "_starlane_help": "apiBase = where the Starlane backend runs. Log in with your Starlane account email + password. Leave token empty (advanced use only).",
+  "_starlane_help": "apiBase = where the Northmore backend runs. Log in with your Northmore account email + password. Leave token empty (advanced use only).",
 
   "voucherTypes": ["Sales", "Purchase", "Receipt", "Payment", "Credit Note", "Debit Note"],
   "_voucherTypes_help": "Which Tally voucher types to send. Sales->receivables, Purchase->payables, Receipt/Payment->bank money in/out. Stock items on Sales/Purchase vouchers sync inventory automatically.",

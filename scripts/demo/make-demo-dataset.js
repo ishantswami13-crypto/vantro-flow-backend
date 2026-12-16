@@ -4,12 +4,12 @@
 //
 // Apex Industrial Supplies Pvt Ltd is fictional. Its books are a Tally-style
 // "Bills Receivable" export (XLSX, with title rows) and the same bills as a
-// plain CSV (DD/MM/YYYY). Both enter Starlane through the normal import, like
+// plain CSV (DD/MM/YYYY). Both enter Northmore through the normal import, like
 // any customer's file; nothing here touches a database.
 //
 // Bill dates are counted back from the day the files are made, so overdue
 // figures stay true whenever the demo runs. Regenerate on the morning of a
-// meeting. EXPECTED.md lists the totals worked out independently of Starlane,
+// meeting. EXPECTED.md lists the totals worked out independently of Northmore,
 // to check the screen against.
 //
 // Usage: node scripts/demo/make-demo-dataset.js [outDir] [--as-of YYYY-MM-DD]
@@ -77,7 +77,7 @@ const csv = [['Invoice No', 'Customer', 'Invoice Date', 'Due Date', 'Amount'],
   ...bills.map((b) => [b.ref, b.party, ddmmyyyy(b.date), ddmmyyyy(b.due), b.amount])].map((r) => r.map(csvCell).join(',')).join('\n');
 fs.writeFileSync(path.join(outDir, 'apex-invoices.csv'), `${csv}\n`);
 
-// Totals, worked out here from the rows above, independently of Starlane.
+// Totals, worked out here from the rows above, independently of Northmore.
 const sum = (xs) => xs.reduce((s, b) => s + b.amount, 0);
 const overdue = bills.filter((b) => b.overdueDays > 0);
 const over90 = bills.filter((b) => b.overdueDays > 90);
@@ -102,7 +102,7 @@ Apex Industrial Supplies Pvt Ltd is a fictional business. Import these files thr
 | \`Apex-Bills-Receivable.xlsx\` | A Tally-style Bills Receivable export with 5 title rows and dates like ${tally(oldest.date)} |
 | \`apex-invoices.csv\` | The same ${bills.length} bills as a plain CSV with DD/MM/YYYY dates |
 
-## Expected figures (computed from the rows, not by Starlane)
+## Expected figures (computed from the rows, not by Northmore)
 
 | | |
 |---|---|

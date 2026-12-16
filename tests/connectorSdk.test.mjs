@@ -181,7 +181,7 @@ async function main() {
 
   check('Retry-After accepts seconds and HTTP dates', sdk.parseRetryAfter('2') === 2000 && sdk.parseRetryAfter(new Date(Date.now() + 60000).toUTCString()) > 50000);
 
-  // ── Extensibility: the adapter needs nothing from Starlane but the SDK.
+  // ── Extensibility: the adapter needs nothing from Northmore but the SDK.
   const fs = require('node:fs');
   const src = fs.readFileSync(new URL('./fixtures/connectors/sampleErp.js', import.meta.url), 'utf8');
   const requires = [...src.matchAll(/require\('([^']+)'\)/g)].map((m) => m[1]);

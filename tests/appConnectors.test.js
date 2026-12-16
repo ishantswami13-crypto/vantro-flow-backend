@@ -1,7 +1,7 @@
 // FILE: tests/appConnectors.test.js
 // Live app connectors (lib/connectors/apps): Zoho Books, QuickBooks Online,
 // Razorpay, WhatsApp Business.
-//   - pure: each vendor's records map to Starlane's invoice fields exactly;
+//   - pure: each vendor's records map to Northmore's invoice fields exactly;
 //     Razorpay subunits; forged Zoho hosts are refused; WhatsApp signatures
 //     and message parsing; no connector can write or send;
 //   - honesty: every connector stays "Coming soon" with no connect action
@@ -47,7 +47,7 @@ const LIVE_ENV = {
 
 // ── Pure ────────────────────────────────────────────────────────────────
 
-test('Zoho Books invoices and contacts map to Starlane fields as Zoho states them', () => {
+test('Zoho Books invoices and contacts map to Northmore fields as Zoho states them', () => {
   const i = zoho.mapInvoice({ invoice_id: '9001', customer_id: '77', customer_name: 'Acme Traders', invoice_number: 'INV-0042', total: 11800, balance: 1800, currency_code: 'inr', date: '2026-09-01', due_date: '2026-10-01', last_payment_date: '2026-09-20', status: 'partially_paid' });
   assert.deepEqual(i, { sourceId: '9001', customerRef: '77', customerName: 'Acme Traders', number: 'INV-0042', amount: 11800, balance: 1800, currency: 'INR', issuedOn: '2026-09-01', dueOn: '2026-10-01', paidOn: '2026-09-20', status: 'partially_paid' });
   const c = zoho.mapCustomer({ contact_id: '77', contact_name: 'Acme Traders', email: 'ap@acme.test', mobile: '+91 98765 43210', gst_no: '27AAAAA0000A1Z5' });
@@ -55,7 +55,7 @@ test('Zoho Books invoices and contacts map to Starlane fields as Zoho states the
   assert.equal(c.gstin, '27AAAAA0000A1Z5');
 });
 
-test('a forged Zoho callback cannot point Starlane at another host', () => {
+test('a forged Zoho callback cannot point Northmore at another host', () => {
   assert.ok(zoho.ACCOUNTS_HOST_RE.test('https://accounts.zoho.in'));
   assert.ok(zoho.API_HOST_RE.test('https://www.zohoapis.eu'));
   for (const bad of ['https://accounts.zoho.in.evil.test', 'http://accounts.zoho.in', 'https://evil.test', 'https://accounts.zoho.in/']) {

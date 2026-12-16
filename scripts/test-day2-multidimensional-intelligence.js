@@ -1,5 +1,5 @@
 // FILE: scripts/test-day2-multidimensional-intelligence.js
-// STARLANE Day 2 Multidimensional Reality Intelligence — real-data test run.
+// NORTHMORE Day 2 Multidimensional Reality Intelligence — real-data test run.
 // Uses process.env.DATABASE_URL (real Neon dev instance). Cleans up its own
 // synthetic fixtures (marker: 'DAY2_TEST_FIXTURE_') before exiting.
 require('dotenv').config();

@@ -1,4 +1,4 @@
-// Phase 19 verification for the STARLANE World Intelligence Backbone.
+// Phase 19 verification for the NORTHMORE World Intelligence Backbone.
 // Runs against the real dev DATABASE_URL (never NEON_READONLY_URL, never
 // production). Covers: normalization correctness, idempotent ingestion,
 // temporal field correctness, revision handling, entity linking, source
@@ -86,7 +86,7 @@ async function main() {
   const observedAtDate = new Date(evt3Row.observed_at);
   const ingestedAtDate = new Date(evt3Row.ingested_at);
   check('Temporal: observed_at is 2020 (world truth)', observedAtDate.getUTCFullYear() === 2020);
-  check('Temporal: ingested_at is after test start (STARLANE knowledge time)', ingestedAtDate > beforeIngest);
+  check('Temporal: ingested_at is after test start (NORTHMORE knowledge time)', ingestedAtDate > beforeIngest);
   check('Temporal: observed_at != ingested_at', observedAtDate.getTime() !== ingestedAtDate.getTime());
 
   // ---- 5. Revision handling ----

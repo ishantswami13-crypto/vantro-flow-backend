@@ -117,7 +117,7 @@ if (process.argv.includes('--frontend')) {
 
 const order = { FAIL: 0, WARN: 1, OK: 2 };
 results.sort((a, b) => order[a.level] - order[b.level] || a.name.localeCompare(b.name));
-console.log(`Starlane environment check — target: ${target}${strict ? ' (strict)' : ''}\n`);
+console.log(`Northmore environment check — target: ${target}${strict ? ' (strict)' : ''}\n`);
 for (const r of results) console.log(`  ${r.level.padEnd(4)} ${r.name.padEnd(42)} ${r.reason}`);
 const fails = results.filter((r) => r.level === 'FAIL').length;
 const warns = results.filter((r) => r.level === 'WARN').length;
