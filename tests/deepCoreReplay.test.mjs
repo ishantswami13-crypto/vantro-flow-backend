@@ -112,6 +112,43 @@ try {
     assert.equal(r.result.comparison.recommendation.key, 'EXPEDITE');
     assert.doesNotMatch(r.summary, /PLACEHOLDER/, 'every term was given');
   });
+  const HIST = path.join(KESTREL, 'history/grn-history.csv');
+  check('receipt history alone: track record and the usual-slip outlook, hand-checked', () => {
+    // Arcwell lateness 8,10,12,15,20: p80 = 4th of 5 = 15 days, so PO-26-2611
+    // 18 Dec -> 2 Jan. SO-26-7001 (21-day build) ready 23 Jan vs promised 20 Jan.
+    // SO-26-7002's two cells: 23 Jan, still before 29 Jan. Lumina +8 and
+    // Delta +3 are absorbed by stock (3 cameras, 2 PLCs on hand).
+    const r = replay([...args.filter((x, i) => !(x === '--delay' || args[i - 1] === '--delay')), '--history', HIST]);
+    assert.equal(r.status, 'DONE', r.error || '');
+    const arc = r.track.find((t) => t.supplier === 'Arcwell Robotics');
+    assert.deepEqual([arc.receipts, arc.medianLateDays, arc.p80LateDays, arc.maxLateDays], [5, 12, 15, 20]);
+    assert.deepEqual(r.outlook.moved.map((m) => [m.poRef, m.to]), [['PO-26-2611', '2027-01-02'], ['PO-26-2612', '2026-12-24'], ['PO-26-2614', '2026-12-20']]);
+    const c = r.outlook.findings.find((f) => f.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
+    assert.deepEqual(c.affected.orders, ['SO-26-7001']);
+    assert.equal(c.money.amount, 3450000);
+    assert.match(r.summary, /TWD 3,450,000/);
+    assert.match(r.summary, /projection from the track record, not a date the supplier has given/);
+  });
+  check('with a stated delay, the projection leaves the stated PO alone and adds nothing here', () => {
+    const r = replay([...args, '--history', HIST]);
+    assert.equal(r.status, 'DONE');
+    assert.equal(r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 10210000, 'the delay answer is unchanged');
+    const json = JSON.parse(fs.readFileSync(path.join(dir, 'northmore-replay/replay-result.json'), 'utf8'));
+    assert.deepEqual(json.history.projection.moved.map((m) => m.poRef), ['PO-26-2612', 'PO-26-2614']);
+    assert.deepEqual(json.history.projection.findings, []);
+    assert.match(r.summary, /On top of that: if suppliers slip as usual/);
+  });
+  check('a history file without a received-date column is refused, naming its headers', () => {
+    const hf = path.join(os.tmpdir(), `hist-${process.pid}.csv`);
+    fs.writeFileSync(hf, 'Vendor,Due Date,Posting Date\nLumina Vision,01/11/2026,03/11/2026\n');
+    try {
+      const r = replay([...args, '--history', hf]);
+      assert.equal(r.status, 'ERROR');
+      assert.match(r.error, /received.*Posting Date/);
+      const ok = replay([...args, '--history', hf, '--history-columns', 'received=Posting Date']);
+      assert.equal(ok.status, 'DONE');
+    } finally { fs.rmSync(hf, { force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);

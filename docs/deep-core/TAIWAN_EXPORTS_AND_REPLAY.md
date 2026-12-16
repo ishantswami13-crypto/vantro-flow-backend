@@ -67,8 +67,22 @@ Add `--receivables outstanding.csv` (Tally Bills Receivable as CSV/XLSX, or any 
 
 Each single-delay finding holds the other moved shipments fixed, so an order late only because two parts slipped together appears in none of them. `COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED` (exceptions.js) compares the plan with every moved shipment on its earlier date against now, counts each order once, marks the ones late only because of the combination, and says which single shipment keeping its date would save each order. Emitted only when two or more shipments moved, so every single-delay demo is unchanged. Checks: `lib/domain/discovery/combinedDelays.test.mjs`. The replay prints it when you pass several `--delay`s.
 
+## Supplier track record from past receipts (`--history`)
+
+`lib/domain/discovery/supplierReliability.js` reads a receipt (GRN) history: supplier, promised date, received date, optionally PO and SKU. Columns are found by exact header name (English and Chinese ERP headers) or named with `--history-columns received=Posting Date`; a file whose columns cannot be found is refused with its headers, never guessed. Day/month order is decided per date column (ROC and 年月日 dates read too); a column that contradicts itself is refused.
+
+Per supplier: receipts, on-time share, typical (median) lateness, the lateness 80% of receipts arrive within, and the worst. Percentiles use the nearest-rank method. Fewer than 5 receipts: shown, but no prediction.
+
+Projection ("if suppliers slip as usual"): each open line from a supplier with a prediction and positive 80% lateness moves by that many days, and the moves go through the same single and combined delay detectors. Lines past their date, fully received, or already moved by the customer with `--delay` are left alone. The report says plainly it is a projection, not a supplier's date.
+
+- `--history` alone is the outlook: who usually slips and which orders that would make late. Kestrel sample (`bench/deep-core/datasets/kestrel-cells/history/grn-history.csv`, SYNTHETIC): Arcwell 80% within 15 days, so PO-26-2611 18 Dec to 2 Jan and SO-26-7001 (21-day build) ready 23 Jan vs promised 20 Jan: TWD 3,450,000. Lumina +8 and Delta +3 are absorbed by stock on hand.
+- With `--delay`, the stated delay's answer is unchanged (10,210,000) and the track record follows it as an extra section.
+
+Checks: `lib/domain/discovery/supplierReliability.test.mjs` (8, hand-worked) and three replay tests.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.
 - Integration with PR #102's `lib/import/locale.js` (localized dates for the receivables mapper) when the stacks merge: both now read `2026年3月12日`; only this branch reads ROC.
+- The usual-slip projection treats each supplier's lateness as the same for every item and season; it does not learn trends. 80% is fixed, not a flag yet.
 - No real Taiwanese export has been tested. Vocabulary is from ERP conventions, not customer files.

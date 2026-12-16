@@ -16,6 +16,10 @@
 //   cash too: --receivables outstanding.csv (Tally Bills Receivable or any
 //            outstanding-invoices export) adds what each at-risk customer owes
 //   capacity: --slots CELL-MT6=1 (units built at the same time; needs --build)
+//   track record: --history grn-history.csv (past receipts: supplier, promised,
+//            received dates) adds who usually slips and what open orders look
+//            like if they slip as usual; alone (no --delay) it is the outlook.
+//            Columns not found by name: --history-columns received=Posting Date
 //   terms:  --expedite 2026-12-28:60000  --alt-source 10:95000:Local distributor
 //           --penalty 0.5:5 (%/week:cap%)  --cost-of-money 4 (%/year)
 //   options: --currency TWD  --build CELL-MT6=21 (repeatable)  --assumptions terms.json
@@ -36,6 +40,7 @@ const LI = require('../../lib/domain/decisions/ledgerImport');
 const { readLedgerFile } = LI;
 const { fromLedgerRecords, creditExposureAtRisk } = require('../../lib/domain/discovery/receivables');
 const { run } = require('../../lib/domain/semantics/pipeline');
+const SR = require('../../lib/domain/discovery/supplierReliability');
 const M = require('../../lib/domain/semantics/model');
 
 const TENANT = 'tenant_replay';
@@ -50,13 +55,21 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const a = { folder: null, asOf: null, receivables: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
+  const a = { folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
     if (k === '--as-of') a.asOf = v();
     else if (k === '--later') a.later = v();
     else if (k === '--receivables') a.receivables = v();
+    else if (k === '--history') a.history = v();
+    else if (k === '--history-columns') {
+      for (const pair of v().split(',')) {
+        const [field, ...h] = pair.split('=');
+        if (!['supplier', 'po', 'sku', 'promised', 'received'].includes(field) || !h.length) throw new UsageError('--history-columns must be field=header pairs (supplier, po, sku, promised, received), comma-separated');
+        a.historyColumns[field] = h.join('=');
+      }
+    }
     else if (k === '--later-day') a.laterDay = v();
     else if (k === '--delay') { const [po, day] = v().split('='); a.delays.push({ po, day }); }
     else if (k === '--currency') a.currency = v().toUpperCase();
@@ -89,7 +102,7 @@ function parseArgs(argv) {
   }
   if (!a.folder) throw new UsageError('give the folder of export files');
   if (!a.asOf || !ISO_DAY.test(a.asOf)) throw new UsageError('--as-of YYYY-MM-DD is required: the date the exports were taken');
-  if (!a.later && !a.delays.length) throw new UsageError('say what changed: --delay PO=YYYY-MM-DD or --later <file>');
+  if (!a.later && !a.delays.length && !a.history) throw new UsageError('say what changed: --delay PO=YYYY-MM-DD or --later <file> (or give --history alone for the usual-slip outlook)');
   if (a.later && a.delays.length) throw new UsageError('use --later or --delay, not both');
   for (const d of a.delays) if (!d.po || !ISO_DAY.test(d.day || '')) throw new UsageError(`--delay must be PO=YYYY-MM-DD, got "${d.po}=${d.day}"`);
   for (const [sku, b] of Object.entries(a.build)) if (!Number.isFinite(b.days) || b.days < 0) throw new UsageError(`--build ${sku} needs a whole number of days`);
@@ -288,11 +301,62 @@ function summary(res, a, change, cash = null) {
   return lines.join('\n');
 }
 
+// Supplier track record and the usual-slip projection, as summary lines.
+function historySection(hist, proj, fmt, afterChange) {
+  const pct = (x) => `${Math.round(x * 100)}%`;
+  const lines = ['## Supplier track record (from past receipts)', ''];
+  lines.push(`${hist.file}: ${hist.receipts.length} received lines read (columns ${Object.entries(hist.columns).map(([f, h]) => `${f} = ${h}`).join(', ')})${hist.notReceived ? `; ${hist.notReceived} not yet received, left out` : ''}${hist.rejected.length ? `; ${hist.rejected.length} row(s) could not be read (rows ${hist.rejected.map((r) => r.row).join(', ')})` : ''}.`);
+  for (const d of Object.values(hist.dateOrders)) if (d.verdict === 'ASSUMED') lines.push('', `${d.header}: ${d.reason}.`);
+  lines.push('', '| Supplier | Receipts | On time | Typical lateness | 80% arrive within | Worst |', '|---|---:|---:|---:|---:|---:|');
+  const days = (n) => (n <= 0 ? 'on time' : `${n} day${n === 1 ? '' : 's'} late`);
+  for (const t of hist.track) lines.push(`| ${t.supplier} | ${t.receipts} | ${pct(t.onTimeShare)} | ${days(t.medianLateDays)} | ${days(t.p80LateDays)} | ${days(t.maxLateDays)} |`);
+  const few = hist.track.filter((t) => !t.predicts);
+  if (few.length) lines.push('', `Too few receipts to predict (fewer than 5): ${few.map((t) => t.supplier).join(', ')}. Their open lines are left on their stated dates.`);
+  if (!proj) return lines;
+  lines.push('', `## ${afterChange ? 'On top of that: if' : 'If'} suppliers slip as usual`, '');
+  if (!proj.moved.length) { lines.push('No open purchase line is from a supplier that usually runs late, so nothing moves.'); return lines; }
+  lines.push(`Each open line from a supplier that usually runs late is moved by that supplier's 80% lateness. This is a projection from the track record, not a date the supplier has given.`, '');
+  for (const m of proj.moved) lines.push(`- ${m.poRef} (${m.supplier}): ${m.from} → ${m.to} (+${m.byDays} days)`);
+  if (proj.unmatchedSuppliers.length) lines.push('', `No receipt history for: ${proj.unmatchedSuppliers.join(', ')}. Their lines stay on their stated dates.`);
+  const comb = proj.findings.find((f) => f.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
+  const singles = proj.findings.filter((f) => f.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+  if (!comb && !singles.length) { lines.push('', 'No customer order that is on time now would become late. The usual slips are absorbed by stock, slack or later promise dates.'); return lines; }
+  const atRisk = comb ? comb.assessment.atRisk : singles.flatMap((f) => f.assessment.atRisk);
+  const seen = new Set();
+  const uniq = atRisk.filter((l) => !seen.has(l.orderLineId) && seen.add(l.orderLineId));
+  const total = comb ? comb.money.amount : uniq.reduce((x, l) => x + (l.value || 0), 0);
+  lines.push('', `Customer orders that would become late: **${fmt(total)}**`, '');
+  for (const l of uniq) lines.push(`- ${l.orderId} (${l.customerName}, ${fmt(l.value)}): promised ${l.neededBy}, ready ${l.plannedReadyAt} as the dates stand, ${l.readyAt || 'not covered'} if suppliers slip as usual${l.savedByUndoingOneOf && l.savedByUndoingOneOf.length ? `. Safe if ${l.savedByUndoingOneOf.join(' or ')} arrives on time.` : '.'}`);
+  lines.push('', 'Worth asking these suppliers now whether the dates hold, before the customer promise is at risk.');
+  return lines;
+}
+
+function historyJson(hist, proj) {
+  return { file: hist.file, columns: hist.columns, dateOrders: hist.dateOrders, receipts: hist.receipts.length, notReceived: hist.notReceived, rejected: hist.rejected, track: hist.track.map(({ rows, ...t }) => t), projection: proj ? { moved: proj.moved, unmatchedSuppliers: proj.unmatchedSuppliers, findings: proj.findings.map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected.orders })) } : null };
+}
+
+function outlookSummary(first, a, hist, proj) {
+  const s2 = first.trace.steps.find((x) => x.n === 2) || {};
+  const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
+  const lines = ['# Supplier track record and outlook', '', `Exports taken ${a.asOf}. Currency ${a.currency}. A projection from past receipts; nothing was sent and no supplier has changed a date.`, '', '## What the files are', ''];
+  for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
+  lines.push('', ...historySection(hist, proj, money(a.currency), false));
+  if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
+  lines.push('', '0 model calls. 0 messages sent.');
+  return lines.join('\n');
+}
+
 function replay(argv) {
   const a = parseArgs(argv);
-  const tables = loadFolder(a.folder, [a.later, a.receivables].filter(Boolean));
+  const tables = loadFolder(a.folder, [a.later, a.receivables, a.history].filter(Boolean));
   const rp = a.receivables ? receivablesPreview(a.receivables, a.asOf) : null;
   if (rp && rp.error) return { status: 'ERROR', exitCode: 1, error: rp.error };
+  let hist = null;
+  if (a.history) {
+    hist = SR.readHistory(readTable(a.history), { columns: a.historyColumns });
+    if (!hist.ok) return { status: 'ERROR', exitCode: 1, error: `${path.basename(a.history)}: ${hist.error}` };
+    hist.track = SR.trackRecord(hist.receipts);
+  }
   const answers = loadAnswers(a.answers);
   // Flags override the file; anything not given stays a labelled placeholder.
   const assumptions = { ...(a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {}), ...a.terms };
@@ -308,6 +372,17 @@ function replay(argv) {
   const position = rp ? receivablesPosition(rp, answers, a.asOf) : null;
   if (position && position.error) return { status: 'ERROR', exitCode: 1, error: position.error };
 
+  if (hist && !a.later && !a.delays.length) {
+    // Outlook only: no change stated; what if each supplier slips as usual.
+    if (!first.inputs) return { status: 'ERROR', exitCode: 1, error: `the files could not be read into a plan (${first.reason || 'unknown reason'})` };
+    const proj = SR.projectUsualSlips(first.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history) });
+    const md = outlookSummary(first, a, hist, proj);
+    fs.mkdirSync(a.out, { recursive: true });
+    fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
+    fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Supplier track record and outlook' }));
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Supplier outlook from past receipts. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, history: historyJson(hist, proj) }, null, 2)}\n`);
+    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist.track };
+  }
   let change;
   if (a.later) {
     const t = readTable(a.later);
@@ -329,10 +404,16 @@ function replay(argv) {
     const money = res.comparison && res.comparison.assumptions.costOfMoneyPctPerYear;
     cash = { totals: position.recv.totals, rejectedRows: position.rejected, customers: creditExposureAtRisk(position.recv, f, { costOfMoneyPctPerYear: money ? money.base : 12 }) };
   }
-  const md = summary(res, a, change, cash);
+  let proj = null;
+  if (hist && res.inputs) {
+    const moved = new Set(((res.trace.steps.find((x) => x.n === 3) || {}).events || []).map((e) => e.poRef));
+    // Lines the customer already moved keep their stated date and are not projected again.
+    proj = SR.projectUsualSlips(res.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history), skipPoRefs: moved });
+  }
+  const md = hist ? `${summary(res, a, change, cash)}\n\n${historySection(hist, proj, money(a.currency), true).join('\n')}` : summary(res, a, change, cash);
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));
-  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })) }, null, 2)}\n`);
+  fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Customer replay. Prepared action SIMULATED; nothing sent.', asOf: a.asOf, currency: a.currency, change: change.applied || { later: a.later, day: change.day }, ok: res.ok, reason: res.reason || null, cash, trace: res.trace, findings: (res.findings || []).map((f) => ({ type: f.type, title: f.title, amount: f.money.amount, orders: f.affected && f.affected.orders })), ...(hist ? { history: historyJson(hist, proj) } : {}) }, null, 2)}\n`);
   const hasCombined = (res.findings || []).some((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
   return { status: res.ok || hasCombined ? 'DONE' : 'NO_EXCEPTION', exitCode: res.ok || hasCombined ? 0 : 3, summary: md, out: a.out, result: res };
 }
@@ -348,7 +429,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 
