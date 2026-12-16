@@ -277,10 +277,19 @@ try {
       // A part-delivered order: 4 of 10 motors still to deliver.
       const so = path.join(td, '4-apex-so-outstanding.csv');
       fs.writeFileSync(so, fs.readFileSync(so, 'utf8').replace('MTR-5HP,10,10,', 'MTR-5HP,10,4,'));
+      // Where it disagrees, "Pending" (outstanding <= ordered, and not equal) is proposed as
+      // the open quantity, and a person confirms it: a count that is never above the
+      // quantity is not taken on its own.
+      const q2 = replay(targs);
+      assert.equal(q2.status, 'QUESTIONS', q2.error || '');
+      assert.deepEqual(q2.questions.map((q) => [q.id, q.proposed]), [['field:4-apex-so-outstanding.csv:outstanding_quantity', 'Pending']]);
+      const af2 = path.join(td, 'northmore-replay/answers.json');
+      const t2 = JSON.parse(fs.readFileSync(af2, 'utf8'));
+      t2.answers['field:4-apex-so-outstanding.csv:outstanding_quantity'].decision = 'CONFIRM';
+      fs.writeFileSync(af2, JSON.stringify(t2));
       const r2 = replay(targs);
       assert.equal(r2.status, 'DONE', r2.error || JSON.stringify(r2.questions));
-      // Where it disagrees, discovery reads it as the open quantity (outstanding <= ordered,
-      // and not equal), so there is nothing to warn about: SO/26-27/0419 now needs 4 motors,
+      // Confirmed, there is nothing to warn about: SO/26-27/0419 now needs 4 motors,
       // all from stock, and only the pump sets (12 x 62,000) are put at risk.
       assert.doesNotMatch(r2.summary, /was not read/);
       assert.equal(r2.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 744000);
