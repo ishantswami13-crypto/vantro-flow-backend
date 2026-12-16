@@ -286,7 +286,7 @@ function summary(res, a, change, cash = null) {
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...droppedLines(a), ...rejectedLines(s(2)), ...unlinkedLines(res.inputs));
+  lines.push(...droppedLines(a), ...rejectedLines(s(2)), ...duplicateLines(s(2)), ...unlinkedLines(res.inputs));
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
@@ -698,6 +698,14 @@ function unlinkedLines(inputs) {
   return lines;
 }
 
+// Rows identical to an earlier row are counted once (the importer's rule).
+// Said per file: in a bill of materials the same part on two rows may be
+// two positions, and then it is needed twice.
+function duplicateLines(step2) {
+  const d = (step2 && step2.duplicateRows) || [];
+  return d.length ? ['', ...d.map((x) => `${x.table}: ${x.count} row${x.count === 1 ? ' is' : 's are'} the same as an earlier row and counted once (row${x.rows.length === 1 ? '' : 's'} ${x.rows.join(', ')}${x.count > x.rows.length ? ' ...' : ''}).${x.kind === 'components' ? ' If a part is really needed on both rows, put the total in one row\'s quantity.' : ''}`)] : [];
+}
+
 const STATE_WORD = { BROKEN: 'late', NOT_COVERED: 'not covered', TIGHT: 'tight', SAFE: 'safe', UNKNOWN: 'unknown' };
 function changeLines(ch, fmt, currency) {
   const lines = [`## Since the last check (${ch.since})`, ''];
@@ -740,7 +748,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...droppedLines(a), ...rejectedLines(s2), ...unlinkedLines(first.inputs));
+  lines.push(...droppedLines(a), ...rejectedLines(s2), ...duplicateLines(s2), ...unlinkedLines(first.inputs));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
   const roll = rollupLines(customerRollup(board, watch ? watch.recv : null, a.currency), fmt);

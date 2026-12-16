@@ -120,6 +120,10 @@ Found by probing the Meridian files with one order split into two lines: once "L
 
 When an order or PO line's item is not in the item master ("LED 40W" in the SO export, "LED-40W" in the item master), the line is never linked by guess. Before, it showed as "Unknown" in the table while "In short" said "0 late"; now "In short" says how many lines could not be checked and why, and the files section lists each unknown code with its rows and, where exactly one item has the same letters and digits ignoring spaces, dashes and case, the likely match for a person to fix.
 
+## Rows that repeat an earlier row
+
+The importer counts a row identical to an earlier one once (in a bill of materials, the same part, product and quantity twice). That was silent; the replay now says it per file with the row numbers, and for a bill of materials adds that if the part is really needed on both rows, the total goes in one row's quantity. Planning is unchanged.
+
 ## Money columns are not identifiers
 
 A unique column of whole amounts written as money ("2,450,000.00") was taken as a key, so a PO's "Unit Cost" that happened to equal the item master's "Std Cost" became a reference: the customer was asked whether it pointed at Std Cost, and after a correct "no" the unit cost stayed unread. On the Taiwan files it was worse: the line amount (金額) was proposed as the unit cost. A number column needs fewer than half its values money-shaped to count as an identifier now. Kestrel demo: 4 questions instead of 5, Unit Cost read, every result identical (findings, schedule, options, totals). Variants: fewer questions in all 8; Taiwan worst case 7 to 5 questions and 1 to 0 corrections; held-out 19 to 15 and 9 to 8 (`results/mfg-variants-run-3.txt`). Tally, Meridian and benchmark outputs unchanged.

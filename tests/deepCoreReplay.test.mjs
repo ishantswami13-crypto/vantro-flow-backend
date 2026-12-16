@@ -455,6 +455,11 @@ try {
     const sig = (r) => r.board.lines.map((l) => [l.orderId, l.state, l.slackDays, l.value]);
     assert.deepEqual(sig(printed), sig(plain));
     assert.match(printed.summary, /4-meridian-open-sales-orders\.csv: 1 repeated header row and 1 total row \("Grand Total"\) not read as data\./);
+    // The kit's LED line twice: counted once (the importer's rule) and said, since in a
+    // bill of materials two rows may be two positions of the same part.
+    const dup = run((x) => (/^Kit SKU/.test(x) ? x.replace(/KIT-OFF,LED-40W,10\r?\n/, (m) => m + m) : x));
+    assert.deepEqual(sig(dup), sig(plain));
+    assert.match(dup.summary, /2-meridian-kit-bom\.csv: 1 row is the same as an earlier row and counted once \(row 3\)\. If a part is really needed on both rows, put the total in one row's quantity\./);
     // An item code typed differently in the SO export ("LED 40W" for LED-40W) is never linked
     // by guess: the lines are counted as not checked, and the likely match is named.
     const typo = run((x) => (/^SO,/.test(x) ? x.replace(/LED-40W/g, 'LED 40W') : x));
