@@ -242,6 +242,34 @@ try {
       assert.equal(json.promises.lines.length, 86, 'every line is in the JSON');
     } finally { fs.rmSync(bd, { recursive: true, force: true }); }
   });
+  check('Excel exports (real date cells, numbers as numbers, a title row) give the same answer', () => {
+    const XLSX = require('xlsx');
+    const xd = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-xlsx-'));
+    try {
+      for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) {
+        const wb = XLSX.read(fs.readFileSync(path.join(KESTREL, f), 'utf8'), { type: 'string', raw: false });
+        const aoa = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, defval: '' });
+        const cells = aoa.map((r, i) => (i === 0 ? r : r.map((v) => (/^\d{4}-\d\d-\d\d$/.test(v) ? new Date(`${v}T00:00:00Z`) : /^-?[\d,]+(\.\d+)?$/.test(v) ? Number(v.replace(/,/g, '')) : v))));
+        const out = XLSX.utils.book_new();
+        XLSX.utils.book_append_sheet(out, XLSX.utils.aoa_to_sheet([[`Kestrel Automation Co., Ltd. - ${f}`], [], ...cells], { cellDates: true }), 'Sheet1');
+        XLSX.writeFile(out, path.join(xd, f.replace('.csv', '.xlsx')));
+      }
+      const xargs = [xd, ...args.slice(1)];
+      const q = replay(xargs);
+      assert.equal(q.status, 'QUESTIONS');
+      const toX = (v) => JSON.parse(JSON.stringify(v).replace(/\.csv/g, '.xlsx'));
+      const ans = Object.fromEntries(Object.entries(man.answers).map(([k, v]) => [k.replace(/\.csv/g, '.xlsx'), toX(v)]));
+      const af = path.join(xd, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], ...(ans[id] || { decision: 'CONFIRM' }) };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(xargs);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      const f = r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+      assert.deepEqual([...f.affected.orders].sort(), ['SO-26-7001', 'SO-26-7002']);
+      assert.equal(f.money.amount, 10210000);
+    } finally { fs.rmSync(xd, { recursive: true, force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);
