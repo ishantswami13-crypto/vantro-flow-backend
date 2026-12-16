@@ -28,11 +28,11 @@ try {
     assert.ok(r.questions.length >= 1);
     const t = JSON.parse(fs.readFileSync(r.answersFile, 'utf8'));
     for (const q of r.questions) assert.equal(t.answers[q.id].decision, '', 'no answer is pre-filled');
-    assert.ok(fs.existsSync(path.join(dir, 'starlane-replay/questions.md')));
-    assert.ok(!fs.existsSync(path.join(dir, 'starlane-replay/replay-summary.md')));
+    assert.ok(fs.existsSync(path.join(dir, 'northmore-replay/questions.md')));
+    assert.ok(!fs.existsSync(path.join(dir, 'northmore-replay/replay-summary.md')));
   });
   check('a blank or unknown decision is not taken as an answer', () => {
-    const f = path.join(dir, 'starlane-replay/answers.json');
+    const f = path.join(dir, 'northmore-replay/answers.json');
     const t = JSON.parse(fs.readFileSync(f, 'utf8'));
     const first = Object.keys(t.answers)[0];
     t.answers[first].decision = 'yes please';
@@ -40,7 +40,7 @@ try {
     assert.equal(replay(args).status, 'QUESTIONS');
   });
   check('answered: same at-risk orders and value as the Kestrel demo (NT$10,210,000)', () => {
-    const f = path.join(dir, 'starlane-replay/answers.json');
+    const f = path.join(dir, 'northmore-replay/answers.json');
     const t = JSON.parse(fs.readFileSync(f, 'utf8'));
     for (const id of Object.keys(t.answers)) t.answers[id].decision = (man.answers[id] || { decision: 'CONFIRM' }).decision;
     fs.writeFileSync(f, JSON.stringify(t));
@@ -49,7 +49,7 @@ try {
     const fnd = r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
     assert.deepEqual([...fnd.affected.orders].sort(), ['SO-26-7001', 'SO-26-7002']);
     assert.equal(fnd.money.amount, 10210000);
-    const md = fs.readFileSync(path.join(dir, 'starlane-replay/replay-summary.md'), 'utf8');
+    const md = fs.readFileSync(path.join(dir, 'northmore-replay/replay-summary.md'), 'utf8');
     assert.match(md, /TWD 10,210,000/);
     assert.match(md, /PLACEHOLDER/, 'default contract terms are labelled');
     assert.match(md, /0 messages sent/);
@@ -70,7 +70,7 @@ try {
     try {
       const r = replay([...args, '--receivables', rf]);
       assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
-      const json = JSON.parse(fs.readFileSync(path.join(dir, 'starlane-replay/replay-result.json'), 'utf8'));
+      const json = JSON.parse(fs.readFileSync(path.join(dir, 'northmore-replay/replay-result.json'), 'utf8'));
       const by = Object.fromEntries(json.cash.customers.map((x) => [x.customer, x]));
       // "Northgate Valve Pvt Ltd" in accounts = "Northgate Valve" in orders (legal-name key).
       assert.equal(by['Northgate Valve Pvt Ltd'].orderValueAtRisk, 6760000);

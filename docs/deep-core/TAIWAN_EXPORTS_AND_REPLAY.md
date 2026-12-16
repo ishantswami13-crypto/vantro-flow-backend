@@ -41,7 +41,7 @@ node scripts/deep-core/replay.js ./customer-files --as-of 2026-09-15 --currency 
   --delay PO-2291=2026-10-20 --build FG-100=5
 ```
 
-1. First run writes `starlane-replay/questions.md` and an `answers.json` template and stops (exit 2). Nothing is pre-answered.
+1. First run writes `northmore-replay/questions.md` and an `answers.json` template and stops (exit 2). Nothing is pre-answered.
 2. The customer fills in CONFIRM / CORRECT (+ value) / REJECT. A contradicted reading needs `"override": true` and a reason.
 3. Second run writes `replay-summary.md` (files understood, what changed, at-risk orders with the supplier→PO→item→order→customer path, value, options compared, every assumption labelled PLACEHOLDER or given, uncertainty) and `replay-result.json`.
 

@@ -4,7 +4,7 @@
 //
 // Point it at a folder of the files a customer already has (item master,
 // BOM, open purchase orders, open sales orders; CSV or XLSX, English or
-// Chinese headers, any date style Starlane reads) and say what changed:
+// Chinese headers, any date style Northmore reads) and say what changed:
 // either a later export of the purchase orders, or the delay itself
 // (PO-26-2611 moved to 2027-01-15). It works out what each file and column
 // means, asks only what it cannot prove, and when every question is
@@ -16,7 +16,7 @@
 //   cash too: --receivables outstanding.csv (Tally Bills Receivable or any
 //            outstanding-invoices export) adds what each at-risk customer owes
 //   options: --currency TWD  --build CELL-MT6=21 (repeatable)  --assumptions terms.json
-//            --answers answers.json (default <out>/answers.json)  --out <dir> (default <folder>/starlane-replay)
+//            --answers answers.json (default <out>/answers.json)  --out <dir> (default <folder>/northmore-replay)
 //
 // First run: if anything needs a person, it writes <out>/questions.md and an
 // answers.json template and stops (exit 2). The customer (or you, with them)
@@ -38,7 +38,7 @@ const M = require('../../lib/domain/semantics/model');
 const TENANT = 'tenant_replay';
 const people = {
   steward: { id: 'customer-steward', tenantId: TENANT, roles: ['data_steward'] },
-  maker: { id: 'starlane-analyst', tenantId: TENANT, roles: ['operations'] },
+  maker: { id: 'northmore-analyst', tenantId: TENANT, roles: ['operations'] },
   checker: { id: 'customer-owner', tenantId: TENANT, roles: ['owner'] },
 };
 const DECISIONS = new Set(['CONFIRM', 'CORRECT', 'REJECT']);
@@ -72,7 +72,7 @@ function parseArgs(argv) {
   for (const d of a.delays) if (!d.po || !ISO_DAY.test(d.day || '')) throw new UsageError(`--delay must be PO=YYYY-MM-DD, got "${d.po}=${d.day}"`);
   for (const [sku, b] of Object.entries(a.build)) if (!Number.isFinite(b.days) || b.days < 0) throw new UsageError(`--build ${sku} needs a whole number of days`);
   if (a.laterDay && !ISO_DAY.test(a.laterDay)) throw new UsageError('--later-day must be YYYY-MM-DD');
-  a.out = a.out || path.join(a.folder, 'starlane-replay');
+  a.out = a.out || path.join(a.folder, 'northmore-replay');
   a.answers = a.answers || path.join(a.out, 'answers.json');
   return a;
 }
@@ -172,7 +172,7 @@ function writeQuestions(out, qs, answers) {
   for (const q of qs) if (!template.answers[q.id]) template.answers[q.id] = { question: q.question, proposed: q.proposed, alternatives: q.alternatives, decision: '', object: '', reason: '' };
   const file = path.join(out, 'answers.json');
   fs.writeFileSync(file, `${JSON.stringify(template, null, 2)}\n`);
-  const md = ['# Questions before the replay can run', '', 'Starlane could not prove these from the files alone. Answer each in answers.json, then run the replay again.', ''];
+  const md = ['# Questions before the replay can run', '', 'Northmore could not prove these from the files alone. Answer each in answers.json, then run the replay again.', ''];
   qs.forEach((q, i) => {
     md.push(`## ${i + 1}. ${q.question}`, '', `Proposed: ${q.proposed == null ? '(none found)' : typeof q.proposed === 'object' ? JSON.stringify(q.proposed) : q.proposed}`);
     if (q.alternatives.length) md.push(`Other readings: ${q.alternatives.map((x) => (typeof x === 'object' ? JSON.stringify(x) : x)).join(', ')}`);
