@@ -418,7 +418,7 @@ function boardLines(board, fmt, currency) {
   for (const l of shown) {
     const dd = (x) => `${x} day${x === 1 ? '' : 's'}`;
     const margin = l.slackDays == null ? '' : l.slackDays < 0 ? `${dd(-l.slackDays)} late` : dd(l.slackDays);
-    const waits = l.state === 'UNKNOWN' ? (l.neededBy ? 'item not linked' : 'no promise date') : l.state === 'BROKEN' && l.neededBy < board.asOfDay && !l.waitsOn.length ? 'in stock; the promise date has already passed' : l.waitsOn.map((w) => `${w.poRef} (${w.supplier || 'supplier?'}, ${w.expectedAt || 'no date'})`).join(', ') || (l.state === 'NOT_COVERED' ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.itemId}`).join(', ')}` : 'stock');
+    const waits = l.state === 'UNKNOWN' ? (l.neededBy ? 'item not linked' : 'no promise date') : l.state === 'BROKEN' && l.neededBy < board.asOfDay && !l.waitsOn.length ? 'in stock; the promise date has already passed' : l.waitsOn.map((w) => `${w.poRef} (${w.supplier || 'supplier?'})`).join(', ') || (l.state === 'NOT_COVERED' ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.itemId}`).join(', ')}` : 'stock');
     lines.push(`| ${l.orderId} | ${l.customerName} | ${l.productName} | ${l.value == null ? '' : l.currency && l.currency !== currency ? money(l.currency)(l.value) : fmt(l.value)} | ${l.neededBy || ''} | ${l.readyAt || ''} | ${margin} | ${STATE[l.state]} | ${waits} |`);
   }
   if (shown.length < board.lines.length) lines.push('', `${board.lines.length - shown.length} more order line(s) not listed here (when the book is long, up to ${PER} late, ${PER} not covered and ${PER} tight lines are shown, most urgent first; the totals above count every line). Every line is in replay-result.json.`);

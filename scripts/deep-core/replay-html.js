@@ -31,9 +31,9 @@ h2{font-family:'Newsreader',Georgia,serif;font-weight:400;font-size:26px;line-he
 p{color:var(--body);margin:8px 0}ul{padding-left:20px;margin:8px 0}li{margin:5px 0;color:var(--body)}b{color:var(--ink)}
 table{width:100%;border-collapse:separate;border-spacing:0;margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:14px}
 th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line)}tr:last-child td{border-bottom:0}th{font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);background:var(--s2)}
-td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}code{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums}td.nw{white-space:nowrap}table.wide{font-size:12.5px}table.wide th,table.wide td{padding:7px 8px}code{font-family:'IBM Plex Mono',monospace;font-size:12.5px}
 footer{max-width:920px;margin:0 auto;padding:0 40px 40px;color:var(--muted);font-size:12px}
-@media print{@page{size:A4;margin:14mm}body{background:#fff}header{padding:0 0 10px}main,footer{padding-left:0;padding-right:0}h2{break-after:avoid}table,li{break-inside:avoid}}`;
+@media print{@page{size:A4;margin:14mm}body{background:#fff}header{padding:0 0 10px}main,footer{padding-left:0;padding-right:0}h2{break-after:avoid}li,tr{break-inside:avoid}table{break-inside:auto;font-size:11.5px}table.wide{font-size:10px}th,td{padding:6px 8px}table.wide th,table.wide td{padding:5px 6px}thead{display:table-header-group}}`;
 
 /** Markdown (the replay summary's subset) to HTML body. */
 function mdToHtml(md) {
@@ -51,7 +51,9 @@ function mdToHtml(md) {
       const cells = (r) => r.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
       const align = cells(rows[1] || '').map((c) => /:$/.test(c));
       const head = cells(rows[0]);
-      out.push(`<table><thead><tr>${head.map((h, j) => `<th${align[j] ? ' class="r"' : ''}>${inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map((r) => `<tr>${cells(r).map((c, j) => `<td${align[j] ? ' class="r"' : ''}>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
+      const nw = (c, j) => `${align[j] ? 'r' : ''}${(/\s/.test(c.trim()) && !/^([A-Z]{3} -?[\d,.]+|\d+ days?( late)?)$/.test(c.trim())) || c.trim().length > 18 ? '' : `${align[j] ? ' ' : ''}nw`}`;
+      const cls = (c, j) => (nw(c, j) ? ` class="${nw(c, j)}"` : '');
+      out.push(`<table${head.length >= 7 ? ' class="wide"' : ''}><thead><tr>${head.map((h, j) => `<th${align[j] ? ' class="r"' : ''}>${inline(h)}</th>`).join('')}</tr></thead><tbody>${rows.slice(2).map((r) => `<tr>${cells(r).map((c, j) => `<td${cls(c, j)}>${inline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`);
       continue;
     }
     if (/^# /.test(l)) { closeList(); out.push(`<h1>${inline(l.slice(2))}</h1>`); continue; }
