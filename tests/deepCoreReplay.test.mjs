@@ -508,6 +508,11 @@ try {
     assert.match(yt.summary, /## In short\n\n- \*\*2 dates look mistyped\*\*: SO-102 promised 2016-11-29 \(10 years before the export\); PO-A3 expected 2062-12-03 \(36 years after the export\)\. They are used as written/);
     assert.doesNotMatch(yt.summary, /- \*\*Pioneer Builders\*\*: "A note/);
     assert.doesNotMatch(plain.summary, /mistyped/);
+    // Stock written with its unit ("1000.5 Mtr", "0 Kit", "120 Pcs"): read, same promise check.
+    const su = run((x) => (/^Item Code/.test(x) ? x.split('\n').map((l, i) => (i === 0 || !l ? l : l.replace(/^([^,]*,[^,]*,([^,]*),)([\d.]+),/, (m, pre, u, q) => `${pre}${q} ${u === 'm' ? 'Mtr' : u === 'kit' ? 'Kit' : 'Pcs'},`))).join('\n') : x));
+    assert.equal(su.status, 'DONE', su.error || '');
+    assert.deepEqual(sig(su), sig(plain));
+    assert.doesNotMatch(su.summary, /is not a quantity/);
     // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
     for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
       const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });

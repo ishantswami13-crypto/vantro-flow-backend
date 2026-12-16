@@ -184,6 +184,10 @@ The plan has no unit conversion: an order for 10 Box of an item whose stock is c
 
 A promise typed 2016-11-29 for 2026-11-29 made SO-102 "3650 days late", let it take stock ahead of SO-101 (which then showed late too), and drafted a customer note saying "due 29 Nov 2016". A promise more than a year before the export, or any promise or ETA more than two years after it, is now said first in "In short" ("2 dates look mistyped: SO-102 promised 2016-11-29 (10 years before the export)"), and no customer note is drafted on such a date. The dates are still used as written: nothing is guessed. Demos, variants and benchmark unchanged.
 
+## Quantities written with a measure
+
+Stock written "1000.5 Mtr" or "0 Kit" was refused ("is not a quantity"), so the item dropped out and its orders could not be checked. A measure after the number (m, Mtr, kg, Kgs, L, Ltr, ml, g, Set, Kit), like Pcs and Nos before, is the item's own unit and is read. Units that hide a multiplier (Box, Case, Pack, Dozen) are still refused, so "10 Box" is named instead of being read as 10 pieces. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.
