@@ -270,6 +270,22 @@ try {
       assert.equal(f.money.amount, 10210000);
     } finally { fs.rmSync(xd, { recursive: true, force: true }); }
   });
+  check('promise check with receivables: customers who owe overdue money and have orders ready soon, hand-checked', () => {
+    const rf = path.join(os.tmpdir(), `outstanding-ship-${process.pid}.csv`);
+    fs.writeFileSync(rf, 'Party,Bill Ref,Bill Date,Due on,Pending Amount\nNorthgate Valve Pvt Ltd,INV-7710,15/09/2026,15/10/2026,"1,240,000.00"\nPrecision Shafts Co,INV-7744,20/11/2026,20/12/2026,"350,000.00"\nBrightline Optics,INV-7690,01/10/2026,31/10/2026,"210,000.00"\n');
+    try {
+      const r = replay([...args.filter((x, i) => !(x === '--delay' || args[i - 1] === '--delay')), '--receivables', rf]);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      const json = JSON.parse(fs.readFileSync(path.join(dir, 'northmore-replay/replay-result.json'), 'utf8'));
+      // Brightline: 210,000 due 31 Oct, 40 days overdue; SO-26-7004 (860,000) ready 17 Dec,
+      // within 14 days. Northgate owes more but its cells are ready 8 Jan: not listed.
+      // Precision Shafts is not yet due: not listed.
+      assert.deepEqual(json.beforeYouShip.customers.map((c) => [c.customer, c.overdue, c.oldestOverdueBill.daysOverdue, c.orders.map((o) => o.orderId), c.exposureIfShippedUnpaid]),
+        [['Brightline Optics', 210000, 40, ['SO-26-7004'], 1070000]]);
+      assert.match(r.summary, /## Before you ship/);
+      assert.match(r.summary, /does not hold or send anything/);
+    } finally { fs.rmSync(rf, { force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);

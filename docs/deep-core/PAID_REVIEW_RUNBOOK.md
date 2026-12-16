@@ -23,8 +23,9 @@ English, Traditional and Simplified Chinese headers are read. Taiwan ROC dates (
 Put the four main files in one folder. Keep the later PO export, GRN history and receivables files outside it (or pass them by path; they are excluded from the folder scan).
 
 ```bash
-# Day one, no supplier news: which promises are late, tight or safe; room per PO
-node scripts/deep-core/replay.js ./acme --as-of 2026-12-10 --currency INR --build PMP-SET=3 --history ./grn.csv
+# Day one, no supplier news: which promises are late, tight or safe; room per PO;
+# with receivables, who owes overdue money and has orders ready to ship soon
+node scripts/deep-core/replay.js ./acme --as-of 2026-12-10 --currency INR --build PMP-SET=3 --history ./grn.csv --receivables ./outstanding.csv
 
 # A specific delay
 node scripts/deep-core/replay.js ./acme --as-of 2026-12-10 --delay PO/26-27/311=2026-12-19 \

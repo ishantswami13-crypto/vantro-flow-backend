@@ -40,7 +40,7 @@ const fs = require('fs');
 const path = require('path');
 const LI = require('../../lib/domain/decisions/ledgerImport');
 const { readLedgerFile } = LI;
-const { fromLedgerRecords, creditExposureAtRisk } = require('../../lib/domain/discovery/receivables');
+const { fromLedgerRecords, creditExposureAtRisk, dispatchWatch } = require('../../lib/domain/discovery/receivables');
 const { run } = require('../../lib/domain/semantics/pipeline');
 const SR = require('../../lib/domain/discovery/supplierReliability');
 const { slipTolerance } = require('../../lib/domain/discovery/slipTolerance');
@@ -418,7 +418,17 @@ function boardLines(board, fmt, currency) {
   return lines;
 }
 
-function outlookSummary(first, a, hist, proj, tol, board) {
+function watchLines(w, fmt) {
+  const t = w.totals;
+  const lines = ['## Before you ship: customers who already owe overdue money', '', `Receivables export: ${t.bills} open invoices, ${t.customers} customers, outstanding ${fmt(t.outstanding)}, overdue ${fmt(t.overdue)}${w.rejectedRows ? `; ${w.rejectedRows} row(s) could not be read and are left out` : ''}. Orders below can be ready within 14 days.`, ''];
+  if (!w.customers.length) { lines.push('No customer with an overdue invoice has an order ready to ship in the next 14 days (names matched exactly or by legal-name key, never fuzzily).'); return lines; }
+  lines.push('| Customer | Overdue | Oldest overdue | Ready to ship soon | Owed if shipped unpaid |', '|---|---:|---|---|---:|');
+  for (const c of w.customers) lines.push(`| ${c.customer} | ${fmt(c.overdue)} | ${c.oldestOverdueBill ? `${c.oldestOverdueBill.bill}, ${c.oldestOverdueBill.daysOverdue} days` : ''} | ${c.orders.map((o) => `${o.orderId} ${fmt(o.value)} (ready ${o.readyAt})`).join('; ')} | ${fmt(c.exposureIfShippedUnpaid)} |`);
+  lines.push('', 'A natural moment to ask for the overdue amount is before these orders ship. Northmore does not hold or send anything; the decision is the owner\'s.');
+  return lines;
+}
+
+function outlookSummary(first, a, hist, proj, tol, board, watch = null) {
   const s2 = first.trace.steps.find((x) => x.n === 2) || {};
   const fmt = money(a.currency);
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
@@ -426,6 +436,7 @@ function outlookSummary(first, a, hist, proj, tol, board) {
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push('', ...boardLines(board, fmt, a.currency));
+  if (watch) lines.push('', ...watchLines(watch, fmt));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
   if (!Object.keys(a.build).length) lines.push('', 'No build time was given: an assembled order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
@@ -493,11 +504,12 @@ function replay(argv) {
     const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     a.unreadWarnings = unreadQuantityWarnings(first.model, tables);
-    const md = outlookSummary(first, a, hist, proj, tol, board);
+    const watch = position ? { totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
+    const md = outlookSummary(first, a, hist, proj, tol, board, watch);
     fs.mkdirSync(a.out, { recursive: true });
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, ...(watch ? { beforeYouShip: watch } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
     return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board };
   }
   let change;
