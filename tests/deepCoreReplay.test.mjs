@@ -143,6 +143,9 @@ try {
     assert.deepEqual(json.history.projection.moved.map((m) => m.poRef), ['PO-26-2612', 'PO-26-2614']);
     assert.deepEqual(json.history.projection.findings, []);
     assert.match(r.summary, /On top of that: if suppliers slip as usual/);
+    // 18 Dec -> 15 Jan is 28 days; Arcwell's worst past receipt was 20 days late.
+    assert.match(r.summary, /For Arcwell Robotics, the 28-day move of PO-26-2611 is longer than anything in its 5 past receipts \(worst 20 days late\)\./);
+    assert.match(r.summary, /0 messages sent\.$/, 'the run-time line stays last');
   });
   check('a history file without a received-date column is refused, naming its headers', () => {
     const hf = path.join(os.tmpdir(), `hist-${process.pid}.csv`);
