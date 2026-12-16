@@ -61,7 +61,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const a = { folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
+  const a = { currencyGiven: false, folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
@@ -78,7 +78,7 @@ function parseArgs(argv) {
     }
     else if (k === '--later-day') a.laterDay = v();
     else if (k === '--delay') { const [po, day] = v().split('='); a.delays.push({ po, day }); }
-    else if (k === '--currency') a.currency = v().toUpperCase();
+    else if (k === '--currency') { a.currency = v().toUpperCase(); a.currencyGiven = true; }
     else if (k === '--build') { const [sku, d] = v().split('='); a.build[sku] = { days: Number(d), source: 'STATED by the customer for this replay' }; }
     else if (k === '--slots') { const [sku, n] = v().split('='); a.slots[sku] = { slots: Number(n), source: 'STATED by the customer for this replay' }; }
     else if (k === '--assumptions') a.assumptions = v();
@@ -235,7 +235,7 @@ function partialLine(p, fmt) {
 function summary(res, a, change, cash = null) {
   const fmt = money(a.currency);
   const s = (n) => res.trace.steps.find((x) => x.n === n) || {};
-  const lines = ['# Supplier-delay replay', '', `Exports taken ${a.asOf}. Currency ${a.currency}. Nothing was sent; the prepared action is simulated.`, ''];
+  const lines = ['# Supplier-delay replay', '', `Exports taken ${a.asOf}. Currency ${a.currency}. Nothing was sent; the prepared action is simulated.`, ...(a.currencyNote ? ['', a.currencyNote] : []), ''];
   lines.push('## What the files are', '');
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
@@ -441,7 +441,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null) {
   const s2 = first.trace.steps.find((x) => x.n === 2) || {};
   const fmt = money(a.currency);
   const ROLE = { products: 'item master', components: 'bill of materials', orders: 'open customer orders', purchase_lines: 'open purchase orders' };
-  const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, '', '## What the files are', ''];
+  const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
   lines.push('', ...boardLines(board, fmt, a.currency));
@@ -479,9 +479,26 @@ function unreadQuantityWarnings(model, tables) {
   return out;
 }
 
+// Base currency when --currency is not given: the most common code in the
+// files' currency columns (Curr, Ccy, Currency, 幣別 ...). None found: INR,
+// and the report says it was assumed.
+const CURRENCY_HEADERS = new Set(['currency', 'ccy', 'curr', 'currency code', '幣別', '币别', '幣種', '币种', '交易幣別', '交易币别']);
+function detectCurrency(tables) {
+  const count = new Map();
+  for (const t of tables) {
+    t.headers.forEach((h, i) => {
+      if (!CURRENCY_HEADERS.has(String(h).trim().toLowerCase())) return;
+      for (const r of t.rows) { const c = String(r[i] == null ? '' : r[i]).trim().toUpperCase(); if (/^[A-Z]{3}$/.test(c)) count.set(c, (count.get(c) || 0) + 1); }
+    });
+  }
+  const top = [...count.entries()].sort((x, y) => y[1] - x[1])[0];
+  return top ? { code: top[0], note: `Currency ${top[0]}: the most common code in the files' currency columns (${[...count.entries()].map(([c, n]) => `${c} ${n}`).join(', ')}).` } : { code: 'INR', note: 'Currency INR assumed: no currency column found. Pass --currency if the amounts are in another currency.' };
+}
+
 function replay(argv) {
   const a = parseArgs(argv);
   const tables = loadFolder(a.folder, [a.later, a.receivables, a.history].filter(Boolean));
+  if (!a.currencyGiven) { const c = detectCurrency(tables); a.currency = c.code; a.currencyNote = c.note; }
   const rp = a.receivables ? receivablesPreview(a.receivables, a.asOf) : null;
   if (rp && rp.error) return { status: 'ERROR', exitCode: 1, error: rp.error };
   let hist = null;

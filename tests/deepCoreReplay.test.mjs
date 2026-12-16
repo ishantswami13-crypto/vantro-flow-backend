@@ -319,6 +319,12 @@ try {
       assert.match(d.summary, /For 弧威機器人股份有限公司, the 28-day move of PO-26-2611 is longer than anything in its 5 past receipts/);
     } finally { fs.rmSync(tw, { recursive: true, force: true }); }
   });
+  check('no --currency: the base currency is read from the files and the report says how', () => {
+    const r = replay([dir, '--as-of', '2026-12-10', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7']);
+    assert.equal(r.status, 'DONE');
+    assert.match(r.summary, /Currency TWD: the most common code in the files' currency columns \(TWD 10\)\./);
+    assert.equal(r.board.totals.SAFE.value, 16570000, 'TWD amounts added as the base currency, not set aside as another currency');
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);
