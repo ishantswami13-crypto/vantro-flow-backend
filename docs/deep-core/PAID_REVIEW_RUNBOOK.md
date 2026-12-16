@@ -46,6 +46,7 @@ Exit codes: 0 done, 1 error (message says which file and column), 2 questions op
 - **Placeholders.** Every term not given by the customer is marked PLACEHOLDER. Do not present a recommendation that turns on a placeholder (see the sensitivity lines) as a finding.
 - **Projections are projections.** The "if suppliers slip as usual" section is from the GRN history, not a supplier's date. Fewer than 5 receipts gives no prediction.
 - **Currency.** Totals add the base currency only; other currencies are counted, not added.
+- **Read "In short" first, then the files section.** It warns, in this order, when: no stock column was read (every order then looks short); lines could not be checked (item code not in the item master, or no promise date); order, PO, item-master or BOM rows were refused; PO lines are past their date and not received (planned as arriving today). The files section names what was changed on the way in: repeated page headers and total rows left out, stock added up across godowns, negative stock counted as 0, rows identical to an earlier row counted once, lines marked closed or cancelled left out. Each of these is a question for the customer before the report is final.
 
 ## 4. Deliver
 
