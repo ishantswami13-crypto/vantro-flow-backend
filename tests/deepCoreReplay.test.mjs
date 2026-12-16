@@ -331,6 +331,34 @@ try {
     assert.match(r.summary, /Currency TWD: the most common code in the files' currency columns \(TWD 10\)\./);
     assert.equal(r.board.totals.SAFE.value, 16570000, 'TWD amounts added as the base currency, not set aside as another currency');
   });
+  check('no bill of materials (trading files): confirming a question with nothing proposed is refused with what to do', () => {
+    const MER = path.join(ROOT, 'bench/deep-core/datasets/meridian');
+    const nd = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-nobom-'));
+    try {
+      for (const f of ['1-meridian-item-master.csv', '3-meridian-open-purchase-orders.csv', '4-meridian-open-sales-orders.csv']) fs.copyFileSync(path.join(MER, f), path.join(nd, f));
+      const nargs = [nd, '--as-of', '2026-11-23'];
+      const q = replay(nargs);
+      assert.equal(q.status, 'QUESTIONS');
+      const af = path.join(nd, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id].decision = 'CONFIRM';
+      fs.writeFileSync(af, JSON.stringify(t));
+      const bad = replay(nargs);
+      assert.equal(bad.status, 'ERROR');
+      assert.match(bad.error, /has no proposal to confirm\. Use CORRECT with "object" set to the right column \(one of: Ordered\)/);
+      const qid = 'field:3-meridian-open-purchase-orders.csv:quantity';
+      t.answers[qid].decision = 'CORRECT';
+      t.answers[qid].object = '';
+      fs.writeFileSync(af, JSON.stringify(t));
+      assert.match(replay(nargs).error, /marked CORRECT but "object" is empty/);
+      t.answers[qid].object = 'Ordered';
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(nargs);
+      assert.equal(r.status, 'DONE', r.error || '');
+      // Without the kit BOM, the kit order cannot be built from anything on record.
+      assert.match(r.summary, /\| SO-103 \|[^\n]*\*\*Not covered\*\* \| short: 5 x KIT-OFF \|/);
+    } finally { fs.rmSync(nd, { recursive: true, force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);

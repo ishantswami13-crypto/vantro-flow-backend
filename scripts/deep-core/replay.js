@@ -59,6 +59,7 @@ const DECISIONS = new Set(['CONFIRM', 'CORRECT', 'REJECT']);
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 
 class UsageError extends Error {}
+class AnswerError extends Error {}
 
 function parseArgs(argv) {
   const a = { currencyGiven: false, folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
@@ -138,6 +139,10 @@ function loadAnswers(file) {
   for (const [id, x] of Object.entries(raw.answers || raw)) {
     if (!x || !DECISIONS.has(String(x.decision || '').toUpperCase())) continue;
     const decision = String(x.decision).toUpperCase();
+    // Nothing was proposed, so there is nothing to confirm: the answer must
+    // name the column (CORRECT) or say there is none (REJECT).
+    if (decision === 'CONFIRM' && x.proposed === null) throw new AnswerError(`${file}: "${x.question || id}" has no proposal to confirm. Use CORRECT with "object" set to the right column${(x.alternatives || []).length ? ` (one of: ${x.alternatives.join(', ')})` : ''}, or REJECT if the file has no such column.`);
+    if (decision === 'CORRECT' && (x.object == null || x.object === '')) throw new AnswerError(`${file}: "${x.question || id}" is marked CORRECT but "object" is empty. Put the right value in "object".`);
     out[id] = { decision, ...(decision === 'CORRECT' ? { object: x.object } : {}), ...(x.reason ? { reason: x.reason } : {}), ...(x.override ? { override: true } : {}) };
   }
   return out;
@@ -454,7 +459,7 @@ function boardLines(board, fmt, currency) {
   for (const l of shown) {
     const dd = (x) => `${x} day${x === 1 ? '' : 's'}`;
     const margin = l.slackDays == null ? '' : l.slackDays < 0 ? `${dd(-l.slackDays)} late` : dd(l.slackDays);
-    const waits = l.state === 'UNKNOWN' ? (l.neededBy ? 'item not linked' : 'no promise date') : l.state === 'BROKEN' && l.neededBy < board.asOfDay && !l.waitsOn.length ? 'in stock; the promise date has already passed' : l.waitsOn.map((w) => `${w.poRef} (${w.supplier || 'supplier?'})`).join(', ') || (l.state === 'NOT_COVERED' ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.itemId}`).join(', ')}` : 'stock');
+    const waits = l.state === 'UNKNOWN' ? (l.neededBy ? 'item not linked' : 'no promise date') : l.state === 'BROKEN' && l.neededBy < board.asOfDay && !l.waitsOn.length ? 'in stock; the promise date has already passed' : l.waitsOn.map((w) => `${w.poRef} (${w.supplier || 'supplier?'})`).join(', ') || (l.state === 'NOT_COVERED' ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.item || x.itemId}`).join(', ')}` : 'stock');
     lines.push(`| ${l.orderId} | ${l.customerName} | ${l.productName} | ${l.value == null ? '' : l.currency && l.currency !== currency ? money(l.currency)(l.value) : fmt(l.value)} | ${l.neededBy || ''} | ${l.readyAt || ''} | ${margin} | ${STATE[l.state]} | ${waits} |`);
   }
   if (shown.length < board.lines.length) lines.push('', `${board.lines.length - shown.length} more order line(s) not listed here (when the book is long, up to ${PER} late, ${PER} not covered and ${PER} tight lines are shown, most urgent first; the totals above count every line). Every line is in replay-result.json.`);
@@ -546,7 +551,8 @@ function replay(argv) {
     if (!hist.ok) return { status: 'ERROR', exitCode: 1, error: `${path.basename(a.history)}: ${hist.error}` };
     hist.track = SR.trackRecord(hist.receipts);
   }
-  const answers = loadAnswers(a.answers);
+  let answers;
+  try { answers = loadAnswers(a.answers); } catch (e) { if (e instanceof AnswerError) return { status: 'ERROR', exitCode: 1, error: e.message }; throw e; }
   // Flags override the file; anything not given stays a labelled placeholder.
   const assumptions = { ...(a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {}), ...a.terms };
   const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null, buildSlots: Object.keys(a.slots).length ? a.slots : null };
@@ -564,7 +570,11 @@ function replay(argv) {
   if (!a.later && !a.delays.length) {
     // No change stated: the promise check, room per PO and, with a receipt
     // history, what happens if each supplier slips as usual.
-    if (!first.inputs) return { status: 'ERROR', exitCode: 1, error: `the files could not be read into a plan (${first.reason || 'unknown reason'})` };
+    if (!first.inputs) {
+      const st2 = (first.trace.steps.find((x) => x.n === 2) || {});
+      const why = [...(st2.stillOpen || []).map((q) => `open: ${q}`), ...(st2.blocked || []).map((b) => `${b.table} blocked by ${[...(b.blockedBy || []), ...(b.errors || [])].join('; ') || 'an unanswered question'}`)];
+      return { status: 'ERROR', exitCode: 1, error: `the files could not be read into a plan (${first.reason || 'unknown reason'})${why.length ? `: ${why.join(' | ')}` : ''}` };
+    }
     const proj = hist ? SR.projectUsualSlips(first.inputs, hist.track, { asOfDay: a.asOf, baseCurrency: a.currency, historyFile: path.basename(a.history) }) : null;
     const tol = slipTolerance(first.inputs, { asOfDay: a.asOf });
     const board = promiseBoard(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
