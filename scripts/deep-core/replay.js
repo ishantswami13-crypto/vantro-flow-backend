@@ -608,7 +608,7 @@ function delayInShort(res, a, cash, proj) {
   const fmt = money(a.currency);
   const f = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   const comb = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
-  const out = [a.noStock || null];
+  const out = [a.noStock || null, a.units || null];
   if (f && f.assessment && f.assessment.atRisk && f.assessment.atRisk.length && f.assessment.atRisk.every((l) => l.value == null)) out.push('**No price was read for the late orders**, so the value at risk below is not known (shown as 0). If the order file has a price column, it was not recognised.');
   if (comb) out.push(`**${fmt(comb.money.amount)}** of customer orders become late with all the moved shipments together (${listOrders(comb.affected.orders)}).`);
   if (f) out.push(`**${fmt(f.money.amount)}** of customer orders (${listOrders(f.affected.orders)}) become late because ${f.affected.supplier} moved ${f.affected.purchaseLine} by ${f.assessment.delayDays} days.`);
@@ -633,7 +633,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const fmt = money(a.currency);
   const T = board.totals;
   const n = (k) => (T[k] ? T[k].lines : 0);
-  const out = [a.noStock || null];
+  const out = [a.noStock || null, a.units || null];
   if (board.lines.length && board.lines.every((l) => l.value == null)) out.push('**No price was read from the order file**, so no values are shown or added up. If it has a price column, it was not recognised: check its heading and values.');
   if (changes) {
     const bits = [];
@@ -810,6 +810,39 @@ function unlinkedLines(inputs) {
 function duplicateLines(step2) {
   const d = (step2 && step2.duplicateRows) || [];
   return d.length ? ['', ...d.map((x) => `${x.table}: ${x.count} row${x.count === 1 ? ' is' : 's are'} the same as an earlier row and counted once (row${x.rows.length === 1 ? '' : 's'} ${x.rows.join(', ')}${x.count > x.rows.length ? ' ...' : ''}).${x.kind === 'components' ? ' If a part is really needed on both rows, put the total in one row\'s quantity.' : ''}`)] : [];
+}
+
+// Units of measure. An order in "Box" against stock counted in "Pcs" is
+// compared as if one box were one piece: the plan has no conversion. Where
+// the item master and an order or PO file both have a unit column and they
+// disagree for a line, it is said first. Spellings of the same unit (Pcs,
+// Nos, Each) are the same unit here.
+const UNIT_HEADER = /^(uom|u\.?o\.?m\.?|unit|units|uqc|unit of measure|單位|单位)$/i;
+const UNIT_SAME = { pcs: 'pc', pc: 'pc', nos: 'pc', no: 'pc', each: 'pc', ea: 'pc', unit: 'pc', units: 'pc', piece: 'pc', pieces: 'pc', kgs: 'kg', kg: 'kg', mtr: 'm', mtrs: 'm', m: 'm', meter: 'm', metre: 'm', ltr: 'l', l: 'l', litre: 'l', liter: 'l', sets: 'set', set: 'set', boxes: 'box', box: 'box' };
+const unitKey = (u) => { const k = String(u || '').trim().toLowerCase().replace(/\.$/, ''); return UNIT_SAME[k] || k; };
+function unitColumn(t) {
+  if (!t) return -1;
+  return t.headers.findIndex((h, i) => UNIT_HEADER.test(String(h).trim()) && t.rows.some((r) => String(r[i] || '').trim()) && t.rows.every((r) => !/^\s*[\d.,]+\s*$/.test(String(r[i] || ''))));
+}
+function unitMismatches(inputs, tables) {
+  if (!inputs || !tables) return [];
+  const byName = new Map(tables.map((t) => [t.name, t]));
+  const unitOf = (tableName, row) => { const t = byName.get(tableName); const c = unitColumn(t); if (c < 0 || !row) return null; const r = t.rows[row - 2]; return r ? String(r[c] || '').trim() || null : null; };
+  const prodUnit = new Map((inputs.products || []).map((p) => [p.id, unitOf(p._table, p._row)]));
+  const out = [];
+  const check = (l, ref) => {
+    const mine = unitOf(l._table, l._row);
+    const theirs = prodUnit.get(l.productId);
+    if (mine && theirs && unitKey(mine) !== unitKey(theirs)) out.push({ ref, sku: l.sku || l.itemName || '', unit: mine, stockUnit: theirs });
+  };
+  for (const o of inputs.orderLines || []) check(o, o.orderId);
+  for (const l of inputs.inbound || []) check(l, l.poRef);
+  return out;
+}
+function unitShort(list) {
+  if (!list.length) return null;
+  const shown = list.slice(0, 3).map((m) => `${m.ref} is in ${m.unit}, ${m.sku} is counted in ${m.stockUnit}`).join('; ');
+  return `**Units differ on ${list.length} line${list.length === 1 ? '' : 's'}**: ${shown}${list.length > 3 ? `; and ${list.length - 3} more` : ''}. Quantities are compared as written, with no conversion: check ${list.length === 1 ? 'this line' : 'these lines'} or put the quantity in the stock unit.`;
 }
 
 // Lines the export marks closed or cancelled: left out of supply and demand, by name.
@@ -1043,6 +1076,7 @@ function replay(argv) {
     a.leftOut = leftOutShort(first.trace.steps.find((x) => x.n === 2));
     a.closedByStatus = first.inputs.closedByStatus || [];
     a.undated = undatedShort(first.inputs, board);
+    a.units = unitShort(unitMismatches(first.inputs, a.tables || tables));
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;
@@ -1096,6 +1130,7 @@ function replay(argv) {
     md = [...parts, '', ...historySection(hist, proj, money(a.currency), true, tol, moves), ...(tail ? ['', tail] : [])].join('\n');
   }
   a.undated = undatedShort(res.inputs, null);
+  a.units = unitShort(unitMismatches(res.inputs, a.tables || tables));
   md = withInShort(md, delayInShort(res, a, cash, proj));
   fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
   fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf }));

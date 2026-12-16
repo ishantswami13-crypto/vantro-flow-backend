@@ -176,8 +176,13 @@ Demos, variants and benchmark unchanged. A second order file with different colu
 
 A customer who keeps items, BOM, POs and orders as sheets of one .xlsx had only the first sheet read; the other lists were dropped with no word, and the run then failed for lack of orders and POs. Every sheet with a header row is now its own table, named "file.xlsx [Sheet]" (a one-sheet workbook keeps the file name, so earlier answers still apply). Sheets with the same columns are read as one list, as with files. The Meridian files as one workbook give the same promise check. Demos, variants and benchmark unchanged.
 
+## Units that differ
+
+The plan has no unit conversion: an order for 10 Box of an item whose stock is counted in pcs was compared as 10 pcs, with no word. Where the item master and the order or PO file both have a unit column (UOM, Unit, UQC, 單位) and they disagree on a line, "In short" says so first and names the line. Spellings of one unit count as the same (Pcs, Nos, Each; m, Mtr; kg, Kgs). Nothing is converted. Demos, variants and benchmark unchanged; Kestrel gives no warning.
+
 ## Not done
 
+- Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).
 - Integration with PR #102's `lib/import/locale.js` (localized dates for the receivables mapper) when the stacks merge: both now read `2026年3月12日`; only this branch reads ROC.
 - The usual-slip projection treats each supplier's lateness as the same for every item and season; it does not learn trends. 80% is fixed, not a flag yet.

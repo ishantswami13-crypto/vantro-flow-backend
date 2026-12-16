@@ -496,6 +496,12 @@ try {
     assert.equal(nd.status, 'DONE', nd.error || '');
     assert.match(nd.summary, /- \*\*1 open PO line has no expected date\*\* and is not counted as supply: PO-A2 \(Volta Components, 150 x DRV-24V\)\. Orders that need it show late or not covered until a date is added: SO-103\. Ask the supplier for a date\./);
     assert.match(nd.summary, /- \*\*Volta Components\*\*: "Please give us a delivery date for PO-A2 \(150 x DRV-24V\): we have none on record\. When will you deliver\?"/);
+    // An order in Box against stock counted in pcs: said first. Nos = pcs, Mtr = m, Kit = kit are the same unit.
+    const un = run((x) => (/^SO,/.test(x) ? x.split('\n').map((l, i) => (!l ? l : i === 0 ? `${l},UOM` : `${l},${l.startsWith('SO-101') ? 'Box' : l.includes('CBL') ? 'Mtr' : l.includes('KIT') ? 'Kit' : 'Nos'}`)).join('\n') : x));
+    assert.equal(un.status, 'DONE', un.error || '');
+    assert.deepEqual(sig(un), sig(plain));
+    assert.match(un.summary, /## In short\n\n- \*\*Units differ on 1 line\*\*: SO-101 is in Box, LED-40W is counted in pcs\. Quantities are compared as written, with no conversion/);
+    assert.doesNotMatch(plain.summary, /Units differ/);
     // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
     for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
       const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });
