@@ -484,6 +484,13 @@ try {
     assert.deepEqual(sig(nil), sig(plain));
     assert.match(nil.summary, /1-meridian-item-master\.csv: "Closing Qty" has "Nil" on 2 rows; read as 0\./);
     assert.doesNotMatch(nil.summary, /No stock column was read/);
+    // One customer and one supplier written two ways: one row in "By customer", one supplier draft.
+    const nm = run((x) => x.replace('SO-101,1,Kiran Electricals', 'SO-101,1,M/s KIRAN ELECTRICALS PVT LTD').replace('PO-A2,1,Volta Components', 'PO-A2,1,LUMEN IMPORTS PVT. LTD.'));
+    assert.equal(nm.status, 'DONE', nm.error || '');
+    assert.match(nm.summary, /\| Kiran Electricals \| 2 \| INR 137,555 \|/);
+    assert.match(nm.summary, /counted as one customer .*"Kiran Electricals" = "M\/s KIRAN ELECTRICALS PVT LTD"\./);
+    assert.match(nm.summary, /- \*\*Lumen Imports\*\* \(also written "LUMEN IMPORTS PVT\. LTD\."\): "Please confirm the delivery dates for PO-A1 .*; and PO-A2 /);
+    assert.equal((nm.summary.match(/^- \*\*Lumen Imports/gm) || []).length, 1);
     // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
     for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
       const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });

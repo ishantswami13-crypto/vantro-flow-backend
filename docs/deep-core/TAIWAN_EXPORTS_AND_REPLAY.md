@@ -154,6 +154,10 @@ Tally and hand-kept sheets write zero stock as "Nil". That one word made the who
 
 A person correcting a column types its heading as they see it. On a file headed "ORDERED" or "Ordered:", the answer "Ordered" was refused as "not in the file" and the file was blocked. When exactly one heading matches ignoring case, spaces and a trailing colon or full stop, that heading is used. Demos, variants and benchmark unchanged.
 
+## One party written two ways
+
+Indian exports often write the same party as "Kiran Electricals" on one order and "M/s KIRAN ELECTRICALS PVT LTD" on the next. The report counted them as two customers in "By customer" (splitting the late value) and wrote two supplier drafts for one supplier. Customers and suppliers are now grouped by the same legal-name key used for receivables and history matching (case, punctuation and legal-form words set aside, and now a leading "M/s" or "Messrs."), never by likeness. The first spelling is shown and the others are named next to it. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).

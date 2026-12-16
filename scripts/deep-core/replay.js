@@ -461,6 +461,25 @@ function toleranceLines(tol, track, fmt) {
 
 // One question per supplier whose open lines have little room: the date
 // the business needs, from the plan. Text only; nothing is sent.
+// One supplier or customer written two ways ("Lumen Imports", "LUMEN IMPORTS
+// PVT. LTD.", "M/s Kiran Electricals") is one party: grouped by the same
+// legal-name key used for matching everywhere here, never fuzzily. The first
+// spelling is shown; the others are named next to it.
+const nameKey = (n) => normalizeName(n || '') || String(n || '').toLowerCase();
+function byName(items, nameOf) {
+  const m = new Map();
+  for (const it of items) {
+    const n = nameOf(it) || '';
+    const k = nameKey(n);
+    if (!m.has(k)) m.set(k, { name: n, also: new Set(), items: [] });
+    const g = m.get(k);
+    if (n !== g.name) g.also.add(n);
+    g.items.push(it);
+  }
+  return m;
+}
+const alsoWritten = (g) => (g.also.size ? ` (also written ${[...g.also].map((x) => `"${x}"`).join(', ')})` : '');
+
 function supplierQuestions(tol, track, inputs) {
   const byKey = new Map((track || []).map((t) => [t.key, t]));
   const pick = tol.filter((t) => {
@@ -469,17 +488,17 @@ function supplierQuestions(tol, track, inputs) {
     return t.slackDays <= 7 || t.overdueDays > 0 || (tr && tr.predicts && tr.p80LateDays > t.slackDays);
   });
   if (!pick.length) return [];
-  const by = new Map();
-  for (const t of pick) { if (!by.has(t.supplier)) by.set(t.supplier, []); by.get(t.supplier).push(t); }
+  const by = byName(pick, (t) => t.supplier);
   const lines = ['## Questions to ask suppliers now', '', 'Drafts from the plan, for the owner or buyer to send in their own words. Nothing is sent from here.', ''];
-  for (const [sup, ts] of by) {
+  for (const g of by.values()) {
+    const ts = g.items;
     const items = ts.map((t) => {
       const l = (inputs.inbound || []).find((x) => x.purchaseLineId === t.purchaseLineId) || {};
       const open = Number(l.quantity) - Number(l.receivedQuantity || 0);
       const p = (inputs.products || []).find((x) => x.id === l.productId) || {};
       return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}${t.overdueDays ? ` and not yet received` : ''}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
     });
-    lines.push(`- **${sup}**: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. ${ts.some((t) => t.overdueDays) ? 'When will you deliver?' : `Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?`}"`);
+    lines.push(`- **${g.name}**${alsoWritten(g)}: "Please confirm the delivery date${items.length > 1 ? 's' : ''} for ${items.join('; and ')}. ${ts.some((t) => t.overdueDays) ? 'When will you deliver?' : `Can you hold ${items.length > 1 ? 'these dates' : 'this date'}?`}"`);
   }
   return lines;
 }
@@ -491,10 +510,10 @@ function supplierQuestions(tol, track, inputs) {
 const fmtDay = (d) => new Date(`${d}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 function customerNotes(rows, { why = 'a delivery from our supplier is arriving late', asOfDay = null } = {}) {
   if (!rows.length) return [];
-  const by = new Map();
-  for (const r of rows) { const k = r.customerName || 'Customer'; if (!by.has(k)) by.set(k, []); by.get(k).push(r); }
+  const by = byName(rows, (r) => r.customerName || 'Customer');
   const lines = ['## Notes to customers whose orders will be late', '', 'Drafts for the owner to send in their own words, by phone or WhatsApp. Nothing is sent from here. Telling a customer early, with a date, usually costs less goodwill than a missed date.', ''];
-  for (const [cust, rs] of by) {
+  for (const g of by.values()) {
+    const rs = g.items;
     // Ready now, only the promise date has passed: no supplier reason to give.
     const ready = (r) => asOfDay && r.readyAt && r.readyAt <= asOfDay && !(r.waitsOn || []).length;
     const parts = rs.map((r) => {
@@ -504,7 +523,7 @@ function customerNotes(rows, { why = 'a delivery from our supplier is arriving l
       const part = r.onTimeQty > 0 && r.onTimeQty < r.quantity && r.neededBy ? ` We can ship ${r.onTimeQty} of the ${r.quantity} by ${fmtDay(r.neededBy)} and the rest ${r.readyAt ? `by ${fmtDay(r.readyAt)}` : 'when the material arrives'}, if a part shipment helps you.` : '';
       return `about ${what}: ${when}.${part}`;
     });
-    lines.push(`- **${cust}**: "A note ${parts.length > 1 ? `on ${parts.length} of your orders. First, ` : ''}${parts.join(' Next, ')}${rs.every(ready) ? ' Shall we send it today?"' : ` The reason: ${why}. We are working to bring this forward and will tell you as soon as the date changes."`}`);
+    lines.push(`- **${g.name}**${alsoWritten(g)}: "A note ${parts.length > 1 ? `on ${parts.length} of your orders. First, ` : ''}${parts.join(' Next, ')}${rs.every(ready) ? ' Shall we send it today?"' : ` The reason: ${why}. We are working to bring this forward and will tell you as soon as the date changes."`}`);
   }
   return lines;
 }
@@ -657,9 +676,11 @@ function boardCsv(board) {
 function customerRollup(board, recv, baseCurrency) {
   const by = new Map();
   for (const l of board.lines) {
-    const k = l.customerName || '?';
-    const c = by.get(k) || { customer: k, lines: 0, open: 0, late: 0, tight: 0, lateOrders: [], nextDue: null, other: 0 };
+    const n = l.customerName || '?';
+    const k = nameKey(n);
+    const c = by.get(k) || { customer: n, also: [], lines: 0, open: 0, late: 0, tight: 0, lateOrders: [], nextDue: null, other: 0 };
     c.lines += 1;
+    if (n !== c.customer && !c.also.includes(n)) c.also.push(n);
     if (l.value != null && (!baseCurrency || !l.currency || l.currency === baseCurrency)) {
       c.open += l.value;
       if (l.state === 'BROKEN' || l.state === 'NOT_COVERED') c.late += l.value;
@@ -684,6 +705,8 @@ function rollupLines(roll, fmt) {
   const lines = ['## By customer', '', 'Customers with the most late value first. Every line is also in promise-check.csv for Excel.', '', `| Customer | Open lines | Open value | Late or not covered | Tight | Next due |${owes ? ' Overdue now |' : ''}`, `|---|---:|---:|---:|---:|---|${owes ? '---:|' : ''}`];
   for (const c of roll.slice(0, 15)) lines.push(`| ${c.customer} | ${c.lines} | ${fmt(c.open)}${c.other ? ` (+${c.other} in another currency)` : ''} | ${c.late ? `**${fmt(c.late)}** (${listOrders([...new Set(c.lateOrders)])})` : ''} | ${c.tight ? fmt(c.tight) : ''} | ${c.nextDue || ''} |${owes ? ` ${c.overdue ? fmt(c.overdue) : ''} |` : ''}`);
   if (roll.length > 15) lines.push('', `${roll.length - 15} more customers in promise-check.csv.`);
+  const merged = roll.filter((c) => c.also && c.also.length);
+  if (merged.length) lines.push('', `Written differently, counted as one customer (same name once "M/s", "Pvt Ltd" and punctuation are set aside; never by likeness): ${merged.map((c) => [c.customer, ...c.also].map((x) => `"${x}"`).join(' = ')).join('; ')}.`);
   return lines;
 }
 
