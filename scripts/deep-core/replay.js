@@ -46,6 +46,7 @@ const SR = require('../../lib/domain/discovery/supplierReliability');
 const { slipTolerance } = require('../../lib/domain/discovery/slipTolerance');
 const { promiseBoard } = require('../../lib/domain/discovery/promiseBoard');
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
+const { expandBom } = require('../../lib/domain/decisions/commitments');
 const M = require('../../lib/domain/semantics/model');
 
 const TENANT = 'tenant_replay';
@@ -264,8 +265,14 @@ function summary(res, a, change, cash = null) {
   const partial = partialLine(f.partialShipment, fmt);
   if (partial) lines.push(partial, '');
   for (const p of s(4).paths || []) lines.push(`- ${p.replace(/ -> /g, ' → ')}`);
-  const already = (f.assessment && f.assessment.alreadyAtRisk) || [];
-  if (already.length) lines.push('', `Already late before this delay (not counted above): ${already.map((l) => `${l.orderId} (${fmt(l.value)}, ready ${l.plannedReadyAt || 'not covered'} vs promised ${l.neededBy})`).join('; ')}.`);
+  // Orders already late before the delay, among those that use the delayed
+  // item (directly or inside an assembly); the rest of the book is not this
+  // delay's story. Capped; all of them are in replay-result.json.
+  const delayedItem = f.assessment && f.assessment.lines && res.inputs ? (res.inputs.inbound.find((l) => l.poRef === f.affected.purchaseLine) || {}).productId : null;
+  const usesItem = (l) => delayedItem == null || String(l.productId) === String(delayedItem) || (res.inputs && expandBom(l.productId, res.inputs.bom).has(String(delayedItem)));
+  const already = ((f.assessment && f.assessment.alreadyAtRisk) || []).filter(usesItem);
+  const CAP = 10;
+  if (already.length) lines.push('', `Already late before this delay, using the same item (not counted above): ${already.slice(0, CAP).map((l) => `${l.orderId} (${fmt(l.value)}, ${l.plannedReadyAt ? `ready ${l.plannedReadyAt}` : 'not covered by stock or open POs'} vs promised ${l.neededBy})`).join('; ')}${already.length > CAP ? `; and ${already.length - CAP} more` : ''}.`);
   const b = s(3).buildLead;
   if (b) {
     lines.push('', `Build time after the last part arrives: ${b.applied.map((x) => `${x.sku} ${x.days} days`).join(', ') || 'none applied'}${b.unresolved.length ? `; not found in the item list: ${b.unresolved.join(', ')}` : ''}.`);
