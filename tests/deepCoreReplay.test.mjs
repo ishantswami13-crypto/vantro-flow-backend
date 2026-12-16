@@ -419,6 +419,33 @@ try {
       assert.match(r.summary, /\| SO-103 \|[^\n]*\*\*Not covered\*\* \| short: 5 x KIT-OFF \|/);
     } finally { fs.rmSync(nd, { recursive: true, force: true }); }
   });
+  check('printed exports: repeated page headers and total rows are left out by name, same promise check', () => {
+    const MER = path.join(ROOT, 'bench/deep-core/datasets/meridian');
+    const mm = JSON.parse(fs.readFileSync(path.join(MER, 'manifest.json'), 'utf8'));
+    const run = (mangle) => {
+      const md = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-print-'));
+      try {
+        for (const f of fs.readdirSync(MER).filter((x) => x.endsWith('.csv'))) fs.writeFileSync(path.join(md, f), mangle(fs.readFileSync(path.join(MER, f), 'utf8')));
+        const margs = [md, '--as-of', '2026-11-23'];
+        let r = replay(margs);
+        if (r.status === 'QUESTIONS') {
+          const af = path.join(md, 'northmore-replay/answers.json');
+          const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+          for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], ...(mm.answers[id] || { decision: 'CONFIRM' }) };
+          fs.writeFileSync(af, JSON.stringify(t));
+          r = replay(margs);
+        }
+        return r;
+      } finally { fs.rmSync(md, { recursive: true, force: true }); }
+    };
+    const plain = run((x) => x);
+    // Every file: the header again after the second data row (a page break), and a total at the end.
+    const printed = run((x) => { const l = x.trimEnd().split('\n'); return `${[l[0], l[1], l[2], l[0], ...l.slice(3)].join('\n')}\nGrand Total,,,,999,999,"99,999.00",,\n`; });
+    assert.equal(printed.status, 'DONE', printed.error || '');
+    const sig = (r) => r.board.lines.map((l) => [l.orderId, l.state, l.slackDays, l.value]);
+    assert.deepEqual(sig(printed), sig(plain));
+    assert.match(printed.summary, /4-meridian-open-sales-orders\.csv: 1 repeated header row and 1 total row \("Grand Total"\) not read as data\./);
+  });
   check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
     const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };
     const csv = boardCsv({ lines: [l] });

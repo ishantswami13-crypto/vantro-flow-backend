@@ -49,6 +49,7 @@ const { promiseSnapshot, comparePromiseSnapshots } = require('../../lib/domain/d
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const { expandBom } = require('../../lib/domain/decisions/commitments');
 const M = require('../../lib/domain/semantics/model');
+const { dropNonDataRows } = require('../../lib/domain/semantics/tableClean');
 
 const TENANT = 'tenant_replay';
 const people = {
@@ -124,7 +125,24 @@ function parseArgs(argv) {
 function readTable(file) {
   const r = readLedgerFile(fs.readFileSync(file), path.basename(file));
   if (r.ok === false || !r.headers) throw new UsageError(`${path.basename(file)}: ${r.error || 'could not be read'}`);
-  return { name: path.basename(file), headers: r.headers, rows: r.rows };
+  // Repeated page headers and total rows are not data (see tableClean.js).
+  const c = dropNonDataRows({ headers: r.headers, rows: r.rows });
+  return { name: path.basename(file), headers: r.headers, rows: c.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}) };
+}
+
+// One line per file that had rows which are not data, so nothing is dropped silently.
+function droppedLines(a) {
+  const out = [];
+  for (const t of a.tables || []) {
+    if (!t.dropped) continue;
+    const n = (k) => t.dropped.filter((d) => d.kind === k);
+    const bits = [];
+    if (n('REPEATED_HEADER').length) bits.push(`${n('REPEATED_HEADER').length} repeated header row${n('REPEATED_HEADER').length === 1 ? '' : 's'}`);
+    const tot = n('TOTAL');
+    if (tot.length) bits.push(`${tot.length} total row${tot.length === 1 ? '' : 's'} (${[...new Set(tot.map((d) => `"${d.label}"`))].join(', ')})`);
+    out.push(`${t.name}: ${bits.join(' and ')} not read as data. Row numbers in this report do not count them.`);
+  }
+  return out.length ? ['', ...out] : [];
 }
 
 function loadFolder(folder, exclude) {
@@ -257,7 +275,7 @@ function summary(res, a, change, cash = null) {
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...rejectedLines(s(2)));
+  lines.push(...droppedLines(a), ...rejectedLines(s(2)));
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
@@ -677,7 +695,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...rejectedLines(s2));
+  lines.push(...droppedLines(a), ...rejectedLines(s2));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
   const roll = rollupLines(customerRollup(board, watch ? watch.recv : null, a.currency), fmt);
@@ -739,6 +757,7 @@ function detectCurrency(tables) {
 function replay(argv) {
   const a = parseArgs(argv);
   const tables = loadFolder(a.folder, [a.later, a.receivables, a.history].filter(Boolean));
+  a.tables = tables;
   if (!a.currencyGiven) { const c = detectCurrency(tables); a.currency = c.code; a.currencyNote = c.note; }
   const rp = a.receivables ? receivablesPreview(a.receivables, a.asOf) : null;
   if (rp && rp.error) return { status: 'ERROR', exitCode: 1, error: rp.error };
@@ -787,7 +806,7 @@ function replay(argv) {
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
     fs.writeFileSync(path.join(a.out, 'promise-check.csv'), boardCsv(board));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(watch ? { beforeYouShip: (({ recv, ...w }) => w)(watch) } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(watch ? { beforeYouShip: { totals: watch.totals, rejectedRows: watch.rejectedRows, customers: watch.customers } } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
     return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes };
   }
   let change;
