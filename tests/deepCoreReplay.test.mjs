@@ -224,6 +224,24 @@ try {
       assert.equal(r2.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 744000);
     } finally { fs.rmSync(td, { recursive: true, force: true }); }
   });
+  check('a long order book: the promise check lists what needs attention and counts the rest', () => {
+    const bd = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-long-'));
+    try {
+      for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(KESTREL, f), path.join(bd, f));
+      // 80 more open orders for vision stations far in the future: all safe.
+      const so = path.join(bd, '4-kestrel-open-so.csv');
+      fs.appendFileSync(so, Array.from({ length: 80 }, (_, i) => `SO-26-8${String(i).padStart(3, '0')},1,Brightline Optics,GRP-DUAL,1,1,"52,000.00",TWD,2027-06-30\n`).join(''));
+      fs.mkdirSync(path.join(bd, 'northmore-replay'));
+      fs.copyFileSync(path.join(dir, 'northmore-replay/answers.json'), path.join(bd, 'northmore-replay/answers.json'));
+      const r = replay([bd, '--as-of', '2026-12-10', '--currency', 'TWD', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7']);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      assert.equal(r.board.lines.length, 86);
+      assert.match(r.summary, /\d+ more order line\(s\) not listed here/);
+      assert.doesNotMatch(r.summary, /SO-26-8079/, 'safe lines are counted, not listed');
+      const json = JSON.parse(fs.readFileSync(path.join(bd, 'northmore-replay/replay-result.json'), 'utf8'));
+      assert.equal(json.promises.lines.length, 86, 'every line is in the JSON');
+    } finally { fs.rmSync(bd, { recursive: true, force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);

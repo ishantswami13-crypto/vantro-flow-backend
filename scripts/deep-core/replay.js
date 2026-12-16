@@ -368,7 +368,9 @@ function toleranceLines(tol, track, fmt) {
   const byKey = new Map((track || []).map((t) => [t.key, t]));
   const lines = ['## How much room each open purchase order has', '', 'Days each open line can arrive late before a customer order that is on time now becomes late (every other line held on its date).', ''];
   lines.push(...(track ? ['| PO | Supplier | Expected | Can slip | Usually slips (80%) | |', '|---|---|---|---:|---:|---|'] : ['| PO | Supplier | Expected | Can slip | |', '|---|---|---|---:|---|']));
-  for (const t of tol) {
+  const LIMIT = 30;
+  const list = tol.length <= LIMIT ? tol : tol.filter((t) => t.slackDays != null).slice(0, LIMIT);
+  for (const t of list) {
     const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
     const usual = !tr ? 'no history' : !tr.predicts ? `too few receipts (${tr.receipts})` : tr.p80LateDays <= 0 ? 'on time' : `${tr.p80LateDays} days`;
     const room = t.slackDays == null ? `over ${t.searchedDays} days` : `${t.slackDays} day${t.slackDays === 1 ? '' : 's'} (until ${t.lastSafeDay})`;
@@ -377,6 +379,7 @@ function toleranceLines(tol, track, fmt) {
     else if (t.slackDays != null) verdict = `then ${t.firstLate.map((o) => `${o.orderId} (${o.customerName})`).join(', ')} goes late`;
     lines.push(track ? `| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${usual} | ${verdict} |` : `| ${t.poRef} | ${t.supplier} | ${t.expectedAt} | ${room} | ${verdict} |`);
   }
+  if (list.length < tol.length) lines.push('', `${tol.length - list.length} more open line(s) not listed (the tightest ${list.length} are shown; lines with no limit within ${tol[0].searchedDays} days are left out). Every line is in replay-result.json.`);
   return lines;
 }
 
@@ -392,12 +395,17 @@ function boardLines(board, fmt, currency) {
   lines.push(`${n('BROKEN')} already late (${v('BROKEN')}), ${n('NOT_COVERED')} not covered by stock or open POs (${v('NOT_COVERED')}), ${n('TIGHT')} tight with ${board.tightDays} days or less to spare (${v('TIGHT')}), ${n('SAFE')} safe (${v('SAFE')})${n('UNKNOWN') ? `, ${n('UNKNOWN')} with no promise date or item link` : ''}.`, '');
   const STATE = { BROKEN: '**Late**', NOT_COVERED: '**Not covered**', TIGHT: 'Tight', SAFE: 'Safe', UNKNOWN: 'Unknown' };
   lines.push('| Order | Customer | Item | Value | Promised | Ready | Margin | | Waits on |', '|---|---|---|---:|---|---|---:|---|---|');
-  for (const l of board.lines) {
+  // A long book: list what needs attention, count the rest (all of it is in replay-result.json).
+  const LIMIT = 60;
+  const PER = 20;
+  const shown = board.lines.length <= LIMIT ? board.lines : ['BROKEN', 'NOT_COVERED', 'TIGHT'].flatMap((st) => board.lines.filter((l) => l.state === st).slice(0, PER));
+  for (const l of shown) {
     const dd = (x) => `${x} day${x === 1 ? '' : 's'}`;
     const margin = l.slackDays == null ? '' : l.slackDays < 0 ? `${dd(-l.slackDays)} late` : dd(l.slackDays);
     const waits = l.state === 'UNKNOWN' ? (l.neededBy ? 'item not linked' : 'no promise date') : l.state === 'BROKEN' && l.neededBy < board.asOfDay && !l.waitsOn.length ? 'in stock; the promise date has already passed' : l.waitsOn.map((w) => `${w.poRef} (${w.supplier || 'supplier?'}, ${w.expectedAt || 'no date'})`).join(', ') || (l.state === 'NOT_COVERED' ? `short: ${l.shortfalls.map((x) => `${x.units} x ${x.itemId}`).join(', ')}` : 'stock');
     lines.push(`| ${l.orderId} | ${l.customerName} | ${l.productName} | ${l.value == null ? '' : l.currency && l.currency !== currency ? money(l.currency)(l.value) : fmt(l.value)} | ${l.neededBy || ''} | ${l.readyAt || ''} | ${margin} | ${STATE[l.state]} | ${waits} |`);
   }
+  if (shown.length < board.lines.length) lines.push('', `${board.lines.length - shown.length} more order line(s) not listed here (when the book is long, up to ${PER} late, ${PER} not covered and ${PER} tight lines are shown, most urgent first; the totals above count every line). Every line is in replay-result.json.`);
   const part = board.lines.filter((l) => l.state === 'BROKEN' && l.onTimeQty > 0);
   if (part.length) lines.push('', `Part shipments possible on late lines: ${part.map((l) => `${l.orderId} ${l.onTimeQty} of ${l.quantity}`).join('; ')}.`);
   return lines;
