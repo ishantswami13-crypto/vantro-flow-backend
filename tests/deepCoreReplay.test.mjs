@@ -458,6 +458,16 @@ try {
     assert.deepEqual(sig(gd), sig(plain));
     assert.match(gd.summary, /1-meridian-item-master\.csv: LED-40W is listed per godown \(Main 80, Branch 40\); stock added up to 120\./);
     assert.doesNotMatch(gd.summary, /item-master or BOM row/, 'nothing refused');
+    // Negative stock, as Tally shows it ("(20)"): counted as 0 and said, instead of the importer
+    // refusing the item and the "LED Panel 40W duplicate" row (stock 5) taking its place.
+    const neg = run((x) => (/^Item Code/.test(x) ? x.replace('LED-40W,LED Panel 40W,pcs,120,', 'LED-40W,LED Panel 40W,pcs,(20),') : x));
+    assert.equal(neg.status, 'DONE', neg.error || '');
+    assert.match(neg.summary, /1-meridian-item-master\.csv: negative stock counted as 0 \(more issued than received\): LED-40W \(20\)\./);
+    assert.match(neg.summary, /row 6: SKU LED-40W appears again with different values/, 'the junk duplicate is still the refused row');
+    // No stock column recognised: said first, since every order then looks short.
+    const nos = run((x) => (/^Item Code/.test(x) ? x.replace('Closing Qty', 'Bal') : x));
+    assert.equal(nos.status, 'DONE', nos.error || '');
+    assert.match(nos.summary, /## In short\n\n- \*\*No stock column was read from 1-meridian-item-master\.csv\*\*/);
     // An item code typed differently in the SO export ("LED 40W" for LED-40W) is never linked
     // by guess: the lines are counted as not checked, and the likely match is named.
     const typo = run((x) => (/^SO,/.test(x) ? x.replace(/LED-40W/g, 'LED 40W') : x));

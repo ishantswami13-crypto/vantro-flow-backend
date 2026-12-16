@@ -518,7 +518,7 @@ function delayInShort(res, a, cash, proj) {
   const fmt = money(a.currency);
   const f = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   const comb = (res.findings || []).find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
-  const out = [];
+  const out = [a.noStock || null];
   if (comb) out.push(`**${fmt(comb.money.amount)}** of customer orders become late with all the moved shipments together (${listOrders(comb.affected.orders)}).`);
   if (f) out.push(`**${fmt(f.money.amount)}** of customer orders (${listOrders(f.affected.orders)}) become late because ${f.affected.supplier} moved ${f.affected.purchaseLine} by ${f.assessment.delayDays} days.`);
   if (!f && !comb) out.push('No customer order that was on time becomes late from this change.');
@@ -541,7 +541,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const fmt = money(a.currency);
   const T = board.totals;
   const n = (k) => (T[k] ? T[k].lines : 0);
-  const out = [];
+  const out = [a.noStock || null];
   if (changes) {
     const bits = [];
     if (changes.worse.length) bits.push(`${changes.worse.length} promise${changes.worse.length === 1 ? '' : 's'} got worse (${listOrders([...new Set(changes.worse.map((l) => l.orderId))])})`);
@@ -724,14 +724,49 @@ function closedLines(inputs) {
 }
 
 const LOCATION = /^(godown|go down|warehouse|location|loc|store|branch|site|plant|bin|depot|倉庫|仓库|庫別|库别|倉別|仓别|儲位|库位|location name|godown name|warehouse name)$/i;
+// Negative stock (Tally allows it: more issued than received; "-20" or
+// "(20)") is refused by the importer, which drops the whole item. For
+// planning, nothing is on hand: counted as 0, and said.
+function negativeStockToZero(t, cur, notes) {
+  const isProducts = cur.some((x) => x.predicate === 'tableRole' && x.subject && x.subject.table === t.name && x.object === 'products' && M.USABLE.has(x.status));
+  const m = cur.find((y) => y.predicate === 'columnMeaning' && y.subject && y.subject.table === t.name && y.subject.field === 'on_hand' && M.USABLE.has(y.status));
+  const s = cur.find((y) => y.predicate === 'columnMeaning' && y.subject && y.subject.table === t.name && y.subject.field === 'sku' && M.USABLE.has(y.status));
+  if (!isProducts || !m) return t;
+  const qi = t.headers.indexOf(m.object);
+  const si = s ? t.headers.indexOf(s.object) : 0;
+  const neg = [];
+  const rows = t.rows.map((r) => {
+    const raw = String(r[qi] == null ? '' : r[qi]).trim().replace(/\s*(pcs?|nos?|units?|kgs?|m|mtrs?|ltrs?)\.?$/i, '');
+    const v = /^\(.*\)$/.test(raw) || /^-/.test(raw) ? LI.parseMoney(raw).value : null;
+    if (v == null || !(v < 0)) return r;
+    neg.push(`${r[si]} ${String(r[qi]).trim()}`);
+    const c = r.slice(); c[qi] = '0'; return c;
+  });
+  if (!neg.length) return t;
+  notes.push(`${t.name}: negative stock counted as 0 (more issued than received): ${neg.slice(0, 6).join(', ')}${neg.length > 6 ? ` and ${neg.length - 6} more` : ''}.`);
+  return { ...t, rows };
+}
+
+// No stock column read from the item master: every order is then planned
+// from open POs alone, which makes most of them look late. Said up front.
+function noStockNote(first) {
+  if (!first.model) return null;
+  const cur = [...M.current(first.model).values()];
+  const pt = cur.find((x) => x.predicate === 'tableRole' && x.object === 'products' && M.USABLE.has(x.status));
+  if (!pt) return null;
+  const oh = cur.find((y) => y.predicate === 'columnMeaning' && y.subject && y.subject.table === pt.subject.table && y.subject.field === 'on_hand' && M.USABLE.has(y.status));
+  return oh ? null : `**No stock column was read from ${pt.subject.table}**: every order is planned as if nothing is on hand, from open POs only. If the file has a stock column, it was not recognised: check its heading and values.`;
+}
+
 function mergeLocationRows(first, tables) {
   const notes = [];
   const s2 = first.trace && first.trace.steps.find((x) => x.n === 2);
-  const rej = ((s2 && s2.rejectedRows) || []).filter((r) => /appears again with different values/.test(String(r.reason)));
+  const rej = ((s2 && s2.rejectedRows) || []).filter((r) => /appears again with different values|stock on hand .* is (negative|not)/.test(String(r.reason)));
   if (!rej.length || !first.model) return { tables, notes };
   const cur = [...M.current(first.model).values()];
-  const out = tables.map((t) => {
-    if (!rej.some((r) => r.table === t.name)) return t;
+  const out = tables.map((t0) => {
+    if (!rej.some((r) => r.table === t0.name)) return t0;
+    const t = negativeStockToZero(t0, cur, notes);
     const isProducts = cur.some((x) => x.predicate === 'tableRole' && x.subject && (x.subject.table || x.subject) === t.name && x.object === 'products' && M.USABLE.has(x.status));
     if (!isProducts) return t;
     const col = (f) => { const x = cur.find((y) => y.predicate === 'columnMeaning' && y.subject && y.subject.table === t.name && y.subject.field === f && M.USABLE.has(y.status)); return x ? t.headers.indexOf(x.object) : -1; };
@@ -886,6 +921,7 @@ function replay(argv) {
   // report, then read again. Any other difference stays a refused row.
   const merged = mergeLocationRows(first, tables);
   if (merged.notes.length) { base.tables = merged.tables; a.tables = merged.tables; a.locationNotes = merged.notes; first = run({ ...base, snapshot: null }); }
+  a.noStock = noStockNote(first);
   const open = [...questionsFrom(first.model), ...(rp ? receivablesQuestions(rp.p).filter((q) => !answers[q.id]) : [])];
   if (open.length) {
     const file = writeQuestions(a.out, open, Object.fromEntries(Object.entries(answers)));
