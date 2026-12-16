@@ -82,7 +82,21 @@ try {
       assert.ok(!by['Harbor Fasteners'], 'a customer with no late order is not listed');
     } finally { fs.rmSync(rf, { force: true }); }
   });
+  check('one integration bay for CELL-MT6: a different at-risk set, hand-checked', () => {
+    // Planned (robots 18 Dec): 7001 builds 18 Dec-8 Jan; 7002's two cells
+    // 8-29 Jan and 29 Jan-19 Feb (already late vs 29 Jan); 7005 19 Feb-12 Mar.
+    // Robots 15 Jan: 7001 ready 5 Feb (late, promised 20 Jan); 7005 ready
+    // 9 Apr (late, promised 15 Mar). New risk 3,450,000 + 3,520,000.
+    const r = replay([...args, '--slots', 'CELL-MT6=1']);
+    assert.equal(r.status, 'DONE');
+    const f = r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+    assert.deepEqual([...f.affected.orders].sort(), ['SO-26-7001', 'SO-26-7005']);
+    assert.equal(f.money.amount, 6970000);
+    assert.deepEqual(f.assessment.alreadyAtRisk.map((l) => [l.orderId, l.plannedReadyAt]), [['SO-26-7002', '2027-02-19']]);
+    assert.match(r.summary, /Already late before this delay/);
+  });
   check('bad arguments are refused with a usage message', () => {
+    assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);
     assert.throws(() => replay([dir, '--delay', 'X=2027-01-01']), /--as-of/);
     assert.throws(() => replay([dir, '--as-of', '2026-12-10']), /what changed/);
     assert.throws(() => replay([dir, '--as-of', '2026-12-10', '--delay', 'X=15/01/2027']), /PO=YYYY-MM-DD/);

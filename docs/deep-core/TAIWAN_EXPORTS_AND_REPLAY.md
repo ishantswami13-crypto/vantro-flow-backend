@@ -55,6 +55,10 @@ Add `--receivables outstanding.csv` (Tally Bills Receivable as CSV/XLSX, or any 
 
 `--build` (and the manifests' `buildDays`) now chain: a part inside a sub-assembly waits for the sub-assembly's build days and then the finished item's (`commitments.bomPathLead`). A part used on two paths takes the longer one. With build days for the top item only, results are unchanged (Kestrel demo identical). Checked by `lib/domain/decisions/subAssemblyLead.test.mjs` (5 hand-worked cases).
 
+## Build capacity (`--slots`)
+
+`--slots CELL-MT6=1` says how many units of an item can be built at the same time (assembly bays, integration teams). Each built unit holds a slot for that item's build days; a unit whose parts are in waits for the next free slot (`planFulfilment({ buildSlots })`). Absent = unlimited, the earlier behaviour. On the Kestrel files with one bay, the 28-day robot delay puts SO-26-7001 and SO-26-7005 at risk (NT$6,970,000) and shows SO-26-7002 was already late before it (ready 19 Feb vs 29 Jan); hand-checked in `tests/deepCoreReplay.test.mjs`. The Kestrel demo itself is unchanged. Checks: `lib/domain/decisions/buildSlots.test.mjs`.
+
 ## Not done
 
 - A column of all zeros ("Recv Qty") stays unread; harmless until there are receipts.

@@ -15,6 +15,7 @@
 //   node scripts/deep-core/replay.js <folder> --as-of 2026-12-10 --later later/po.csv --later-day 2026-12-11
 //   cash too: --receivables outstanding.csv (Tally Bills Receivable or any
 //            outstanding-invoices export) adds what each at-risk customer owes
+//   capacity: --slots CELL-MT6=1 (units built at the same time; needs --build)
 //   options: --currency TWD  --build CELL-MT6=21 (repeatable)  --assumptions terms.json
 //            --answers answers.json (default <out>/answers.json)  --out <dir> (default <folder>/northmore-replay)
 //
@@ -47,7 +48,7 @@ const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 class UsageError extends Error {}
 
 function parseArgs(argv) {
-  const a = { folder: null, asOf: null, receivables: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, assumptions: null, answers: null, out: null };
+  const a = { folder: null, asOf: null, receivables: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, assumptions: null, answers: null, out: null };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
@@ -58,6 +59,7 @@ function parseArgs(argv) {
     else if (k === '--delay') { const [po, day] = v().split('='); a.delays.push({ po, day }); }
     else if (k === '--currency') a.currency = v().toUpperCase();
     else if (k === '--build') { const [sku, d] = v().split('='); a.build[sku] = { days: Number(d), source: 'STATED by the customer for this replay' }; }
+    else if (k === '--slots') { const [sku, n] = v().split('='); a.slots[sku] = { slots: Number(n), source: 'STATED by the customer for this replay' }; }
     else if (k === '--assumptions') a.assumptions = v();
     else if (k === '--answers') a.answers = v();
     else if (k === '--out') a.out = v();
@@ -71,6 +73,7 @@ function parseArgs(argv) {
   if (a.later && a.delays.length) throw new UsageError('use --later or --delay, not both');
   for (const d of a.delays) if (!d.po || !ISO_DAY.test(d.day || '')) throw new UsageError(`--delay must be PO=YYYY-MM-DD, got "${d.po}=${d.day}"`);
   for (const [sku, b] of Object.entries(a.build)) if (!Number.isFinite(b.days) || b.days < 0) throw new UsageError(`--build ${sku} needs a whole number of days`);
+  for (const [sku, b] of Object.entries(a.slots)) if (!Number.isInteger(b.slots) || b.slots < 1) throw new UsageError(`--slots ${sku} needs a whole number of 1 or more`);
   if (a.laterDay && !ISO_DAY.test(a.laterDay)) throw new UsageError('--later-day must be YYYY-MM-DD');
   a.out = a.out || path.join(a.folder, 'northmore-replay');
   a.answers = a.answers || path.join(a.out, 'answers.json');
@@ -203,9 +206,14 @@ function summary(res, a, change, cash = null) {
   const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
   lines.push('', `## ${f.title}`, '', `Value of the orders at risk: **${fmt(f.money.amount)}**`, '');
   for (const p of s(4).paths || []) lines.push(`- ${p}`);
+  const already = (f.assessment && f.assessment.alreadyAtRisk) || [];
+  if (already.length) lines.push('', `Already late before this delay (not counted above): ${already.map((l) => `${l.orderId} (${fmt(l.value)}, ready ${l.plannedReadyAt || 'not covered'} vs promised ${l.neededBy})`).join('; ')}.`);
   const b = s(3).buildLead;
   if (b) {
     lines.push('', `Build time after the last part arrives: ${b.applied.map((x) => `${x.sku} ${x.days} days`).join(', ') || 'none applied'}${b.unresolved.length ? `; not found in the item list: ${b.unresolved.join(', ')}` : ''}.`);
+    if (b.slots && b.slots.length) lines.push('', `Build capacity: ${b.slots.map((x) => `${x.sku} ${x.slots} at a time`).join(', ')}. A unit whose parts are in waits for the next free slot.`);
+    const queued = (f.assessment.lines || []).filter((l) => l.buildQueueNow && l.buildQueueNow.waitedDays > 0);
+    for (const l of queued) lines.push(`- ${l.orderId}: parts in by ${l.buildQueueNow.partsReadyAt}, then waits up to ${l.buildQueueNow.waitedDays} days for a free build slot`);
   } else lines.push('', 'No build time was given: an order counts as ready the day its last part arrives. Pass --build SKU=days for assembled items.');
   if (cash) {
     const t = cash.totals;
@@ -246,7 +254,7 @@ function replay(argv) {
   if (rp && rp.error) return { status: 'ERROR', exitCode: 1, error: rp.error };
   const answers = loadAnswers(a.answers);
   const assumptions = a.assumptions ? JSON.parse(fs.readFileSync(a.assumptions, 'utf8')) : {};
-  const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null };
+  const base = { tenantId: TENANT, tables, asOfDay: a.asOf, baseCurrency: a.currency, people, answerQuestion: (q) => answers[q.assertionId] || null, assumptions, buildDays: Object.keys(a.build).length ? a.build : null, buildSlots: Object.keys(a.slots).length ? a.slots : null };
 
   // Pass 1: meaning only (no snapshot). Stops at step 2 while questions are open.
   const first = run({ ...base, snapshot: null });
@@ -296,7 +304,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten: ${path.join(r.out, 'replay-summary.md')} and replay-result.json`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD (--delay PO=YYYY-MM-DD | --later <file>) [--receivables <file>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 
