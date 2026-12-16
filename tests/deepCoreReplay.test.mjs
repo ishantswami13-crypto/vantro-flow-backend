@@ -468,6 +468,11 @@ try {
     const nos = run((x) => (/^Item Code/.test(x) ? x.replace('Closing Qty', 'Bal') : x));
     assert.equal(nos.status, 'DONE', nos.error || '');
     assert.match(nos.summary, /## In short\n\n- \*\*No stock column was read from 1-meridian-item-master\.csv\*\*/);
+    // Dates saved from a spreadsheet as day numbers (46353 = 27 Nov 2026): same promise check.
+    const ser = run((x) => x.replace(/(\d{4})-(\d\d)-(\d\d)/g, (m) => String(Math.round((Date.parse(`${m}T00:00:00Z`) - Date.UTC(1899, 11, 30)) / 86400000))));
+    assert.equal(ser.status, 'DONE', ser.error || '');
+    assert.deepEqual(sig(ser), sig(plain));
+    assert.match(ser.summary, /3-meridian-open-purchase-orders\.csv: "ETA" held spreadsheet day numbers \(46353 = 2026-11-27\); read as dates\./);
     // An item code typed differently in the SO export ("LED 40W" for LED-40W) is never linked
     // by guess: the lines are counted as not checked, and the likely match is named.
     const typo = run((x) => (/^SO,/.test(x) ? x.replace(/LED-40W/g, 'LED 40W') : x));

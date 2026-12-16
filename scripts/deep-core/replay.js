@@ -49,7 +49,7 @@ const { promiseSnapshot, comparePromiseSnapshots } = require('../../lib/domain/d
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const { expandBom } = require('../../lib/domain/decisions/commitments');
 const M = require('../../lib/domain/semantics/model');
-const { dropNonDataRows } = require('../../lib/domain/semantics/tableClean');
+const { dropNonDataRows, excelSerialDates } = require('../../lib/domain/semantics/tableClean');
 
 const TENANT = 'tenant_replay';
 const people = {
@@ -127,13 +127,15 @@ function readTable(file) {
   if (r.ok === false || !r.headers) throw new UsageError(`${path.basename(file)}: ${r.error || 'could not be read'}`);
   // Repeated page headers and total rows are not data (see tableClean.js).
   const c = dropNonDataRows({ headers: r.headers, rows: r.rows });
-  return { name: path.basename(file), headers: r.headers, rows: c.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}) };
+  const x = excelSerialDates({ headers: r.headers, rows: c.rows });
+  return { name: path.basename(file), headers: r.headers, rows: x.rows, ...(c.dropped.length ? { dropped: c.dropped } : {}), ...(x.converted.length ? { serialDates: x.converted } : {}) };
 }
 
 // One line per file that had rows which are not data, so nothing is dropped silently.
 function droppedLines(a) {
   const out = [];
   for (const t of a.tables || []) {
+    for (const d of t.serialDates || []) out.push(`${t.name}: "${d.header}" held spreadsheet day numbers (${d.example}); read as dates.`);
     if (!t.dropped) continue;
     const n = (k) => t.dropped.filter((d) => d.kind === k);
     const bits = [];
