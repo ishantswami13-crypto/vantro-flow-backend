@@ -294,6 +294,21 @@ function summary(res, a, change, cash = null) {
   const plain = (t) => String(t).replace(/\b(DO_NOTHING|NOTIFY|EXPEDITE|REALLOCATE|ALT_SOURCE)\b/g, (k) => label[k] || k)
     .replace(/\b(up to|paying up to) (\d+(?:\.\d+)?)\b/g, (m, w, n) => `${w} ${fmt(n)}`);
   for (const x of s(6).sensitivity || []) lines.push(`- ${plain(x.statement)}`);
+  // Plain reading of the comparison: ties, options that change nothing, and
+  // what is missing to compare the options that could save the orders.
+  const dn = opts.find((o) => o.key === 'DO_NOTHING');
+  const recOpt = opts.find((o) => o.key === rec.key);
+  if (dn && recOpt && recOpt.key === 'NOTIFY' && Math.abs(recOpt.totalBase - dn.totalBase) < 0.01) lines.push(`- In money it is a tie with doing nothing; telling the customers early costs nothing and lets them plan, so it goes first.`);
+  const same = opts.filter((o) => !['DO_NOTHING', 'NOTIFY'].includes(o.key) && dn && o.lateLines === dn.lateLines && Math.abs(o.totalBase - dn.totalBase) < 0.01);
+  if (same.length) lines.push(`- ${same.map((o) => `"${o.label}"`).join(' and ')} saves no order here: the same ${dn.lateLines} line(s) stay late.`);
+  const saving = opts.filter((o) => dn && o.lateLines < dn.lateLines);
+  if (dn && !saving.length) {
+    const sup = (f.affected && f.affected.supplier) || 'the supplier';
+    const missing = [!opts.some((o) => o.key === 'EXPEDITE') ? `ask ${sup} what delivering earlier would cost` : null, !opts.some((o) => o.key === 'ALT_SOURCE') ? 'get a price and lead time from another supplier' : null].filter(Boolean);
+    lines.push(`- None of the options compared saves an order; only an earlier delivery can.${missing.length ? ` To compare that, ${missing.join(' and ')}.` : ''}`);
+  }
+  const st = s(6).stress;
+  if (st && st.scenario) lines.push(`- If ${(f.affected && f.affected.supplier) || 'the supplier'} slips 7 more days (${st.scenario.replace(/^supplier slips 7 more days, to /, 'to ')}), doing nothing leaves ${st.doNothingLateLines} line(s) late, worth ${fmt(st.doNothingLateValue)}.`);
   lines.push('', '## Assumptions (replace placeholders with the real terms)', '');
   const NAMES = { latePenaltyPctPerWeek: 'Late-delivery penalty, % of the late value per week', penaltyCapPct: 'Penalty cap, % of the late value', costOfMoneyPctPerYear: 'Cost of money, % a year', expedite: 'Expedite quote', altSource: 'Other supplier' };
   const range = (v) => (v.low != null && v.high != null && (v.low !== v.base || v.high !== v.base) ? `${v.base} (range ${v.low} to ${v.high})` : `${v.base}`);

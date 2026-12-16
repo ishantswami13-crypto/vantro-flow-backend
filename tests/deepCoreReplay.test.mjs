@@ -191,6 +191,28 @@ try {
     assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \| 12 days \(until 2026-12-30\) \| then SO-26-7001/);
     assert.match(r.summary, /Add --history/);
   });
+  check('Apex (Tally files), no quotes given: the summary says plainly that no option compared saves an order', () => {
+    const APX = path.join(ROOT, 'bench/deep-core/datasets/apex-tally');
+    const td = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-apex-'));
+    try {
+      for (const f of fs.readdirSync(APX).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(APX, f), path.join(td, f));
+      const am = JSON.parse(fs.readFileSync(path.join(APX, 'manifest.json'), 'utf8'));
+      const targs = [td, '--as-of', '2026-12-08', '--later', path.join(APX, 'later/3-apex-po-outstanding.csv'), '--later-day', '2026-12-09'];
+      assert.equal(replay(targs).status, 'QUESTIONS');
+      const af = path.join(td, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], ...(am.answers[id] || { decision: 'CONFIRM' }) };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(targs);
+      assert.equal(r.status, 'DONE', r.error || '');
+      assert.equal(r.result.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY').money.amount, 993000, 'same as the Tally demo');
+      assert.match(r.summary, /In money it is a tie with doing nothing/);
+      assert.match(r.summary, /"Give available stock to the at-risk orders first" saves no order here/);
+      assert.match(r.summary, /only an earlier delivery can\. To compare that, ask Shree Motors what delivering earlier would cost and get a price and lead time from another supplier\./);
+      // SO/26-27/0419: 6 of 10 motors on time; late part 4 x 24,900 + 744,000.
+      assert.match(r.summary, /the late part is INR 843,600: SO\/26-27\/0419 can ship 6 of 10 on time/);
+    } finally { fs.rmSync(td, { recursive: true, force: true }); }
+  });
   check('bad arguments are refused with a usage message', () => {
     assert.throws(() => replay([...args, '--expedite', '28/12/2026:60000']), /--expedite/);
     assert.throws(() => replay([...args, '--slots', 'CELL-MT6=0']), /--slots/);
