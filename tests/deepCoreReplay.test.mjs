@@ -455,6 +455,13 @@ try {
     const sig = (r) => r.board.lines.map((l) => [l.orderId, l.state, l.slackDays, l.value]);
     assert.deepEqual(sig(printed), sig(plain));
     assert.match(printed.summary, /4-meridian-open-sales-orders\.csv: 1 repeated header row and 1 total row \("Grand Total"\) not read as data\./);
+    // An item code typed differently in the SO export ("LED 40W" for LED-40W) is never linked
+    // by guess: the lines are counted as not checked, and the likely match is named.
+    const typo = run((x) => (/^SO,/.test(x) ? x.replace(/LED-40W/g, 'LED 40W') : x));
+    assert.equal(typo.status, 'DONE', typo.error || '');
+    assert.deepEqual(typo.board.lines.filter((l) => l.state === 'UNKNOWN').map((l) => l.orderId).sort(), ['SO-101', 'SO-102', 'SO-104', 'SO-106']);
+    assert.match(typo.summary, /## In short\n[\s\S]*\*\*4 lines could not be checked\*\* \(4 with an item not found in the item master\)/);
+    assert.match(typo.summary, /- "LED 40W" on SO-106, SO-101, SO-102 and 1 more \(4-meridian-open-sales-orders\.csv, rows 2, 3, 4, 6\); probably LED-40W \(same letters and digits\)/);
   });
   check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
     const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };

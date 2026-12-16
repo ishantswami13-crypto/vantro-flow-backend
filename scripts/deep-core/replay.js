@@ -286,7 +286,7 @@ function summary(res, a, change, cash = null) {
   for (const t of s(2).tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'} (${t.accepted} columns read from the file alone, ${t.needConfirmation} needed a person${t.unmapped.length ? `; not used: ${t.unmapped.join(', ')}` : ''})`);
   lines.push('', `Questions answered by the customer: ${(s(2).answered || []).length}.`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...droppedLines(a), ...rejectedLines(s(2)));
+  lines.push(...droppedLines(a), ...rejectedLines(s(2)), ...unlinkedLines(res.inputs));
   lines.push('', '## What changed', '');
   for (const e of s(3).events || []) lines.push(`- ${e.poRef}: expected ${e.from}, now ${e.to}${change.applied ? ' (new date stated by the customer)' : ` (seen in the export of ${change.day})`}`);
   if (change.applied && !(s(3).events || []).length) for (const d of change.applied) lines.push(`- ${d.po} to ${d.newDay}: no change from the date already in the file`);
@@ -547,6 +547,11 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
     out.push(bits.length ? `Since the check on ${changes.since}: ${bits.join('; ')}.` : `Since the check on ${changes.since}: no promise got worse and no PO moved later.`);
   }
   out.push(`${board.lines.length} open order lines: **${n('BROKEN')} late**, ${n('NOT_COVERED')} not covered by stock or open POs, ${n('TIGHT')} tight (${board.tightDays} days or less to spare), ${n('SAFE')} safe.`);
+  const unk = board.lines.filter((l) => l.state === 'UNKNOWN');
+  if (unk.length) {
+    const noItem = unk.filter((l) => l.neededBy).length;
+    out.push(`**${unk.length} line${unk.length === 1 ? '' : 's'} could not be checked** (${[noItem ? `${noItem} with an item not found in the item master` : null, unk.length - noItem ? `${unk.length - noItem} with no promise date` : null].filter(Boolean).join(', ')}): ${listOrders([...new Set(unk.map((l) => l.orderId))])}. They are not in the counts as late or safe.`);
+  }
   const late = board.lines.filter((l) => l.state === 'BROKEN' || l.state === 'NOT_COVERED');
   if (late.length) out.push(`Late or not covered now: ${listOrders([...new Set(late.map((l) => l.orderId))])} (${fmt((T.BROKEN ? T.BROKEN.value : 0) + (T.NOT_COVERED ? T.NOT_COVERED.value : 0))}). These customers are better told now than when they chase.`);
   const tight = tol.find((t) => t.slackDays != null);
@@ -666,6 +671,33 @@ function rollupLines(roll, fmt) {
   return lines;
 }
 
+// Order and PO lines whose item is not in the item master: never linked
+// by guess. Where one item has the same letters and digits once spaces,
+// dashes and case are ignored, it is named as the likely match for a person
+// to fix in the export (or the item master).
+const skuKey = (v) => String(v || '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '');
+function unlinkedLines(inputs) {
+  if (!inputs) return [];
+  const prods = inputs.products || [];
+  const byKey = new Map();
+  for (const p of prods) for (const k of [skuKey(p.sku), skuKey(p.name)]) if (k) { if (!byKey.has(k)) byKey.set(k, new Set()); byKey.get(k).add(p.sku || p.name); }
+  const rows = [
+    ...(inputs.orderLines || []).filter((l) => !l.productId).map((l) => ({ table: l._table, row: l._row, ref: l.orderId, item: l.sku || l.productName })),
+    ...(inputs.inbound || []).filter((l) => !l.productId).map((l) => ({ table: l._table, row: l._row, ref: l.poRef, item: l.sku || l.itemName })),
+  ];
+  if (!rows.length) return [];
+  const byItem = new Map();
+  for (const r of rows) { const k = String(r.item || '(blank)'); if (!byItem.has(k)) byItem.set(k, []); byItem.get(k).push(r); }
+  const lines = ['', `Items not found in the item master (${byItem.size}); these lines are not planned:`];
+  for (const [item, rs] of [...byItem].slice(0, 15)) {
+    const m = byKey.get(skuKey(item));
+    const like = m && m.size === 1 ? `; probably ${[...m][0]} (same letters and digits), fix the code in the export or add it to the item master` : '';
+    lines.push(`- "${item}" on ${listOrders([...new Set(rs.map((r) => r.ref))])} (${rs[0].table}, row${rs.length > 1 ? "s" : ""} ${rs.map((r) => r.row).join(', ')})${like}`);
+  }
+  if (byItem.size > 15) lines.push(`- and ${byItem.size - 15} more`);
+  return lines;
+}
+
 const STATE_WORD = { BROKEN: 'late', NOT_COVERED: 'not covered', TIGHT: 'tight', SAFE: 'safe', UNKNOWN: 'unknown' };
 function changeLines(ch, fmt, currency) {
   const lines = [`## Since the last check (${ch.since})`, ''];
@@ -708,7 +740,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   const lines = [`# ${hist ? 'Promise check and supplier outlook' : 'Promise check'}`, '', `Exports taken ${a.asOf}. Currency ${a.currency}. No supplier change was given: this is the plan as the files stand${hist ? ', plus a projection from past receipts' : ''}. Nothing was sent.`, ...(a.currencyNote ? ['', a.currencyNote] : []), '', '## What the files are', ''];
   for (const t of s2.tables || []) lines.push(`- ${t.name}: ${ROLE[t.role] || 'not understood'}`);
   for (const w of a.unreadWarnings || []) lines.push('', w);
-  lines.push(...droppedLines(a), ...rejectedLines(s2));
+  lines.push(...droppedLines(a), ...rejectedLines(s2), ...unlinkedLines(first.inputs));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
   const roll = rollupLines(customerRollup(board, watch ? watch.recv : null, a.currency), fmt);
