@@ -64,7 +64,7 @@ class UsageError extends Error {}
 class AnswerError extends Error {}
 
 function parseArgs(argv) {
-  const a = { currencyGiven: false, folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, since: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null };
+  const a = { currencyGiven: false, folder: null, asOf: null, receivables: null, history: null, historyColumns: {}, since: null, later: null, laterDay: null, delays: [], currency: 'INR', build: {}, slots: {}, terms: {}, assumptions: null, answers: null, out: null, keyCustomers: [] };
   for (let i = 0; i < argv.length; i++) {
     const k = argv[i];
     const v = () => { if (i + 1 >= argv.length) throw new UsageError(`${k} needs a value`); i += 1; return argv[i]; };
@@ -104,6 +104,7 @@ function parseArgs(argv) {
       if (!(pct >= 0)) throw new UsageError('--cost-of-money must be a percent a year');
       a.terms.costOfMoneyPctPerYear = { low: pct, base: pct, high: pct, source: 'GIVEN', note: 'the business\'s own borrowing rate' };
     }
+    else if (k === '--key-customer') { const n = v().trim(); if (!n) throw new UsageError('--key-customer needs a customer name'); a.keyCustomers.push(n); }
     else if (k === '--answers') a.answers = v();
     else if (k === '--out') a.out = v();
     else if (k.startsWith('--')) throw new UsageError(`unknown option ${k}`);
@@ -633,6 +634,13 @@ function delayInShort(res, a, cash, proj) {
   if (comb) out.push(`**${fmt(comb.money.amount)}** of customer orders become late with all the moved shipments together (${listOrders(comb.affected.orders)}).`);
   if (f) out.push(`**${fmt(f.money.amount)}** of customer orders (${listOrders(f.affected.orders)}) become late because ${f.affected.supplier} moved ${f.affected.purchaseLine} by ${f.assessment.delayDays} days.`);
   if (!f && !comb) out.push('No customer order that was on time becomes late from this change.');
+  // Named key customers among those hit come first in the reader's mind.
+  if (a.keyCustomers.length && (f || comb)) {
+    const keys = new Set(a.keyCustomers.map(nameKey));
+    const hit = ((comb || f).assessment.atRisk || []).filter((l) => keys.has(nameKey(l.customerName)));
+    if (hit.length) out.push(`**Key customer${new Set(hit.map((l) => nameKey(l.customerName))).size === 1 ? '' : 's'} hit:** ${[...new Map(hit.map((l) => [nameKey(l.customerName), l.customerName])).values()].join(', ')} (${listOrders([...new Set(hit.map((l) => l.orderId))])}).`);
+    else out.push(`No key customer is among the orders made late (${a.keyCustomers.join(', ')}).`);
+  }
   const ps = f && f.partialShipment;
   if (ps && ps.lines.length) out.push(`If customers take part shipments, the late part is ${fmt(ps.amountIfAccepted)}: ${ps.lines.map((l) => `${l.orderId} can ship ${l.onTimeQty} of ${l.quantity} on time`).join('; ')}.`);
   const s6 = (res.trace.steps.find((x) => x.n === 6) || {});
@@ -647,6 +655,115 @@ function delayInShort(res, a, cash, proj) {
   out.push(a.undated || null);
   out.push(leftOutShort(res.trace.steps.find((x) => x.n === 2)));
   return out;
+}
+
+// Key customers: the accounts the business would serve first. Where their
+// lines stand, and what serving them first (ahead of earliest promise)
+// would change: which of their late lines it saves, and which other
+// customers' lines it makes late instead. Calculated by the same planner.
+const LATE_STATES = new Set(['BROKEN', 'NOT_COVERED']);
+function keyCustomerView(inputs, board, a) {
+  if (!a.keyCustomers.length) return null;
+  const keys = new Set(a.keyCustomers.map(nameKey));
+  const isKey = (n) => keys.has(nameKey(n));
+  const found = new Set(board.lines.filter((l) => isKey(l.customerName)).map((l) => nameKey(l.customerName)));
+  const missing = a.keyCustomers.filter((n) => !found.has(nameKey(n)));
+  const names = [...new Map(board.lines.filter((l) => isKey(l.customerName)).map((l) => [nameKey(l.customerName), l.customerName])).values()];
+  const lines = board.lines.filter((l) => isKey(l.customerName));
+  const priority = (x, y) => (isKey(y.customerName) ? 1 : 0) - (isKey(x.customerName) ? 1 : 0);
+  const first = promiseBoard(inputs, { asOfDay: a.asOf, baseCurrency: a.currency, priority });
+  const then = new Map(first.lines.map((l) => [l.orderLineId, l]));
+  const saved = lines.filter((l) => LATE_STATES.has(l.state) && then.get(l.orderLineId) && !LATE_STATES.has(then.get(l.orderLineId).state) && then.get(l.orderLineId).state !== 'UNKNOWN');
+  const stillLate = lines.filter((l) => LATE_STATES.has(l.state) && !saved.includes(l));
+  const madeLate = board.lines.filter((l) => !isKey(l.customerName) && !LATE_STATES.has(l.state) && l.state !== 'UNKNOWN' && then.get(l.orderLineId) && LATE_STATES.has(then.get(l.orderLineId).state));
+  // A key line still late that would be on time if its own customer alone
+  // came first: it competes with another key customer for the same stock.
+  const competing = new Set();
+  for (const k of new Set(stillLate.filter((l) => !(l.neededBy && l.neededBy < a.asOf)).map((l) => nameKey(l.customerName)))) {
+    const alone = promiseBoard(inputs, { asOfDay: a.asOf, baseCurrency: a.currency, priority: (x, y) => (nameKey(y.customerName) === k ? 1 : 0) - (nameKey(x.customerName) === k ? 1 : 0) });
+    const m = new Map(alone.lines.map((l) => [l.orderLineId, l]));
+    for (const l of stillLate) if (nameKey(l.customerName) === k && m.get(l.orderLineId) && !LATE_STATES.has(m.get(l.orderLineId).state) && m.get(l.orderLineId).state !== 'UNKNOWN') competing.add(l.orderLineId);
+  }
+  return { names, missing, lines, saved, stillLate, madeLate, then, competing };
+}
+
+// A line's value in its own currency; totals add only the base currency.
+function keyMoney(a) {
+  const base = money(a.currency);
+  const one = (l) => (l.value == null ? '-' : l.currency && l.currency !== a.currency ? money(l.currency)(l.value) : base(l.value));
+  // Per currency, never converted: "INR 50,020 + USD 600".
+  const sum = (ls) => {
+    const by = new Map();
+    for (const l of ls) { if (l.value == null) continue; const c = l.currency || a.currency; by.set(c, (by.get(c) || 0) + l.value); }
+    if (!by.size) return base(0);
+    return [...by.entries()].sort((x, y) => (y[0] === a.currency) - (x[0] === a.currency) || x[0].localeCompare(y[0])).map(([c, v]) => money(c)(v)).join(' + ');
+  };
+  return { one, sum };
+}
+
+function keyCustomerLines(kv, fmt, a) {
+  const out = ['## Key customers', ''];
+  const km = keyMoney(a);
+  if (kv.missing.length) out.push(`No open order found for ${kv.missing.map((n) => `"${n}"`).join(', ')}: check the spelling against the order file.`, '');
+  if (!kv.lines.length) return out;
+  const late = kv.lines.filter((l) => LATE_STATES.has(l.state));
+  const tight = kv.lines.filter((l) => l.state === 'TIGHT');
+  out.push(`${kv.names.join(', ')}: ${kv.lines.length} open line${kv.lines.length === 1 ? '' : 's'} (${km.sum(kv.lines)}), ${late.length} late or not covered, ${tight.length} tight.`);
+  const shown = kv.lines.filter((l) => l.state !== 'SAFE');
+  if (shown.length) {
+    out.push('', '| Order | Customer | Item | Value | Promised | Ready now | If served first |', '|---|---|---|---:|---|---|---|');
+    for (const l of shown) {
+      const t = kv.then.get(l.orderLineId);
+      out.push(`| ${l.orderId} | ${l.customerName} | ${l.productName} | ${km.one(l)} | ${l.neededBy || '-'} | ${l.state === 'NOT_COVERED' ? 'not covered' : l.readyAt || '-'} | ${!t ? '-' : t.state === 'NOT_COVERED' ? 'not covered' : `${t.readyAt}${LATE_STATES.has(l.state) && !LATE_STATES.has(t.state) ? ' (on time)' : ''}`} |`);
+    }
+  }
+  out.push('', '### If key customers are served first', '');
+  if (!late.length) { out.push('Nothing to change: no key-customer line is late as the plan stands.'); return out; }
+  if (kv.saved.length) out.push(`Puts back on time: ${kv.saved.map((l) => `${l.orderId} (${l.customerName}, ${km.one(l)})`).join(', ')}.`);
+  const why = stillLateWhy(kv, a);
+  if (why) out.push(...(kv.saved.length ? ['', why] : [`It saves none of their late lines. ${why}`]));
+  if (kv.madeLate.length) out.push('', `Makes late instead: ${kv.madeLate.map((l) => { const t = kv.then.get(l.orderLineId); return `${l.orderId} (${l.customerName}, ${km.one(l)}, promised ${l.neededBy}, ready ${t.state === 'NOT_COVERED' ? 'not covered' : t.readyAt})`; }).join(', ')}. Those customers would need telling.`);
+  else if (kv.saved.length) out.push('', 'No other order becomes late.');
+  out.push('', 'Same planner as the promise check; only the order of serving changes. Nothing is reserved or changed in the files.');
+  return out;
+}
+
+// Why a key line stays late even served first: its promise is already
+// past, or it waits on supply no earlier order is using.
+function stillLateWhy(kv, a) {
+  if (!kv.stillLate.length) return null;
+  const past = kv.stillLate.filter((l) => l.neededBy && l.neededBy < a.asOf);
+  const vying = kv.stillLate.filter((l) => !past.includes(l) && kv.competing.has(l.orderLineId));
+  const rest = kv.stillLate.filter((l) => !past.includes(l) && !vying.includes(l));
+  const ids = (ls) => listOrders([...new Set(ls.map((l) => l.orderId))]);
+  return [
+    past.length ? `${ids(past)}: the promise date has already passed, so ${past.length === 1 ? 'it is' : 'they are'} late whatever the order of serving. Tell the customer the new date.` : null,
+    vying.length ? `${ids(vying)}: competes with another key customer's order for the same stock. Served alone first it would be on time; which key customer comes first is the owner's call.` : null,
+    rest.length ? `${ids(rest)}: still late, because ${rest.length === 1 ? 'it waits' : 'they wait'} on supply that no earlier order is using. Only a faster PO or another source helps.` : null,
+  ].filter(Boolean).join(' ');
+}
+
+function keyJson(kv) {
+  const ref = (l) => ({ orderId: l.orderId, orderLineId: l.orderLineId, customerName: l.customerName, value: l.value, currency: l.currency, neededBy: l.neededBy });
+  return { names: kv.names, notFound: kv.missing, lines: kv.lines.map((l) => ({ ...ref(l), state: l.state, readyAt: l.readyAt, ifServedFirst: kv.then.get(l.orderLineId) ? { state: kv.then.get(l.orderLineId).state, readyAt: kv.then.get(l.orderLineId).readyAt } : null })), savedIfServedFirst: kv.saved.map(ref), madeLateIfServedFirst: kv.madeLate.map(ref), competingWithAnotherKeyCustomer: kv.stillLate.filter((l) => kv.competing.has(l.orderLineId)).map(ref) };
+}
+
+function keyCustomerShort(kv, fmt, a) {
+  if (!kv) return null;
+  const km = keyMoney(a);
+  const miss = kv.missing.length ? ` No open order found for ${kv.missing.map((n) => `"${n}"`).join(', ')}.` : '';
+  if (!kv.lines.length) return `**Key customers:** none of the named customers has an open order.${miss}`;
+  const late = kv.lines.filter((l) => LATE_STATES.has(l.state));
+  if (!late.length) {
+    const tight = kv.lines.filter((l) => l.state === 'TIGHT').length;
+    return `**Key customers:** ${kv.lines.length === 1 ? 'their one open line is' : `all ${kv.lines.length} of their open lines are`} on time${tight ? ` (${tight} tight)` : ''}.${miss}`;
+  }
+  const vying = kv.stillLate.filter((l) => kv.competing.has(l.orderLineId));
+  const fix = kv.saved.length
+    ? ` Serving them first saves ${listOrders([...new Set(kv.saved.map((l) => l.orderId))])}${kv.madeLate.length ? ` and makes ${listOrders([...new Set(kv.madeLate.map((l) => l.orderId))])} late instead (${km.sum(kv.madeLate)})` : ', with no other order made late'}.`
+    : vying.length ? ` ${listOrders([...new Set(vying.map((l) => l.orderId))])} ${vying.length === 1 ? 'competes' : 'compete'} with another key customer for the same stock: which comes first is your call.`
+      : kv.stillLate.every((l) => l.neededBy && l.neededBy < a.asOf) ? ` ${kv.stillLate.length === 1 ? 'Its promise date has' : 'Their promise dates have'} already passed; serving first cannot fix that.` : ' Serving them first does not help; their parts are not used by earlier orders.';
+  return `**Key customers: ${late.length} of ${kv.lines.length} line${kv.lines.length === 1 ? '' : 's'} late** (${listOrders([...new Set(late.map((l) => l.orderId))])}, ${km.sum(late)}).${fix}${miss}`;
 }
 
 function lateSaid(n) { return n <= 0 ? 'on time' : `${n} day${n === 1 ? '' : 's'} late`; }
@@ -665,6 +782,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
     if (changes.better.length) bits.push(`${changes.better.length} got better`);
     out.push(bits.length ? `Since the check on ${changes.since}: ${bits.join('; ')}.` : `Since the check on ${changes.since}: no promise got worse and no PO moved later.`);
   }
+  out.push(keyCustomerShort(a.keyView, fmt, a));
   out.push(`${board.lines.length} open order lines: **${n('BROKEN')} late**, ${n('NOT_COVERED')} not covered by stock or open POs, ${n('TIGHT')} tight (${board.tightDays} days or less to spare), ${n('SAFE')} safe.`);
   const unk = board.lines.filter((l) => l.state === 'UNKNOWN');
   if (unk.length) {
@@ -1071,6 +1189,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   lines.push(...droppedLines(a), ...rejectedLines(s2), ...duplicateLines(s2), ...closedLines(first.inputs), ...unlinkedLines(first.inputs));
   if (changes) lines.push('', ...changeLines(changes, fmt, a.currency));
   lines.push('', ...boardLines(board, fmt, a.currency));
+  if (a.keyView) lines.push('', ...keyCustomerLines(a.keyView, fmt, a));
   const roll = rollupLines(customerRollup(board, watch ? watch.recv : null, a.currency), fmt);
   if (roll.length) lines.push('', ...roll);
   if (watch) lines.push('', ...watchLines(watch, fmt));
@@ -1197,6 +1316,7 @@ function replayRun(argv) {
     a.undated = undatedShort(first.inputs, board);
     a.units = unitShort(unitMismatches(first.inputs, a.tables || tables));
     a.oddDates = oddDates(first.inputs, a.asOf);
+    a.keyView = keyCustomerView(first.inputs, board, a);
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;
@@ -1208,8 +1328,8 @@ function replayRun(argv) {
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
     fs.writeFileSync(path.join(a.out, 'promise-check.csv'), boardCsv(board));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(watch ? { beforeYouShip: { totals: watch.totals, rejectedRows: watch.rejectedRows, customers: watch.customers } } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
-    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes };
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(a.keyView ? { keyCustomers: keyJson(a.keyView) } : {}), ...(watch ? { beforeYouShip: { totals: watch.totals, rejectedRows: watch.rejectedRows, customers: watch.customers } } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes, keyCustomers: a.keyView ? keyJson(a.keyView) : null };
   }
   let change;
   if (a.later) {
@@ -1273,7 +1393,7 @@ if (require.main === module) {
     else console.log(`${r.summary}\n\nWritten in ${r.out}: replay-summary.md, replay-report.html (print to PDF for the customer), replay-result.json${fs.existsSync(path.join(r.out, 'promise-check.csv')) && !r.result ? ', promise-check.csv (every order line, for Excel)' : ''}`);
     process.exitCode = r.exitCode;
   } catch (e) {
-    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD [--delay PO=YYYY-MM-DD | --later <file>] [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--since <earlier promise check .json>] [--currency INR] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
+    if (e instanceof UsageError) { console.error(`${e.message}\n\nUsage: node scripts/deep-core/replay.js <folder> --as-of YYYY-MM-DD [--delay PO=YYYY-MM-DD | --later <file>] [--receivables <file>] [--history <file> [--history-columns field=header,...]] [--since <earlier promise check .json>] [--currency INR] [--key-customer NAME] [--build SKU=days] [--slots SKU=n] [--expedite date:cost] [--alt-source days:premium[:name]] [--penalty pct[:cap]] [--cost-of-money pct] [--assumptions terms.json] [--answers answers.json] [--out dir]`); process.exitCode = 64; } else throw e;
   }
 }
 

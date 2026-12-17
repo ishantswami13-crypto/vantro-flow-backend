@@ -217,6 +217,16 @@ With `--history`, every open line of a usually-late supplier is moved by its usu
 
 The track record now compares each supplier's most recent receipts with the ones before, ordered by received date. "Recent" means the last third of its receipts, and never fewer than 5. A supplier counts as getting later when both its typical lateness and its 80% lateness rose by 3 days or more. Then its open lines are projected with the recent 80% figure, the "can slip" table shows "(lately)", and In short names it. A supplier getting earlier is mentioned, but the projection keeps its whole record: one good run is not yet a habit. With fewer than 10 receipts, nothing is said.
 
+## Key customers (`--key-customer NAME`, repeatable)
+
+The accounts the business would serve first. Names are matched as company names, so "M/s Kiran Electricals" is the same as "Kiran Electricals". A name with no open order is listed, in case it is misspelled.
+
+- Promise check: In short says where their lines stand. A "Key customers" section lists their late and tight lines, each with its ready date as the plan stands and its ready date if key customers were served first. The planner is the same; only the order of serving changes.
+- It then says what serving them first would do. Which of their late lines it puts back on time, and which other customers' lines it makes late instead (they would need telling). A line that stays late gets a reason: its promise is already past, or it waits on supply no earlier order uses, or it competes with another key customer for the same stock. Which key customer comes first is the owner's call.
+- Delay mode: In short says whether a key customer is among the orders made late.
+- Values stay in each line's own currency ("INR 12,505 + USD 600"), never converted.
+- Hand-checked on the Meridian files in tests/deepCoreReplay.test.mjs.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.

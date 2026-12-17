@@ -715,6 +715,46 @@ try {
       assert.match(r.summary, /Orders already late before it are in the promise check \(run without --delay\)\./);
     } finally { fs.rmSync(od, { recursive: true, force: true }); }
   });
+  check('key customers: where they stand, what serving them first saves and costs, and who is hit by a delay, hand-checked', () => {
+    const MER = path.join(ROOT, 'bench/deep-core/datasets/meridian');
+    const md = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-key-'));
+    try {
+      for (const f of fs.readdirSync(MER).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(MER, f), path.join(md, f));
+      // Orion's 40 panels promised 25 Nov instead of 13 Dec, priced in USD.
+      const so = path.join(md, '4-meridian-open-sales-orders.csv');
+      fs.writeFileSync(so, fs.readFileSync(so, 'utf8').replace('USD,2026-12-13', 'USD,2026-11-25'));
+      const mm = JSON.parse(fs.readFileSync(path.join(MER, 'manifest.json'), 'utf8'));
+      const base = [md, '--as-of', '2026-11-23'];
+      const margs = [...base, '--key-customer', 'Orion Hotels', '--key-customer', 'Acme Ltd'];
+      assert.equal(replay(margs).status, 'QUESTIONS');
+      const af = path.join(md, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], ...(mm.answers[id] || { decision: 'CONFIRM' }) };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(margs);
+      assert.equal(r.status, 'DONE', r.error || '');
+      // 120 panels in stock, earliest promise first: SO-106 (10, 21 Nov, already past), then
+      // SO-101 (100) and SO-104 (40), both 25 Nov: 150 > 120, so SO-104 waits for PO-A1 on 27 Nov.
+      // Orion first: SO-104 gets 40 today; SO-101 then has 70 of 100 and waits for 27 Nov.
+      assert.match(r.summary, /- \*\*Key customers: 1 of 1 line late\*\* \(SO-104, USD 600\)\. Serving them first saves SO-104 and makes SO-101 late instead \(INR 125,050\)\. No open order found for "Acme Ltd"\./);
+      assert.match(r.summary, /\| SO-104 \| Orion Hotels \| LED Panel 40W \| USD 600 \| 2026-11-25 \| 2026-11-27 \| 2026-11-23 \(on time\) \|/);
+      assert.match(r.summary, /Puts back on time: SO-104 \(Orion Hotels, USD 600\)\./);
+      assert.match(r.summary, /Makes late instead: SO-101 \(Kiran Electricals, INR 125,050, promised 2026-11-25, ready 2026-11-27\)\. Those customers would need telling\./);
+      // Kiran named too ("M/s" is the same company): both are key, so Orion no longer jumps
+      // ahead. SO-106's promise is past; SO-104 competes with Kiran's SO-101 for the panels.
+      const both = replay([...margs, '--key-customer', 'M/s Kiran Electricals']);
+      assert.match(both.summary, /- \*\*Key customers: 2 of 3 lines late\*\* \(SO-106, SO-104, INR 12,505 \+ USD 600\)\. SO-104 competes with another key customer for the same stock: which comes first is your call\./);
+      assert.match(both.summary, /SO-106: the promise date has already passed, so it is late whatever the order of serving\./);
+      // A delay: PO-A1 to 5 Dec makes SO-102 (Pioneer) and SO-103 (Sai) late; neither is key.
+      const d = replay([...margs, '--delay', 'PO-A1=2026-12-05']);
+      assert.equal(d.status, 'DONE', d.error || '');
+      assert.match(d.summary, /No key customer is among the orders made late \(Orion Hotels, Acme Ltd\)\./);
+      const d2 = replay([...base, '--key-customer', 'Pioneer Builders', '--delay', 'PO-A1=2026-12-05']);
+      assert.match(d2.summary, /- \*\*Key customer hit:\*\* Pioneer Builders \(SO-102\)\./);
+      assert.doesNotMatch(replay(base).summary, /Key customer/);
+      assert.throws(() => replay([...base, '--key-customer', ' ']), /--key-customer needs a customer name/);
+    } finally { fs.rmSync(md, { recursive: true, force: true }); }
+  });
   check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
     const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };
     const csv = boardCsv({ lines: [l] });
