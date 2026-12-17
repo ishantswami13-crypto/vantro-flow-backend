@@ -192,6 +192,12 @@ Stock written "1000.5 Mtr" or "0 Kit" was refused ("is not a quantity"), so the 
 
 A PO line delivered in parts is often exported as one row per delivery: same PO, item and price, each with its own date and quantity, and no line-number column. The importer kept the first row and refused the rest, so later deliveries were dropped from supply and orders that needed them showed "not covered". Rows that differ only in date and quantities (ordered, open, received) are now kept as separate deliveries. The later ones show as "PO-A1 #2" (in a supplier draft, "PO-A1 (delivery 2)"), and the file note names them. `--delay PO-A1=...` moves every delivery of PO-A1, and a `--later` export is read the same way. A row that differs in anything else (price, supplier) is still refused and named. The same applies to order files with no line column. Demos, variants and benchmark unchanged.
 
+## Large exports
+
+A synthetic export of 800 items, 1,500 PO lines and 4,000 order lines took 60 seconds, nearly all in the room-per-PO search: each PO line's re-plans re-ran every order. Orders only compete through shared items (an order's own item and its bill-of-materials leaves), so each re-plan now runs on the orders in the moved line's item group. Same run: 7 seconds, identical summary, promise check and room table. A new test checks the result against re-planning every order (150 random plans with kits and build days).
+
+The same file showed a second issue. The item master's "Sale Rate" (unique whole numbers) was taken as an identifier, so the order file's "Rate" was proposed as a reference to it. A correct "no" then left the order price unread and every value was 0. A column headed as money (Rate, Price, Cost, Amount, MRP, Value, 單價, 金額) is no longer a key. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.
