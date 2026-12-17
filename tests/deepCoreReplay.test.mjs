@@ -658,6 +658,35 @@ try {
       assert.match(r.summary, /- \*\*Arcwell Robotics\*\*: "Please confirm the delivery date for PO-26-2611 \(4 x ROB-6A\), due 18 Dec 2026 and not yet received: we need it by 30 Dec 2026 at the latest\. When will you deliver\?"/);
     } finally { fs.rmSync(od, { recursive: true, force: true }); }
   });
+  check('one column given two meanings is refused plainly; a rejected guess frees it; a harmless delay says so', () => {
+    const od = fs.mkdtempSync(path.join(os.tmpdir(), 'replay-nolate-'));
+    try {
+      for (const f of fs.readdirSync(KESTREL).filter((x) => x.endsWith('.csv'))) fs.copyFileSync(path.join(KESTREL, f), path.join(od, f));
+      // On 31 Dec every PO date is past, so "Vendor Promise" is guessed as the purchase date.
+      const oargs = [od, '--as-of', '2026-12-31', '--currency', 'TWD', '--delay', 'PO-26-2613=2027-01-02', '--build', 'CELL-MT6=21', '--build', 'CELL-CL3=14', '--build', 'STN-VIS=7'];
+      assert.equal(replay(oargs).status, 'QUESTIONS');
+      const af = path.join(od, 'northmore-replay/answers.json');
+      const t = JSON.parse(fs.readFileSync(af, 'utf8'));
+      const PD = 'field:3-kestrel-open-po.csv:purchase_date';
+      const ED = 'field:3-kestrel-open-po.csv:expected_date';
+      assert.equal(t.answers[PD].proposed, 'Vendor Promise');
+      for (const id of Object.keys(t.answers)) t.answers[id] = { ...t.answers[id], decision: (man.answers[id] || { decision: 'CONFIRM' }).decision };
+      t.answers[ED] = { ...t.answers[ED], decision: 'CORRECT', object: 'Vendor Promise' };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const bad = replay(oargs);
+      assert.equal(bad.status, 'ERROR');
+      assert.equal(bad.exitCode, 1);
+      assert.match(bad.error, /"Vendor Promise" in 3-kestrel-open-po\.csv is given as both the purchase date and the expected date\. A column means one thing: REJECT one of the two/);
+      t.answers[PD] = { ...t.answers[PD], decision: 'REJECT' };
+      fs.writeFileSync(af, JSON.stringify(t));
+      const r = replay(oargs);
+      assert.equal(r.status, 'DONE', r.error || JSON.stringify(r.questions));
+      // Orders due 30 Dec and 8 Jan are late already; the fence two days later makes no other order late.
+      assert.match(r.summary, /## Result: this delay makes no order late/);
+      assert.match(r.summary, /No customer order that was on time becomes late from this change\./);
+      assert.match(r.summary, /Orders already late before it are in the promise check \(run without --delay\)\./);
+    } finally { fs.rmSync(od, { recursive: true, force: true }); }
+  });
   check('the spreadsheet does not run formulas from customer text; negative margins stay numbers', () => {
     const l = { orderId: '=HYPERLINK("http://x")', customerName: '@SUM(A1)', productName: '+cmd', quantity: 1, value: 5, currency: 'INR', neededBy: '2026-12-01', readyAt: '2026-12-04', slackDays: -3, state: 'BROKEN', waitsOn: [], shortfalls: [], onTimeQty: 0 };
     const csv = boardCsv({ lines: [l] });

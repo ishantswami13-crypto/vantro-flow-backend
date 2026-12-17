@@ -198,6 +198,12 @@ A synthetic export of 800 items, 1,500 PO lines and 4,000 order lines took 60 se
 
 The same file showed a second issue. The item master's "Sale Rate" (unique whole numbers) was taken as an identifier, so the order file's "Rate" was proposed as a reference to it. A correct "no" then left the order price unread and every value was 0. A column headed as money (Rate, Price, Cost, Amount, MRP, Value, 單價, 金額) is no longer a key. Demos, variants and benchmark unchanged.
 
+## A delay that harms nothing, and answers that clash
+
+- A stated delay that makes no on-time order late now says so ("Result: this delay makes no order late") instead of failing when the book already has late orders. Those are in the promise check.
+- Answering REJECT for one field ("Vendor Promise is not the purchase date") leaves that column free, so CORRECT can give it to the expected date. Before, the rejected guess still blocked it.
+- If answers.json gives one column two meanings, the run stops with exit 1 and says which column, which file and which two fields, and what to do. It no longer prints a stack trace.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.

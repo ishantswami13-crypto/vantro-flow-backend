@@ -354,6 +354,13 @@ function summary(res, a, change, cash = null) {
     return lines.join('\n');
   }
   const f = res.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
+  // Findings can exist without this one (orders already past their date in
+  // a large book): the delay itself then makes no order late.
+  if (!f) {
+    if (combined) return lines.join('\n');
+    lines.push('', '## Result: this delay makes no order late', '', 'No customer order that is on time now becomes late because of this change. Orders already late before it are in the promise check (run without --delay).');
+    return lines.join('\n');
+  }
   if (combined) lines.push('', 'The options below are compared for the largest single delay:');
   lines.push('', `## ${f.title}`, '', `Value of the orders at risk: **${fmt(f.money.amount)}**`, '');
   const partial = partialLine(f.partialShipment, fmt);
@@ -1108,7 +1115,23 @@ function detectCurrency(tables) {
   return top ? { code: top[0], note: `Currency ${top[0]}: the most common code in the files' currency columns (${[...count.entries()].map(([c, n]) => `${c} ${n}`).join(', ')}).` } : { code: 'INR', note: 'Currency INR assumed: no currency column found. Pass --currency if the amounts are in another currency.' };
 }
 
+// Two answers that give one column two meanings, or an answer the model
+// cannot take, are the customer's to fix in answers.json: said plainly, with
+// exit 1, never a stack trace.
 function replay(argv) {
+  try { return replayRun(argv); } catch (e) {
+    if (!(e instanceof M.ModelError) || !['CONFLICT', 'BAD_INPUT', 'NOT_FOUND'].includes(e.code)) throw e;
+    let where = 'answers.json';
+    try { where = parseArgs(argv).answers; } catch (_) { /* parseArgs already succeeded once */ }
+    const say = (f) => f.replace(/_/g, ' ');
+    const error = e.code === 'CONFLICT'
+      ? `${where}: "${e.column}" in ${e.table} is given as both the ${say(e.fields[0])} and the ${say(e.fields[1])}. A column means one thing: REJECT one of the two, or CORRECT it to the right column.`
+      : `${where}: ${e.message}`;
+    return { status: 'ERROR', exitCode: 1, error };
+  }
+}
+
+function replayRun(argv) {
   const a = parseArgs(argv);
   const tables = loadFolder(a.folder, [a.later, a.receivables, a.history].filter(Boolean));
   a.tables = tables;
