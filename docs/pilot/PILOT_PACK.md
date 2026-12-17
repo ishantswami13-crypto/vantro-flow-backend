@@ -1,4 +1,4 @@
-# Starlane pilot pack (receivables wedge)
+# Northmore pilot pack (receivables wedge)
 
 What we can put in front of a real business today, exactly as built. Everything
 here was run end to end on fixture data on 29 Sep 2026 (see "Proof" at the end).
@@ -12,13 +12,13 @@ order: backend #41 (migration tooling), #42 (decision loop), #43 (pilot path),
 the final-integration PR; and migrations `060_decision_core.sql` and
 `061_operating_system.sql` applied to production. Until then, production does not have Decisions or the
 upload page. Keep `FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED=false`. New tenants
-start in **Shadow** mode: Starlane analyses and prepares but changes nothing
+start in **Shadow** mode: Northmore analyses and prepares but changes nothing
 outside itself.
 
 Before the first pilot, on production:
 
 ```bash
-# read-only: what would Starlane find for an existing tenant? writes nothing.
+# read-only: what would Northmore find for an existing tenant? writes nothing.
 DATABASE_URL=<prod> node scripts/decision-dry-run.js --list
 DATABASE_URL=<prod> node scripts/decision-dry-run.js --email <owner email>
 ```
@@ -69,13 +69,13 @@ and unpaid**:
 - Strongly wanted: invoice number, due date (or credit days), payment date, amount paid (or balance)
 - Optional: status, currency, phone
 
-Why each matters: without due dates Starlane will not say anything is overdue;
+Why each matters: without due dates Northmore will not say anything is overdue;
 without payment dates it cannot see a customer slowing down; without invoice
 numbers re-uploads can't be matched as reliably. Template:
 `docs/pilot/receivables-template.csv` (also downloadable on the upload page).
 
 Ask them to send a fresh export again after 1–2 weeks. Re-uploading updates the
-same invoices (never duplicates), and that is how Starlane observes whether a
+same invoices (never duplicates), and that is how Northmore observes whether a
 decision worked.
 
 ## 5. Five-minute demo script
@@ -83,18 +83,18 @@ decision worked.
 1. **Decisions → Bring data** (`/decisions/import`). Upload their file.
 2. Show **What each column means**: green "Matched", amber "Please check". Fix
    anything wrong; answer the questions (date order, "treat all as unpaid?").
-3. Show **What this file gives Starlane**: customers, invoices, history,
+3. Show **What this file gives Northmore**: customers, invoices, history,
    overdue now, and **What limits this analysis**. Read one limitation aloud.
 4. Click **Import and analyse**. Read the first finding. Either:
    "1 decision needs you" (open it), or "No material decision currently
    requires attention", or "I don't have enough information…" (say what's missing).
-5. Open the decision. Walk **Why now**, **If you do nothing**, **Starlane
+5. Open the decision. Walk **Why now**, **If you do nothing**, **Northmore
    suggests**, **Options and their likely futures** (every option vs do nothing).
 6. **Evidence**: click the invoices behind the rupee figure.
-7. **What Starlane doesn't know** and **Under pressure / Try a what-if**: move
+7. **What Northmore doesn't know** and **Under pressure / Try a what-if**: move
    payment speed, watch the recommendation hold or change.
 8. Press **Handle it** under the recommendation. It records your approval and
-   runs in Shadow: show "would have" and that nothing changed outside Starlane.
+   runs in Shadow: show "would have" and that nothing changed outside Northmore.
    Open **Missions**: the decision is there as "Checking the outcome", and
    stays there until the ledger shows whether it worked.
 9. Tap feedback at the top: **Already knew this / This matters / Wrong / …**
@@ -107,7 +107,7 @@ decision worked.
 - Is any number or invoice in the evidence wrong?
 - Would you act on this? Which option would you pick, and why?
 - What data are we missing that would change this?
-- Which decision do you make every week that Starlane should understand?
+- Which decision do you make every week that Northmore should understand?
 
 ## 7. Success criteria (per pilot business)
 
@@ -122,7 +122,7 @@ Measured from the database, not from impressions:
 | Decision reaches Approved (shadow) | ≥ 1 in week 1 | `decision_events` APPROVED |
 | Second upload within 14 days | Yes | a second completed batch |
 | Outcome verified against the second upload | ≥ 1 contract checked | `decision_contracts` verification |
-| Owner would be unhappy if Starlane disappeared | "Yes" when asked in week 2 | interview |
+| Owner would be unhappy if Northmore disappeared | "Yes" when asked in week 2 | interview |
 
 ## 8. What is not ready (say so if asked)
 

@@ -1,4 +1,4 @@
-// STARLANE Day 3 — Consequence, Scenario & Possible-Future Intelligence.
+// NORTHMORE Day 3 — Consequence, Scenario & Possible-Future Intelligence.
 // Real-DB test suite. Uses the real local dev DATABASE_URL. Creates its own
 // test tenants/customers/invoices where a scenario needs specific real data
 // shapes (weak data, healthy tenant, cross-tenant isolation, contradiction),

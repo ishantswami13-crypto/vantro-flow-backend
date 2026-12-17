@@ -1,4 +1,4 @@
-// STARLANE — Reality Acquisition, Organizational Sensor Network & Context
+// NORTHMORE — Reality Acquisition, Organizational Sensor Network & Context
 // Enrichment. Real-DB test suite covering the applicable subset of the
 // mission's 30 listed test cases for the CSV import path, entity
 // resolution, and the stockout unlock attempt. Creates its own fixtures

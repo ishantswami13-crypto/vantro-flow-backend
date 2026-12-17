@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 /**
- * Starlane Tally Connector v2
+ * Northmore Tally Connector v2
  * ---------------------------
  * Runs on the laptop where TallyPrime is installed. Pulls Sales, Purchase,
  * Receipt, and Payment vouchers (with stock items) from Tally's XML port and
- * pushes them to Starlane's /api/import/tally route, which lands them
+ * pushes them to Northmore's /api/import/tally route, which lands them
  * idempotently in invoices / purchases / bank_transactions / products /
  * stock_movements. Safe to re-run — nothing is ever imported twice.
  *
@@ -21,7 +21,7 @@
  *                                   #  a Bills Receivable export of bills unpaid before the range,
  *                                   #  --contacts=<file> a customer-ledger contacts export)
  *   node tally-sync.mjs --dry-run   # pull from Tally + parse, but DON'T send (print what would be sent)
- *   node tally-sync.mjs             # full sync: Tally -> Starlane, once (uses stored device
+ *   node tally-sync.mjs             # full sync: Tally -> Northmore, once (uses stored device
  *                                   # credential if present, else falls back to
  *                                   # starlane.email/password or starlane.token in config.json)
  *   node tally-sync.mjs --watch     # full sync on a loop every config.intervalMinutes
@@ -34,7 +34,7 @@
  * The old email+password / static-token config (starlane.email/password/
  * token in config.json) still works as a fallback for anyone already
  * relying on it, but is no longer the recommended path — a device
- * credential doesn't require storing your Starlane account password on
+ * credential doesn't require storing your Northmore account password on
  * the shop PC.
  */
 
@@ -51,7 +51,7 @@ const MODE = args.has('--test') ? 'test' : args.has('--dry-run') ? 'dry-run' : a
 const enrollIndex = argv.indexOf('--enroll');
 const ENROLLMENT_CODE = enrollIndex >= 0 ? argv[enrollIndex + 1] : null;
 const CREDENTIALS_PATH = join(HERE, '.vantro-device-credentials.json');
-// --api <url>: the Starlane API to pair with. Remembered next to the device
+// --api <url>: the Northmore API to pair with. Remembered next to the device
 // credential, so after pairing no config.json is needed at all.
 const apiIndex = argv.indexOf('--api');
 const API_OVERRIDE = apiIndex >= 0 ? argv[apiIndex + 1] : null;
@@ -333,7 +333,7 @@ function parseVouchers(xml) {
       if (name && !isNaN(qty) && qty > 0) items.push({ name, qty, rate: isNaN(rate) ? 0 : Math.abs(rate) });
     }
 
-    // Cancelled vouchers are kept (so Starlane can withdraw what it imported);
+    // Cancelled vouchers are kept (so Northmore can withdraw what it imported);
     // optional ones are memoranda, not in the books, and are never imported.
     const flag = (name) => /^yes$/i.test(tag(b, name) || '');
     out.push({
@@ -378,7 +378,7 @@ function openingBillVouchers(bills) {
   return bills.map((b) => ({ type: 'Opening Bill', date: b.billDate, party: b.party, voucherNo: b.billName, amount: b.pending, items: [], dueDate: b.dueDate, bills: [] }));
 }
 
-/** Customers' phone numbers from the debtor ledgers (mobile first). Starlane keeps only valid mobiles. */
+/** Customers' phone numbers from the debtor ledgers (mobile first). Northmore keeps only valid mobiles. */
 function parseLedgerContacts(xml) {
   const out = [];
   for (const block of xml.match(/<LEDGER\b[^>]*>[\s\S]*?<\/LEDGER>/gi) || []) {
@@ -391,7 +391,7 @@ function parseLedgerContacts(xml) {
 
 /**
  * Every voucher Tally exported for a synced range, by identity only (type,
- * number, date), whatever the voucher-type filter: Starlane treats what it
+ * number, date), whatever the voucher-type filter: Northmore treats what it
  * imported in the range and is absent here as deleted in Tally. Optional
  * vouchers are not in the books, so they are not listed.
  */
@@ -413,7 +413,7 @@ function toApiVouchers(vouchers, wantedTypes) {
     const iso = tallyDateToISO(v.date);
     if (v.optional || !typeMatch || !v.party || !iso) { skipped.push(v); continue; }
     // A cancelled voucher keeps its type, number, date and party but usually loses
-    // its amounts; it is sent so Starlane can withdraw what it imported before.
+    // its amounts; it is sent so Northmore can withdraw what it imported before.
     if (v.cancelled) {
       rows.push({ type: v.type, date: iso, party: v.party, voucherNo: v.voucherNo, amount: v.amount || 0, items: [], dueDate: null, bills: [], cancelled: true });
       continue;
@@ -426,7 +426,7 @@ function toApiVouchers(vouchers, wantedTypes) {
 }
 
 // ---------------------------------------------------------------------------
-// Starlane API
+// Northmore API
 // ---------------------------------------------------------------------------
 function apiRequest(apiBase, path, { method = 'GET', authHeader, json } = {}) {
   const url = new URL(path, apiBase.replace(/\/+$/, '') + '/');
@@ -445,7 +445,7 @@ function apiRequest(apiBase, path, { method = 'GET', authHeader, json } = {}) {
       });
     });
     req.on('error', reject);
-    req.on('timeout', () => { req.destroy(); reject(new Error('Starlane request timed out.')); });
+    req.on('timeout', () => { req.destroy(); reject(new Error('Northmore request timed out.')); });
     if (body) req.write(body);
     req.end();
   });
@@ -476,7 +476,7 @@ async function claimEnrollment(apiBase, enrollmentCode) {
 
 /** Resolve an Authorization header, preferring a stored device credential over
  * email/password or a static token — a device credential never puts the
- * Starlane account password on the shop PC and can be revoked per-device
+ * Northmore account password on the shop PC and can be revoked per-device
  * from Settings without touching the account login. */
 async function getAuthHeader(cfg) {
   const device = loadDeviceCredentials();
@@ -503,7 +503,7 @@ async function pushToStarlane(cfg, rows, authHeader, contacts = []) {
 async function collectRows(cfg) {
   const all = [];
   const contacts = [];
-  // One list for every company synced to this Starlane account, so one company's
+  // One list for every company synced to this Northmore account, so one company's
   // bills are never treated as deleted because another company's export lacks them.
   const identities = [];
   let totalSkipped = 0;
@@ -543,7 +543,7 @@ async function collectRows(cfg) {
     }
 
     // Customers' mobile numbers from their Tally ledgers (name and phone fields only),
-    // so reminders can reach them. Starlane uses them only where it has no number.
+    // so reminders can reach them. Northmore uses them only where it has no number.
     let contactsXml = null;
     if (MODE === 'test') {
       const file = [...args].find((a) => a.startsWith('--contacts='))?.slice('--contacts='.length);
@@ -571,7 +571,7 @@ async function collectRows(cfg) {
   return { rows: all, contacts, identities, totalSkipped };
 }
 
-// Starlane takes at most 5000 vouchers per request; a year of a busy company's
+// Northmore takes at most 5000 vouchers per request; a year of a busy company's
 // books is more than that, so it goes in chunks (the import is idempotent).
 const CHUNK = 1000;
 
@@ -580,7 +580,7 @@ async function runOnce(cfg) {
   if (rows.length === 0) { console.log('ℹ️  No vouchers found in this date range. Nothing to send.'); return; }
 
   if (MODE === 'test' || MODE === 'dry-run') {
-    console.log(`\n📋 ${rows.length} vouchers that WOULD be sent to Starlane:\n`);
+    console.log(`\n📋 ${rows.length} vouchers that WOULD be sent to Northmore:\n`);
     console.log(JSON.stringify(rows, null, 2));
     if (contacts.length) console.log(`\n📇 ${contacts.length} customer phone numbers that WOULD be sent: ${JSON.stringify(contacts)}`);
     console.log(`\n🧾 ${identities.length} vouchers in ${tallyDateToISO(cfg.fromDate)}–${tallyDateToISO(cfg.toDate)} WOULD be checked for deletions: ${JSON.stringify(identities)}`);
@@ -588,19 +588,19 @@ async function runOnce(cfg) {
     return;
   }
 
-  process.stdout.write('🔑 Authenticating with Starlane ... ');
+  process.stdout.write('🔑 Authenticating with Northmore ... ');
   const authHeader = await getAuthHeader(cfg);
   console.log('ok.');
   const results = [];
   for (let i = 0; i < rows.length; i += CHUNK) {
     const part = rows.slice(i, i + CHUNK);
-    process.stdout.write(`⬆️  Sending vouchers ${i + 1}–${i + part.length} of ${rows.length} to Starlane ... `);
+    process.stdout.write(`⬆️  Sending vouchers ${i + 1}–${i + part.length} of ${rows.length} to Northmore ... `);
     results.push(await pushToStarlane(cfg, part, authHeader, i === 0 ? contacts : []));
     console.log('done.');
   }
   for (const res of results) console.log(`✅ ${res.message || JSON.stringify(res.imported)}`);
   // Everything imported, so what Tally no longer has in the range was deleted there.
-  // Starlane holds back (and says so) when the export looks partial.
+  // Northmore holds back (and says so) when the export looks partial.
   const recon = await apiRequest(cfg.starlane.apiBase, '/api/import/tally/reconcile', {
     method: 'POST', authHeader, json: { from: tallyDateToISO(cfg.fromDate), to: tallyDateToISO(cfg.toDate), present: identities },
   }).catch((e) => ({ status: 0, body: { error: e.message } }));
@@ -618,12 +618,12 @@ async function enroll(cfg) {
   // Owner-only file permissions: the secret is a long-lived, revocable credential.
   writeFileSync(CREDENTIALS_PATH, JSON.stringify({ deviceId, deviceSecret, apiBase: cfg.starlane.apiBase, pairedAt: new Date().toISOString() }, null, 2), { mode: 0o600 });
   console.log('done.');
-  console.log(`✅ Paired. Device credential stored in ${CREDENTIALS_PATH} — this machine can now sync without your Starlane password.`);
+  console.log(`✅ Paired. Device credential stored in ${CREDENTIALS_PATH} — this machine can now sync without your Northmore password.`);
 }
 
 async function main() {
   const cfg = loadConfig();
-  console.log(`\n★ Starlane Tally Connector v2 — mode: ${MODE}${ENROLLMENT_CODE ? ' (enrolling)' : ''}\n`);
+  console.log(`\n★ Northmore Tally Connector v2 — mode: ${MODE}${ENROLLMENT_CODE ? ' (enrolling)' : ''}\n`);
   try {
     if (ENROLLMENT_CODE) {
       await enroll(cfg);

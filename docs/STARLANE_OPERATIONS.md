@@ -1,4 +1,4 @@
-# Starlane — source of truth and operator runbook
+# Northmore — source of truth and operator runbook
 
 ## Repositories
 

@@ -14,7 +14,7 @@
 //                  which is refused before anything is created or sent)
 //   WEBSITE        the public pages a guest opens load
 //   FULL           with --full, also runs `npm run release:readiness` (sign-in,
-//                  tenancy, Ask Starlane, desktop, installer, updater) and
+//                  tenancy, Ask Northmore, desktop, installer, updater) and
 //                  reports its verdict
 //
 // Statuses: PASS, WARN (the demo can go ahead, with the caveat shown), FAIL
@@ -136,7 +136,7 @@ async function checkSite() {
 }
 
 function runFull() {
-  if (!FULL) return add('FULL', 'WARN', 'skipped; add --full before a meeting to also sign in and check Ask Starlane, desktop, installer and updater');
+  if (!FULL) return add('FULL', 'WARN', 'skipped; add --full before a meeting to also sign in and check Ask Northmore, desktop, installer and updater');
   const r = spawnSync(process.execPath, [path.join(__dirname, 'release-readiness.js'), '--api', API, ...(SITE ? ['--site', SITE] : [])], { encoding: 'utf8', env: process.env, timeout: 600_000 });
   const out = `${r.stdout || ''}`;
   const verdict = (out.match(/VERDICT: (.+)/) || [])[1] || 'no verdict';
@@ -151,7 +151,7 @@ function runFull() {
   runFull();
   const worst = rows.some((r) => r.status === 'FAIL') ? 'FAIL' : rows.some((r) => r.status === 'WARN') ? 'WARN' : 'PASS';
   console.log([
-    'STARLANE DEMO READINESS',
+    'NORTHMORE DEMO READINESS',
     `run at ${new Date().toISOString()} · release ${RELEASE} · api ${API} · site ${SITE || '(not given)'}`,
     '',
     ...rows.map((r) => `${r.check.padEnd(14)} ${r.status.padEnd(5)} ${r.detail}`),

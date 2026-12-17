@@ -2,7 +2,7 @@
 //   - Control > Audit shows decision steps (who, agent, model, result), per tenant
 //   - Simulate's invoice list works out days overdue from the due date, not the stale column
 //   - CRM prospects load through the pg shim (embedded prospect_notes select)
-//   - Ask Starlane without a configured model answers 503 with a clear reason, not 500
+//   - Ask Northmore without a configured model answers 503 with a clear reason, not 500
 import { createRequire } from 'node:module';
 import { makeChecker } from './helpers/httpHarness.mjs';
 

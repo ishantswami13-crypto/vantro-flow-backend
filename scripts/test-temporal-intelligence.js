@@ -1,4 +1,4 @@
-// STARLANE — Temporal Intelligence, Evidence Drift & Organizational Memory.
+// NORTHMORE — Temporal Intelligence, Evidence Drift & Organizational Memory.
 // Real-DB test suite covering the applicable subset of the mission's 30
 // listed test cases. Creates its own fixtures against the real dev
 // DATABASE_URL, cleans them up in a finally block, and verifies zero

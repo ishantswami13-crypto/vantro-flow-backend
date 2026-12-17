@@ -1,4 +1,4 @@
-# Starlane: the seven surfaces
+# Northmore: the seven surfaces
 
 Bridge, Scan, Watch, Simulate, Prepared, Missions and Memory are the whole
 product. New capability goes inside one of them; there is no new top-level
@@ -15,8 +15,8 @@ BRIDGE connect reality -> SCAN understand it -> WATCH observe it changing
 
 | Surface | Question | Backend | Frontend page |
 |---|---|---|---|
-| Bridge | What is connected? | `lib/domain/os/bridge.js` (connector contract READ/SEARCH/SUBSCRIBE/WRITE/EXECUTE, health, entity-resolution candidates, what is missing), `lib/domain/os/knowledge.js` (Teach Starlane), `lib/domain/decisions/ledgerImport.js` (CSV/Excel import), `lib/domain/automation/connectorCatalog.js`, Tally agent routes | `/bridge`, `/sources`, `/decisions/import` |
-| Scan | What did Starlane discover? | `lib/domain/os/scan.js`, `processDiscovery.js` (invoice-to-payment reconstruction, bottleneck, documented vs actual), `automationDiscovery.js` (scored automation candidates, opportunities, constraint), `lib/domain/decisions/backtest.js` | `/scan` |
+| Bridge | What is connected? | `lib/domain/os/bridge.js` (connector contract READ/SEARCH/SUBSCRIBE/WRITE/EXECUTE, health, entity-resolution candidates, what is missing), `lib/domain/os/knowledge.js` (Teach Northmore), `lib/domain/decisions/ledgerImport.js` (CSV/Excel import), `lib/domain/automation/connectorCatalog.js`, Tally agent routes | `/bridge`, `/sources`, `/decisions/import` |
+| Scan | What did Northmore discover? | `lib/domain/os/scan.js`, `processDiscovery.js` (invoice-to-payment reconstruction, bottleneck, documented vs actual), `automationDiscovery.js` (scored automation candidates, opportunities, constraint), `lib/domain/decisions/backtest.js` | `/scan` |
 | Watch | What is changing? | `lib/domain/os/objectives.js` + `objectiveStore.js` (objectives, forecast, health, autopilot), `lib/routes/watches.js` (condition watches), decision discovery (`lib/domain/decisions/discovery.js`), `GET /api/os/watch/brief` | `/watch` |
 | Simulate | What could happen? | `lib/domain/decisions/simulate.js` (routes incl. do nothing, P10/P50/P90, stress, sensitivity), `workflowLogic.replayWorkflow` (automation replay with no future leakage), experiment view in `workflows.outcomeSummary` | `/simulate`, `/decisions/[id]` |
 | Prepared | What needs me? | decision inbox (`/api/decisions`), workflow proposals and approvals (`/api/os/workflows`, `/api/os/workflows/items`), `lib/routes/prepared.js` | `/prepared`, `/decisions` |

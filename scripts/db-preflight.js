@@ -250,7 +250,7 @@ function buildPlan(report) {
     warnings.push(`${LEDGER_TABLE} already has ${ledgerRows} row(s): this database is already on the ledger — use \`node scripts/migrate.js --status\`, not a baseline.`);
   }
   if (files.length && files[0].state === 'absent') {
-    failures.push('The base schema (supabase-schema.sql) is not present. This is not an existing Starlane database — use `node scripts/migrate.js` on an empty one instead.');
+    failures.push('The base schema (supabase-schema.sql) is not present. This is not an existing Northmore database — use `node scripts/migrate.js` on an empty one instead.');
   }
 
   // The cut: the last file before REAPPLY_SAFE_FROM that is present. Files up to it
@@ -331,7 +331,7 @@ async function preflight(client) {
 }
 
 function printReport(r, log = console.log) {
-  log('Starlane database baseline preflight (read-only)\n');
+  log('Northmore database baseline preflight (read-only)\n');
   log('Known hazards:');
   for (const h of r.hazards) log(`  ${h.id.padEnd(22)} ${String(h.value).padEnd(10)} ${h.note}`);
   log(`\nLedger: ${r.ledgerExists ? `${LEDGER_TABLE} exists (${r.ledgerRows} rows)` : 'none yet'}\n`);

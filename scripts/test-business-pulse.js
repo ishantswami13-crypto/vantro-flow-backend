@@ -1,4 +1,4 @@
-// STARLANE — Irresistible Value Engine. Real-DB test suite for
+// NORTHMORE — Irresistible Value Engine. Real-DB test suite for
 // lib/domain/intelligence/businessPulse.js (Capability B: Business Pulse).
 // Uses the real dev DATABASE_URL. Creates its own fixtures for scenarios that
 // need a specific real data shape, deletes them in a finally block, and

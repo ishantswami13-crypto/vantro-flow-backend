@@ -131,7 +131,7 @@ test('golden loop in shadow mode: discover, explain, decide, shadow-execute, ver
   // Order of operations is enforced.
   assert.equal((await api.post(`/api/decisions/${id}/approve`)).status, 409, 'cannot approve before selecting');
   const rec = d.recommendation.key;
-  const sel = await api.post(`/api/decisions/${id}/select`, { optionKey: rec, note: 'Following Starlane' });
+  const sel = await api.post(`/api/decisions/${id}/select`, { optionKey: rec, note: 'Following Northmore' });
   assert.equal(sel.status, 200, JSON.stringify(sel.body));
   const contract = sel.body.contract;
   assert.equal(contract.status, 'DRAFT');

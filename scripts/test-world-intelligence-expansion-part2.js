@@ -1,5 +1,5 @@
 // FILE: scripts/test-world-intelligence-expansion-part2.js
-// STARLANE WORLD INTELLIGENCE EXPANSION — Part 2 test suite.
+// NORTHMORE WORLD INTELLIGENCE EXPANSION — Part 2 test suite.
 // Covers the three capabilities explicitly deferred by the prior pass:
 //   1. Exposure materiality weighting (Part 7)
 //   2. External-aware forecast candidate v1 (Part 28)

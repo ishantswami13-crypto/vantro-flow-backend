@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 // FILE: scripts/os-golden-run.js
 // Runs the seven-surface loop once over HTTP against a real Postgres and
-// prints what Starlane answers to the pilot questions:
+// prints what Northmore answers to the pilot questions:
 //
 //   What is changing? What is inefficient? What can be automated?
-//   What opportunity exists? What decision exists? What can Starlane handle?
+//   What opportunity exists? What decision exists? What can Northmore handle?
 //
 // By default it uses the generated fixture ledger (every name ends in
 // "(Fixture)") in a throwaway tenant on the reserved .invalid domain, which
@@ -57,7 +57,7 @@ async function main() {
   const out = [];
   const say = (s = '') => { out.push(s); console.log(s); };
   try {
-    say(`# Starlane seven-surface run: ${label}`);
+    say(`# Northmore seven-surface run: ${label}`);
     say(`Run on ${new Date().toISOString()} against a local database. Pilot mode: shadow. Nothing was sent.`);
     say();
 
@@ -74,7 +74,7 @@ async function main() {
     say();
 
     const scan = (await c.post('/api/os/scan', {})).body;
-    say('## Scan: what did Starlane discover?');
+    say('## Scan: what did Northmore discover?');
     for (const l of scan.summary) say(`> ${l}`);
     say();
     say('### What is inefficient?');
@@ -120,7 +120,7 @@ async function main() {
     }
     say();
 
-    say('## Missions: what can Starlane handle?');
+    say('## Missions: what can Northmore handle?');
     const wfId = scan.proposals[0]?.workflowId;
     if (!wfId) say('- Nothing to handle: no workflow was proposed.');
     else {
