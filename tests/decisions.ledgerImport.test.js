@@ -72,6 +72,21 @@ test('date order: proven from the data when possible, otherwise the human must c
   assert.equal(L.parseDateWithOrder('1-Apr-26'), Date.UTC(2026, 3, 1));
   assert.equal(L.parseDateWithOrder('Apr 3, 2026'), Date.UTC(2026, 3, 3));
   assert.equal(L.parseDateWithOrder('03/04/2026', 'MDY'), Date.UTC(2026, 2, 4));
+  // Ordinal days next to a month name: "27th Nov 2026", "Nov 27th, 2026", "1st-Dec-26".
+  assert.equal(L.parseDateWithOrder('27th Nov 2026'), Date.UTC(2026, 10, 27));
+  assert.equal(L.parseDateWithOrder('Nov 27th, 2026'), Date.UTC(2026, 10, 27));
+  assert.equal(L.parseDateWithOrder('1st-Dec-26'), Date.UTC(2026, 11, 1));
+  assert.equal(L.parseDateWithOrder('22nd November 2026'), Date.UTC(2026, 10, 22));
+  assert.equal(L.parseDateWithOrder('3rd Floor'), null);
+  assert.equal(L.parseDateWithOrder('27th'), null);
+
+  // A heading on two rows (merged cells saved as CSV) is read as one heading.
+  const two = L.readLedgerFile(Buffer.from('Sales,,,Pending,Due\nOrder No,Party,Qty,Qty,Date\nSO-1,A,5,5,2026-11-01\n'), 'so.csv');
+  assert.deepEqual(two.headers, ['Sales Order No', 'Party', 'Qty', 'Pending Qty', 'Due Date']);
+  assert.equal(two.rows.length, 1);
+  // A first data row of names under a heading with a blank column stays data.
+  const names = L.readLedgerFile(Buffer.from('Name,City,,Phone\nKiran,Pune,x,y\nAsha,Delhi,a,9876\n'), 'c.csv');
+  assert.deepEqual([names.headers[0], names.rows.length], ['Name', 2]);
 
   const csv = 'Customer,Invoice Date,Amount,Status\nA (Fixture),03/04/2026,1000,Unpaid\n';
   const p = preview(csv);
