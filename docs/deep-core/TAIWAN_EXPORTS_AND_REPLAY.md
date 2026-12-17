@@ -227,6 +227,10 @@ The accounts the business would serve first. Names are matched as company names,
 - Values stay in each line's own currency ("INR 12,505 + USD 600"), never converted.
 - Hand-checked on the Meridian files in tests/deepCoreReplay.test.mjs.
 
+## If one supplier stopped delivering (promise check)
+
+Each supplier's open PO lines are taken out in turn, with everything else left as it stands. The table lists the orders that are on time now and would then be late or not covered, their value (in each line's own currency), how many customers they belong to, and the items for which this supplier is the only open source. In short names the most depended-on supplier. Spellings of one company ("Acme Ltd", "ACME LIMITED") count as one supplier. Only orders sharing items with that supplier's lines are re-planned, the same item groups as the room search. On the large synthetic export (25 suppliers, 4,000 orders) the whole promise check takes 1.7 s. `lib/domain/discovery/supplierExposure.test.mjs` checks it by hand and against a full re-plan on 150 random plans.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.

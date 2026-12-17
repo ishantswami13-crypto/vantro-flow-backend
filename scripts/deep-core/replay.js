@@ -45,6 +45,7 @@ const { run } = require('../../lib/domain/semantics/pipeline');
 const SR = require('../../lib/domain/discovery/supplierReliability');
 const { slipTolerance } = require('../../lib/domain/discovery/slipTolerance');
 const { promiseBoard } = require('../../lib/domain/discovery/promiseBoard');
+const { supplierExposure } = require('../../lib/domain/discovery/supplierExposure');
 const { promiseSnapshot, comparePromiseSnapshots } = require('../../lib/domain/discovery/promiseChanges');
 const { normalizeName } = require('../../lib/domain/ingestion/entityResolution');
 const { expandBom } = require('../../lib/domain/decisions/commitments');
@@ -743,6 +744,31 @@ function stillLateWhy(kv, a) {
   ].filter(Boolean).join(' ');
 }
 
+// If one supplier stopped delivering: who depends on it.
+function exposureLines(exp, a) {
+  const km = keyMoney(a);
+  const out = ['## If one supplier stopped delivering', ''];
+  if (!exp.length) { out.push('No open purchase line on record, so no order depends on a supplier.'); return out; }
+  out.push('Each supplier\'s open PO lines taken out in turn, everything else as it stands. Orders listed are on time now and would be late or not covered without that supplier.', '');
+  out.push('| Supplier | Open PO lines | On-time orders that depend on it | Value | Only open source for |', '|---|---:|---|---:|---|');
+  for (const e of exp.slice(0, 15)) {
+    const ids = [...new Set(e.orders.map((o) => o.orderId))];
+    out.push(`| ${e.supplier} | ${e.openLines} | ${ids.length ? `${listOrders(ids)} (${e.customers.length} customer${e.customers.length === 1 ? '' : 's'})` : 'none'} | ${e.orders.length ? km.sum(e.orders) : '-'} | ${e.soleSourceItems.length ? listOrders(e.soleSourceItems) : '-'} |`);
+  }
+  if (exp.length > 15) out.push('', `${exp.length - 15} more suppliers with less depending on them are in replay-result.json.`);
+  const none = exp.filter((e) => !e.orders.length).length;
+  if (none && none === exp.length) out.push('', 'No on-time order depends on any single supplier: stock or another supplier\'s open lines cover each.');
+  out.push('', 'An order late already is not counted here; it is in the promise check above.');
+  return out;
+}
+
+function exposureShort(exp, a) {
+  const top = (exp || []).find((e) => e.orders.length);
+  if (!top) return null;
+  const ids = [...new Set(top.orders.map((o) => o.orderId))];
+  return `Most depended-on supplier: **${top.supplier}**. If it stopped delivering, ${ids.length} order${ids.length === 1 ? '' : 's'} on time now (${keyMoney(a).sum(top.orders)}, ${top.customers.length} customer${top.customers.length === 1 ? '' : 's'}) would be late${top.soleSourceItems.length ? `; it is the only open source for ${listOrders(top.soleSourceItems)}` : ''}.`;
+}
+
 function keyJson(kv) {
   const ref = (l) => ({ orderId: l.orderId, orderLineId: l.orderLineId, customerName: l.customerName, value: l.value, currency: l.currency, neededBy: l.neededBy });
   return { names: kv.names, notFound: kv.missing, lines: kv.lines.map((l) => ({ ...ref(l), state: l.state, readyAt: l.readyAt, ifServedFirst: kv.then.get(l.orderLineId) ? { state: kv.then.get(l.orderLineId).state, readyAt: kv.then.get(l.orderLineId).readyAt } : null })), savedIfServedFirst: kv.saved.map(ref), madeLateIfServedFirst: kv.madeLate.map(ref), competingWithAnotherKeyCustomer: kv.stillLate.filter((l) => kv.competing.has(l.orderLineId)).map(ref) };
@@ -803,6 +829,7 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const openFrom = new Set(tol.map((t) => normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase()));
   const later = (track || []).filter((t) => t.predicts && t.trend === 'LATER' && openFrom.has(t.key));
   if (later.length) out.push(`**Getting later:** ${later.slice(0, 3).map((t) => `${t.supplier} (typically ${lateSaid(t.recent.medianLateDays)} lately, ${lateSaid(t.before.medianLateDays)} before)`).join(', ')}${later.length > 3 ? ` and ${later.length - 3} more` : ''}. Their open lines are projected with the recent figure.`);
+  out.push(exposureShort(a.exposure, a));
   const pf = proj && (proj.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED') || proj.findings[0]);
   if (pf) out.push(`If suppliers slip as they usually do, ${fmt(pf.money.amount)} of orders that are on time now would be late (a projection from past receipts).`);
   const w = watch && watch.customers[0];
@@ -1195,6 +1222,7 @@ function outlookSummary(first, a, hist, proj, tol, board, watch = null, changes 
   if (watch) lines.push('', ...watchLines(watch, fmt));
   if (hist) lines.push('', ...historySection(hist, proj, fmt, false, tol));
   else if (tol.length) lines.push('', ...toleranceLines(tol, null, fmt), '', 'Add --history grn-history.csv (past receipts) to see how far each supplier usually slips next to this room.');
+  if (a.exposure) lines.push('', ...exposureLines(a.exposure, a));
   const asks = supplierQuestions(tol, hist ? hist.track : null, first.inputs);
   if (asks.length) lines.push('', ...asks);
   const odd = new Set((a.oddDates || []).filter((x) => x.what === 'promised').map((x) => x.ref));
@@ -1317,6 +1345,7 @@ function replayRun(argv) {
     a.units = unitShort(unitMismatches(first.inputs, a.tables || tables));
     a.oddDates = oddDates(first.inputs, a.asOf);
     a.keyView = keyCustomerView(first.inputs, board, a);
+    a.exposure = supplierExposure(first.inputs, { asOfDay: a.asOf, baseCurrency: a.currency });
     const watch = position ? { recv: position.recv, totals: position.recv.totals, rejectedRows: position.rejected, customers: dispatchWatch(position.recv, board.lines, { asOfDay: a.asOf }) } : null;
     const snapshot = promiseSnapshot(board, first.inputs);
     let prev;
@@ -1328,8 +1357,8 @@ function replayRun(argv) {
     fs.writeFileSync(path.join(a.out, 'replay-summary.md'), `${md}\n`);
     fs.writeFileSync(path.join(a.out, 'replay-report.html'), require('./replay-html').render(md, { generatedAt: a.asOf, title: 'Promise check' }));
     fs.writeFileSync(path.join(a.out, 'promise-check.csv'), boardCsv(board));
-    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(a.keyView ? { keyCustomers: keyJson(a.keyView) } : {}), ...(watch ? { beforeYouShip: { totals: watch.totals, rejectedRows: watch.rejectedRows, customers: watch.customers } } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
-    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes, keyCustomers: a.keyView ? keyJson(a.keyView) : null };
+    fs.writeFileSync(path.join(a.out, 'replay-result.json'), `${JSON.stringify({ label: 'Promise check as the files stand. Projection only; nothing sent.', asOf: a.asOf, currency: a.currency, promises: board, slipTolerance: tol, snapshot, ...(changes ? { sinceLastCheck: changes } : {}), ...(a.keyView ? { keyCustomers: keyJson(a.keyView) } : {}), supplierExposure: a.exposure, ...(watch ? { beforeYouShip: { totals: watch.totals, rejectedRows: watch.rejectedRows, customers: watch.customers } } : {}), ...(hist ? { history: historyJson(hist, proj, tol) } : {}) }, null, 2)}\n`);
+    return { status: 'DONE', exitCode: 0, summary: md, out: a.out, outlook: proj, track: hist ? hist.track : null, tolerance: tol, board, changes, keyCustomers: a.keyView ? keyJson(a.keyView) : null, exposure: a.exposure };
   }
   let change;
   if (a.later) {

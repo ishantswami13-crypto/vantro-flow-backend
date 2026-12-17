@@ -752,6 +752,12 @@ try {
       const d2 = replay([...base, '--key-customer', 'Pioneer Builders', '--delay', 'PO-A1=2026-12-05']);
       assert.match(d2.summary, /- \*\*Key customer hit:\*\* Pioneer Builders \(SO-102\)\./);
       assert.doesNotMatch(replay(base).summary, /Key customer/);
+      // If one supplier stopped: Lumen's panels and cable go, so SO-102 and SO-103 (kit) are not
+      // covered (10 panels left after SO-106 and SO-101). SO-104 is late already, so not counted.
+      // Volta's drivers: SO-103.
+      assert.match(r.summary, /\| Lumen Imports \| 2 \| SO-102, SO-103 \(2 customers\) \| INR 262,575 \| LED-40W, CBL-2\.5 \|/);
+      assert.match(r.summary, /\| Volta Components \| 1 \| SO-103 \(1 customer\) \| INR 75,000 \| DRV-24V \|/);
+      assert.match(r.summary, /- Most depended-on supplier: \*\*Lumen Imports\*\*\. If it stopped delivering, 2 orders on time now \(INR 262,575, 2 customers\) would be late; it is the only open source for LED-40W, CBL-2\.5\./);
       assert.throws(() => replay([...base, '--key-customer', ' ']), /--key-customer needs a customer name/);
     } finally { fs.rmSync(md, { recursive: true, force: true }); }
   });
