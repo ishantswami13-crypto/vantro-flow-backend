@@ -149,6 +149,34 @@ try {
     assert.ok(r.summary.indexOf('## In short') > -1 && r.summary.indexOf('## In short') < r.summary.indexOf('## What the files are'));
     assert.match(r.summary, /Least room: PO-26-2611 \(Arcwell Robotics\) can arrive 12 days late before SO-26-7001 goes late, and this supplier usually slips 15/);
   });
+  check('a supplier getting later: projected with its recent receipts, said in short, hand-checked', () => {
+    // Arcwell, 15 receipts by GRN date: the first 10 run 0-2 days late (median 1, p80 1),
+    // the last 5 run 13-16 (median 14, p80 15). Whole record p80 = 12th of 15 sorted = 14 days.
+    // The recent 15 days moves PO-26-2611 18 Dec -> 2 Jan: SO-26-7001 late (room 12).
+    const late = [1, 0, 1, 2, 0, 1, 1, 0, 2, 1, 13, 14, 15, 14, 16];
+    const hf = path.join(dir, 'grn-trend.csv');
+    const day = (d) => `${String(d.getUTCDate()).padStart(2, '0')}/${String(d.getUTCMonth() + 1).padStart(2, '0')}/${d.getUTCFullYear()}`;
+    fs.writeFileSync(hf, 'GRN No,PO No,Vendor,Part No,Due Date,GRN Date\n' + late.map((n, i) => {
+      const due = new Date(Date.UTC(2026, 3, 1 + i * 12));
+      return `GRN-${i},PO-H${i},Arcwell Robotics,ROB-6A,${day(due)},${day(new Date(due.getTime() + n * 864e5))}`;
+    }).join('\n') + '\n');
+    try {
+      const r = replay([...args.filter((x, i) => !(x === '--delay' || args[i - 1] === '--delay')), '--history', hf]);
+      assert.equal(r.status, 'DONE', r.error || '');
+      const arc = r.track.find((t) => t.supplier === 'Arcwell Robotics');
+      assert.deepEqual([arc.receipts, arc.p80LateDays, arc.trend, arc.recent.receipts, arc.recent.medianLateDays, arc.recent.p80LateDays, arc.before.medianLateDays, arc.usualLateDays], [15, 14, 'LATER', 5, 14, 15, 1, 15]);
+      assert.deepEqual(r.outlook.moved.map((m) => [m.poRef, m.to, m.byDays, !!m.recentlyLater]), [['PO-26-2611', '2027-01-02', 15, true]]);
+      assert.match(r.summary, /\*\*Arcwell Robotics is getting later\.\*\* Its last 5 receipts \(since 2026-08-12\) were typically 14 days late, 80% within 15 days late; the 10 before were typically 1 day late, 80% within 1 day late\. Its open lines are projected with the recent figure \(15 days\)\./);
+      assert.match(r.summary, /\*\*Getting later:\*\* Arcwell Robotics \(typically 14 days late lately, 1 day late before\)/);
+      assert.match(r.summary, /\| PO-26-2611 \| Arcwell Robotics \| 2026-12-18 \| 12 days \(until 2026-12-30\) \| 15 days \(lately\) \| \*\*Ask now\*\*/);
+      assert.match(r.summary, /this supplier lately slips 15/);
+      // The same 15 receipts in a shuffled file give the same answer: order is by GRN date.
+      const rows = fs.readFileSync(hf, 'utf8').trim().split('\n');
+      fs.writeFileSync(hf, [rows[0], ...rows.slice(1).reverse()].join('\n') + '\n');
+      const r2 = replay([...args.filter((x, i) => !(x === '--delay' || args[i - 1] === '--delay')), '--history', hf]);
+      assert.equal(r2.track.find((t) => t.supplier === 'Arcwell Robotics').usualLateDays, 15);
+    } finally { fs.rmSync(hf, { force: true }); }
+  });
   check('with a stated delay, the projection leaves the stated PO alone and adds nothing here', () => {
     const r = replay([...args, '--history', HIST]);
     assert.equal(r.status, 'DONE');

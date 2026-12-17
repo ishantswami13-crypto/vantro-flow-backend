@@ -213,10 +213,14 @@ With `--history`, every open line of a usually-late supplier is moved by its usu
 - Dates written with an ordinal day ("27th Nov 2026", "Nov 27th, 2026", "1st-Dec-26") are read. Before, a column written that way was not seen as a date at all, so the expected date had to be named by hand. A bare "27th" or "3rd Floor" is still not a date.
 - A heading split over two rows, as merged cells look when saved as CSV ("Pending" above "Qty", "Sales" above "Order No"), is read as one heading ("Pending Qty", "Sales Order No"). The second row must be all heading words, with no digits, and must fill a column the first row left blank. A first data row of names ("Kiran, Pune") stays data.
 
+## A supplier getting later
+
+The track record now compares each supplier's most recent receipts with the ones before, ordered by received date. "Recent" means the last third of its receipts, and never fewer than 5. A supplier counts as getting later when both its typical lateness and its 80% lateness rose by 3 days or more. Then its open lines are projected with the recent 80% figure, the "can slip" table shows "(lately)", and In short names it. A supplier getting earlier is mentioned, but the projection keeps its whole record: one good run is not yet a habit. With fewer than 10 receipts, nothing is said.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.
 - A column of all zeros ("Recv Qty") or one equal to the ordered quantity ("Pending") stays unread. The replay now says so in the report and checks it changes nothing; where the values differ, discovery already reads the column (Apex with one part-delivered order: at risk drops from 993,000 to 744,000, checked in the replay tests).
 - Integration with PR #102's `lib/import/locale.js` (localized dates for the receivables mapper) when the stacks merge: both now read `2026年3月12日`; only this branch reads ROC.
-- The usual-slip projection treats each supplier's lateness as the same for every item and season; it does not learn trends. 80% is fixed, not a flag yet.
+- The usual-slip projection treats each supplier's lateness as the same for every item and season. It notices a supplier getting later (above), not seasons. 80% is fixed, not a flag yet.
 - No real Taiwanese export has been tested. Vocabulary is from ERP conventions, not customer files.

@@ -454,6 +454,13 @@ function historySection(hist, proj, fmt, afterChange, tol = null, moves = []) {
   lines.push('', '| Supplier | Receipts | On time | Typical lateness | 80% arrive within | Worst |', '|---|---:|---:|---:|---:|---:|');
   const days = (n) => (n <= 0 ? 'on time' : `${n} day${n === 1 ? '' : 's'} late`);
   for (const t of hist.track) lines.push(`| ${t.supplier} | ${t.receipts} | ${pct(t.onTimeShare)} | ${days(t.medianLateDays)} | ${days(t.p80LateDays)} | ${days(t.maxLateDays)} |`);
+  // Getting later or earlier: recent receipts against the ones before.
+  const said = (n) => (n <= 0 ? 'on time' : `${n} day${n === 1 ? '' : 's'} late`);
+  for (const t of hist.track.filter((x) => x.predicts && x.trend)) {
+    lines.push('', t.trend === 'LATER'
+      ? `**${t.supplier} is getting later.** Its last ${t.recent.receipts} receipts (since ${t.recent.since}) were typically ${said(t.recent.medianLateDays)}, 80% within ${said(t.recent.p80LateDays)}; the ${t.before.receipts} before were typically ${said(t.before.medianLateDays)}, 80% within ${said(t.before.p80LateDays)}. Its open lines are projected with the recent figure (${t.usualLateDays} days).`
+      : `${t.supplier} has been arriving earlier lately: its last ${t.recent.receipts} receipts (since ${t.recent.since}) were typically ${said(t.recent.medianLateDays)}, against ${said(t.before.medianLateDays)} before. The projection still uses its whole record until that holds.`);
+  }
   const few = hist.track.filter((t) => !t.predicts);
   if (few.length) lines.push('', `Too few receipts to predict (fewer than 5): ${few.map((t) => t.supplier).join(', ')}. Their open lines are left on their stated dates.`);
   // The change being replayed, against that supplier's own history.
@@ -469,8 +476,8 @@ function historySection(hist, proj, fmt, afterChange, tol = null, moves = []) {
   if (!proj) return lines;
   lines.push('', `## ${afterChange ? 'On top of that: if' : 'If'} suppliers slip as usual`, '');
   if (!proj.moved.length) { lines.push('No open purchase line is from a supplier that usually runs late, so nothing moves.'); return lines; }
-  lines.push(`Each open line from a supplier that usually runs late is moved by that supplier's 80% lateness. This is a projection from the track record, not a date the supplier has given.`, '');
-  for (const m of proj.moved) lines.push(`- ${m.poRef} (${m.supplier}): ${m.from} → ${m.to} (+${m.byDays} days)`);
+  lines.push(`Each open line from a supplier that usually runs late is moved by that supplier's 80% lateness${proj.moved.some((m) => m.recentlyLater) ? ' (its recent 80% where it is getting later)' : ''}. This is a projection from the track record, not a date the supplier has given.`, '');
+  for (const m of proj.moved) lines.push(`- ${m.poRef} (${m.supplier}): ${m.from} → ${m.to} (+${m.byDays} days${m.recentlyLater ? ', recent receipts' : ''})`);
   if (proj.unmatchedSuppliers.length) lines.push('', `No receipt history for: ${proj.unmatchedSuppliers.join(', ')}. Their lines stay on their stated dates.`);
   const comb = proj.findings.find((f) => f.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED');
   const singles = proj.findings.filter((f) => f.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAY');
@@ -495,10 +502,10 @@ function toleranceLines(tol, track, fmt) {
   const list = tol.length <= LIMIT ? tol : tol.filter((t) => t.slackDays != null).slice(0, LIMIT);
   for (const t of list) {
     const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
-    const usual = !tr ? 'no history' : !tr.predicts ? `too few receipts (${tr.receipts})` : tr.p80LateDays <= 0 ? 'on time' : `${tr.p80LateDays} days`;
+    const usual = !tr ? 'no history' : !tr.predicts ? `too few receipts (${tr.receipts})` : tr.usualLateDays <= 0 ? 'on time' : `${tr.usualLateDays} days${tr.trend === 'LATER' ? ' (lately)' : ''}`;
     const room = t.slackDays == null ? `over ${t.searchedDays} days` : `${t.slackDays} day${t.slackDays === 1 ? '' : 's'} (until ${t.lastSafeDay})`;
     let verdict = '';
-    if (t.slackDays != null && tr && tr.predicts && tr.p80LateDays > t.slackDays) verdict = `**Ask now**: a usual slip makes ${t.firstLate.map((o) => o.orderId).join(', ')} late (${fmt(t.valueAtRisk)})`;
+    if (t.slackDays != null && tr && tr.predicts && tr.usualLateDays > t.slackDays) verdict = `**Ask now**: a usual slip makes ${t.firstLate.map((o) => o.orderId).join(', ')} late (${fmt(t.valueAtRisk)})`;
     else if (t.slackDays != null) verdict = `then ${t.firstLate.map((o) => `${o.orderId} (${o.customerName})`).join(', ')} goes late`;
     const exp = `${t.expectedAt}${t.overdueDays ? ` (**${t.overdueDays} day${t.overdueDays === 1 ? '' : 's'} overdue**)` : ''}`;
     lines.push(track ? `| ${t.poRef} | ${t.supplier} | ${exp} | ${room} | ${usual} | ${verdict} |` : `| ${t.poRef} | ${t.supplier} | ${exp} | ${room} | ${verdict} |`);
@@ -559,7 +566,7 @@ function supplierQuestions(tol, track, inputs) {
   const pick = tol.filter((t) => {
     if (t.slackDays == null) return false;
     const tr = byKey.get(normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase());
-    return t.slackDays <= 7 || t.overdueDays > 0 || (tr && tr.predicts && tr.p80LateDays > t.slackDays);
+    return t.slackDays <= 7 || t.overdueDays > 0 || (tr && tr.predicts && tr.usualLateDays > t.slackDays);
   });
   const undated = undatedPOs(inputs).map((l) => ({ supplier: l.supplier, poRef: l.poRef, purchaseLineId: l.purchaseLineId, undated: true }));
   if (!pick.length && !undated.length) return [];
@@ -642,6 +649,8 @@ function delayInShort(res, a, cash, proj) {
   return out;
 }
 
+function lateSaid(n) { return n <= 0 ? 'on time' : `${n} day${n === 1 ? '' : 's'} late`; }
+
 function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const fmt = money(a.currency);
   const T = board.totals;
@@ -670,8 +679,12 @@ function outlookInShort(a, board, tol, track, watch, proj, changes = null) {
   const tight = tol.find((t) => t.slackDays != null);
   if (tight) {
     const tr = (track || []).find((x) => x.key === (normalizeName(tight.supplier || '') || String(tight.supplier || '').toLowerCase()));
-    out.push(`Least room: ${tight.poRef} (${tight.supplier}) can arrive ${tight.slackDays} day${tight.slackDays === 1 ? '' : 's'} late before ${listOrders(tight.firstLate.map((o) => o.orderId))} goes late${tr && tr.predicts && tr.p80LateDays > tight.slackDays ? `, and this supplier usually slips ${tr.p80LateDays}` : ''}.`);
+    out.push(`Least room: ${tight.poRef} (${tight.supplier}) can arrive ${tight.slackDays} day${tight.slackDays === 1 ? '' : 's'} late before ${listOrders(tight.firstLate.map((o) => o.orderId))} goes late${tr && tr.predicts && tr.usualLateDays > tight.slackDays ? `, and this supplier ${tr.trend === 'LATER' ? 'lately slips' : 'usually slips'} ${tr.usualLateDays}` : ''}.`);
   }
+  // A supplier getting later, with open lines here, is worth a line of its own.
+  const openFrom = new Set(tol.map((t) => normalizeName(t.supplier || '') || String(t.supplier || '').toLowerCase()));
+  const later = (track || []).filter((t) => t.predicts && t.trend === 'LATER' && openFrom.has(t.key));
+  if (later.length) out.push(`**Getting later:** ${later.slice(0, 3).map((t) => `${t.supplier} (typically ${lateSaid(t.recent.medianLateDays)} lately, ${lateSaid(t.before.medianLateDays)} before)`).join(', ')}${later.length > 3 ? ` and ${later.length - 3} more` : ''}. Their open lines are projected with the recent figure.`);
   const pf = proj && (proj.findings.find((x) => x.type === 'COMMITMENTS_AT_RISK_FROM_SUPPLIER_DELAYS_COMBINED') || proj.findings[0]);
   if (pf) out.push(`If suppliers slip as they usually do, ${fmt(pf.money.amount)} of orders that are on time now would be late (a projection from past receipts).`);
   const w = watch && watch.customers[0];
