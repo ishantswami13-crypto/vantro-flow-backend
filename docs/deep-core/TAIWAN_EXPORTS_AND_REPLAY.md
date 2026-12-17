@@ -208,6 +208,11 @@ The same file showed a second issue. The item master's "Sale Rate" (unique whole
 
 With `--history`, every open line of a usually-late supplier is moved by its usual lateness, so hundreds of lines can move at once. Each was re-planned against the whole order book twice. Now the plan as it stands is made once, and each moved line re-plans only the orders that share items with it (`commitments.prepareMoves` / `planOneMove`, the same item groups the room search uses). On 4,000 orders and 1,500 PO lines: 66 s to 3.4 s for the promise check, 54 s to 4.2 s with a stated delay, the same report word for word. A test compares this with a full re-plan on 200 random plans.
 
+## Ordinal dates and two-row headings
+
+- Dates written with an ordinal day ("27th Nov 2026", "Nov 27th, 2026", "1st-Dec-26") are read. Before, a column written that way was not seen as a date at all, so the expected date had to be named by hand. A bare "27th" or "3rd Floor" is still not a date.
+- A heading split over two rows, as merged cells look when saved as CSV ("Pending" above "Qty", "Sales" above "Order No"), is read as one heading ("Pending Qty", "Sales Order No"). The second row must be all heading words, with no digits, and must fill a column the first row left blank. A first data row of names ("Kiran, Pune") stays data.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.
