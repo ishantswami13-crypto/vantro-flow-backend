@@ -194,7 +194,7 @@ A PO line delivered in parts is often exported as one row per delivery: same PO,
 
 ## Large exports
 
-A synthetic export of 800 items, 1,500 PO lines and 4,000 order lines took 60 seconds, nearly all in the room-per-PO search: each PO line's re-plans re-ran every order. Orders only compete through shared items (an order's own item and its bill-of-materials leaves), so each re-plan now runs on the orders in the moved line's item group. Same run: 7 seconds, identical summary, promise check and room table. A new test checks the result against re-planning every order (150 random plans with kits and build days).
+A synthetic export of 800 items, 1,500 PO lines and 4,000 order lines took 60 seconds, nearly all in the room-per-PO search: each PO line's re-plans re-ran every order. Orders only compete through shared items (an order's own item and its bill-of-materials leaves), so each re-plan now runs on the orders, stock and PO lines of the moved line's item group. Same run: 1.3 seconds, identical summary, promise check and room table. A new test checks the result against re-planning every order (150 random plans with kits and build days).
 
 The same file showed a second issue. The item master's "Sale Rate" (unique whole numbers) was taken as an identifier, so the order file's "Rate" was proposed as a reference to it. A correct "no" then left the order price unread and every value was 0. A column headed as money (Rate, Price, Cost, Amount, MRP, Value, 單價, 金額) is no longer a key. Demos, variants and benchmark unchanged.
 
