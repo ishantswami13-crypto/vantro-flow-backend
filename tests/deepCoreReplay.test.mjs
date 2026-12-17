@@ -513,6 +513,19 @@ try {
     assert.equal(su.status, 'DONE', su.error || '');
     assert.deepEqual(sig(su), sig(plain));
     assert.doesNotMatch(su.summary, /is not a quantity/);
+    // A PO line delivered in two parts (same row but date and quantity, no line column): both
+    // deliveries are supply on their own dates, said, and the supplier draft names the second one plainly.
+    const split = (x) => x.replace(/PO-A1,1,Lumen Imports,LED-40W,300,0,2026-11-27,900,INR\r?\n/, 'PO-A1,1,Lumen Imports,LED-40W,150,0,2026-11-27,900,INR\nPO-A1,1,Lumen Imports,LED-40W,150,0,2026-12-10,900,INR\n');
+    const sp = run(split);
+    assert.equal(sp.status, 'DONE', sp.error || '');
+    assert.match(sp.summary, /3-meridian-open-purchase-orders\.csv: PO-A1 has 2 deliveries of LED-40W \(2026-11-27: 150, 2026-12-10: 150\); each is planned on its own date, the later ones shown as PO-A1 #2\./);
+    assert.match(sp.summary, /\| SO-104 \| Orion Hotels \| LED Panel 40W \| USD 600 \| 2026-12-13 \| 2026-12-10 \| 3 days \| Tight \| PO-A1 #2 \(Lumen Imports\) \|/);
+    assert.match(sp.summary, /PO-A1 \(delivery 2\) \(150 x LED-40W\), due 10 Dec 2026/);
+    assert.doesNotMatch(sp.summary, /appears again with different values \(row 2\)/);
+    // A row that also differs in price is still refused.
+    const sp2 = run((x) => x.replace(/PO-A1,1,Lumen Imports,LED-40W,300,0,2026-11-27,900,INR\r?\n/, 'PO-A1,1,Lumen Imports,LED-40W,150,0,2026-11-27,900,INR\nPO-A1,1,Lumen Imports,LED-40W,150,0,2026-12-10,950,INR\n'));
+    assert.match(sp2.summary, /the same line \(PO-A1 LED-40W\) appears again with different values/);
+    assert.doesNotMatch(sp2.summary, /PO-A1 #2/);
     // Headings in capitals, or with a colon: the person's correction "Ordered" names "ORDERED" / "Ordered:".
     for (const fx of [(h) => h.toUpperCase(), (h) => h.split(',').map((c) => `${c}:`).join(',')]) {
       const up = run((x) => { const [h, ...rest] = x.split('\n'); return [fx(h), ...rest].join('\n'); });

@@ -226,7 +226,8 @@ function laterFromDelays(model, tables, delays) {
   const applied = [];
   for (const d of delays) {
     let n = 0;
-    for (const r of rows) if (String(r[pi]).trim().toUpperCase() === d.po.trim().toUpperCase()) { r[di] = d.day; n += 1; }
+    // "PO-A1" also moves its later deliveries "PO-A1 #2" (see scheduleRows).
+    for (const r of rows) if (String(r[pi]).trim().toUpperCase().replace(/ #\d+$/, '') === d.po.trim().toUpperCase()) { r[di] = d.day; n += 1; }
     applied.push({ po: d.po, newDay: d.day, lines: n });
   }
   return { of: table.name, headers: table.headers, rows, applied };
@@ -543,6 +544,9 @@ function undatedShort(inputs, board) {
   return `**${u.length} open PO line${one ? ' has' : 's have'} no expected date** and ${one ? 'is' : 'are'} not counted as supply: ${named}${u.length > 3 ? ` and ${u.length - 3} more` : ''}.${hit.length ? ` Orders that need ${one ? 'it' : 'them'} show late or not covered until a date is added: ${listOrders([...new Set(hit.map((l) => l.orderId))])}.` : ''} Ask ${new Set(u.map((l) => nameKey(l.supplier))).size > 1 ? 'the suppliers' : 'the supplier'} for a date.`;
 }
 
+// In a message to the supplier, "PO-A1 #2" (see scheduleRows) reads as the delivery it is.
+const draftRef = (ref) => String(ref).replace(/^(.*) #(\d+)$/, (m, po, n) => `${po} (delivery ${n})`);
+
 function supplierQuestions(tol, track, inputs) {
   const byKey = new Map((track || []).map((t) => [t.key, t]));
   const pick = tol.filter((t) => {
@@ -560,8 +564,8 @@ function supplierQuestions(tol, track, inputs) {
       const l = (inputs.inbound || []).find((x) => x.purchaseLineId === t.purchaseLineId) || {};
       const open = Number(l.quantity) - Number(l.receivedQuantity || 0);
       const p = (inputs.products || []).find((x) => x.id === l.productId) || {};
-      if (t.undated) return `${t.poRef} (${open} x ${p.sku || p.name || l.sku || l.itemName || 'item'})${ts.every((x) => x.undated) ? '' : ', for which we have no date'}`;
-      return `${t.poRef} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}${t.overdueDays ? ` and not yet received` : ''}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
+      if (t.undated) return `${draftRef(t.poRef)} (${open} x ${p.sku || p.name || l.sku || l.itemName || 'item'})${ts.every((x) => x.undated) ? '' : ', for which we have no date'}`;
+      return `${draftRef(t.poRef)} (${open} x ${p.sku || p.name || 'item'}), due ${fmtDay(t.expectedAt)}${t.overdueDays ? ` and not yet received` : ''}: we need it by ${fmtDay(t.lastSafeDay)} at the latest`;
     });
     const ask = ts.some((t) => t.overdueDays || t.undated);
     if (ts.every((t) => t.undated)) { lines.push(`- **${g.name}**${alsoWritten(g)}: "Please give us a delivery date for ${items.join(' and ')}: we have none on record. When will you deliver?"`); continue; }
@@ -909,6 +913,63 @@ function noStockNote(first) {
   return oh ? null : `**No stock column was read from ${pt.subject.table}**: every order is planned as if nothing is on hand, from open POs only. If the file has a stock column, it was not recognised: check its heading and values.`;
 }
 
+// Delivery schedules. One PO (or order) line of an item delivered in parts,
+// one row per delivery with its own date and quantity, and no line-number
+// column to tell the rows apart: the importer keeps the first row and
+// refuses the others, so the later deliveries vanish from supply. Rows that
+// differ ONLY in date and quantities (ordered, open, received) are kept as
+// separate deliveries: the later ones are shown as "PO-A1 #2", "#3", and
+// said. Any other difference still refuses the row.
+const SCHEDULE_FIELDS = {
+  purchase_lines: { doc: 'po_ref', due: 'expected_date', free: ['expected_date', 'quantity', 'received_quantity', 'outstanding_quantity'] },
+  orders: { doc: 'order_ref', due: 'promised_date', free: ['promised_date', 'quantity', 'outstanding_quantity'] },
+};
+function scheduleRows(t, mapping, kind, notes) {
+  const f = SCHEDULE_FIELDS[kind];
+  const di = t.headers.indexOf(mapping[f.doc]);
+  const ui = t.headers.indexOf(mapping[f.due]);
+  if (di < 0 || ui < 0) return t;
+  const free = new Set(f.free.map((x) => t.headers.indexOf(mapping[x])).filter((i) => i >= 0));
+  const groups = new Map();
+  t.rows.forEach((r, i) => {
+    const k = r.map((v, c) => (free.has(c) ? '' : String(v == null ? '' : v).trim().toLowerCase())).join('\u0001');
+    if (!String(r[di] || '').trim()) return;
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k).push(i);
+  });
+  let rows = null;
+  for (const idx of groups.values()) {
+    if (idx.length < 2) continue;
+    const dates = idx.map((i) => String(t.rows[i][ui] || '').trim());
+    if (dates.some((d) => !d) || new Set(dates).size !== dates.length) continue;
+    rows = rows || t.rows.map((r) => r.slice());
+    const doc = String(t.rows[idx[0]][di]).trim();
+    idx.slice(1).forEach((i, n) => { rows[i][di] = `${doc} #${n + 2}`; });
+    const qi = t.headers.indexOf(mapping.quantity);
+    const item = (t.headers.indexOf(mapping.sku) >= 0 ? t.rows[idx[0]][t.headers.indexOf(mapping.sku)] : t.headers.indexOf(mapping.product_name) >= 0 ? t.rows[idx[0]][t.headers.indexOf(mapping.product_name)] : '') || 'the same item';
+    notes.push(`${t.name}: ${doc} has ${idx.length} deliveries of ${item} (${idx.map((i) => `${String(t.rows[i][ui]).trim()}${qi >= 0 ? `: ${String(t.rows[i][qi]).trim()}` : ''}`).join(', ')}); each is planned on its own date, the later ones shown as ${idx.slice(1).map((_, n) => `${doc} #${n + 2}`).join(', ')}.`);
+  }
+  return rows ? { ...t, rows } : t;
+}
+function splitSchedules(first, tables) {
+  const notes = [];
+  const s2 = first.trace && first.trace.steps.find((x) => x.n === 2);
+  const rej = ((s2 && s2.rejectedRows) || []).filter((r) => /the same line .* appears again with different values/.test(String(r.reason)));
+  if (!rej.length || !first.model) return { tables, notes, mappings: {} };
+  const cur = [...M.current(first.model).values()];
+  const mappings = {};
+  const out = tables.map((t) => {
+    if (!rej.some((r) => r.table === t.name)) return t;
+    const role = cur.find((x) => x.predicate === 'tableRole' && x.subject && x.subject.table === t.name && M.USABLE.has(x.status));
+    if (!role || !SCHEDULE_FIELDS[role.object]) return t;
+    const m = M.toImportMapping(first.model, t.name, { strict: true });
+    if (!m.ok || m.mapping.line_ref || m.mapping.record_id) return t;
+    mappings[role.object] = m.mapping;
+    return scheduleRows(t, m.mapping, role.object, notes);
+  });
+  return { tables: out, notes, mappings };
+}
+
 function mergeLocationRows(first, tables) {
   const notes = [];
   const s2 = first.trace && first.trace.steps.find((x) => x.n === 2);
@@ -1072,7 +1133,8 @@ function replay(argv) {
   // only in the location and the quantity. Added up per item, said in the
   // report, then read again. Any other difference stays a refused row.
   const merged = mergeLocationRows(first, tables);
-  if (merged.notes.length) { base.tables = merged.tables; a.tables = merged.tables; a.locationNotes = merged.notes; first = run({ ...base, snapshot: null }); }
+  const sched = splitSchedules(first, merged.tables);
+  if (merged.notes.length || sched.notes.length) { base.tables = sched.tables; a.tables = sched.tables; a.locationNotes = [...merged.notes, ...sched.notes]; first = run({ ...base, snapshot: null }); }
   a.noStock = noStockNote(first);
   const open = [...questionsFrom(first.model), ...(rp ? receivablesQuestions(rp.p).filter((q) => !answers[q.id]) : [])];
   if (open.length) {
@@ -1118,9 +1180,11 @@ function replay(argv) {
     const t = readTable(a.later);
     const of = (first.model && [...M.current(first.model).values()].find((x) => x.predicate === 'tableRole' && x.object === 'purchase_lines' && M.USABLE.has(x.status)));
     if (!of) return { status: 'ERROR', exitCode: 1, error: 'no file is confirmed as the purchase orders' };
-    change = { of: of.subject.table, headers: t.headers, rows: t.rows, day: a.laterDay || a.asOf };
+    // The later export gets the same delivery-schedule reading as the first.
+    const lt = sched.mappings.purchase_lines ? scheduleRows({ ...t, name: path.basename(a.later) }, sched.mappings.purchase_lines, 'purchase_lines', []) : t;
+    change = { of: of.subject.table, headers: lt.headers, rows: lt.rows, day: a.laterDay || a.asOf };
   } else {
-    const l = laterFromDelays(first.model, tables, a.delays);
+    const l = laterFromDelays(first.model, base.tables, a.delays);
     if (l.error) return { status: 'ERROR', exitCode: 1, error: l.error };
     const missing = l.applied.filter((x) => !x.lines);
     if (missing.length) return { status: 'ERROR', exitCode: 1, error: `PO not found in ${l.of}: ${missing.map((x) => x.po).join(', ')}` };

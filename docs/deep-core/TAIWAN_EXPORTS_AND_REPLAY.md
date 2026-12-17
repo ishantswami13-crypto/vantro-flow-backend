@@ -188,6 +188,10 @@ A promise typed 2016-11-29 for 2026-11-29 made SO-102 "3650 days late", let it t
 
 Stock written "1000.5 Mtr" or "0 Kit" was refused ("is not a quantity"), so the item dropped out and its orders could not be checked. A measure after the number (m, Mtr, kg, Kgs, L, Ltr, ml, g, Set, Kit), like Pcs and Nos before, is the item's own unit and is read. Units that hide a multiplier (Box, Case, Pack, Dozen) are still refused, so "10 Box" is named instead of being read as 10 pieces. Demos, variants and benchmark unchanged.
 
+## POs delivered in parts
+
+A PO line delivered in parts is often exported as one row per delivery: same PO, item and price, each with its own date and quantity, and no line-number column. The importer kept the first row and refused the rest, so later deliveries were dropped from supply and orders that needed them showed "not covered". Rows that differ only in date and quantities (ordered, open, received) are now kept as separate deliveries. The later ones show as "PO-A1 #2" (in a supplier draft, "PO-A1 (delivery 2)"), and the file note names them. `--delay PO-A1=...` moves every delivery of PO-A1, and a `--later` export is read the same way. A row that differs in anything else (price, supplier) is still refused and named. The same applies to order files with no line column. Demos, variants and benchmark unchanged.
+
 ## Not done
 
 - Units are only compared, never converted: a pack size (1 Box = 10 pcs) is not read from any file.
