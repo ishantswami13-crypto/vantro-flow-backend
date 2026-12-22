@@ -99,7 +99,7 @@ test('Responses provider sends tools and maps calls and text back', async () => 
   assert.strictEqual(first.message.tool_calls[0].id, 'call_9');
   const second = await chat([{ role: 'user', content: 'q' }, first.message, { role: 'tool', tool_call_id: 'call_9', content: '[]' }], tools, 'auto', 'grok-4.7');
   assert.strictEqual(sent[1].body.input[2].type, 'function_call_output');
-  assert.deepStrictEqual(second, { message: { role: 'assistant', content: 'Mehta owes 2 lakh.' }, finish_reason: 'stop', usage: { input: 20, output: 6 }, model: 'grok-4.7' });
+  assert.deepStrictEqual(second, { message: { role: 'assistant', content: 'Mehta owes 2 lakh.' }, finish_reason: 'stop', usage: { input_tokens: 20, output_tokens: 6 }, model: 'grok-4.7' }); // passed through as reported; lib/ai/usage.js reads it
 });
 
 test('a provider error is thrown so the router can fail over', async () => {
