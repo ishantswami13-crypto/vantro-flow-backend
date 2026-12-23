@@ -1,6 +1,6 @@
-# Northmore production runbook
+# Halvor production runbook
 
-How to ship and check Northmore in production. `GO_LIVE.md` has the first go-live, the baseline procedure and signing; this page is the routine.
+How to ship and check Halvor in production. `GO_LIVE.md` has the first go-live, the baseline procedure and signing; this page is the routine.
 
 Steps marked **(owner)** change production and need the owner's explicit go-ahead.
 
@@ -42,7 +42,7 @@ After it runs, Sources stops counting those runs as in progress. Check: `SELECT 
 npm run demo:readiness -- --api https://<backend> --site https://<website> --full
 ```
 
-It reports PASS, WARN or FAIL for the demo files, backend release, migrations, sign-up code delivery, the sign-up API and the public pages. With `--full`, it also runs `npm run release:readiness`, which signs in with `RELEASE_TEST_*` and `RELEASE_PILOT_*` (set them in your shell, never in a file in the repo) and checks tenancy, Bridge, Watch, decisions, Ask Northmore, desktop, installer, download and updater.
+It reports PASS, WARN or FAIL for the demo files, backend release, migrations, sign-up code delivery, the sign-up API and the public pages. With `--full`, it also runs `npm run release:readiness`, which signs in with `RELEASE_TEST_*` and `RELEASE_PILOT_*` (set them in your shell, never in a file in the repo) and checks tenancy, Bridge, Watch, decisions, Ask Halvor, desktop, installer, download and updater.
 
 Then do one real sign-up yourself, with a fresh inbox. That is the only way to prove a code reaches a stranger.
 
@@ -55,7 +55,7 @@ Then do one real sign-up yourself, with a fresh inbox. That is the only way to p
 | `RESEND_API_KEY` | Sign-up and password codes are emailed through Resend. |
 | `EMAIL_FROM` (or `ACCESS_EMAIL_FROM`) | Must be an address on a domain verified in Resend. Without it, codes go from Resend's sandbox sender, which **only delivers to the Resend account owner**: nobody else can sign up. `/api/ready` reports `signupEmail: own_sender | sandbox_sender | not_configured`. |
 | `TWILIO_WHATSAPP_NUMBER` | Optional second route for codes. |
-| AI provider key (see `/api/ai/health`) | Ask Northmore. Without one it says it isn't set up yet; Watch, decisions, Simulate and missions still work. |
+| AI provider key (see `/api/ai/health`) | Ask Halvor. Without one it says it isn't set up yet; Watch, decisions, Simulate and missions still work. |
 | `ACTION_EXECUTION_PAUSED` | Emergency stop: approvals are recorded, nothing is carried out. |
 | `FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED` | Keep **off** until the owner decides to send real messages. |
 | `FEATURE_DECISION_SCHEDULER_ENABLED` | Hourly discovery and the daily outcome check. Imports, Tally syncs and recorded payments already form decisions, raise Watch events and check outcomes without it. |
@@ -80,7 +80,7 @@ Then do one real sign-up yourself, with a fresh inbox. That is the only way to p
 ## Email provider check
 
 1. In Resend → Domains, the sending domain shows Verified (SPF and DKIM).
-2. `EMAIL_FROM` uses that domain, e.g. `Northmore <codes@yourdomain>`.
+2. `EMAIL_FROM` uses that domain, e.g. `Halvor <codes@yourdomain>`.
 3. `GET /api/ready` shows `signupEmail: "own_sender"`.
 4. Sign up with an address that isn't the Resend account owner's. The code arrives from your domain.
 

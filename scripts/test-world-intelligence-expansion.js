@@ -1,5 +1,5 @@
 // FILE: scripts/test-world-intelligence-expansion.js
-// NORTHMORE — WORLD INTELLIGENCE EXPANSION test suite.
+// HALVOR — WORLD INTELLIGENCE EXPANSION test suite.
 //
 // Honest scope note: this phase implemented a targeted, high-value subset of
 // the mission's 58 parts (Registry v2, Point-Estimate Gate, FX deterministic

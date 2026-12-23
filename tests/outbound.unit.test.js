@@ -69,7 +69,7 @@ test('content: first touch is short, sourced, has the CTA and passes validation'
 test('content: fabricated metrics, hype, missing CTA and wrong name are blocked', () => {
   const m = C.buildInitial({ contact, company, campaign });
   const bad = (body) => C.validateMessage({ ...m, body }, { contact, company, campaign });
-  assert.ok(bad(m.body.replace('Northmore connects', 'Trusted by leading manufacturers, Northmore connects')).errors.some((e) => e.startsWith('UNSUPPORTED_CLAIM')));
+  assert.ok(bad(m.body.replace('Halvor connects', 'Trusted by leading manufacturers, Halvor connects')).errors.some((e) => e.startsWith('UNSUPPORTED_CLAIM')));
   assert.ok(bad(`${m.body}\nWe cut overdue by 37% for clients.`).errors.some((e) => e.startsWith('UNSOURCED_NUMBER')));
   assert.ok(bad(m.body.replace('connects', 'revolutionizes and connects')).errors.some((e) => e.startsWith('BANNED_PHRASE')));
   assert.ok(bad(m.body.replace(campaign.cta, '')).errors.includes('CTA_MISSING'));

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FILE: scripts/decision-dry-run.js
-// "What would Northmore find in this business?" against a real tenant,
+// "What would Halvor find in this business?" against a real tenant,
 // strictly read-only, so it cannot write to the database even by mistake:
 // no decisions are persisted, no agent run is recorded, nothing is sent.
 // (Every connection is opened with default_transaction_read_only=on, so
@@ -97,11 +97,11 @@ async function main() {
       watched,
     };
 
-    console.log(`NORTHMORE DRY RUN (read-only) — ${out.tenant.business || 'tenant'} — ${asOf}`);
+    console.log(`HALVOR DRY RUN (read-only) — ${out.tenant.business || 'tenant'} — ${asOf}`);
     console.log(`Data: ${profile.counts.invoices} invoices, ${profile.counts.customers} customers, ${profile.period.historyDays} days (${profile.period.from} to ${profile.period.to}); freshness ${freshness.status}`);
     for (const [cur, t] of Object.entries(state.totalsByCurrency)) console.log(`Open ${inr(t.open, cur)} (${t.openCount}), overdue ${inr(t.overdue, cur)} (${t.overdueCount})`);
     for (const l of profile.limitations) console.log(`[${l.severity}] ${l.message}`);
-    console.log(`\n${drafts.length} decision(s) Northmore would open:`);
+    console.log(`\n${drafts.length} decision(s) Halvor would open:`);
     for (const d of out.decisions) {
       console.log(`\n• ${d.title}\n  ${d.description || ''}\n  Why now: ${(d.whyNow || []).join('; ')}\n  Decide by ${d.deadline} · confidence ${d.confidence} · suggests: ${d.recommendation}`);
       for (const o of d.options) console.log(`   - ${o.label}${o.valid ? '' : ` (invalid: ${o.invalidReason})`}: 60-day cash ${o.cash60 ? `${inr(o.cash60.p10)}–${inr(o.cash60.p90)}, expected ${inr(o.cash60.mean)}` : 'n/a'}`);

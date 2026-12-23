@@ -1,4 +1,4 @@
-// Integration test (real Neon dev DB, process.env.DATABASE_URL) for NORTHMORE
+// Integration test (real Neon dev DB, process.env.DATABASE_URL) for HALVOR
 // Global Context + Temporal Foundation. Covers all 10 test types from the
 // mission (Part L), adapted to what was actually built. Creates real rows
 // (tagged with a unique test marker), asserts against them, then deletes
@@ -42,7 +42,7 @@ async function makeUser(email) {
 }
 
 async function main() {
-  console.log(`\n=== NORTHMORE Global Context + Temporal Foundation -- test run (${TEST_TAG}) ===\n`);
+  console.log(`\n=== HALVOR Global Context + Temporal Foundation -- test run (${TEST_TAG}) ===\n`);
 
   // ---------- Setup: two isolated tenants ----------
   const userA = await makeUser(`${TEST_TAG}-a@example.com`);   // India org, Vietnam supplier

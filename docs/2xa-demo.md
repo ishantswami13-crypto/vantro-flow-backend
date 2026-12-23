@@ -2,7 +2,7 @@
 
 ## Demo objective
 
-Prove that Northmore can run the full intelligence loop — CONTEXT → EVIDENCE →
+Prove that Halvor can run the full intelligence loop — CONTEXT → EVIDENCE →
 CURRENT BUSINESS STATE → EXTERNAL WORLD STATE → DEPENDENCY UNDERSTANDING →
 REASONING → FORECAST → DECISION → ACTION → EXECUTION → VERIFICATION — against
 one real, coherent scenario: an earthquake disrupting a Chinese supplier of a
@@ -117,7 +117,7 @@ the meeting; use the in-app button only as a secondary/backup control.
 
 ## Talking points (one line each)
 
-- **Intelligence entry point:** "Northmore watches your business and the
+- **Intelligence entry point:** "Halvor watches your business and the
   outside world continuously — this is the only thing it found relevant
   today."
 - **Impact hero:** "One earthquake, traced automatically to a dollar figure
@@ -131,7 +131,7 @@ the meeting; use the in-app button only as a secondary/backup control.
 - **Decision:** "Two real options, ranked by benefit-to-cost, not a generic
   AI suggestion."
 - **Approval & execution:** "One click creates a real purchase order in
-  Northmore's own database — and we tell you exactly which system executed
+  Halvor's own database — and we tell you exactly which system executed
   it."
 
 ## Technical architecture
@@ -169,7 +169,7 @@ Postgres: world_events, business_exposure, business_signals,
   meaningful during a live demo. This substitution is confined to the
   timestamp field and is disclosed in the event's own summary field.
 - **Demo ERP execution:** approving an action creates a real
-  `purchase_orders` row in Northmore's own database, tagged
+  `purchase_orders` row in Halvor's own database, tagged
   `draft_demo_adapter`. **No live Odoo (or any external ERP) write ever
   occurs** — `lib/domain/automation/connectorCatalog.js` reports ODOO as
   `state: 'PLANNED'` with no write capability, and the execution adapter

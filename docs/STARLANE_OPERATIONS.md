@@ -1,4 +1,4 @@
-# Northmore — source of truth and operator runbook
+# Halvor — source of truth and operator runbook
 
 ## Repositories
 

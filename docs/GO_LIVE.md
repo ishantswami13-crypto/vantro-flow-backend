@@ -1,4 +1,4 @@
-# Northmore 0.1.0 — go-live plan
+# Halvor 0.1.0 — go-live plan
 
 Backend PR ishantswami13-crypto/vantro-flow-backend#41 and frontend PR
 ishantswami13-crypto/vantro-flow-frontend#22 are the release candidate. Nothing
@@ -203,7 +203,7 @@ paid invoices with Tally's own Outstanding report.
 
 What the import does with a company's books:
 
-| Tally | Northmore |
+| Tally | Halvor |
 |---|---|
 | Sales with a bill credit period ("30 Days", a date) | Invoice due on that date |
 | Sales with no credit period | Invoice due on its own date |
@@ -211,7 +211,7 @@ What the import does with a company's books:
 | Receipt "On Account" / "Advance" | Bank credit only; counted under `unapplied.on_account` |
 | Agst Ref bill not found, or more than one open match | Nothing applied; counted under `unapplied.bill_not_found` |
 | Debit Note | Nothing created; counted under `unapplied.debit_notes` |
-| Company with bill-wise details off (no allocations) | Receipts stay unmatched bank credits; bills stay open until paid in Northmore |
+| Company with bill-wise details off (no allocations) | Receipts stay unmatched bank credits; bills stay open until paid in Halvor |
 | Bills Receivable as of the day before the synced range (earlier years' unpaid bills) | Invoices for the amount still owed then, sent before the day book so this year's receipts settle them. Credit balances are left out. The same bill arriving later as a sale (or the reverse) stays one invoice |
 | Any new Tally bill | Takes the phone number already on file for that customer (their other invoices). Tally vouchers carry none |
 | Customer ledgers under Sundry Debtors (name + mobile/phone fields only) | A valid Indian mobile fills bills that have no number. A number already on file is never replaced. Landlines and anything else are counted, not used |
@@ -221,7 +221,7 @@ What the import does with a company's books:
 | A receipt / payment / purchase cancelled | Its unmatched bank line or purchase is marked cancelled; a bank line already matched by reconciliation is left alone |
 | An optional voucher (ISOPTIONAL, a memorandum) | Never imported |
 | A sale or purchase cancelled after its stock moved | Each stock movement it made is reversed once (`<ref>:cancelled`) |
-| A voucher deleted in Tally (not cancelled) | After a full sync, the client lists every voucher in the range; what Northmore imported there and is missing is treated like a cancellation (bill Cancelled, settlement taken back, unmatched bank line cancelled). Held when the export looks partial (see below) |
+| A voucher deleted in Tally (not cancelled) | After a full sync, the client lists every voucher in the range; what Halvor imported there and is missing is treated like a cancellation (bill Cancelled, settlement taken back, unmatched bank line cancelled). Held when the export looks partial (see below) |
 | An empty day book | A successful sync with nothing imported (previously a failed sync and a "sync failed" notification) |
 
 Known limits to check on the first real company:
@@ -235,7 +235,7 @@ Known limits to check on the first real company:
 - The customer-ledger contacts request (TDL collection of Ledger under
   $$GroupSundryDebtors, FETCH NAME, LEDGERMOBILE, LEDGERPHONE) has not been
   checked against a real TallyPrime. A customer with no valid mobile in
-  Tally or Northmore still can't be reminded ("No phone number on file").
+  Tally or Halvor still can't be reminded ("No phone number on file").
 - Deletions are detected only for the synced range (1 April to today),
   by comparing against the list the client sends after a full sync. That
   list covers every voucher Tally exported, whatever the voucher-type

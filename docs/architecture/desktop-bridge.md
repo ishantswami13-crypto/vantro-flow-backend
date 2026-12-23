@@ -1,6 +1,6 @@
-# Decision: Northmore desktop app and local bridge
+# Decision: Halvor desktop app and local bridge
 
-Status: accepted (2026-09-27) · Scope: how Northmore reaches software that only
+Status: accepted (2026-09-27) · Scope: how Halvor reaches software that only
 exists on a customer's machine (TallyPrime first), and what the desktop app is.
 
 ## What exists today (and works end to end)

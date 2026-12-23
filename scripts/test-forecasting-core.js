@@ -1,4 +1,4 @@
-// NORTHMORE Forecasting Core, Backtesting & Self-Improving Prediction System.
+// HALVOR Forecasting Core, Backtesting & Self-Improving Prediction System.
 // Real-DB test suite. Creates its own test tenants/customers/invoices/predictions
 // where a scenario needs a specific real data shape, and cleans them up in a
 // finally block. Every check is a falsifiable assertion against real

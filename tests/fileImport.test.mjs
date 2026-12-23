@@ -63,7 +63,7 @@ async function main() {
 
     const edited = ZOHO.replace('INV-0002,Kapoor & Co,Paid', 'INV-0002,Kapoor & Co ,Paid') + '\n20/09/2026,INV-0003,Rao Stores,Overdue,20/10/2026,5000,5000';
     const re = await (await up('/api/import/excel', a.token, 'zoho-edited.csv', edited)).json();
-    check('an edited export adds only the new bill; bills already in Northmore are not added twice', re.imported === 1 && re.alreadyInStarlane === 2 && (await count(a.id)) === 3, re);
+    check('an edited export adds only the new bill; bills already in Halvor are not added twice', re.imported === 1 && re.alreadyInStarlane === 2 && (await count(a.id)) === 3, re);
     await pool.query(`INSERT INTO invoices (user_id, invoice_number, customer_name, invoice_amount, payment_status, invoice_date, due_date) VALUES ($1, 'TLY-SALES-S101-20260812', 'Sharma Traders', 25000, 'Pending', '2026-08-12', '2026-09-11')`, [a.id]);
 
     const t = await (await up('/api/import/excel', a.token, 'tally.csv', TALLY)).json();

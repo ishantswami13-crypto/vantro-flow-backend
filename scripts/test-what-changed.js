@@ -1,4 +1,4 @@
-// NORTHMORE — Irresistible Value Engine. Real-DB test suite for
+// HALVOR — Irresistible Value Engine. Real-DB test suite for
 // lib/domain/intelligence/whatChangedSinceLastLook.js (Capability C).
 // Uses the real dev DATABASE_URL. Creates its own fixtures, deletes them
 // (including checkpoint rows) in a finally block, and verifies zero

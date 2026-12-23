@@ -1,4 +1,4 @@
-// NORTHMORE — Irresistible Value Engine. Real-DB test suite for
+// HALVOR — Irresistible Value Engine. Real-DB test suite for
 // lib/domain/intelligence/revelationEngine.js (Capability A: Morning
 // Revelation Engine). Uses the real local dev DATABASE_URL. Creates its own
 // fixtures for scenarios that need a specific real data shape, deletes them
