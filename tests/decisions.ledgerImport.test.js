@@ -91,7 +91,7 @@ test("Tally Bills Receivable: \"Party's Name\" is the customer and Pending Amoun
   assert.equal(L.validateMapping(p.file.columns, p.suggestedInput).ok, true);
 });
 
-test('no status, paid or balance column: Northmore asks before treating everything as unpaid', () => {
+test('no status, paid or balance column: Halvor asks before treating everything as unpaid', () => {
   const csv = 'Customer,Invoice Date,Due Date,Amount\nA (Fixture),2026-08-01,2026-08-31,1000\n';
   const p = preview(csv);
   assert.ok(p.proposal.needsConfirmation.some((n) => n.key === 'assumption:all_open'));
@@ -235,7 +235,7 @@ test('red team: healthy data produces no decision and says so', async (t) => {
   assert.equal(open.rows[0].n, 0);
 });
 
-test('red team: without due dates Northmore refuses to call anything overdue and names what is missing', async (t) => {
+test('red team: without due dates Halvor refuses to call anything overdue and names what is missing', async (t) => {
   if (!env.ok) return t.skip(`no database: ${env.reason}`);
   const m = await tenant('import-nodue');
   const com = await upload(m, 'commit', noDueDatesCsv(todayIso()), confirmedOptions({ dueDate: false }));

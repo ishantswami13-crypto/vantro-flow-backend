@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // FILE: scripts/release-readiness.js
-// `npm run release:readiness` — is Northmore ready to hand to real users?
+// `npm run release:readiness` — is Halvor ready to hand to real users?
 //
 // Unlike pilot:readiness (which proves the product loop on fixture tenants in
 // a local database), this looks at the *deployed* system from the outside, the
@@ -25,7 +25,7 @@
 //   PREPARED           that company's prepared work (approvals) loads
 //   MISSIONS           Missions load for that company
 //   AGENTS             the agent registry loads with at least one agent
-//   CHAT               Ask Northmore has at least one AI model provider
+//   CHAT               Ask Halvor has at least one AI model provider
 //                      configured (/api/ai/health; never shows keys)
 //   MEMORY             that company's memory (outcomes, knowledge) loads
 //   POLICY             controls load: pilot mode and kill switches are readable
@@ -253,7 +253,7 @@ async function run() {
 
       const ai = await get('/api/ai/health');
       if (ai.status !== 200) set('CHAT', 'FAIL', `/api/ai/health answered ${ai.status}`);
-      else if (!(ai.json?.configured || []).length) set('CHAT', 'FAIL', 'no AI model provider is configured, so Ask Northmore answers "No AI model is set up" (set GROQ_API_KEY, GEMINI_API_KEY or ANTHROPIC_API_KEY)');
+      else if (!(ai.json?.configured || []).length) set('CHAT', 'FAIL', 'no AI model provider is configured, so Ask Halvor answers "No AI model is set up" (set GROQ_API_KEY, GEMINI_API_KEY or ANTHROPIC_API_KEY)');
       else set('CHAT', 'PASS', `providers ${ai.json.configured.join(' > ')}; usage ledger ${ai.json.usageLedger}`);
       const loads = async (check, p, describe) => {
         const r = await get(p);
@@ -322,7 +322,7 @@ run()
   .finally(() => {
     const v = verdict();
     const lines = [
-      'NORTHMORE RELEASE READINESS',
+      'HALVOR RELEASE READINESS',
       `run at ${new Date().toISOString()} · release ${RELEASE} · api ${API} · site ${SITE || '(not given)'} · releases ${REPO}`,
       '',
       ...CHECKS.map((c) => `${c.padEnd(18)} ${results[c].status.padEnd(29)} ${results[c].detail}`),

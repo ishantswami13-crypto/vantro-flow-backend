@@ -1,4 +1,4 @@
-// NORTHMORE — Real Customer Bootstrap & File Ingestion. Real-DB test suite
+// HALVOR — Real Customer Bootstrap & File Ingestion. Real-DB test suite
 // for the new file-parsing/column-mapping/orchestration layer built on top
 // of the already-approved Reality Acquisition pipeline (csvImport.js,
 // entityResolution.js, observation.js) and Day 2/4/World-Intelligence-

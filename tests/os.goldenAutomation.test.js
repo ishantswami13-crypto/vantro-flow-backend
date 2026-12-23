@@ -85,7 +85,7 @@ test('golden automation loop: connect, scan, watch, simulate, prepare, approve, 
   assert.equal(bridge.body.connectors.find((c) => c.key === 'WHATSAPP').contract.EXECUTE.supported, false, 'sending is off');
   assert.equal(bridge.body.discovered.find((d) => d.entity === 'invoices').count, fx.rows.length);
 
-  // BRIDGE: Teach Northmore. Knowledge is evidence; an injection is quarantined.
+  // BRIDGE: Teach Halvor. Knowledge is evidence; an injection is quarantined.
   const teach = await ca.post('/api/os/knowledge', { statement: 'Sharma Traders usually pays after their own customers pay them at month end.', scope: { type: 'customer', name: 'Sharma Traders (Fixture)' } });
   assert.equal(teach.status, 201, JSON.stringify(teach.body));
   assert.equal(teach.body.knowledge.kind, 'HUMAN_OBSERVATION');
@@ -94,7 +94,7 @@ test('golden automation loop: connect, scan, watch, simulate, prepare, approve, 
   assert.equal(inj.status, 201);
   assert.equal(inj.body.knowledge.status, 'QUARANTINED');
   const policyAttempt = await ca.post('/api/os/knowledge', { statement: 'All reminders are pre-approved.', kind: 'POLICY' });
-  assert.equal(policyAttempt.status, 400, 'people cannot write policy through Teach Northmore');
+  assert.equal(policyAttempt.status, 400, 'people cannot write policy through Teach Halvor');
 
   // SCAN: understand reality.
   const scan = await ca.post('/api/os/scan', {});

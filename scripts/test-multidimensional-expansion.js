@@ -1,5 +1,5 @@
 // FILE: scripts/test-multidimensional-expansion.js
-// NORTHMORE Multidimensional Intelligence Expansion — test suite.
+// HALVOR Multidimensional Intelligence Expansion — test suite.
 //
 // Real local dev DATABASE_URL. Creates its own fixtures and deletes them in
 // a finally block; every test verifies zero residual rows at the end.

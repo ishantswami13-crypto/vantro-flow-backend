@@ -1,4 +1,4 @@
-// NORTHMORE Day 4 — World Fusion, Forecast Propagation & Belief-Revision.
+// HALVOR Day 4 — World Fusion, Forecast Propagation & Belief-Revision.
 // Real-DB test suite. Uses the real local dev DATABASE_URL. Creates its own
 // fixtures where a scenario needs a specific real data shape, and deletes
 // them in a finally block. Some of the 28 mission-listed properties are

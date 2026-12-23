@@ -8,7 +8,7 @@ const good = {
   STARLANE_ENV: 'production', JWT_SECRET: secret, DATABASE_URL: `postgres://u:${secret}@db.abc.supabase.co:5432/postgres`,
   SUPABASE_URL: 'https://abc.supabase.co', SUPABASE_SERVICE_ROLE_KEY: `${secret}-srk`, PUBLIC_APP_URL: 'https://vantro-flow-frontend.vercel.app',
   PUBLIC_API_URL: 'https://api.starlane.test', ADMIN_EMAILS: 'ops@starlane.test', RESEND_API_KEY: `re_${secret}`,
-  ACCESS_EMAIL_FROM: 'Northmore <access@starlane.test>', ACCESS_IP_SALT: `${secret}-salt`, ACTION_APPROVAL_SECRET: `${secret}-a`, PUBLIC_LINK_SECRET: `${secret}-b`,
+  ACCESS_EMAIL_FROM: 'Halvor <access@starlane.test>', ACCESS_IP_SALT: `${secret}-salt`, ACTION_APPROVAL_SECRET: `${secret}-a`, PUBLIC_LINK_SECRET: `${secret}-b`,
 };
 const run = (extra) => spawnSync(process.execPath, ['scripts/check-production-env.js'], { env: { PATH: process.env.PATH, ...extra }, encoding: 'utf8' });
 
