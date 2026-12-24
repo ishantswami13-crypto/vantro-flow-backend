@@ -2,9 +2,9 @@
 
 Halvor's app, API and database in one container that has no network. A second, small container lets browsers in. Nothing calls out: no AI model, no email, no analytics, no fonts or scripts from other sites.
 
-This is the lender pilot: the model inventory, risk tiers, reviews, validations and their written reports, findings, changes, performance checks, the RBI gap tracker, import, the Board report, and each person's profile and password. The rest of Halvor needs the internet or a hosted AI model and is not in it.
+This is the lender pilot: the model inventory, risk tiers, reviews, validations and their written reports, findings, changes, performance checks, the readiness check, the team and its rights, the RBI gap tracker, import, the Board report, and each person's profile and password. The rest of Halvor needs the internet or a hosted AI model and is not in it.
 
-Two parts of the model inventory are off here because they connect to another computer: sending a model's calls through Halvor, and AI first drafts. Switching a model off in Halvor therefore records the decision, and your team stops the model itself. Reports are written by hand.
+Two parts of the model inventory are off here because they connect to another computer: sending a model's calls through Halvor, and the AI helper that drafts reports and reads documents. Switching a model off in Halvor therefore records the decision, and your team stops the model itself. Reports are written by hand.
 
 ## What the machine needs
 
@@ -23,7 +23,17 @@ docker compose up -d --wait
 docker compose exec halvor halvor create-user --email you@company.in --company "Company name"
 ```
 
-Open <http://localhost:8080> on that machine. Each account has its own separate inventory, so people who work on the same one share an account for now.
+Open <http://localhost:8080> on that machine.
+
+## Add more people
+
+The first account owns the inventory. Give everyone else their own, so the history shows who did what:
+
+1. Run `halvor create-user` again, as above, with their email and the same company name.
+2. The owner opens **Model inventory, Team and security**, adds that email, chooses what they may do, and gives them the code. Halvor sends no email.
+3. They sign in, open the same page and enter the code. They can set their own password in **Settings**.
+
+An account that has not joined a team sees only its own, empty inventory.
 
 ## Let other people open it
 
@@ -67,7 +77,7 @@ The gateway container does have a network, so that browsers can reach it. It hol
 
 Changing a password does not sign out browsers that are already signed in; a session lasts up to 12 hours.
 
-A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was.
+A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was. Afterwards, **Check the record** under Team and security shows whether the history is intact.
 
 **`docker compose down -v` deletes all data.** Leave out `-v`.
 
