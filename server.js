@@ -138,6 +138,8 @@ function normalizeRoute(path) {
 const { safeLog } = require('./lib/observability/logger');
 const { ErrorTaxonomy, SecurityEventTaxonomy, createErrorEvent, logErrorEvent, safeErrorResponse, logSecurityEvent } = require('./lib/observability/error-tracking');
 const { isEnabled: isFeatureEnabled } = require('./lib/featureFlags'); // Vantro Cortex feature flags
+const { sendEmail, configured: emailConfigured } = require('./lib/email/resend');
+const { isOffline, offlineRoutes } = require('./lib/offline/mode'); // the build that runs inside a customer's network
 const { guardExternalSend, guardPush } = require('./lib/safety/externalSend'); // Phase 2C.35 external-send kill switch + push policy
 // Phase 2C.35-P2 log sanitizers — never emit full PII / raw tenant IDs to logs.
 function maskId(id) { const s = String(id == null ? '' : id); return s ? s.slice(0, 8) + '…' : '∅'; }
@@ -613,6 +615,7 @@ const heavyReadLimiter = makeLimiter({ windowMs: 5 * 60 * 1000, max: 90 });
 // spend the same budget document scanning needs. Low count, because each request
 // is a whole statement rather than a row.
 const bulkImportLimiter = makeLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
+if (isOffline()) app.use(offlineRoutes);
 app.use('/api/auth', authLimiter);
 // Signup and resend-otp answer 200, so authLimiter (failures only) never
 // counted them: anyone could make Halvor send endless OTPs to a victim.
@@ -1296,26 +1299,9 @@ async function sendOTPEmail(email, name, otp) {
 </body>
 </html>`;
 
-  const RESEND_API_KEY = process.env.RESEND_API_KEY;
-  if (RESEND_API_KEY) {
-    const res = await fetch('https://api.resend.com/emails', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_API_KEY}` },
-      body: JSON.stringify({
-        from: emailSender(),
-        to: email,
-        subject: `${otp} is your Halvor code`,
-        html,
-      }),
-    });
-    const data = await res.json().catch(() => ({}));
-    // The reason (e.g. a sandbox sender that may only mail the account owner)
-    // is logged; the code and the recipient never are.
-    console.log(`[EMAIL OTP] Resend delivery: ${data.id ? 'sent' : `failed (${res.status}${data.name ? ` ${data.name}` : ''})`}`);
-  } else {
-    // Email delivery not configured. NEVER log the OTP value or the recipient.
-    console.log('[EMAIL OTP] delivery not configured (RESEND_API_KEY unset) — OTP not emailed');
-  }
+  // NEVER log the OTP value or the recipient.
+  const r = await sendEmail({ from: emailSender(), to: email, subject: `${otp} is your Halvor code`, html });
+  console.log(`[EMAIL OTP] delivery: ${r.sent ? 'sent' : r.reason}`);
 }
 
 // ============================================
@@ -1610,22 +1596,13 @@ app.post('/api/auth/forgot-password', async (req, res) => {
     await supabase.from('password_reset_tokens').update({ used: true }).eq('email', email).eq('used', false);
     await supabase.from('password_reset_tokens').insert([{ email, otp, expires_at }]);
 
-    // Send via Resend if configured, else log to console (dev mode)
-    const RESEND_API_KEY = process.env.RESEND_API_KEY;
-    if (RESEND_API_KEY) {
-      await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${RESEND_API_KEY}` },
-        body: JSON.stringify({
-          from: emailSender(),
-          to: email,
-          subject: `${otp} is your Halvor password reset code`,
-          html: `<p>Hi ${escapeHtml(user.business_name)},</p><p>Your code to reset your Halvor password is: <strong style="font-size:24px">${otp}</strong></p><p>Valid for 15 minutes. Do not share this with anyone.</p>`
-        })
-      });
-    } else {
-      // OTP intentionally NOT logged — never put secrets in logs
-    }
+    // The code is never logged, sent or not.
+    await sendEmail({
+      from: emailSender(),
+      to: email,
+      subject: `${otp} is your Halvor password reset code`,
+      html: `<p>Hi ${escapeHtml(user.business_name)},</p><p>Your code to reset your Halvor password is: <strong style="font-size:24px">${otp}</strong></p><p>Valid for 15 minutes. Do not share this with anyone.</p>`,
+    });
 
     res.json({ success: true, message: 'If that email exists, an OTP has been sent.' });
   } catch (error) {
@@ -5947,7 +5924,7 @@ app.get('/api/ready', (req, res) => {
       // Whether a new user can receive a sign-up code, without naming the
       // sender or any key: Resend's sandbox sender only reaches the Resend
       // account owner, so it counts as not ready for real sign-ups.
-      signupEmail: !process.env.RESEND_API_KEY ? 'not_configured' : /@resend\.dev>?\s*$/i.test(emailSender()) ? 'sandbox_sender' : 'own_sender',
+      signupEmail: !emailConfigured() ? 'not_configured' : /@resend\.dev>?\s*$/i.test(emailSender()) ? 'sandbox_sender' : 'own_sender',
       signupWhatsapp: process.env.TWILIO_WHATSAPP_NUMBER ? 'ok' : 'missing'
     },
     db_readiness_endpoint: '/api/health/deep',
@@ -12868,13 +12845,16 @@ app.use('/api/os', osRouter({ pool: getPool(), authMiddleware }));
 // 062. The runner (scheduler + workers + mailbox poller) lives in this
 // process only when OUTBOUND_ENGINE_ENABLED=true; every instance may run it
 // (leader lease + job leases prevent duplicates). See lib/domain/outbound/.
-const { outreachRouter } = require('./lib/routes/outreach');
+// Sending email is not part of the offline build, and its files are not there.
 let outboundRunner = null;
-if (String(process.env.OUTBOUND_ENGINE_ENABLED || '').toLowerCase() === 'true' && process.env.DATABASE_URL) {
-  const { Runner } = require('./lib/domain/outbound/engine');
-  outboundRunner = new Runner(getPool());
+if (!isOffline()) {
+  const { outreachRouter } = require('./lib/routes/outreach');
+  if (String(process.env.OUTBOUND_ENGINE_ENABLED || '').toLowerCase() === 'true' && process.env.DATABASE_URL) {
+    const { Runner } = require('./lib/domain/outbound/engine');
+    outboundRunner = new Runner(getPool());
+  }
+  app.use('/api/outreach', outreachRouter({ pool: getPool(), authMiddleware, requireAdmin, runner: outboundRunner }));
 }
-app.use('/api/outreach', outreachRouter({ pool: getPool(), authMiddleware, requireAdmin, runner: outboundRunner }));
 
 // Selective-rollout access flow: applications, deterministic eligibility,
 // admin review, download entitlements. See lib/routes/access.js.
@@ -15192,7 +15172,8 @@ app.get('/api/atlas/action-approvals/:id', authMiddleware, async (req, res) => {
 });
 // END ATLAS ACTION APPROVAL (Phase 2C.30)
 
-const httpServer = app.listen(PORT, () => {
+// Offline, only the router in the same container may talk to this port.
+const httpServer = app.listen(PORT, isOffline() ? '127.0.0.1' : undefined, () => {
   console.log(`✅ Vantro Flow Backend running on port ${PORT}`);
   console.log(`📝 API Base URL: http://localhost:${PORT}`);
   // Close the Loop mission, part A: state world-intelligence config plainly

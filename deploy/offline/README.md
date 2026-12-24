@@ -1,0 +1,84 @@
+# Halvor on one Linux machine, with no internet
+
+Halvor's app, API and database in one container that has no network. A second, small container lets browsers in. Nothing calls out: no AI model, no email, no analytics, no fonts or scripts from other sites.
+
+This is the lender pilot: the model inventory, risk tiers, the RBI gap tracker, import, the Board report, and each person's profile and password. The rest of Halvor needs the internet or a hosted AI model and is not in it.
+
+## What the machine needs
+
+- 64-bit Intel or AMD Linux with Docker Engine 24 or later and the Compose plugin
+- 2 CPU cores, 4 GB of memory and 20 GB of disk
+- Disk encryption, if your policy asks for it. Halvor does not encrypt its own files or backups.
+
+## Install
+
+Copy the folder across, then in that folder:
+
+```bash
+sha256sum -c SHA256SUMS
+docker load -i halvor-offline-*.tar.gz
+docker compose up -d --wait
+docker compose exec halvor halvor create-user --email you@company.in --company "Company name"
+```
+
+Open <http://localhost:8080> on that machine. Each account has its own separate inventory, so people who work on the same one share an account for now.
+
+## Let other people open it
+
+Halvor answers only on its own machine until you say otherwise, because passwords should not cross a network unencrypted. Put your certificate in `tls/tls.crt` and its key in `tls/tls.key`, let user id 999 read them (`chown 999 tls/tls.key && chmod 400 tls/tls.key`), and create a file called `.env` here:
+
+```
+HALVOR_HTTPS=true
+HALVOR_BIND=0.0.0.0
+HALVOR_PORT=443
+```
+
+Then run `docker compose up -d`. Limit who can reach the port with your own firewall.
+
+## Prove it is offline
+
+```bash
+docker compose exec halvor halvor check
+```
+
+It checks that the container has no network interface, that outside addresses cannot be reached, that Halvor refuses outside connections by itself, and that the image has no email-sending code. If Halvor ever tries to connect outside, the log shows `[offline] refused outbound connection to …`.
+
+What keeps it offline:
+
+1. The container with your data has `network_mode: none`.
+2. Every Halvor process refuses any connection that is not to its own machine.
+3. Pages tell the browser to load nothing from other sites.
+4. Provider keys and feature flags set on the container are ignored.
+
+The gateway container does have a network, so that browsers can reach it. It holds no data or keys, and connections it starts get no answer because its network does no address translation. It can still reach the machine it runs on. Block its outbound traffic in your firewall as well if your policy asks for that.
+
+## Look after it
+
+| To do | Command |
+| --- | --- |
+| Reset a password | `docker compose exec halvor halvor reset-password --email you@company.in` |
+| List accounts | `docker compose exec halvor halvor list-users` |
+| Back up | `docker compose exec -T halvor halvor backup > halvor-$(date +%F).dump` |
+| Restore | `docker compose exec -T halvor halvor restore < halvor-2027-01-06.dump`, then `docker compose restart halvor` |
+| See the log | `docker compose logs halvor` |
+| Stop | `docker compose down` |
+
+Changing a password does not sign out browsers that are already signed in; a session lasts up to 12 hours.
+
+A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was.
+
+**`docker compose down -v` deletes all data.** Leave out `-v`.
+
+**Update:** back up, `docker load` the new file, then `docker compose up -d`. The database is updated on start. To go back, load the old file and restore the backup.
+
+## Build the image
+
+On a machine with internet, Docker with buildx, Node, and both repositories side by side:
+
+```bash
+deploy/offline/build.sh            # or: build.sh /path/to/vantro-flow-frontend
+```
+
+It builds from the last commit in each repository and writes everything above to `dist-offline/`.
+
+`stubs/` holds the versions of two files that replace Halvor's email code in the image. If you add another file that sends email, remove it in the `Dockerfile` too; `halvor check` looks for the known providers only.

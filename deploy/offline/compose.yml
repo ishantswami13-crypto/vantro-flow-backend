@@ -1,0 +1,52 @@
+# Halvor on one Linux machine, with no way out to the internet.
+#
+#   docker load -i halvor-offline.tar.gz
+#   docker compose up -d
+#
+# See README.md for accounts, HTTPS, backups and updates.
+name: halvor
+
+x-locked: &locked
+  image: ${HALVOR_IMAGE:-halvor-offline:latest}
+  pull_policy: never            # the image comes from the file, never a registry
+  restart: unless-stopped
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  logging: { driver: json-file, options: { max-size: 20m, max-file: "5" } }
+
+services:
+  # The app, the API and the database. No network at all.
+  halvor:
+    <<: *locked
+    network_mode: none
+    shm_size: 256m
+    stop_grace_period: 90s
+    environment:
+      TZ: ${TZ:-Asia/Kolkata}
+      HALVOR_HTTPS: ${HALVOR_HTTPS:-false}
+    tmpfs: ["/tmp:mode=1777"]
+    volumes: ["data:/data", "socket:/run/halvor"]
+
+  # Lets browsers in. Holds no data and no secrets.
+  gateway:
+    <<: *locked
+    command: gateway
+    networks: [front]
+    # Only this machine can open Halvor until you set HALVOR_BIND in .env.
+    ports: ["${HALVOR_BIND:-127.0.0.1}:${HALVOR_PORT:-8080}:8080"]
+    environment:
+      HALVOR_HTTPS: ${HALVOR_HTTPS:-false}
+    tmpfs: ["/data", "/tmp"]
+    volumes: ["socket:/run/halvor", "./tls:/tls:ro"]
+    healthcheck: { disable: true }
+
+networks:
+  front:
+    driver_opts:
+      # Answers go back to browsers; nothing started in here gets out.
+      com.docker.network.bridge.enable_ip_masquerade: "false"
+
+volumes:
+  data:
+  socket:
