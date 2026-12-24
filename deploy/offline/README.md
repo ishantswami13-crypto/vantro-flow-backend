@@ -35,6 +35,8 @@ The first account owns the inventory. Give everyone else their own, so the histo
 
 An account that has not joined a team sees only its own, empty inventory.
 
+To look around first, open the **demo lender** under Model inventory, Settings. It is made up, kept apart from the real inventory, and deleted when you leave it.
+
 ## Let other people open it
 
 Halvor answers only on its own machine until you say otherwise, because passwords should not cross a network unencrypted. Put your certificate in `tls/tls.crt` and its key in `tls/tls.key`, let user id 999 read them (`chown 999 tls/tls.key && chmod 400 tls/tls.key`), and create a file called `.env` here:

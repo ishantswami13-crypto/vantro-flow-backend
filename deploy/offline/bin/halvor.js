@@ -268,8 +268,9 @@ async function resetPassword() {
   log(`Password changed for ${email}`);
 }
 
+// A demo lender that someone has open is a row in users too, and nobody's account.
 async function listUsers() {
-  const { rows } = await withDb((c) => c.query('SELECT email, business_name, created_at FROM users ORDER BY created_at'));
+  const { rows } = await withDb((c) => c.query("SELECT email, business_name, created_at FROM users WHERE email NOT LIKE '%@demo.halvor.invalid' ORDER BY created_at"));
   for (const u of rows) console.log(`${u.email}\t${u.business_name}\t${u.created_at.toISOString().slice(0, 10)}`);
 }
 
