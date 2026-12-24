@@ -73,7 +73,7 @@ async function main() {
   try {
     // ==== Test 1: real CSV bytes parse correctly (from an actual file on disk) ====
     const buf = fs.readFileSync(FIXTURE_PATH); // real bytes, not a string literal
-    const insp = inspectFile(buf, 'sample-purchases-export.csv');
+    const insp = await inspectFile(buf, 'sample-purchases-export.csv');
     check('Test 1: real CSV file parses with correct row/column counts', insp.fileType === 'CSV' && insp.rowCount === 15 && insp.columnCount === 9, JSON.stringify({ rowCount: insp.rowCount, columnCount: insp.columnCount }));
     check('Test 1b: file inspection detects headers verbatim', insp.headers.includes('Item Code') && insp.headers.includes('Supplier') && insp.headers.includes('Currency'), JSON.stringify(insp.headers));
     check('Test 1c: quoted field with embedded comma+escaped quote parses as ONE field, not split', insp.rows[14][1] === 'Unrelated "Traders" & Co, LLC', JSON.stringify(insp.rows[14][1]));
@@ -82,7 +82,7 @@ async function main() {
 
     // Data-quality issue detection, adversarially, on a second small file.
     const dqCsv = 'A,A,B\n1,2,\n3,4,\n';
-    const dqInsp = inspectFile(Buffer.from(dqCsv), 'dq.csv');
+    const dqInsp = await inspectFile(Buffer.from(dqCsv), 'dq.csv');
     check('Sanity: duplicate header "A,A" and blank column "B" both detected', dqInsp.duplicateHeaders.includes('A') && dqInsp.blankColumns.includes('B'), JSON.stringify(dqInsp));
 
     // ==== Test 8/9: column alias mapping ====

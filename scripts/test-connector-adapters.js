@@ -60,13 +60,13 @@ async function main() {
   const buf = Buffer.from(csv, 'utf-8');
 
   let fileDiscovery, fileHeaders, rawRows, fileNormalized;
-  check('fileAdapter.discover() reports available + headers', () => {
-    fileDiscovery = fileAdapter.discover(buf, 'test-purchases.csv');
+  await checkAsync('fileAdapter.discover() reports available + headers', async () => {
+    fileDiscovery = await fileAdapter.discover(buf, 'test-purchases.csv');
     assert.strictEqual(fileDiscovery.available, true);
     assert.ok(Array.isArray(fileDiscovery.headers) && fileDiscovery.headers.length === 5);
   });
-  check('fileAdapter.extract() returns raw parsed rows (file\'s own shape: arrays aligned to headers)', () => {
-    rawRows = fileAdapter.extract(buf, 'test-purchases.csv');
+  await checkAsync('fileAdapter.extract() returns raw parsed rows (file\'s own shape: arrays aligned to headers)', async () => {
+    rawRows = await fileAdapter.extract(buf, 'test-purchases.csv');
     assert.strictEqual(rawRows.length, 2);
     assert.deepStrictEqual(rawRows[0], ['WIDGET-1', 'Acme Supplies', '10', '25.50', '2026-08-01']);
   });

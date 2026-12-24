@@ -32,11 +32,10 @@ const ALLOWLIST = [
       'fix and reports fixAvailable: false. Newer builds are distributed only from ' +
       'cdn.sheetjs.com.',
     reachable:
-      'Yes. XLSX.read() runs on user-uploaded buffers at POST /api/import/excel and POST ' +
-      '/api/bank/transactions/import. Both require authentication and are capped at 5001 ' +
-      'rows by the sheetRows option, and both now sit behind the upload rate limiter — the ' +
-      'bank import did not until it was added to the uploadLimiter list, having previously ' +
-      'fallen through to the general 120/min limit. Narrowed, not removed.',
+      'No, not from an upload to the server\'s own memory. Every uploaded Excel file is read by ' +
+      'lib/excel/readExcel.js in a separate process that has its own prototypes, no environment ' +
+      'variables, a memory limit and a 20 second limit, and only plain rows come back. ' +
+      'tests/readExcel.test.js proves the process cannot change the server and is stopped when stuck.',
     removeWhen:
       'A fixed build becomes installable from an environment that can reach cdn.sheetjs.com. ' +
       'Migrating to exceljs was assessed and rejected: it cannot read legacy BIFF .xls at ' +
@@ -50,10 +49,8 @@ const ALLOWLIST = [
     title: 'SheetJS regular expression denial of service',
     reason: 'Same package and same distribution problem as the entry above — fixed in >= 0.20.2, unavailable on npm.',
     reachable:
-      'Yes, via the same two upload paths, with the same 5001-row cap and upload rate limit. ' +
-      'This is the advisory the rate limit matters most for: a ReDoS is cheap to trigger ' +
-      'repeatedly, which is why the bank import falling outside the upload limiter was worth ' +
-      'fixing on its own.',
+      'Contained by the same separate process. A file that keeps the parser busy is stopped after 20 seconds ' +
+      'and the server keeps answering meanwhile.',
     removeWhen: 'Same as above.',
   },
 ];
