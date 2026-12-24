@@ -157,5 +157,8 @@ test('the Board report is a PDF for an empty inventory, for long text and for Hi
     const pdf = await build(models);
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
     assert.ok(pdf.length > 20000);
+    // The footers once added two blank pages for every real one.
+    const pages = pdf.toString('latin1').match(/\/Type \/Page\b/g).length;
+    if (!models.length) assert.ok(pages <= 5, `${pages} pages`);
   }
 });
