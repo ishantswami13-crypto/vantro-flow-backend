@@ -470,6 +470,10 @@ app.use((req, res, next) => {
   }
 });
 
+// Calls to a lender's own models, checked against their switch-off state. Before
+// the JSON parser (bodies pass through untouched) and the per-address limits.
+app.use('/api/model-gateway', require('./lib/routes/modelGateway').modelGatewayRouter({ getPool: () => getPool(), isEnabled: isFeatureEnabled }));
+
 const jsonParser = express.json({ limit: '10mb' });
 app.use((req, res, next) => {
   if (req.path === '/api/payments/webhook') return next();
