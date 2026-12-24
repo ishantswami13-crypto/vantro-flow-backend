@@ -1,4 +1,3 @@
-# syntax=docker/dockerfile:1
 # Halvor for one Linux machine with no internet: app, API and database in one
 # image. Build it where there is internet (./build.sh), carry the file across.
 # See README.md in this folder.
