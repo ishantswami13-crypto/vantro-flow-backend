@@ -124,27 +124,27 @@ test('settings are refused when they do not add up', () => {
   assert.match(s((x) => { x.months.High.validate = 0; }).error, /whole number/);
 });
 
-test('the template: wording matches the catalog, and its example rows are not imported', () => {
+test('the template: wording matches the catalog, and its example rows are not imported', async () => {
   const wb = XLSX.read(fs.readFileSync(TEMPLATE));
   const rows = (n) => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, defval: '' });
   const heads = rows('Inventory')[3];
   for (const f of C.FIELDS) assert.ok(heads.includes(f.heading), f.heading);
   assert.deepEqual(rows('Risk score')[3].slice(2, 13), C.FACTORS.map((f) => f.name));
   assert.deepEqual(rows('Gap checklist').slice(4, 39).map((r) => [r[0], String(r[1]), r[2]]), C.GAPS.map((g) => [g.area, g.paragraph, g.ask]));
-  const book = readWorkbook(fs.readFileSync(TEMPLATE), 'template.xlsx');
+  const book = await readWorkbook(fs.readFileSync(TEMPLATE), 'template.xlsx');
   assert.deepEqual([book.models.length, book.tests.length, book.gaps.length], [0, 0, 0]);
   assert.equal(book.skipped.length, 2);
   assert.deepEqual(book.settings, C.DEFAULT_SETTINGS);
 });
 
-test('a CSV with the same headings imports, and bad rows say why', () => {
+test('a CSV with the same headings imports, and bad rows say why', async () => {
   const csv = 'Model ID,Model name,Status,Type of model,Last validated\nA-1,Bureau score,Live,Statistical,01/02/2026\nA-1,Twice,Live,,\n,No ID,Live,,\nA-2,Odd,Sleeping,Magic,soon\n';
-  const book = readWorkbook(Buffer.from(csv), 'x.csv');
+  const book = await readWorkbook(Buffer.from(csv), 'x.csv');
   assert.equal(book.models[0].values.last_validated_on, '2026-02-01');
   assert.deepEqual(book.skipped.map((s) => s.reason), ['ID used twice in this file', 'No Model ID']);
   assert.equal(book.models[1].warnings.length, 3);
-  assert.ok(readWorkbook(Buffer.from('a,b\n1,2\n'), 'x.csv').error);
-  assert.ok(readWorkbook(Buffer.from('not a workbook'), 'x.xlsx').error);
+  assert.ok((await readWorkbook(Buffer.from('a,b\n1,2\n'), 'x.csv')).error);
+  assert.ok((await readWorkbook(Buffer.from('not a workbook'), 'x.xlsx')).error);
 });
 
 test('the Board report is a PDF for an empty inventory, for long text and for Hindi names', async () => {

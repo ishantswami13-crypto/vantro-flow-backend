@@ -22,17 +22,17 @@ function preview(csv, name = 'ledger.csv', mappingInput = null) {
 
 // ── Pure: reading real-world files ──────────────────────────────────────
 
-test('status words: "Unpaid" and "Partially paid" are never read as paid', () => {
+test('status words: "Unpaid" and "Partially paid" are never read as paid', async () => {
   const csv = 'Customer,Invoice No,Invoice Date,Due Date,Amount,Status\nA (Fixture),1,01/08/2026,31/08/2026,1000,Unpaid\nB (Fixture),2,01/08/2026,31/08/2026,1000,Partially paid\nC (Fixture),3,01/08/2026,31/08/2026,1000,Paid\n';
-  const p = preview(csv);
-  const byNo = Object.fromEntries(L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records.map((r) => [r.invoice_number, r]));
+  const p = await preview(csv);
+  const byNo = Object.fromEntries(L.normalizeRows(p.file.columns, (await L.readLedgerFile(Buffer.from(csv), 'x.csv')).rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records.map((r) => [r.invoice_number, r]));
   assert.equal(byNo['1'].payment_status, 'Pending');
   assert.equal(byNo['2'].payment_status, 'Pending');
   assert.equal(byNo['3'].payment_status, 'Paid');
   assert.equal(p.profile.warnings.partialAmountUnknown.count, 1);
 });
 
-test('rows that cannot be read are rejected with a reason and row number, never guessed', () => {
+test('rows that cannot be read are rejected with a reason and row number, never guessed', async () => {
   const csv = [
     'Report as on 29-09-2026',
     'Party Name,Bill No,Bill Date,Due Date,Bill Amount,Status',
@@ -48,9 +48,9 @@ test('rows that cannot be read are rejected with a reason and row number, never 
     'Good (Fixture),G1,03/04/2026,03/05/2026,"1,20,000.50",Unpaid',
     'Good (Fixture),G1,04/04/2026,03/05/2026,"99,000",Unpaid',
   ].join('\n');
-  const p = preview(csv);
+  const p = await preview(csv);
   assert.equal(p.file.columns[0], 'Party Name', 'title block above the header is skipped');
-  const recs = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF });
+  const recs = L.normalizeRows(p.file.columns, (await L.readLedgerFile(Buffer.from(csv), 'x.csv')).rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF });
   assert.equal(recs.records.length, 1);
   assert.equal(recs.records[0].invoice_amount, 120000.5);
   assert.equal(recs.records[0].invoice_date, '2026-04-03');
@@ -62,7 +62,7 @@ test('rows that cannot be read are rejected with a reason and row number, never 
   assert.ok(recs.rejected.every((r) => Number.isInteger(r.row) && r.row >= 2));
 });
 
-test('date order: proven from the data when possible, otherwise the human must confirm', () => {
+test('date order: proven from the data when possible, otherwise the human must confirm', async () => {
   assert.equal(L.detectDateOrder(['13/04/2026', '01/05/2026']).verdict, 'PROVEN');
   assert.equal(L.detectDateOrder(['13/04/2026']).order, 'DMY');
   assert.equal(L.detectDateOrder(['04/13/2026']).order, 'MDY');
@@ -74,16 +74,16 @@ test('date order: proven from the data when possible, otherwise the human must c
   assert.equal(L.parseDateWithOrder('03/04/2026', 'MDY'), Date.UTC(2026, 2, 4));
 
   const csv = 'Customer,Invoice Date,Amount,Status\nA (Fixture),03/04/2026,1000,Unpaid\n';
-  const p = preview(csv);
+  const p = await preview(csv);
   assert.ok(p.proposal.needsConfirmation.some((n) => n.key === 'dateOrder:Invoice Date'));
   const v = L.validateMapping(p.file.columns, { mapping: { customer: 'Customer', invoice_date: 'Invoice Date', amount: 'Amount', status: 'Status' } });
   assert.equal(v.ok, false, 'commit without an explicit date order is refused');
   assert.ok(v.errors.some((e) => e.includes('day/month')));
 });
 
-test("Tally Bills Receivable: \"Party's Name\" is the customer and Pending Amount stands in for the amount", () => {
+test("Tally Bills Receivable: \"Party's Name\" is the customer and Pending Amount stands in for the amount", async () => {
   const csv = "Date,Ref. No.,Party's Name,Pending Amount,Due on,Overdue by days\n08-May-26,AIS/1,Narmada Valves (Fixture),685000,22-Jun-26,119\n";
-  const p = preview(csv);
+  const p = await preview(csv);
   assert.equal(p.proposal.fields.customer?.header, "Party's Name");
   assert.equal(p.proposal.fields.customer.verdict, 'CONFIRMED');
   assert.equal(p.proposal.fields.outstanding?.header, 'Pending Amount');
@@ -91,9 +91,9 @@ test("Tally Bills Receivable: \"Party's Name\" is the customer and Pending Amoun
   assert.equal(L.validateMapping(p.file.columns, p.suggestedInput).ok, true);
 });
 
-test('no status, paid or balance column: Halvor asks before treating everything as unpaid', () => {
+test('no status, paid or balance column: Halvor asks before treating everything as unpaid', async () => {
   const csv = 'Customer,Invoice Date,Due Date,Amount\nA (Fixture),2026-08-01,2026-08-31,1000\n';
-  const p = preview(csv);
+  const p = await preview(csv);
   assert.ok(p.proposal.needsConfirmation.some((n) => n.key === 'assumption:all_open'));
   const without = L.validateMapping(p.file.columns, { ...p.suggestedInput, allOpen: false });
   assert.equal(without.ok, false);
@@ -101,7 +101,7 @@ test('no status, paid or balance column: Halvor asks before treating everything 
   assert.equal(withIt.ok, true);
 });
 
-test('money: Indian grouping, symbols, brackets; part-payments reduce what is owed', () => {
+test('money: Indian grouping, symbols, brackets; part-payments reduce what is owed', async () => {
   assert.equal(L.parseMoney('1,20,000.50').value, 120000.5);
   assert.equal(L.parseMoney('₹ 45,000').value, 45000);
   assert.equal(L.parseMoney('Rs. 1,000').value, 1000);
@@ -110,15 +110,15 @@ test('money: Indian grouping, symbols, brackets; part-payments reduce what is ow
   assert.ok(L.parseMoney('abc').error);
 
   const csv = 'Customer,Invoice No,Invoice Date,Due Date,Invoice Amount,Amount Received\nA (Fixture),1,2026-06-01,2026-07-01,"1,00,000","40,000"\n';
-  const p = preview(csv);
-  const rec = L.normalizeRows(p.file.columns, L.readLedgerFile(Buffer.from(csv), 'x.csv').rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records[0];
+  const p = await preview(csv);
+  const rec = L.normalizeRows(p.file.columns, (await L.readLedgerFile(Buffer.from(csv), 'x.csv')).rows, L.validateMapping(p.file.columns, p.suggestedInput), { asOf: AS_OF }).records[0];
   assert.equal(rec.payment_status, 'Pending');
   assert.equal(rec.payment_amount, 40000);
   const state = deriveReceivablesState({ invoices: [{ id: 'i1', ...rec }], customers: [] }, AS_OF, { mode: 'live' });
   assert.equal(state.invoices[0].outstanding, 60000, 'the engine must see ₹60,000 owed, not ₹1,00,000');
 });
 
-test('xlsx with real date cells and a semicolon csv both import without date ambiguity', () => {
+test('xlsx with real date cells and a semicolon csv both import without date ambiguity', async () => {
   const ws = XLSX.utils.aoa_to_sheet([
     ['Party Name', 'Bill No', 'Bill Date', 'Due Date', 'Bill Amount', 'Status'],
     ['A (Fixture)', 'A1', new Date(Date.UTC(2026, 3, 3)), new Date(Date.UTC(2026, 4, 3)), 120000, 'Unpaid'],
@@ -126,13 +126,13 @@ test('xlsx with real date cells and a semicolon csv both import without date amb
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, 'Outstanding');
   const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
-  const p = L.previewLedger(buf, 'ledger.xlsx', { asOf: AS_OF });
+  const p = await L.previewLedger(buf, 'ledger.xlsx', { asOf: AS_OF });
   assert.equal(p.ok, true);
   assert.equal(p.sampleRecords[0].invoice_date, '2026-04-03');
   assert.equal(p.proposal.dateOrders['Bill Date'].verdict, 'NOT_NEEDED');
 
   const semi = 'Party Name;Bill No;Bill Date;Bill Amount;Status\n"Rao, Sons (Fixture)";R1;2026-04-03;"1,000";Unpaid\n';
-  const s = preview(semi);
+  const s = await preview(semi);
   assert.equal(s.sampleRecords[0].customer_name, 'Rao, Sons (Fixture)');
   assert.equal(s.sampleRecords[0].invoice_amount, 1000);
 });
