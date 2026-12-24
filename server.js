@@ -5823,7 +5823,7 @@ app.get('/api/audit', authMiddleware, async (req, res) => {
           entity_type: 'decision',
           entity_id: r.decision_id,
           title: r.title || null,
-          actor: r.actor_type === 'agent' ? `Agent ${r.agent_key || r.actor_id}` : r.actor_type === 'human' ? (r.actor_id === String(userId) ? 'You' : 'A teammate') : 'Halvor',
+          actor: r.actor_type === 'agent' ? `Agent ${String(r.agent_key || r.actor_id).replace(/^starlane\./, '').replace(/_/g, ' ')}` : r.actor_type === 'human' ? (r.actor_id === String(userId) ? 'You' : 'A teammate') : 'Halvor',
           actor_type: r.actor_type,
           agent: r.agent_key ? { key: r.agent_key, version: r.agent_version } : null,
           model: r.model || null,
@@ -12711,14 +12711,14 @@ ${sheetsHtml}
       const csv = csvRows.length
         ? [csvHeaders.map(quote).join(','), ...csvRows.map(r => csvHeaders.map(h => quote(r[h])).join(','))].join('\n')
         : XLSX.utils.sheet_to_csv(firstSheet);
-      const filename = `starlane-${report}-${fromDate}.csv`;
+      const filename = `halvor-${report}-${fromDate}.csv`;
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.setHeader('Content-Type', 'text/csv');
       return res.send(csv);
     }
 
     const buf = XLSX.write(wb, { bookType: 'xlsx', type: 'buffer' });
-    const filename = `starlane-${report}-${fromDate}-to-${toDate}.xlsx`;
+    const filename = `halvor-${report}-${fromDate}-to-${toDate}.xlsx`;
     res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
     res.setHeader('Content-Type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
     res.send(buf);
