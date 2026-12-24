@@ -2,7 +2,9 @@
 
 Halvor's app, API and database in one container that has no network. A second, small container lets browsers in. Nothing calls out: no AI model, no email, no analytics, no fonts or scripts from other sites.
 
-This is the lender pilot: the model inventory, risk tiers, the RBI gap tracker, import, the Board report, and each person's profile and password. The rest of Halvor needs the internet or a hosted AI model and is not in it.
+This is the lender pilot: the model inventory, risk tiers, reviews, validations and their written reports, findings, changes, performance checks, the RBI gap tracker, import, the Board report, and each person's profile and password. The rest of Halvor needs the internet or a hosted AI model and is not in it.
+
+Two parts of the model inventory are off here because they connect to another computer: sending a model's calls through Halvor, and AI first drafts. Switching a model off in Halvor therefore records the decision, and your team stops the model itself. Reports are written by hand.
 
 ## What the machine needs
 
