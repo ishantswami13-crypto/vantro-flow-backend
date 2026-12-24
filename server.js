@@ -12919,6 +12919,11 @@ app.use('/api/settings/region', regionRouter({ pool: getPool(), authMiddleware }
 const { entitiesRouter } = require('./lib/routes/entities');
 app.use('/api/entities', entitiesRouter({ pool: getPool(), authMiddleware }));
 
+// Model inventory for regulated lenders (NBFC pilot): inventory, risk tiers,
+// RBI gap tracker and Board report. Needs migration 080 and its flag.
+const { modelInventoryRouter } = require('./lib/routes/modelInventory');
+app.use('/api/model-inventory', modelInventoryRouter({ pool: getPool(), authMiddleware, isEnabled: isFeatureEnabled }));
+
 // Custom workflows: owners chain agents, conditions and actions behind a
 // trigger (lib/domain/workflows/customWorkflows.js). Needs migration 068.
 const { customWorkflowsRouter, runScheduledCustomWorkflows } = require('./lib/routes/customWorkflows');
