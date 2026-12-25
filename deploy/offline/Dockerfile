@@ -34,8 +34,8 @@ RUN --mount=type=secret,id=ca,required=false \
 COPY --from=frontend . .
 # No network from here on: a build that needs the internet fails here, not at the customer.
 RUN --network=none npm run build
-# The public site is not in this build, so neither are its films.
-RUN rm -rf public/film && cp -r public .next/standalone/public && cp -r .next/static .next/standalone/.next/static
+# The public site is not in this build, so neither are its films and its one-page check.
+RUN rm -rf public/film public/rbi-model-risk-check.html && cp -r public .next/standalone/public && cp -r .next/static .next/standalone/.next/static
 
 # ── The image that ships ──
 FROM ${POSTGRES_IMAGE}
