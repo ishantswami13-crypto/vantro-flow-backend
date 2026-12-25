@@ -107,7 +107,7 @@ test('copy everything, then delete it', async (t) => {
 
     const words = await OTHER('POST', '/full-reviews/assurance', { company: 'A & B <Ltd>', seller: 'S', from: 'F' });
     const doc = unzip(words.buf).get('word/document.xml').toString();
-    assert.ok(doc.includes('A &amp; B &lt;Ltd&gt;') && doc.includes('There is no second step'));
+    assert.ok(doc.includes('A &amp; B &lt;Ltd&gt;') && doc.includes('There is no single sign-on') && doc.includes('authenticator app'));
     assert.equal((await OTHER('POST', '/full-reviews/assurance', { company: 'A' })).status, 400);
   } finally {
     await srv.stop?.();
