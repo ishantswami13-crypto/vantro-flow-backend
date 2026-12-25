@@ -5,6 +5,7 @@
 // Nothing here talks to production or any external service.
 
 require('dotenv').config();
+const net = require('net');
 const crypto = require('crypto');
 const path = require('path');
 const { spawn } = require('child_process');
@@ -76,7 +77,8 @@ function tokenFor(user) {
 }
 
 async function startServer(extraEnv = {}) {
-  const port = 4100 + Math.floor(Math.random() * 800);
+  // A free port from the system. A random one can be taken, or be one that fetch() refuses to call (4190 is).
+  const port = await new Promise((ok, no) => { const s = net.createServer(); s.once('error', no); s.listen(0, '127.0.0.1', () => { const { port: free } = s.address(); s.close(() => ok(free)); }); });
   const child = spawn(process.execPath, [path.join(__dirname, '..', '..', 'server.js')], {
     env: { ...process.env, PORT: String(port), NODE_ENV: process.env.NODE_ENV || 'test', ...extraEnv },
     stdio: ['ignore', 'pipe', 'pipe'],
@@ -86,14 +88,17 @@ async function startServer(extraEnv = {}) {
   child.stderr.on('data', (d) => { log += d; });
   const base = `http://127.0.0.1:${port}`;
   const deadline = Date.now() + 30000;
-  while (Date.now() < deadline) {
+  let last = null, up = false;
+  while (!up && Date.now() < deadline) {
     if (child.exitCode != null) throw new Error(`server exited early:\n${log.slice(-2000)}`);
     try {
       const r = await fetch(`${base}/api/health`);
-      if (r.status < 500) break;
-    } catch { /* not up yet */ }
+      if (r.status < 500) { up = true; break; }
+      last = `HTTP ${r.status}`;
+    } catch (err) { last = err.cause?.message || err.message; }
     await new Promise((res) => setTimeout(res, 250));
   }
+  if (!up) { child.kill('SIGKILL'); throw new Error(`server did not answer on port ${port} in 30 seconds (${last}):\n${log.slice(-2000)}`); }
   return {
     base,
     log: () => log,
