@@ -12,7 +12,7 @@ const { modelDocument } = require('../lib/domain/modelInventory/modelDocument');
 const { TYPES } = require('../lib/domain/modelInventory/catalog');
 
 const model = (over = {}) => ({ name: 'Loan score', model_ref: 'M-1', status: 'Live', kind: 'Model', tier: 'Not scored', tier_approved: false, scores: null, decision: null, ...over,
-  life: { validations: [], findings: [], changes: [], checks: [], fairness: [], challenges: [], overrides: [], ...over.life } });
+  life: { validations: [], findings: [], changes: [], checks: [], fairness: [], challenges: [], overrides: [], incidents: [], ...over.life } });
 const make = (m) => { const r = modelDocument({ organisation: 'Example', today: '2026-12-25', model: m }); return { ...r, text: r.buf.toString('utf8').replace(/<[^>]+>/g, '\u0001').replace(/\u0001+/g, ' ') }; };
 
 test('an empty record gives a document of blanks, and it says how many', () => {

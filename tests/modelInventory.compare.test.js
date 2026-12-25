@@ -12,7 +12,7 @@ const { compare, compareReport } = require('../lib/domain/modelInventory/compare
 const { todayIST } = require('../lib/domain/modelInventory/logic');
 
 const model = (over = {}) => ({ id: 'a', name: 'M', model_ref: 'M-1', status: 'Live', kind: 'Model', tier: 'High', tier_approved: true, decision: null, switch: null, attention: [], missing: [], signals: { open: 0 }, last_switch_test_on: null, ...over,
-  life: { validations: [], findings: [], changes: [], checks: [], fairness: [], challenges: [], overrides: [], ...over.life } });
+  life: { validations: [], findings: [], changes: [], checks: [], fairness: [], challenges: [], overrides: [], incidents: [], ...over.life } });
 const lines = (a, b) => (compare([model(a)], [model(b)]).models[0]?.lines || []).map((l) => l.text);
 
 test('each kind of change is said once, and nothing is said when nothing changed', () => {
