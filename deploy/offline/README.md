@@ -31,14 +31,14 @@ Open <http://localhost:8080> on that machine.
 The first account owns the inventory. Give everyone else their own, so the history shows who did what:
 
 1. Run `halvor create-user` again, as above, with their email and the same company name.
-2. The owner opens **Model inventory, Team and security**, adds that email, chooses what they may do, and gives them the code. Halvor sends no email.
-3. They sign in, open the same page and enter the code. They can set their own password in **Settings**.
+2. The owner opens **Team and security**, adds that email, chooses what they may do, and gives them the code. Halvor sends no email.
+3. They sign in, open the same page and enter the code. They can set their own password: click the company name at the bottom left, then **Settings**.
 
 An account that has not joined a team sees only its own, empty inventory.
 
-Each person can also turn on a **sign-in code** in Settings: after the password, Halvor asks for 6 digits from an authenticator app on their phone. The app needs no internet, only the right time. An Admin can make the code a rule for the whole team. Everyone gets ten recovery codes for a lost phone.
+Each person can also turn on a **sign-in code** in **Team and security**: after the password, Halvor asks for 6 digits from an authenticator app on their phone. The app needs no internet, only the right time. An Admin can make the code a rule for the whole team. Everyone gets ten recovery codes for a lost phone.
 
-To look around first, open the **demo lender** under Model inventory, Settings. It is made up, kept apart from the real inventory, and deleted when you leave it.
+To look around first, open the **demo lender** under Settings in the menu on the left. It is made up, kept apart from the real inventory, and deleted when you leave it.
 
 ## Let other people open it
 
