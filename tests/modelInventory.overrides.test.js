@@ -5,6 +5,7 @@
 // The HTTP part skips (never passes silently) without a database.
 
 const test = require('node:test');
+const XLSX = require('xlsx');
 const assert = require('node:assert/strict');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 const { getPool } = require('../lib/db/pg');
@@ -72,7 +73,9 @@ test('over HTTP: only counts are kept, the papers show them, and another lender 
     await assert.rejects(pool.query(`UPDATE mi_overrides SET state = 'Within' WHERE user_id = $1`, [a.id]));
     assert.deepEqual((await A('GET', '/trust')).body.problems, []);
     assert.equal((await A('GET', `/as-of?date=${today}`)).status, 200);
-    for (const u of ['/evidence', `/models/${id}/paper`]) assert.equal((await A('POST', u, {})).buf.subarray(0, 5).toString(), '%PDF-');
+    const book = XLSX.read((await A('GET', `/as-of?date=${today}&file=xlsx`)).buf), other = XLSX.utils.sheet_to_json(book.Sheets['Other tests']);
+    assert.deepEqual([other.length, other[0].Test, other[0].Rows, other[0].Result], [1, 'Decisions against the model', 1100, 'Over']);
+    for (const u of ['/report', '/evidence', `/models/${id}/paper`]) assert.equal((await A('POST', u, {})).buf.subarray(0, 5).toString(), '%PDF-');
     assert.equal((await send(B, id)).status, 404);
   } finally {
     await srv.stop();
