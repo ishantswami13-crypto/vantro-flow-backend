@@ -77,6 +77,8 @@
     "jsonwebtoken": "^9.0.2",
     "multer": "^2.2.0",
     "node-cron": "^4.6.0",
+    "pdfjs-dist": "^4.10.38",
+    "pdfkit": "^0.21.0",
     "pg": "^8.13.3",
     "prom-client": "^15.1.3",
     "razorpay": "^2.9.6",

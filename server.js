@@ -470,6 +470,10 @@ app.use((req, res, next) => {
   }
 });
 
+// Calls to a lender's own models, checked against their switch-off state. Before
+// the JSON parser (bodies pass through untouched) and the per-address limits.
+app.use('/api/model-gateway', require('./lib/routes/modelGateway').modelGatewayRouter({ getPool: () => getPool(), isEnabled: isFeatureEnabled }));
+
 const jsonParser = express.json({ limit: '10mb' });
 app.use((req, res, next) => {
   if (req.path === '/api/payments/webhook') return next();
@@ -716,6 +720,21 @@ function serializeCookie(name, value, options = {}) {
   if (options.sameSite) parts.push(`SameSite=${options.sameSite}`);
   if (options.path) parts.push(`Path=${options.path}`);
   return parts.join('; ');
+}
+
+const twoStep = require('./lib/auth/twoStep');
+
+function issueWebSession(res, user) {
+  const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
+  return { token, csrf_token: setSessionCookies(res, token) };
+}
+
+// Every way to sign in on the web ends here, after the password, the Google or
+// Apple check, or the texted code. An account with the second step on gets no
+// session yet, only the right to try a code (lib/routes/twoStep.js).
+async function finishWebSignIn(res, user) {
+  if (await twoStep.isOn(getPool(), user.id)) return { needs_code: true, challenge: twoStep.challengeFor(user.id) };
+  return { ...issueWebSession(res, user), user };
 }
 
 function appendSetCookie(res, cookie) {
@@ -1399,9 +1418,7 @@ app.post('/api/auth/signup', async (req, res) => {
     // leave new accounts stuck. Without it, signup signs in the same way
     // /api/auth/login does.
     if (process.env.SIGNUP_OTP_REQUIRED !== 'true') {
-      const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-      const csrf_token = setSessionCookies(res, token);
-      return res.json({ success: true, token, csrf_token, user });
+      return res.json({ success: true, ...(await finishWebSignIn(res, user)) });
     }
 
     // Generate and send OTP
@@ -1486,10 +1503,7 @@ app.post('/api/auth/verify-otp', async (req, res) => {
 
     // Issue real 7-day session token
     const { data: user } = await supabase.from('users').select('id, email, phone, business_name, plan, created_at').eq('id', decoded.userId).single();
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    const csrf_token = setSessionCookies(res, token);
-
-    res.json({ success: true, token, csrf_token, user });
+    res.json({ success: true, ...(await finishWebSignIn(res, user)) });
   } catch (err) {
     res.status(400).json({ error: 'Invalid or expired token. Please sign up again.' });
   }
@@ -1513,9 +1527,7 @@ app.post('/api/auth/login', async (req, res) => {
     if (!valid) return res.status(401).json({ error: 'Invalid email or password' });
 
     const { password_hash, ...user } = data;
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    const csrf_token = setSessionCookies(res, token);
-    res.json({ success: true, token, csrf_token, user });
+    res.json({ success: true, ...(await finishWebSignIn(res, user)) });
   } catch (error) {
     console.error('[login]', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -2033,19 +2045,19 @@ app.get('/api/invoice/:invoiceId', authMiddleware, async (req, res) => {
 // content hash) is never imported twice for a company. /preview writes
 // nothing; /excel imports.
 const receivablesMapper = require('./lib/import/receivablesMapper');
+const { readExcel } = require('./lib/excel/readExcel');
 
-function readSpreadsheet(file) {
+async function readSpreadsheet(file) {
   const name = (file.originalname || '').toLowerCase();
   if (name.endsWith('.xlsx') || name.endsWith('.xls') || (file.mimetype || '').includes('spreadsheet') || (file.mimetype || '').includes('excel')) {
-    const XLSX = require('xlsx');
-    const wb = XLSX.read(file.buffer, { type: 'buffer', cellDates: true, sheetRows: 5021 });
-    return { fileType: 'XLSX', matrix: XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: '', raw: true }) };
+    const book = await readExcel(file.buffer, { read: { cellDates: true, sheetRows: 5021 }, rows: { defval: '', raw: true }, firstOnly: true });
+    return { fileType: 'XLSX', matrix: book.sheets[0].rows };
   }
   return { fileType: 'CSV', matrix: receivablesMapper.parseDelimited(file.buffer.toString('utf-8')) };
 }
 
-function mapUpload(file) {
-  const { fileType, matrix } = readSpreadsheet(file);
+async function mapUpload(file) {
+  const { fileType, matrix } = await readSpreadsheet(file);
   if (matrix.length > 5020) return { error: 'File has too many rows. Please import 5000 rows or fewer.' };
   const result = receivablesMapper.mapTable(matrix);
   return { fileType, ...result };
@@ -2067,7 +2079,7 @@ app.post('/api/import/preview', authMiddleware, upload.single('file'), async (re
   try {
     if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
     let m;
-    try { m = mapUpload(req.file); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+    try { m = await mapUpload(req.file); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
     if (m.error) return res.status(400).json({ error: m.error });
     const hash = require('crypto').createHash('sha256').update(req.file.buffer).digest('hex');
     const { rows } = await getPool().query(`SELECT status FROM file_import_batches WHERE user_id = $1 AND file_content_hash = $2`, [req.user.userId, hash]);
@@ -2082,7 +2094,7 @@ app.post('/api/import/excel', authMiddleware, upload.single('file'), async (req,
   const userId = req.user.userId;
   if (!req.file) return res.status(400).json({ error: 'No file uploaded' });
   let m;
-  try { m = mapUpload(req.file); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
+  try { m = await mapUpload(req.file); } catch { return res.status(400).json({ error: 'Could not read this file. Save it as .xlsx or .csv and try again.' }); }
   if (m.error) return res.status(400).json({ error: m.error });
   if (m.mapping.confidence === 'insufficient' || m.invoices.length === 0) {
     return res.status(400).json({
@@ -11877,10 +11889,7 @@ app.post('/api/bank/transactions/import', authMiddleware, upload.single('file'),
       csvText = req.file.buffer.toString('utf-8');
     } else {
       // .xls/.xlsx — convert to CSV first so we reuse one parsing/matching path
-      const XLSX = require('xlsx');
-      const wb = XLSX.read(req.file.buffer, { type: 'buffer', cellDates: true, sheetRows: 5001 });
-      const ws = wb.Sheets[wb.SheetNames[0]];
-      csvText = XLSX.utils.sheet_to_csv(ws);
+      csvText = (await readExcel(req.file.buffer, { read: { cellDates: true, sheetRows: 5001 }, csv: true, firstOnly: true })).sheets[0].rows;
     }
 
     // Ownership check, same reason as the bulk route: account_id is a foreign
@@ -12895,14 +12904,16 @@ const { authProvidersRouter } = require('./lib/routes/authProviders');
 app.use('/api', authProvidersRouter({
   pool: getPool(),
   authMiddleware,
-  issueWebSession: (res, user) => {
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    return { token, csrf_token: setSessionCookies(res, token) };
-  },
+  issueWebSession,
+  finishWebSignIn,
   isAccessGateOn: () => isFeatureEnabled('access_gate_enabled'),
   hasApprovedApplication: require('./lib/access/service').hasApprovedApplication,
   track: require('./lib/observability/productEvents').track,
 }));
+
+// The second step at sign-in: a code from an authenticator app (migration 087).
+const { twoStepRouter } = require('./lib/routes/twoStep');
+app.use('/api', twoStepRouter({ pool: getPool(), authMiddleware, issueWebSession, isEnabled: isFeatureEnabled, track: require('./lib/observability/productEvents').track }));
 
 // Connector platform — manifests (lib/connectors/registry.js) + live state
 // derived only from real rows (lib/connectors/state.js). See lib/routes/connectors.js.
@@ -12918,6 +12929,11 @@ app.use('/api/settings/region', regionRouter({ pool: getPool(), authMiddleware }
 // suppliers are assigned to a company by name; the tenant is the JWT user.
 const { entitiesRouter } = require('./lib/routes/entities');
 app.use('/api/entities', entitiesRouter({ pool: getPool(), authMiddleware }));
+
+// Model inventory for regulated lenders (NBFC pilot): inventory, risk tiers,
+// RBI gap tracker and Board report. Needs migration 080 and its flag.
+const { modelInventoryRouter } = require('./lib/routes/modelInventory');
+app.use('/api/model-inventory', modelInventoryRouter({ pool: getPool(), authMiddleware, isEnabled: isFeatureEnabled }));
 
 // Custom workflows: owners chain agents, conditions and actions behind a
 // trigger (lib/domain/workflows/customWorkflows.js). Needs migration 068.
