@@ -143,8 +143,31 @@ test('a CSV with the same headings imports, and bad rows say why', async () => {
   assert.equal(book.models[0].values.last_validated_on, '2026-02-01');
   assert.deepEqual(book.skipped.map((s) => s.reason), ['ID used twice in this file', 'No Model ID']);
   assert.equal(book.models[1].warnings.length, 3);
-  assert.ok((await readWorkbook(Buffer.from('a,b\n1,2\n'), 'x.csv')).error);
+  assert.ok((await readWorkbook(Buffer.from('a\n1\n'), 'x.csv')).error);
   assert.ok((await readWorkbook(Buffer.from('not a workbook'), 'x.xlsx')).error);
+});
+
+test("a lender's own list: the columns are guessed, a person decides, and changed words are reported", async () => {
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Notes'], ['Kept by risk']]), 'Read me');
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([['Register of models, FY27'], [], ['Sr', 'Name of the Model', 'Purpose', 'Model Status', 'Built by', 'Technique', 'Model Owner', 'Last Validation Date', 'Go-live date'],
+    [1, 'Loan score', 'Approve loans', 'Active', 'Inhouse', 'XGBoost', 'Asha', '05/03/2026', 46000], [2, 'Bureau score', 'Credit check', 'Retired', 'Third party', 'Magic', 'Ravi', null, null], [3, 'loan score', '', 'Active', '', '', '', '', ''], [4, null, 'No name', '', '', '', '', '', '']]), 'Models');
+  const buf = XLSX.write(wb, { type: 'buffer', bookType: 'xlsx' });
+  const { match } = await readWorkbook(buf, 'x.xlsx');
+  assert.deepEqual([match[0].sheet, match[0].row, match[0].lines], ['Models', 2, 4]);
+  assert.deepEqual(match[0].map, { name: 1, intended_use: 2, status: 3, source: 4, model_type: 5, owner: 6, last_validated_on: 7, commissioned_on: 8 });
+  const read = (map) => readWorkbook(buf, 'x.xlsx', { columns: JSON.stringify({ sheet: 'Models', row: 2, map }) });
+  const book = await read(match[0].map);
+  assert.deepEqual(book.models.map((m) => [m.model_ref, m.name, m.values.status, m.values.source, m.values.model_type, m.values.last_validated_on]), [[null, 'Loan score', 'Live', 'In-house', 'Machine learning', '2026-03-05'], [null, 'Bureau score', 'Decommissioned', 'Vendor', undefined, undefined]]);
+  assert.ok(book.notes.includes('"Active" in Status was read as Live (1 row).'), book.notes.join('|'));
+  assert.equal(book.models[1].warnings.length, 1, 'a word nobody knows is left out and said');
+  assert.deepEqual(book.skipped.map((s) => s.line), [6, 7]);
+  assert.match((await read({ status: 3 })).error, /model name/);
+  assert.match((await read({ name: 1, owner: 1 })).error, /twice/);
+  assert.ok((await read({ name: 1, owner: -1 })).error);
+  for (const bad of ['{', 'null', '{"sheet":"Nope","row":0,"map":{"name":0}}', '{"sheet":"Models","row":99999,"map":{"name":0}}']) assert.ok((await readWorkbook(buf, 'x.xlsx', { columns: bad })).error, bad);
+  // The template's headings still win, and headings that it does not know are named.
+  assert.deepEqual((await readWorkbook(Buffer.from('Model ID,Model name,Risk grade\nA,B,C\n'), 'x.csv')).unread, ['Risk grade']);
 });
 
 test('the Board report is a PDF for an empty inventory, for long text and for Hindi names', async () => {

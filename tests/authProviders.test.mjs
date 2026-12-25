@@ -90,7 +90,7 @@ async function main() {
   const authMiddleware = (req, res, next) => (req.headers.authorization === 'Bearer web-u-owner' ? ((req.user = { userId: 'u-owner' }), next())
     : req.headers.authorization === 'Bearer native-u-owner' ? ((req.user = { userId: 'u-owner', sid: 'fam-1' }), next()) : res.status(401).json({}));
   app.use('/api', authProvidersRouter({ pool, authMiddleware, issueWebSession: (_res, u) => ({ token: `web-${u.id}`, csrf_token: null }),
-    isAccessGateOn: () => gateOn, hasApprovedApplication: async () => false }));
+    finishWebSignIn: async (_res, u) => ({ token: `web-${u.id}`, csrf_token: null, user: u }), isAccessGateOn: () => gateOn, hasApprovedApplication: async () => false }));
   const server = app.listen(0);
   const base = `http://127.0.0.1:${server.address().port}/api`;
   const post = async (path, body, headers = {}) => { const r = await fetch(base + path, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) }); return { status: r.status, body: await r.json() }; };

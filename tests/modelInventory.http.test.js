@@ -139,6 +139,16 @@ test('model inventory over HTTP', async (t) => {
       const n = await pool.query(`SELECT (SELECT count(*) FROM mi_tier_decisions WHERE user_id = $1 AND model_id = $2)::int AS d, (SELECT count(*) FROM mi_switch_tests WHERE user_id = $1 AND model_id = $2)::int AS t`, [a.id, w.id]);
       assert.deepEqual(n.rows[0], { d: 1, t: 1 });
       assert.equal((await A('POST', '/import', upload(Buffer.from('hello'), null, 'x.pdf'))).status, 400);
+
+      // their own list, without IDs: known names keep their ID, new ones get a free number, and a second time changes nothing
+      const own = Buffer.from('Name of model,Stage\nLoan scorecard,Active\nNew one,Planned\nAnother,Planned\n');
+      const mine = (fingerprint, columns) => { const f = upload(own, fingerprint, 'own.csv'); if (columns) f.append('columns', JSON.stringify(columns)); return f; };
+      const { match: [m] } = (await A('POST', '/import', mine())).body, pick = { sheet: m.sheet, row: m.row, map: m.map };
+      r = await A('POST', '/import', mine(null, pick));
+      assert.deepEqual(r.body.rows.map((x) => [x.model_ref, x.action]), [['M-1', 'same'], ['M-001', 'new'], ['M-002', 'new']]);
+      assert.equal((await A('POST', '/import?apply=1', mine(r.body.fingerprint, { ...pick, map: { name: 0 } }))).status, 409, 'other columns than the preview');
+      assert.equal((await A('POST', '/import?apply=1', mine(r.body.fingerprint, pick))).body.applied, true);
+      assert.deepEqual((await A('POST', '/import', mine(null, pick))).body.counts, { new: 0, update: 0, same: 3, skipped: 0 });
     });
 
     await t.test('template and Board report download', async () => {

@@ -725,6 +725,21 @@ function serializeCookie(name, value, options = {}) {
   return parts.join('; ');
 }
 
+const twoStep = require('./lib/auth/twoStep');
+
+function issueWebSession(res, user) {
+  const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
+  return { token, csrf_token: setSessionCookies(res, token) };
+}
+
+// Every way to sign in on the web ends here, after the password, the Google or
+// Apple check, or the texted code. An account with the second step on gets no
+// session yet, only the right to try a code (lib/routes/twoStep.js).
+async function finishWebSignIn(res, user) {
+  if (await twoStep.isOn(getPool(), user.id)) return { needs_code: true, challenge: twoStep.challengeFor(user.id) };
+  return { ...issueWebSession(res, user), user };
+}
+
 function appendSetCookie(res, cookie) {
   const existing = res.getHeader('Set-Cookie');
   if (!existing) return res.setHeader('Set-Cookie', cookie);
@@ -1389,9 +1404,7 @@ app.post('/api/auth/signup', async (req, res) => {
     // leave new accounts stuck. Without it, signup signs in the same way
     // /api/auth/login does.
     if (process.env.SIGNUP_OTP_REQUIRED !== 'true') {
-      const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-      const csrf_token = setSessionCookies(res, token);
-      return res.json({ success: true, token, csrf_token, user });
+      return res.json({ success: true, ...(await finishWebSignIn(res, user)) });
     }
 
     // Generate and send OTP
@@ -1476,10 +1489,7 @@ app.post('/api/auth/verify-otp', async (req, res) => {
 
     // Issue real 7-day session token
     const { data: user } = await supabase.from('users').select('id, email, phone, business_name, plan, created_at').eq('id', decoded.userId).single();
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    const csrf_token = setSessionCookies(res, token);
-
-    res.json({ success: true, token, csrf_token, user });
+    res.json({ success: true, ...(await finishWebSignIn(res, user)) });
   } catch (err) {
     res.status(400).json({ error: 'Invalid or expired token. Please sign up again.' });
   }
@@ -1503,9 +1513,7 @@ app.post('/api/auth/login', async (req, res) => {
     if (!valid) return res.status(401).json({ error: 'Invalid email or password' });
 
     const { password_hash, ...user } = data;
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    const csrf_token = setSessionCookies(res, token);
-    res.json({ success: true, token, csrf_token, user });
+    res.json({ success: true, ...(await finishWebSignIn(res, user)) });
   } catch (error) {
     console.error('[login]', error);
     res.status(500).json({ error: 'Internal server error' });
@@ -12876,14 +12884,16 @@ const { authProvidersRouter } = require('./lib/routes/authProviders');
 app.use('/api', authProvidersRouter({
   pool: getPool(),
   authMiddleware,
-  issueWebSession: (res, user) => {
-    const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
-    return { token, csrf_token: setSessionCookies(res, token) };
-  },
+  issueWebSession,
+  finishWebSignIn,
   isAccessGateOn: () => isFeatureEnabled('access_gate_enabled'),
   hasApprovedApplication: require('./lib/access/service').hasApprovedApplication,
   track: require('./lib/observability/productEvents').track,
 }));
+
+// The second step at sign-in: a code from an authenticator app (migration 087).
+const { twoStepRouter } = require('./lib/routes/twoStep');
+app.use('/api', twoStepRouter({ pool: getPool(), authMiddleware, issueWebSession, isEnabled: isFeatureEnabled, track: require('./lib/observability/productEvents').track }));
 
 // Connector platform — manifests (lib/connectors/registry.js) + live state
 // derived only from real rows (lib/connectors/state.js). See lib/routes/connectors.js.

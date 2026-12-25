@@ -13,6 +13,7 @@ const { getPool } = require('../lib/db/pg');
 const C = require('../lib/domain/modelInventory/catalog');
 const A = require('../lib/domain/modelInventory/access');
 const R = require('../lib/domain/modelInventory/review');
+const Guide = require('../lib/domain/modelInventory/guide');
 
 test('ten working days skip the weekends', () => {
   assert.equal(R.workingDays('2026-12-25', 10), '2027-01-08');
@@ -23,6 +24,30 @@ test('every requested document speaks to a real requirement, and none is left ou
   const keys = new Set(C.GAPS.map((g) => g.key)), covered = new Set(R.DOCS.flatMap((d) => d.gaps));
   for (const k of covered) assert.ok(keys.has(k), k);
   assert.deepEqual([...keys].filter((k) => !covered.has(k)), []);
+});
+
+test('the guide covers every requirement, and its wording is accepted as a fix', () => {
+  const asked = new Set(Guide.QUESTIONS.flatMap((q) => q.questions.flatMap((x) => x.about)));
+  for (const g of C.GAPS) {
+    const x = Guide.GUIDE[g.key];
+    assert.ok(x.look.length && x.met, g.key);
+    assert.ok(R.item('requirement', g.key, { rating: 'Not met', seen: 's', basis: ['Interview'], gap: x.gap, action: x.action, when: x.when }, { documents: new Map(), shown: new Set(), sampled: false }).value, g.key);
+    assert.ok(asked.has(g.key), `nobody is asked about ${g.key}`);
+  }
+  assert.ok([...asked].every((k) => Guide.GUIDE[k]));
+  assert.deepEqual(Guide.QUESTIONS.map((q) => q.role), R.PEOPLE);
+});
+
+test('the plan says what is late, and keeps its shares when the dates are longer or shorter', () => {
+  const review = { started_on: '2026-12-25', due_on: '2027-01-08', stage: 'Open' }, all = ['documents', 'people', 'sample', 'requirements', 'report'].map((part) => ({ part }));
+  const p = Guide.plan({ review, left: all.slice(1), today: '2027-01-04' });
+  assert.deepEqual([p.day, p.days, p.steps.map((s) => s.due_on)], [6, 10, ['2026-12-30', '2027-01-01', '2027-01-04', '2027-01-06', '2027-01-07', '2027-01-08']]);
+  assert.deepEqual(p.steps.map((s) => s.state), ['Done', 'Late', 'To do', 'To do', 'To do', 'To do'], 'due today is not late');
+  assert.deepEqual(Guide.plan({ review: { ...review, stage: 'Checking' }, left: [], today: '2027-01-11' }).steps.map((s) => s.state), ['Done', 'Done', 'Done', 'Done', 'Done', 'Late']);
+  for (const due_on of ['2026-12-25', '2026-12-26', '2026-12-28', '2027-02-26']) {
+    const { steps } = Guide.plan({ review: { ...review, due_on }, left: all, today: '2026-12-25' });
+    assert.ok(steps.every((s, i) => s.due_on <= due_on && (!i || s.due_on >= steps[i - 1].due_on)), due_on);
+  }
 });
 
 const ctx = (over = {}) => ({ documents: new Map([['policy', { status: 'Received' }], ['roles', { status: 'Asked' }]]), shown: new Set(['fallbacks']), sampled: false, ...over });
@@ -59,12 +84,14 @@ test('only an Approver closes a review', () => {
   assert.deepEqual([A.needed('POST', `${at}/step`, { to: 'send' }), A.needed('POST', `${at}/step`, { to: 'final' }), A.needed('POST', `${at}/step`, {}), A.needed('PUT', `${at}/items/person/new`), A.needed('GET', `${at}/report`), A.needed('DELETE', at)], ['Editor', 'Approver', 'Approver', 'Editor', 'Viewer', 'Approver']);
 });
 
+const wordText = ({ buf }) => { const zip = XLSX.CFB.read(buf, { type: 'buffer' }); return Buffer.from(zip.FileIndex[zip.FullPaths.findIndex((f) => f.endsWith('word/document.xml'))].content).toString('utf8'); };
+
 test('a review from start to a final report', async (t) => {
   const ready = await dbReady();
   if (!ready.ok) { t.skip(ready.reason); return; }
   const pool = getPool();
   const [a, b, c] = await Promise.all(['rev-a', 'rev-b', 'rev-c'].map((n) => createTenant(pool, n)));
-  const srv = await startServer({ FEATURE_MODEL_INVENTORY_ENABLED: 'true' });
+  const srv = await startServer({ FEATURE_MODEL_INVENTORY_ENABLED: 'true', FEATURE_REVIEW_PROPOSAL_ENABLED: 'true' });
   const as = (u) => async (method, url, body) => {
     const form = body instanceof FormData;
     const r = await fetch(`${srv.base}/api/model-inventory${url}`, { method, headers: { Authorization: `Bearer ${tokenFor(u)}`, ...(form ? {} : { 'Content-Type': 'application/json' }) }, body: form ? body : body && JSON.stringify(body) });
@@ -86,7 +113,7 @@ test('a review from start to a final report', async (t) => {
     assert.deepEqual([made.status, made.body.review.due_on, made.body.review.stage], [201, '2027-01-08', 'Open']);
     const at = `/full-reviews/${made.body.review.id}`, put = (kind, key, body) => LEAD('PUT', `${at}/items/${kind}/${key}`, body);
     assert.deepEqual([...new Set(made.body.left.map((l) => l.part))], ['documents', 'people', 'sample', 'requirements', 'report']);
-    for (const [m, u] of [['GET', at], ['PATCH', at], ['DELETE', at], ['GET', `${at}/report`], ['POST', `${at}/apply`], ['PUT', `${at}/items/person/new`]]) assert.equal((await OTHER(m, u, m === 'GET' ? undefined : {})).status, 404, `${m} ${u}`);
+    for (const [m, u] of [['GET', at], ['PATCH', at], ['DELETE', at], ['GET', `${at}/report`], ['POST', `${at}/apply`], ['PUT', `${at}/items/person/new`], ['GET', `${at}/points`], ['GET', `${at}/slides`]]) assert.equal((await OTHER(m, u, m === 'GET' ? undefined : {})).status, 404, `${m} ${u}`);
     assert.equal((await LEAD('POST', `${at}/step`, { to: 'send' })).status, 400, 'nothing is done yet');
 
     // documents: the file is hashed and not kept
@@ -102,6 +129,12 @@ test('a review from start to a final report', async (t) => {
     const person1 = await put('person', 'new', { name: 'P', job: 'CRO', on: '2026-12-25', said: 'Hello' });
     assert.equal(person1.body.snapshot?.people.length, 1, JSON.stringify(person1.body));
 
+    for (const name of ['Q', 'R']) {
+      assert.ok((await LEAD('GET', at)).body.left.some((l) => l.part === 'people'), 'three people at least');
+      await put('person', 'new', { name, job: 'Head of credit', on: '2026-12-25', said: 'Hello' });
+    }
+    assert.equal((await LEAD('GET', at)).body.progress.steps.find((s) => s.key === 'people').state, 'Done');
+
     // sample
     const pass = Object.fromEntries(R.TESTS.map((x) => [x.key, 'Pass']));
     assert.equal((await put('sample', rule, { results: pass })).status, 400);
@@ -114,6 +147,27 @@ test('a review from start to a final report', async (t) => {
     for (const g of C.GAPS) assert.equal((await put('requirement', g.key, met)).status, 200, g.key);
     await put('requirement', 'policy', { rating: 'Not met', seen: 'No policy', basis: ['Document'], docs: ['policy'], gap: 'No policy', action: 'Write one', when: 'First', owner: 'CRO', due_on: '2027-01-20' });
     await LEAD('PATCH', at, { conclusion: 'Fine but for the policy.' });
+
+    // the lender's reply, by Excel: only owner, date and reply come back, and only into this review
+    const points = XLSX.read((await LEAD('GET', `${at}/points`)).buf), sheet = points.Sheets.Points;
+    assert.deepEqual([sheet.G5.v, sheet.L5.v, sheet.A6], ['Write one', 'policy', undefined]);
+    const reply = async (cells, query = '', fingerprint = '') => {
+      for (const [c, v] of Object.entries(cells)) sheet[c] = { t: 's', v };
+      const f = new FormData();
+      f.append('fingerprint', fingerprint);
+      f.append('file', new Blob([XLSX.write(points, { type: 'buffer', bookType: 'xlsx' })]), 'points.xlsx');
+      return LEAD('POST', `${at}/replies${query}`, f);
+    };
+    const told = await reply({ F5: 'Nothing is missing', G5: 'Do nothing', J5: '01/02/2027', K5: '=Agreed & <b>' });
+    assert.deepEqual(told.body.changes.map((c) => [c.key, c.set]), [['policy', { due_on: '2027-02-01', response: '=Agreed & <b>' }]]);
+    assert.equal((await reply({}, '?apply=1', 'wrong')).status, 409);
+    const policyNow = async () => (await LEAD('GET', at)).body.snapshot.requirements.find((q) => q.key === 'policy');
+    assert.equal((await policyNow()).response, null, 'a preview saves nothing');
+    assert.equal((await reply({}, '?apply=1', told.body.fingerprint)).status, 200);
+    assert.deepEqual((({ gap, action, owner, due_on, response }) => [gap, action, owner, due_on, response])(await policyNow()), ['No policy', 'Write one', 'CRO', '2027-02-01', '=Agreed & <b>']);
+    assert.deepEqual((await reply({ K5: '', J5: 'soon' })).body.changes, [], 'a blank cell erases nothing');
+    assert.match((await reply({ A3: 'Review 1' })).body.error, /another review/);
+    await put('requirement', 'policy', { rating: 'Not met', seen: 'No policy', basis: ['Document'], docs: ['policy'], gap: 'No policy', action: 'Write one', when: 'First', owner: 'CRO', due_on: '2027-01-20' });
     assert.deepEqual((await LEAD('GET', at)).body.left, []);
     // taking the proof away reopens every judgement that rested on it
     const lost = (await put('document', 'policy', { status: 'Does not exist' })).body.left;
@@ -124,6 +178,7 @@ test('a review from start to a final report', async (t) => {
     assert.equal((await SECOND('POST', `${at}/step`, { to: 'final', checked_by: 'Sam' })).status, 409, 'not sent yet');
     assert.equal((await LEAD('POST', `${at}/step`, { to: 'send' })).body.review.stage, 'Checking');
     assert.equal((await put('requirement', 'policy', met)).body.code, 'REVIEW_LOCKED');
+    assert.equal((await reply({})).body.code, 'REVIEW_LOCKED');
     assert.equal((await SECOND('POST', `${at}/step`, { to: 'back' })).status, 400, 'say what to change');
     assert.equal((await SECOND('POST', `${at}/step`, { to: 'back', note: 'Look again at 24' })).body.review.sent_back, 'Look again at 24');
     await LEAD('POST', `${at}/step`, { to: 'send' });
@@ -146,10 +201,17 @@ test('a review from start to a final report', async (t) => {
 
     // files
     assert.equal((await LEAD('GET', `${at}/report`)).buf.subarray(0, 5).toString(), '%PDF-');
-    for (const [what, words] of [['policy', 'Test Lender'], ['request', 'What we need from you']]) {
-      const zip = XLSX.CFB.read((await LEAD('GET', `${at}/${what}`)).buf, { type: 'buffer' });
-      assert.ok(Buffer.from(zip.FileIndex[zip.FullPaths.findIndex((f) => f.endsWith('word/document.xml'))].content).toString('utf8').includes(words), what);
-    }
+    for (const [what, words] of [['policy', 'Test Lender'], ['request', 'What we need from you'], ['interviews', 'Chief risk officer']]) assert.ok(wordText(await LEAD('GET', `${at}/${what}`)).includes(words), what);
+
+    const deck = XLSX.CFB.read((await LEAD('GET', `${at}/slides`)).buf, { type: 'buffer' });
+    assert.equal(deck.FullPaths.filter((f) => /slides\/slide\d+\.xml$/.test(f)).length, 6);
+
+    // the proposal: only where it is switched on, the halves add up, and nothing breaks out of the text
+    assert.equal((await LEAD('GET', '/full-reviews')).body.proposal, true);
+    const offer = { company: 'A & B <Finance>', seller: 'Seller', from: 'Me', fee: '₹1,50,001', start: '2026-12-28' }, sent = wordText(await LEAD('POST', '/full-reviews/proposal', offer));
+    for (const x of ['A &amp; B &lt;Finance&gt;', '₹1,50,001', '₹75,001 on signing, ₹75,000 when']) assert.ok(sent.includes(x), x);
+    for (const fee of ['', '0', '-5', '1.5', 'free', '9999999999']) assert.equal((await LEAD('POST', '/full-reviews/proposal', { ...offer, fee })).body.field, 'fee', fee);
+    assert.equal((await LEAD('POST', '/full-reviews/proposal', { ...offer, company: ' ' })).status, 400);
 
     // the gap tracker: fills what is empty, leaves people's own words
     await LEAD('PATCH', '/gaps/policy', { status: 'In progress', owner: 'Company secretary' });
@@ -178,6 +240,8 @@ test('the demo review follows the same rules, and its report opens', async (t) =
     assert.equal((await call('POST', '/demo')).status, 201);
     const { reviews: [r] } = await json('GET', '/full-reviews');
     assert.deepEqual([r.stage, r.judged, r.counts['Not judged']], ['Final', C.GAPS.length, 0]);
+    assert.equal((await json('GET', '/full-reviews')).proposal, false);
+    assert.equal((await call('POST', '/full-reviews/proposal')).status, 404, 'off unless it is switched on');
     const d = await json('GET', `/full-reviews/${r.id}`);
     assert.deepEqual([d.final.second, d.snapshot.sample.length, d.snapshot.people.length], [true, 5, 6]);
     assert.equal((await call('GET', `/full-reviews/${r.id}/report`)).buf.subarray(0, 5).toString(), '%PDF-');
