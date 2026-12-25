@@ -14,10 +14,43 @@ const C = require('../lib/domain/modelInventory/catalog');
 const A = require('../lib/domain/modelInventory/access');
 const R = require('../lib/domain/modelInventory/review');
 const Guide = require('../lib/domain/modelInventory/guide');
+const { progressNote } = require('../lib/domain/modelInventory/reviewWord');
 
 test('ten working days skip the weekends', () => {
   assert.equal(R.workingDays('2026-12-25', 10), '2027-01-08');
   assert.equal(R.workingDays('2026-12-26', 1), '2026-12-28');
+});
+
+test('national holidays and typed days off are not working days, and the report date moves with them', () => {
+  assert.equal(R.workingDays('2027-01-25', 1), '2027-01-27');
+  assert.equal(R.workingDays('2027-01-04', 5, ['2027-01-06']), '2027-01-12');
+  assert.equal(R.daysBetween('2027-01-04', '2027-01-12', ['2027-01-06']), 5);
+  const r = { started_on: '2027-01-04', due_on: '2027-01-18', days_off: [] };
+  assert.equal(R.movedDue(r, ['2027-01-14', '2027-01-15']), '2027-01-20');
+  assert.equal(R.movedDue(r, ['2027-03-01', '2027-01-09']), '2027-01-18', 'a day outside the review, or on a weekend, moves nothing');
+  assert.equal(R.movedDue({ ...r, due_on: '2027-01-20', days_off: ['2027-01-14', '2027-01-15'] }, []), '2027-01-18', 'and back again');
+  assert.deepEqual(R.daysOff(['2027-01-15', '2027-01-14', '2027-01-15']).value, ['2027-01-14', '2027-01-15']);
+  for (const x of ['2027-01-14', ['soon'], [null], Array(31).fill('2027-01-14')]) assert.equal(R.daysOff(x).field, 'days_off');
+});
+
+test('the progress note asks only for what is missing, moves the date by what is late, and gives no results', () => {
+  const review = { company: 'Test Lender', lead: 'Lee', started_on: '2027-01-04', due_on: '2027-01-18', days_off: [], stage: 'Open' };
+  const note = (items, today, r = review) => {
+    const left = R.left({ review: r, items, models: [], shown: new Set() }), snapshot = R.compose({ review: r, items, models: [], evidence: { rows: [] }, today });
+    return wordText({ buf: progressNote({ review: r, snapshot, left, today, progress: Guide.plan({ review: r, left, today }) }) });
+  };
+  const docs = R.DOCS.map((d) => ({ kind: 'document', item_key: d.key, body: { name: d.name, status: 'Does not exist' } })), person = (job) => ({ kind: 'person', item_key: job, body: { name: 'P', job, on: '2027-01-05', said: 'SECRET' } });
+  const early = note([], '2027-01-05');
+  for (const x of ['19 documents to send by 7 Jan 2027', 'At least 3 more people', 'Working day 1 of 10']) assert.ok(early.includes(x), x);
+  assert.ok(!early.includes('late.'));
+  const late = note([...docs.slice(2), person('Chief risk officer')], '2027-01-11');
+  for (const x of ['2 documents were due by 7 Jan 2027', '2 working days late', 'report by 20 Jan 2027 instead of 18 Jan 2027', 'At least 2 more people to meet by 11 Jan 2027']) assert.ok(late.includes(x), x);
+  assert.ok(note(docs, '2027-01-12').includes('At least 3 more people to meet as soon as you can'));
+  assert.ok(!late.includes('SECRET') && !late.includes('Chief risk officer') && late.includes('Head of credit'));
+  const judged = R.PEOPLE.slice(0, 3).map(person).concat(docs, C.GAPS.map((g) => ({ kind: 'requirement', item_key: g.key, body: { rating: 'Not met', seen: 'SECRET', basis: ['Interview'], docs: [], gap: 'SECRET', action: 'SECRET', when: 'First', response: g.key === 'policy' ? 'Yes' : null } })));
+  const end = note(judged, '2027-01-14');
+  assert.ok(end.includes('A reply to 34 points.') && !end.includes('SECRET') && !end.includes('Not met'));
+  assert.ok(note(judged.filter((i) => i.kind !== 'requirement'), '2027-01-14').includes('Nothing right now.'));
 });
 
 test('every requested document speaks to a real requirement, and none is left out', () => {
@@ -113,8 +146,17 @@ test('a review from start to a final report', async (t) => {
     assert.deepEqual([made.status, made.body.review.due_on, made.body.review.stage], [201, '2027-01-08', 'Open']);
     const at = `/full-reviews/${made.body.review.id}`, put = (kind, key, body) => LEAD('PUT', `${at}/items/${kind}/${key}`, body);
     assert.deepEqual([...new Set(made.body.left.map((l) => l.part))], ['documents', 'people', 'sample', 'requirements', 'report']);
-    for (const [m, u] of [['GET', at], ['PATCH', at], ['DELETE', at], ['GET', `${at}/report`], ['POST', `${at}/apply`], ['PUT', `${at}/items/person/new`], ['GET', `${at}/points`], ['GET', `${at}/slides`]]) assert.equal((await OTHER(m, u, m === 'GET' ? undefined : {})).status, 404, `${m} ${u}`);
+    for (const [m, u] of [['GET', at], ['PATCH', at], ['DELETE', at], ['GET', `${at}/report`], ['POST', `${at}/apply`], ['PUT', `${at}/items/person/new`], ['GET', `${at}/points`], ['GET', `${at}/slides`], ['GET', `${at}/progress`], ['POST', `${at}/delivery`]]) assert.equal((await OTHER(m, u, m === 'GET' ? undefined : {})).status, 404, `${m} ${u}`);
     assert.equal((await LEAD('POST', `${at}/step`, { to: 'send' })).status, 400, 'nothing is done yet');
+    // days off: the report date keeps its number of working days, unless a date is given
+    const dates = async (body) => { const x = await LEAD('PATCH', at, body); return [x.body.review?.due_on, x.body.review?.days_off, x.body.field]; };
+    assert.deepEqual(await dates({ days_off: ['2027-01-01'] }), ['2027-01-11', ['2027-01-01'], undefined]);
+    assert.deepEqual(await dates({ lead: 'Lee' }), ['2027-01-11', ['2027-01-01'], undefined], 'nothing else moves it');
+    assert.deepEqual(await dates({ days_off: [], due_on: '2027-01-15' }), ['2027-01-15', [], undefined]);
+    assert.deepEqual(await dates({ due_on: '2027-01-08' }), ['2027-01-08', [], undefined]);
+    assert.equal((await dates({ days_off: ['tomorrow'] }))[2], 'days_off');
+    assert.ok(wordText(await LEAD('GET', `${at}/progress`)).includes('19 documents'));
+    assert.equal((await LEAD('POST', `${at}/delivery`, { seller: 'S', from: 'F' })).status, 409, 'nothing to deliver yet');
 
     // documents: the file is hashed and not kept
     const form = new FormData();
@@ -203,6 +245,11 @@ test('a review from start to a final report', async (t) => {
     assert.equal((await LEAD('GET', `${at}/report`)).buf.subarray(0, 5).toString(), '%PDF-');
     for (const [what, words] of [['policy', 'Test Lender'], ['request', 'What we need from you'], ['interviews', 'Chief risk officer']]) assert.ok(wordText(await LEAD('GET', `${at}/${what}`)).includes(words), what);
 
+    const handed = wordText(await LEAD('POST', `${at}/delivery`, { seller: 'Seller & Co', from: 'Me' }));
+    for (const x of ['Seller &amp; Co', '34 met, 0 partly met, 1 not met', 'Checked by Sam, who did not prepare it', '3 models, 8 checks', 'Write one', final.final.seal.hash]) assert.ok(handed.includes(x), x);
+    assert.equal((await LEAD('POST', `${at}/delivery`, { seller: 'S' })).body.field, 'from');
+    assert.equal((await LEAD('GET', `${at}/progress`)).status, 409);
+
     const deck = XLSX.CFB.read((await LEAD('GET', `${at}/slides`)).buf, { type: 'buffer' });
     assert.equal(deck.FullPaths.filter((f) => /slides\/slide\d+\.xml$/.test(f)).length, 6);
 
@@ -210,6 +257,7 @@ test('a review from start to a final report', async (t) => {
     assert.equal((await LEAD('GET', '/full-reviews')).body.proposal, true);
     const offer = { company: 'A & B <Finance>', seller: 'Seller', from: 'Me', fee: '₹1,50,001', start: '2026-12-28' }, sent = wordText(await LEAD('POST', '/full-reviews/proposal', offer));
     for (const x of ['A &amp; B &lt;Finance&gt;', '₹1,50,001', '₹75,001 on signing, ₹75,000 when']) assert.ok(sent.includes(x), x);
+    assert.ok(wordText(await LEAD('POST', '/full-reviews/proposal', { ...offer, days_off: ['2027-01-01'] })).includes('28 Dec 2026 to 12 Jan 2027'));
     for (const fee of ['', '0', '-5', '1.5', 'free', '9999999999']) assert.equal((await LEAD('POST', '/full-reviews/proposal', { ...offer, fee })).body.field, 'fee', fee);
     assert.equal((await LEAD('POST', '/full-reviews/proposal', { ...offer, company: ' ' })).status, 400);
 
