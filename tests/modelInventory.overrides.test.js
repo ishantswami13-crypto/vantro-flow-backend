@@ -23,7 +23,7 @@ test('counts both directions, the reasons and what became of the loans', () => {
   assert.deepEqual([r.rows, r.referred, r.blank, r.over, r.up, r.down, r.rate, r.up_bad, r.usual_bad], [1000, 25, 3, 100, 60, 40, 0.1, 0.2, 0.05]);
   assert.deepEqual(r.by_reason, [{ name: 'Income proof seen', up: 60, down: 0 }, { name: 'No reason written', up: 0, down: 40 }]);
   assert.equal(state, 'Watch', 'at the limit is fine, but these loans go bad more often');
-  assert.match(r.reasons.join(' '), /100 of 1,000 decisions, 10%: 60 approved that it refused, and 40 refused that it approved.*went bad more often: 20%, against 5%.*40 of them have no reason written/);
+  assert.match(r.reasons.join(' '), /100 of 1,000 decisions, 10%: 60 approved that it refused, and 40 refused that it approved.*went bad more often: 20%, against 5%.*No reason is written for 40 of the 100 decisions/);
 });
 
 test('the limit: far over, a little over, and nobody at all', () => {
