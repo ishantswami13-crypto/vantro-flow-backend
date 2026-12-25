@@ -14,7 +14,7 @@ RUN --mount=type=secret,id=ca,required=false \
     npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 COPY server.js supabase-schema.sql supabase-phase2c32-schema.sql supabase-error-events-rollout.sql ./
 COPY migrations ./migrations
-COPY scripts/migrate.js ./scripts/migrate.js
+COPY scripts/migrate.js scripts/two-step-off.js ./scripts/
 COPY lib ./lib
 # Email is not part of this build. What sent it is deleted, not switched off;
 # credentials.js, store.js and normalize.js stay because other parts read them.

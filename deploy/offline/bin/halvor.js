@@ -6,6 +6,7 @@
 //   halvor gateway           the only part with a network: browsers -> `start`
 //   halvor create-user       add an account; the password is asked for, or read from stdin
 //   halvor reset-password    set a new password for an account
+//   halvor turn-off-code     for someone who lost both their phone and their recovery codes
 //   halvor list-users
 //   halvor backup            write a database backup to stdout
 //   halvor restore           replace the database with a backup read from stdin
@@ -268,6 +269,13 @@ async function resetPassword() {
   log(`Password changed for ${email}`);
 }
 
+function turnOffCode() {
+  const email = (flag('email') || '').trim();
+  if (!email) die('Usage: halvor turn-off-code --email someone@company');
+  const r = spawnSync(process.execPath, ['scripts/two-step-off.js', email], { cwd: `${APP}/backend`, env: environment(secrets()), stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
+
 // A demo lender that someone has open is a row in users too, and nobody's account.
 async function listUsers() {
   const { rows } = await withDb((c) => c.query("SELECT email, business_name, created_at FROM users WHERE email NOT LIKE '%@demo.halvor.invalid' ORDER BY created_at"));
@@ -328,7 +336,7 @@ async function check() {
 
 const commands = {
   start, gateway, backup, restore, check,
-  'create-user': createUser, 'reset-password': resetPassword, 'list-users': listUsers,
+  'create-user': createUser, 'reset-password': resetPassword, 'turn-off-code': turnOffCode, 'list-users': listUsers,
   health: async () => process.exit((await healthy()) ? 0 : 1),
 };
 const command = commands[process.argv[2] || 'start'];

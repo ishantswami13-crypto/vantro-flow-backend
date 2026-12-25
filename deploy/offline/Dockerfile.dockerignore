@@ -7,5 +7,6 @@
 !supabase-error-events-rollout.sql
 !migrations
 !scripts/migrate.js
+!scripts/two-step-off.js
 !lib
 !deploy/offline
