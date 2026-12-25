@@ -58,6 +58,7 @@ test('demo content: no date is fixed, and the fraud score has really moved', () 
   assert.notEqual(a.values.last_validated_on, b.values.last_validated_on);
   const c = D.checks(TODAY);
   assert.deepEqual([c.reference.state, c.recent.state], ['Reference', 'Over']);
+  assert.deepEqual([D.challenge(TODAY).state, D.overrides(TODAY).state, D.overrides(TODAY).result.rows], ['Over', 'Watch', D.fairness(TODAY)[0].result.rows], 'the same applications in both tests');
   assert.ok(!/20\d\d-\d\d-\d\d/.test(JSON.stringify(require('../lib/domain/modelInventory/demoLender.json'))));
 });
 
