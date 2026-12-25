@@ -48,7 +48,10 @@ test('model inventory over HTTP', async (t) => {
 
     await t.test('needs a sign-in, and starts empty', async () => {
       assert.equal((await fetch(`${srv.base}${API}`)).status, 401);
-      assert.deepEqual((await A('GET', '/status')).body, { enabled: true, ready: true });
+      assert.deepEqual((await A('GET', '/status')).body, { enabled: true, ready: true, models_only: true });
+      // Someone who already keeps invoices here sees every tool.
+      await pool.query(`INSERT INTO invoices (user_id, customer_name, invoice_amount) VALUES ($1, 'Example buyer', 100)`, [b.id]);
+      assert.equal((await B('GET', '/status')).body.models_only, false);
       r = await A('GET', '');
       assert.deepEqual([r.status, r.body.models.length, r.body.gapTotals.total], [200, 0, 35]);
     });
