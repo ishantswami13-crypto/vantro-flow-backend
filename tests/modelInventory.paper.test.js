@@ -11,7 +11,7 @@ const { getPool } = require('../lib/db/pg');
 const { asks, committeePaper } = require('../lib/domain/modelInventory/committeePaper');
 
 const model = (over = {}) => ({ name: 'M', model_ref: 'M-1', route: 'Senior management committee', status: 'Live', kind: 'Model', tier: 'High', tier_approved: true, calc: null, decision: null, switch: null, attention: [], missing: [], signals: null, ...over,
-  life: { validations: [], findings: [], changes: [], checks: [], fairness: [], ...over.life } });
+  life: { validations: [], findings: [], changes: [], checks: [], fairness: [], challenges: [], ...over.life } });
 
 test('the paper asks only for what the record leaves open', () => {
   assert.deepEqual(asks(model()), []);
