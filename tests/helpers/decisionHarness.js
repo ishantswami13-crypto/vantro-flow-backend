@@ -79,8 +79,9 @@ function tokenFor(user) {
 async function startServer(extraEnv = {}) {
   // A free port from the system. A random one can be taken, or be one that fetch() refuses to call (4190 is).
   const port = await new Promise((ok, no) => { const s = net.createServer(); s.once('error', no); s.listen(0, '127.0.0.1', () => { const { port: free } = s.address(); s.close(() => ok(free)); }); });
+  const env = { ...process.env, PORT: String(port), NODE_ENV: process.env.NODE_ENV || 'test', ...extraEnv };
   const child = spawn(process.execPath, [path.join(__dirname, '..', '..', 'server.js')], {
-    env: { ...process.env, PORT: String(port), NODE_ENV: process.env.NODE_ENV || 'test', ...extraEnv },
+    env,
     stdio: ['ignore', 'pipe', 'pipe'],
   });
   let log = '';
@@ -97,6 +98,12 @@ async function startServer(extraEnv = {}) {
       last = `HTTP ${r.status}`;
     } catch (err) { last = err.cause?.message || err.message; }
     await new Promise((res) => setTimeout(res, 250));
+  }
+  // The server answers before it has finished updating its tables, and that
+  // update can deadlock with the rows a test adds.
+  while (up && env.DATABASE_URL && !/\[migrate\] .*uto-migration/.test(log)) {
+    if (Date.now() > deadline || child.exitCode != null) { child.kill('SIGKILL'); throw new Error(`server did not finish updating its tables in 30 seconds:\n${log.slice(-2000)}`); }
+    await new Promise((res) => setTimeout(res, 50));
   }
   if (!up) { child.kill('SIGKILL'); throw new Error(`server did not answer on port ${port} in 30 seconds (${last}):\n${log.slice(-2000)}`); }
   return {
