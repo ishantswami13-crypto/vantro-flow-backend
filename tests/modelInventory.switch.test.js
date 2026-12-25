@@ -154,7 +154,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
       assert.equal((await A('GET', `/as-of?date=${minus(-2)}`)).status, 400);
       assert.equal((await A('GET', '/as-of?date=soon')).status, 400);
       const wb = XLSX.read((await A('GET', `/as-of?date=${minus(20)}&file=xlsx`)).buf);
-      assert.deepEqual(wb.SheetNames, ['About', 'Inventory', 'Tier decisions', 'Validations', 'Findings', 'Changes', 'Performance checks', 'Other tests']);
+      assert.deepEqual(wb.SheetNames, ['About', 'Inventory', 'Tier decisions', 'Validations', 'Findings', 'Changes', 'Performance checks', 'Other tests', 'Incidents']);
       const [row] = XLSX.utils.sheet_to_json(wb.Sheets.Inventory);
       assert.deepEqual([row['Model ID'], row.Owner, row['Switched off?']], ['S-1', 'Asha', 'No']);
     });
