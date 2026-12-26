@@ -1,0 +1,5 @@
+1764900000.101    210 10.20.4.17 TCP_TUNNEL/200 5120 CONNECT sample-lender.openai.azure.com:443 bot-service HIER_DIRECT/203.0.113.5 -
+1764986400.202    180 10.20.4.17 TCP_TUNNEL/200 4100 CONNECT api.elevenlabs.io:443 bot-service HIER_DIRECT/203.0.113.6 -
+1765072800.303     95 10.20.9.88 TCP_TUNNEL/200 9000 CONNECT api.cohere.com:443 someone HIER_DIRECT/203.0.113.7 -
+1765072860.304      1 10.20.7.31 TCP_DENIED/403 3800 CONNECT chatgpt.com:443 someone HIER_NONE/- text/html
+1765072900.305     40 10.20.7.31 TCP_MISS/200 900 GET http://www.example.com/search?q=api.mistral.ai someone HIER_DIRECT/203.0.113.8 text/html

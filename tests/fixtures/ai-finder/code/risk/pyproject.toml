@@ -1,0 +1,3 @@
+[project]
+name = "sample-risk"
+dependencies = ["scikit-learn>=1.5", "xgboost"]

@@ -1,0 +1,5 @@
+# openai is not listed here on purpose: agent.py uses it anyway
+langgraph==0.6.1
+elevenlabs>=2.0
+sarvamai
+requests
