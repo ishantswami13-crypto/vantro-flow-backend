@@ -10,10 +10,10 @@ parts="$1"
 cd /
 
 # The rest of the official Postgres image, layer by layer. The first layer is
-# this machine. A file named .wh.x in a layer means: x is gone from here on.
+# this machine. WSL looks after hosts, resolv.conf and run/shm itself. A file named .wh.x in a layer means: x is gone from here on.
 echo "Unpacking the database"
 for layer in "$parts"/layer-*.tar.gz; do
-  tar -xzf "$layer" -C / --numeric-owner --exclude='.wh.*' --exclude='*/.wh.*' --exclude=etc/hosts --exclude=etc/resolv.conf
+  tar -xzf "$layer" -C / --numeric-owner --exclude='.wh.*' --exclude='*/.wh.*' --exclude=etc/hosts --exclude=etc/resolv.conf --exclude=run/shm
   while IFS= read -r gone; do
     dir="$(dirname "$gone")"; name="$(basename "$gone")"
     [ "$name" = .wh..wh..opq ] || rm -rf "/$dir/${name#.wh.}"
