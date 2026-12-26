@@ -166,7 +166,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
     });
 
     await t.test('another account can do none of it', async () => {
-      assert.equal((await sw({ action: 'off', decided_by: 'X', reason: 'X' }, B)).status, 404);
+      assert.equal((await sw({ action: 'off', decided_by: 'X', reason: 'It drifts' }, B)).status, 404);
       assert.equal((await B('PUT', `/models/${id}/gateway`, { url: `${model.origin}/score` })).status, 404);
       assert.equal((await B('DELETE', `/models/${id}/gateway`)).status, 404);
       assert.deepEqual((await B('GET', `/as-of?date=${L.todayIST()}`)).body.models, []);

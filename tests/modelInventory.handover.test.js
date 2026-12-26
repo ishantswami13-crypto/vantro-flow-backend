@@ -52,7 +52,7 @@ test('copy everything, then delete it', async (t) => {
     const id = (await ONE('POST', '/models', { model_ref: 'M-1', name: 'Loan score', kind: 'Model', status: 'Live', owner: 'O' })).body.model.id;
     await OTHER('POST', '/models', { model_ref: 'M-1', name: 'Not yours', kind: 'Model', status: 'Live' });
     assert.equal((await ONE('PUT', `/models/${id}/scores`, { scores: Array(11).fill(2), scored_by: 'S' })).status, 200);
-    assert.equal((await ONE('POST', `/models/${id}/validations`, { reason: 'Periodic', finished_on: '2026-01-10', validator: 'V', independent: true, outcome: 'Fit with conditions', summary: 'Fine', findings: [{ title: 'Check drift', severity: 'Low' }] })).status, 201);
+    assert.equal((await ONE('POST', `/models/${id}/validations`, { reason: 'Periodic', finished_on: '2026-01-10', validator: 'V', independent: true, outcome: 'Fit with conditions', summary: 'Fine', findings: [{ title: 'Check drift', severity: 'Low', owner: 'O', due_on: '2026-03-10' }] })).status, 201);
     const review = (await ONE('POST', '/full-reviews', { company, lead: 'Lee' })).body.review.id;
     await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, 'Admin')`, [b.id, a.id]);
     await pool.query(`INSERT INTO mi_gateways (model_id, user_id, url, key_hash, key_hint) VALUES ($1, $2, 'https://x.invalid/', 'secret-hash', 'hint')`, [id, a.id]);

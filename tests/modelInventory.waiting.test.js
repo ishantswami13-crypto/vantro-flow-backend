@@ -50,7 +50,7 @@ test('each level sees what it may decide or do, and the rest by level', () => {
 
 test('the two-person rule hides what this sign-in may not decide, and says so', () => {
   const m = model({ scores: ten(2), scored_by: 'Sam', scored_on: '2026-06-02' }, { go: { ask }, life: { changes: [{ id: 'c', status: 'Asked', size: 'Small', what: 'Refit', why: 'x', asked_by: 'Dev', asked_on: '2026-06-04', account_email: null }] } });
-  const f = facts([m, model({ status: 'Live' })], { twoPeople: true, scorers: new Map([[m.id, { account_email: 'sam@x.in' }]]) });
+  const f = facts([m, model({ status: 'Live' })], { twoPeople: true, scorers: new Map([[m.id, ['sam@x.in']]]) });
   const asha = waiting(f, { access: 'Approver', email: 'asha@x.in' }), sam = waiting(f, { access: 'Approver', email: 'sam@x.in' });
   assert.deepEqual(kinds(asha.yours).filter((k) => k !== 'missing').sort(), ['change', 'live', 'tier']);
   assert.match(asha.held, /^One decision is left out under your two-person rule: Model \d+ \(R-\d+\), asked for by Asha\. Someone else has to decide\.$/);
@@ -77,7 +77,7 @@ test('the policy waits for an Admin only', () => {
 });
 
 const pages = (pdf) => (pdf.toString('latin1').match(/\/Type \/Page\b/g) || []).length;
-test('the paper keeps to two pages, and says how many it left out', async () => {
+test('the paper lists every request, and keeps the rest to two pages', async () => {
   const long = 'word '.repeat(120), many = [];
   for (let i = 0; i < 14; i++) many.push(model({ name: `${long}`, owner: long, approver: long }, { go: { ask: { ...ask, reason: long, done_by: long } } }));
   for (let i = 0; i < 9; i++) many.push(model({ status: 'Live with exception', exception_ends_on: '2026-06-20', owner: long, name: long, model_type: 'Generative AI' }, { go: { approval: { ...ask, to_status: 'Live with exception', reason: long, done_by: long } } }));
@@ -85,11 +85,13 @@ test('the paper keeps to two pages, and says how many it left out', async () => 
   assert.deepEqual([m.decide.length, m.exceptions.length], [14, 9]);
   assert.ok(m.late.length > 7 && m.late.every((r) => r.holds === 'It is live with this open'));
   assert.ok(m.decide[0].open.includes('Validation missing') && !m.decide[0].open.includes('Waiting for approval to go live'));
-  for (const x of [f, facts([])]) {
+  // Fourteen people asked for something, so all fourteen are on it. Without requests it is two pages at most.
+  const rest = facts(many.slice(14));
+  for (const x of [f, rest, facts([])]) {
     const pdf = await meetingPaper({ ...x, organisation: 'Example', preparedBy: 'a@example.invalid' });
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
     if (process.env.KEEP_PAPERS) require('fs').writeFileSync(`${process.env.KEEP_PAPERS}/meeting-${x.models.length}.pdf`, pdf);
-    assert.ok(pages(pdf) >= 1 && pages(pdf) <= 2, `${pages(pdf)} pages`);
+    assert.ok(pages(pdf) >= 1 && pages(pdf) <= (x === f ? 6 : 2), `${pages(pdf)} pages`);
   }
 });
 

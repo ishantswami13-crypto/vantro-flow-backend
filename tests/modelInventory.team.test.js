@@ -123,7 +123,7 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       await P('PUT', `/models/${id}/scores`, { scores: Array(11).fill(3), scored_by: 'Pat' });
       assert.equal((await approve(P)).body.code, 'SECOND_PERSON');
       assert.equal((await approve(O)).status, 201);
-      const c = (await P('POST', `/models/${id}/changes`, { size: 'Small', what: 'w', why: 'y', asked_by: 'Pat' })).body.model.life.changes[0];
+      const c = (await P('POST', `/models/${id}/changes`, { size: 'Small', what: 'New data', why: 'It is old', asked_by: 'Pat' })).body.model.life.changes[0];
       assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'Agreed' })).body.code, 'SECOND_PERSON');
       assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'Agreed' })).status, 200);
       assert.equal((await O('DELETE', `/team/members/${p.id}`)).status, 409, 'the last second person stays while the rule is on');

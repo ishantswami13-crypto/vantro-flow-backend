@@ -150,7 +150,7 @@ test('validations, findings, changes, checks and reports, over HTTP', async (t) 
       assert.deepEqual([at(r).version, at(r).life.changes[0].version_before], ['2.0', '1.0']);
       assert.ok(has(r, 'Not validated since a big change'));
       assert.equal((await step({ status: 'Dropped', by: 'x', reason: 'y' })).status, 409);
-      r = await A('POST', `/models/${id}/validations`, val({ reason: 'After a change', version: '2.0', finished_on: today, outcome: 'Fit with conditions', findings: [{ title: 'Watch new branches', severity: 'Medium' }] }));
+      r = await A('POST', `/models/${id}/validations`, val({ reason: 'After a change', version: '2.0', finished_on: today, outcome: 'Fit with conditions', findings: [{ title: 'Watch new branches', severity: 'Medium', owner: 'Asha', due_on: today }] }));
       assert.ok(!has(r, 'Not validated since a big change') && !has(r, 'Not fit for use, but live'));
     });
 
@@ -215,7 +215,7 @@ test('validations, findings, changes, checks and reports, over HTTP', async (t) 
       const life = at(r).life;
       const tries = [['POST', `/models/${id}/validations`, val()], ['POST', `/validations/${vid}/reported`, { reported_on: today, reported_to: 'x' }], ['GET', `/validations/${vid}`], ['GET', `/validations/${vid}/pdf`],
         ['PUT', `/validations/${vid}/sections`, { section: 'results', body: 'x', written_by: 'x' }], ['PATCH', `/findings/${life.findings[0].id}`, { title: 'x' }], ['POST', `/changes/${life.changes[0].id}/step`, { status: 'Dropped', by: 'x', reason: 'x' }],
-        ['POST', `/models/${id}/findings`, { title: 'x', severity: 'Low', source: 'Audit', raised_on: today, raised_by: 'x' }], ['POST', `/models/${id}/changes`, { size: 'Small', what: 'x', why: 'x', asked_by: 'x' }], ['POST', `/models/${id}/checks`, file(sample(), { ...base, reference: 'true', higher_is_safer: 'true' })]];
+        ['POST', `/models/${id}/findings`, { title: 'A finding', severity: 'Low', source: 'Audit', raised_on: today, raised_by: 'x' }], ['POST', `/models/${id}/changes`, { size: 'Small', what: 'New data', why: 'It is old', asked_by: 'x' }], ['POST', `/models/${id}/checks`, file(sample(), { ...base, reference: 'true', higher_is_safer: 'true' })]];
       for (const [m, u, body] of tries) assert.equal((await B(m, u, body)).status, 404, `${m} ${u}`);
     });
 

@@ -73,13 +73,13 @@ test('over HTTP: a validation holds its findings, runs and files, and the report
 
     await t.test('dates and independence are refused with a sentence', async () => {
       for (const [o, re] of [[{ finished_on: '2000-01-01' }, /before 2015/], [{ finished_on: ago(400 + 1200) }, /more than 3 years/], [{ validator: 'ASHA' }, /owner/], [{ validator: 'ravi' }, /developer/]]) {
-        r = await add({ findings: [{ title: 'x', severity: 'Low' }], ...o });
+        r = await add({ findings: [{ title: 'No vintage split', severity: 'Low', owner: 'Asha', due_on: today }], ...o });
         assert.equal(r.status, 400); assert.match(r.body.error, re);
       }
       assert.match((await A('POST', `/models/${id}/switch-tests`, { tested_on: '1990-01-01', result: 'Fail', tested_by: 'x' })).body.error, /before 2015/);
       await A('PUT', `/models/${id}/scores`, { scores: Array(11).fill(3), scored_by: 'Someone' });
       await pool.query(`INSERT INTO mi_account (user_id, two_people) VALUES ($1, TRUE) ON CONFLICT (user_id) DO UPDATE SET two_people = TRUE`, [a.id]);
-      r = await add({ findings: [{ title: 'x', severity: 'Low' }] });
+      r = await add({ findings: [{ title: 'No vintage split', severity: 'Low', owner: 'Asha', due_on: today }] });
       await pool.query(`UPDATE mi_account SET two_people = FALSE WHERE user_id = $1`, [a.id]);
       assert.equal(r.body.code, 'NOT_INDEPENDENT'); assert.match(r.body.error, /This sign-in scored the model/);
       assert.equal(at(await A('GET', `/models/${id}`)).life.validations.length, 0);

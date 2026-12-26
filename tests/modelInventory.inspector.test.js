@@ -69,7 +69,7 @@ test('every kind of question is found once, with who and when', () => {
   });
   const by = Object.fromEntries(found.items.map((g) => [g.key, g.rows.map((r) => r.text)]));
   assert.deepEqual(Object.keys(by), ['one_person', 'rule_off', 'old_dates', 'taken_back', 'changed', 'open_points', 'same_day', 'accepted']);
-  assert.deepEqual(by.one_person, ['Approved to go live by a@x.in, from the sign-in that asked for it.', 'Change approved by E, from the sign-in that asked for it: New data']);
+  assert.deepEqual(by.one_person, ['Approved to go live by a@x.in, from a sign-in that asked for it.', 'Change approved by E, from the sign-in that asked for it: New data']);
   assert.deepEqual(by.rule_off, ['The rule was never on.']);
   assert.match(by.old_dates[0], /finished on 1 Jun 2026, but typed in on 20 Dec 2026, 202 days later/);
   assert.match(by.taken_back[0], /old\.pdf, taken back by Asha: Wrong file/);
