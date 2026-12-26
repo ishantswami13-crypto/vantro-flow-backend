@@ -38,7 +38,7 @@ test('reviews: never done first, then by date, and only what is still open', () 
   const list = L.reviews([
     m({ name: 'late', next_validation_on: '2026-12-01', validator: 'V' }), m({ name: 'soon', tier: 'High', next_validation_on: '2027-01-10' }), m({ name: 'today', next_validation_on: today }),
     m({ name: 'never', attention: ['Validation missing', 'Switch-off never passed'] }), m({ name: 'rule', kind: 'Rule', next_validation_on: '2026-01-01' }), m({ name: 'gone', status: 'Decommissioned', tier_review_due: '2026-01-01' }),
-  ], [{ key: 'a', paragraph: '4', ask: 'x', status: 'In progress', due_on: '2026-12-20', owner: 'O' }, { key: 'b', status: 'Done', due_on: '2026-01-01' }], today);
+  ], [{ key: 'a', paragraph: '4', ask: 'x', status: 'In progress', due_on: '2026-12-20', owner: 'O' }, { key: 'b', status: 'Done', check: 'Done', due_on: '2026-01-01' }], today);
   assert.deepEqual(list.map((r) => [r.name.slice(0, 11), r.what, r.state, r.days]), [
     ['never', 'Validation', 'Never done', null], ['never', 'Switch-off test', 'Never done', null], ['late', 'Validation', 'Overdue', -23],
     ['Paragraph 4', 'RBI requirement', 'Overdue', -4], ['today', 'Validation', 'Due', 0], ['soon', 'Validation', 'Due', 17]]);

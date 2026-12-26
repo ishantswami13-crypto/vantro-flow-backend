@@ -23,7 +23,7 @@ test('the points follow from the record and the type of the model', () => {
   assert.ok(!missing(score).some((p) => ['36', '49(3)', '50(ii)', '55', '56(ii)'].includes(p)), 'AI and live points do not apply');
   const rule = full({ name: 'Age limit', status: 'Live', kind: 'Rule', kind_reason: 'Fixed', intended_use: 'x', owner: 'a', approver: 'b' });
   assert.deepEqual([missing(rule), pointsOf(rule).length], [[], 4]);
-  const named = { ...agent, switch_off_by: 'Head of collections', fallback: 'Staff call', customer_facing: 'No', source: 'In-house' };
+  const named = { ...agent, switch_off_by: 'Head of collections', fallback: 'Staff call', claims: { fallback: { detail: { run_by: 'Branch staff' } } }, customer_facing: 'No', source: 'In-house' };
   const left = missing(full(named, { lastPass: todayIST() }));
   for (const p of ['41', '45', '50(ii)', '55', '56(ii)']) assert.ok(!left.includes(p), p);
   // Every form field that a point names is a real one, so the screen can draw it.
@@ -60,7 +60,7 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     for (const bad of [{ name: ' ' }, { name: 'x', model_type: 'Magic' }]) assert.equal((await A('POST', '/points/models', bad)).status, 400);
     assert.deepEqual((await B('GET', '/points')).body.models, []);
     await A('PATCH', `/models/${id}`, { switch_off_by: 'Head of collections', fallback: 'Staff call' });
-    assert.equal((await A('GET', '/points')).body.models[0].missing, 10);
+    assert.equal((await A('GET', '/points')).body.models[0].missing, 11, 'the fallback still needs who runs it');
 
     const start = { place: 'Test system', target_minutes: '15', started_by: 'Asha' };
     for (const bad of [{ place: 'Somewhere' }, { target_minutes: '0' }, { target_minutes: '1.5' }, { started_by: '' }]) assert.equal((await A('POST', `/models/${id}/drills`, { ...start, ...bad })).status, 400, JSON.stringify(bad));
@@ -84,7 +84,7 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     assert.deepEqual([m.tests.length, m.tests[0].result, m.tests[0].tested_by, m.model.last_switch_test_on], [1, 'Pass', 'Ravi', todayIST()]);
     assert.equal(m.tests[0].how, 'A drill timed in Halvor, on the test system. Target: 15 min.');
     assert.ok(!missing(m.model).includes('50(ii)'));
-    assert.equal((await A('GET', '/points')).body.models[0].missing, 9);
+    assert.equal((await A('GET', '/points')).body.models[0].missing, 10);
 
     // It did not stop: no minutes, and a failed test. A cancelled drill leaves no test.
     const second = (await A('POST', `/models/${id}/drills`, { ...start, target_minutes: '' })).body.id;

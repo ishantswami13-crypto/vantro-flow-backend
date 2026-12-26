@@ -104,7 +104,7 @@ test('gap tracker: every requirement has a paragraph and its check follows the a
   const check = (k) => gaps.find((g) => g.key === k).check;
   assert.deepEqual(['policy', 'applies', 'agents', 'bias', 'drift', 'explain', 'stress'].map(check), ['No evidence', 'Done', 'Say why', 'Overdue', 'On time', 'No due date', 'No owner']);
   const t = L.gapTotals(gaps, today);
-  assert.deepEqual([t.total, t.done, t.notApplicable, t.open, t.overdue], [35, 2, 1, 32, 1]);
+  assert.deepEqual([t.total, t.done, t.notApplicable, t.open, t.overdue], [35, 1, 0, 34, 1], 'done without evidence and not applicable without a reason are still open');
 });
 
 test('dates: Excel numbers, Indian day-first dates, and nonsense', () => {

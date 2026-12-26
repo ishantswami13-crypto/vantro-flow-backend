@@ -31,7 +31,7 @@ test('evidence: an empty inventory shows nothing, and says so', () => {
 });
 
 test('evidence: shown needs the record, written needs words, and a done mark cannot hide an open point', () => {
-  const r = report([model()], [
+  const r = report([model({ claims: { fallback: { detail: { run_by: 'O', tried_on: '2026-11-01' } } } })], [
     { gap_key: 'policy', status: 'Done', evidence: 'Board minute 14' }, { gap_key: 'explain', status: 'Done' }, { gap_key: 'agents', status: 'Not applicable', missing: 'No agents in use' },
     { gap_key: 'self_changing', status: 'Not applicable' }, { gap_key: 'tiering', status: 'Done', evidence: 'All scored' }, { gap_key: 'monitor', status: 'Done', evidence: 'Monthly file' },
   ]);

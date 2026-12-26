@@ -574,21 +574,34 @@ function makeLimiter({ windowMs, max, skipSuccessfulRequests = false, keyGenerat
 }
 
 // Rate limiting — layered: auth + general API + heavier abuse-prone endpoints.
-const authLimiter = rateLimit({
+// Failed sign-ins count for one account at one address, so a colleague who
+// forgot a password does not lock out everyone behind the same office address.
+// The wider budget per address stops someone who tries many accounts.
+const AUTH_FAILURES_PER_ACCOUNT = 8;
+const AUTH_FAILURES_PER_ADDRESS = 40;
+// Reading who is signed in and signing out prove nothing and guess nothing.
+const noCredentials = (req) => req.method === 'GET' || req.method === 'HEAD' || req.method === 'OPTIONS' || /^\/api\/auth\/logout\/?$/i.test(String(req.originalUrl || '').split('?')[0]);
+function authAttemptKey(req) {
+  const b = req.body && typeof req.body === 'object' ? req.body : {};
+  const typed = [b.email, b.phone].find((v) => typeof v === 'string' && v.trim());
+  const who = typed ? `typed:${typed.trim().toLowerCase().slice(0, 320)}` : b.challenge ? `code:${require('./lib/auth/twoStep').readChallenge(b.challenge) || ''}` : authAwareKey(req);
+  return crypto.createHash('sha256').update(`${req.ip}|${who}`).digest('hex');
+}
+const authFailures = (max, error, keyGenerator) => rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: 8,
+  max,
   standardHeaders: true,
   legacyHeaders: false,
   skipSuccessfulRequests: true, // only count failed attempts
+  skip: noCredentials,
+  ...(keyGenerator ? { keyGenerator } : {}),
   handler: (req, res, next, options) => {
     const requestId = req.requestId || crypto.randomUUID();
-    res.status(options.statusCode).json({
-      success: false,
-      error: 'Too many failed login/verification attempts. Please try again in 15 minutes.',
-      requestId
-    });
+    res.status(options.statusCode).json({ success: false, error, requestId });
   }
 });
+const authLimiter = authFailures(AUTH_FAILURES_PER_ACCOUNT, 'Too many failed attempts for this account. Please try again in 15 minutes.', authAttemptKey);
+const authAddressLimiter = authFailures(AUTH_FAILURES_PER_ADDRESS, 'Too many failed attempts from this network. Please try again in 15 minutes.');
 // Signed-in callers are budgeted per user, not per IP: a company's staff
 // often share one office IP, and one person opening a few pages a minute
 // (each page makes 4-11 API calls) used to hit 120/min and see 429s across
@@ -620,7 +633,7 @@ const heavyReadLimiter = makeLimiter({ windowMs: 5 * 60 * 1000, max: 90 });
 // is a whole statement rather than a row.
 const bulkImportLimiter = makeLimiter({ windowMs: 15 * 60 * 1000, max: 10 });
 if (isOffline()) app.use(offlineRoutes);
-app.use('/api/auth', authLimiter);
+app.use('/api/auth', authAddressLimiter, authLimiter);
 // Signup and resend-otp answer 200, so authLimiter (failures only) never
 // counted them: anyone could make Halvor send endless OTPs to a victim.
 const otpSendLimiter = makeLimiter({ windowMs: 15 * 60 * 1000, max: Number(process.env.OTP_SEND_LIMIT_PER_15M || 6) });
@@ -726,9 +739,13 @@ function serializeCookie(name, value, options = {}) {
 }
 
 const twoStep = require('./lib/auth/twoStep');
+const webSessions = require('./lib/auth/sessions');
 
-function issueWebSession(res, user) {
-  const token = jwt.sign({ userId: user.id, email: user.email }, JWT_SECRET, { expiresIn: '30d' });
+async function issueWebSession(res, user) {
+  // The session is kept on the server (lib/auth/sessions.js), so signing out ends
+  // it for every copy of the token, not only for this browser.
+  const sid = await webSessions.openWebSession(getPool(), user);
+  const token = jwt.sign({ userId: user.id, email: user.email, sid }, JWT_SECRET, { expiresIn: '30d' });
   return { token, csrf_token: setSessionCookies(res, token) };
 }
 
@@ -737,7 +754,7 @@ function issueWebSession(res, user) {
 // session yet, only the right to try a code (lib/routes/twoStep.js).
 async function finishWebSignIn(res, user) {
   if (await twoStep.isOn(getPool(), user.id)) return { needs_code: true, challenge: twoStep.challengeFor(user.id) };
-  return { ...issueWebSession(res, user), user };
+  return { ...(await issueWebSession(res, user)), user };
 }
 
 function appendSetCookie(res, cookie) {
@@ -831,9 +848,9 @@ function authMiddleware(req, res, next) {
   }
 }
 
-// Native-client access tokens carry a session id (sid); signing a device out
-// must take effect on its next request, not when the 15-minute token expires.
-// Web tokens have no sid and are unaffected.
+// Every token carries a session id (sid), in a browser as in the apps: signing
+// out must take effect on the next request, not when the token expires. Tokens
+// from before browsers had one have no sid and run out by themselves.
 function continueIfSessionActive(req, res, next) {
   const sid = req.user && req.user.sid;
   if (!sid) return next();
@@ -1495,6 +1512,7 @@ app.post('/api/auth/verify-otp', async (req, res) => {
   }
 });
 
+const NO_PASSWORD = bcrypt.hashSync(crypto.randomBytes(16).toString('hex'), 12);
 app.post('/api/auth/login', async (req, res) => {
   try {
     const { password } = req.body;
@@ -1507,10 +1525,9 @@ app.post('/api/auth/login', async (req, res) => {
       ({ data, error } = await supabase.from('users').select(cols).eq('email', normalizeEmail(email)).maybeSingle());
     }
 
-    if (error || !data) return res.status(401).json({ error: 'Invalid email or password' });
-
-    const valid = await bcrypt.compare(password, data.password_hash || '');
-    if (!valid) return res.status(401).json({ error: 'Invalid email or password' });
+    // The same work for an unknown address, so the time taken does not tell who has an account.
+    const valid = await bcrypt.compare(String(password), data?.password_hash || NO_PASSWORD);
+    if (error || !data || !data.password_hash || !valid) return res.status(401).json({ error: 'Invalid email or password' });
 
     const { password_hash, ...user } = data;
     res.json({ success: true, ...(await finishWebSignIn(res, user)) });
@@ -1520,8 +1537,17 @@ app.post('/api/auth/login', async (req, res) => {
   }
 });
 
-app.post('/api/auth/logout', (req, res) => {
+app.post('/api/auth/logout', async (req, res) => {
   clearSessionCookies(res);
+  // A token that is missing, broken or expired has no session left to end.
+  let who = null;
+  try { who = verifyJWT(getAuthToken(req).token); } catch { /* nothing to end */ }
+  if (who?.sid) {
+    try { await webSessions.revokeFamily(getPool(), who.userId, who.sid); } catch (err) {
+      logRouteError(req, err);
+      return res.status(503).json({ error: 'You are signed out here, but the server could not end the session. Sign in and out again in a minute.' });
+    }
+  }
   res.json({ success: true });
 });
 
@@ -1657,10 +1683,13 @@ app.post('/api/auth/reset-password', async (req, res) => {
     resetAttempts.delete(email);
 
     const password_hash = await bcrypt.hash(new_password, 12);
-    await Promise.all([
-      getPool().query('UPDATE users SET password_hash = $1 WHERE lower(email) = $2', [password_hash, email]),
+    const [changed] = await Promise.all([
+      getPool().query('UPDATE users SET password_hash = $1 WHERE lower(email) = $2 RETURNING id', [password_hash, email]),
       supabase.from('password_reset_tokens').update({ used: true }).eq('id', token.id)
     ]);
+
+    // Whoever was signed in with the old password is not any more.
+    for (const u of changed.rows) await webSessions.revokeAll(getPool(), u.id);
 
     res.json({ success: true, message: 'Password reset successfully. Please log in.' });
   } catch (error) {
@@ -1671,7 +1700,7 @@ app.post('/api/auth/reset-password', async (req, res) => {
 
 // Change password while signed in: the current password is required, so a
 // stolen session alone cannot lock the owner out.
-app.post('/api/auth/change-password', authLimiter, authMiddleware, async (req, res) => {
+app.post('/api/auth/change-password', authMiddleware, async (req, res) => {
   try {
     const { current_password, new_password } = req.body || {};
     if (typeof current_password !== 'string' || !current_password) return res.status(400).json({ error: 'Enter your current password.' });
@@ -1685,7 +1714,9 @@ app.post('/api/auth/change-password', authLimiter, authMiddleware, async (req, r
     const password_hash = await bcrypt.hash(new_password, 12);
     const { error: upErr } = await supabase.from('users').update({ password_hash, updated_at: new Date() }).eq('id', req.user.userId);
     if (upErr) throw upErr;
-    res.json({ success: true, message: 'Password changed.' });
+    // This browser stays signed in. Every other browser and app has to use the new password.
+    await webSessions.revokeAll(getPool(), req.user.userId, req.user.sid || null);
+    res.json({ success: true, message: 'Password changed. Other devices are signed out.' });
   } catch (error) {
     logRouteError(req, error);
     res.status(500).json({ error: 'Internal server error' });
