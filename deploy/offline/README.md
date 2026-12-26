@@ -114,3 +114,7 @@ deploy/offline/build.sh            # or: build.sh /path/to/vantro-flow-frontend
 It builds from the last commit in each repository and writes everything above to `dist-offline/`.
 
 `stubs/` holds the versions of two files that replace Halvor's email code in the image. If you add another file that sends email, remove it in the `Dockerfile` too; `halvor check` looks for the known providers only.
+
+## On one Windows PC, without Docker
+
+`windows/install.ps1` builds the same thing as its own WSL 2 machine, for one person's PC. It needs the internet while it installs, about 5 GB of free disk space, and a commit of each repository. Unlike the container, that machine has a network; Halvor's own code still refuses outside connections. Its database is as this file describes, and `wsl --unregister Halvor` deletes it. The Desktop shortcut opens Halvor in its own window, where the first account is made; that only works on such a PC (`HALVOR_ONE_PC`), never on a server.

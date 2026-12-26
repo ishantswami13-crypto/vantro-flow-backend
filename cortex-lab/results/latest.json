@@ -1,8 +1,8 @@
 {
-  "runId": "ctx_my2l9fzs_8244c53d",
+  "runId": "ctx_my4hg611_1c01a323",
   "mode": "static",
-  "startedAt": "2026-12-25T06:07:34.456Z",
-  "finishedAt": "2026-12-25T06:07:34.471Z",
+  "startedAt": "2026-12-26T13:56:22.021Z",
+  "finishedAt": "2026-12-26T13:56:22.034Z",
   "environment": {
     "nodeEnv": "development",
     "hasTestBaseUrl": false,
