@@ -1,9 +1,9 @@
 # Vantro Cortex Harness X — Report
 
-- **Run ID:** `ctx_my4n2wth_d06316ce`
+- **Run ID:** `ctx_my4hg611_1c01a323`
 - **Mode:** `static`
-- **Started:** 2026-12-26T16:34:01.253Z
-- **Finished:** 2026-12-26T16:34:01.279Z
+- **Started:** 2026-12-26T13:56:22.021Z
+- **Finished:** 2026-12-26T13:56:22.034Z
 - **Result:** ✅ PASS
 - **Overall Score:** 100 / 100  (gate 90)
 
