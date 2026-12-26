@@ -42,6 +42,11 @@ test('a file that changes prototypes changes only its own process, which has no 
   assert.deepEqual([r.inside, r.env.filter((k) => !/^NODE_CHANNEL/.test(k)), ({}).polluted], ['yes', [], undefined]);
 });
 
+test('the process that opens the file cannot connect to anything', async (t) => {
+  const r = await readExcel(book(), { child: evilChild(t, `require('net').connect(443, '203.0.113.1').on('error', (e) => process.send({ code: e.code }));`) });
+  assert.equal(r.code, 'EOFFLINE');
+});
+
 test('a file that never finishes is stopped, and the server keeps working meanwhile', async (t) => {
   let ticks = 0;
   const timer = setInterval(() => { ticks++; }, 20);

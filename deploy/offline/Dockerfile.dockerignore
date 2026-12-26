@@ -1,0 +1,12 @@
+*
+!package.json
+!package-lock.json
+!server.js
+!supabase-schema.sql
+!supabase-phase2c32-schema.sql
+!supabase-error-events-rollout.sql
+!migrations
+!scripts/migrate.js
+!scripts/two-step-off.js
+!lib
+!deploy/offline

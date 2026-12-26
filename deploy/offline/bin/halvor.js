@@ -1,0 +1,344 @@
+#!/usr/bin/env node
+'use strict';
+// halvor — everything the offline container does, in one file.
+//
+//   halvor start             database, migrations, API and app (the default)
+//   halvor gateway           the only part with a network: browsers -> `start`
+//   halvor create-user       add an account; the password is asked for, or read from stdin
+//   halvor reset-password    set a new password for an account
+//   halvor turn-off-code     for someone who lost both their phone and their recovery codes
+//   halvor list-users
+//   halvor backup            write a database backup to stdout
+//   halvor restore           replace the database with a backup read from stdin
+//   halvor check             prove this container cannot reach anything outside
+//   halvor health            exit 0 when the app and its database answer
+//
+// `start` runs with no network at all, so it cannot be published on a port.
+// It listens on a Unix socket in a volume it shares with `gateway`, which runs
+// separately, holds no data and no secrets, and only passes requests along.
+
+const { spawn, spawnSync, execFileSync } = require('child_process');
+const crypto = require('crypto');
+const fs = require('fs');
+const http = require('http');
+const https = require('https');
+const net = require('net');
+const path = require('path');
+
+const APP = '/app';
+const DATA = '/data';
+const PG_DATA = `${DATA}/postgres`;
+const RESTORE_FILE = `${DATA}/restore.dump`;
+const SECRETS = `${DATA}/secrets.json`;
+const SOCKET = '/run/halvor/halvor.sock';
+const PG_BIN = `/usr/lib/postgresql/${process.env.PG_MAJOR}/bin`;
+const PG_SOCKETS = '/tmp';
+const API = { host: '127.0.0.1', port: 3001 };
+const WEB = { host: '127.0.0.1', port: 3000 };
+const GUARD = `${APP}/backend/lib/offline/egressGuard.js`;
+
+const log = (msg) => console.log(`[halvor] ${msg}`);
+const die = (msg) => { console.error(`[halvor] ${msg}`); process.exit(1); };
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+// ── Settings ────────────────────────────────────────────────────────────
+
+// Made on first start and kept with the data, so nothing secret is in the image.
+function secrets({ create = false } = {}) {
+  if (fs.existsSync(SECRETS)) return JSON.parse(fs.readFileSync(SECRETS, 'utf8'));
+  if (!create) die('Halvor has not been started on this data yet.');
+  const s = { db: crypto.randomBytes(24).toString('hex'), jwt: crypto.randomBytes(48).toString('hex'), links: crypto.randomBytes(48).toString('hex') };
+  // Written whole or not at all: half a secrets file would lock the owner out.
+  fs.writeFileSync(`${SECRETS}.new`, JSON.stringify(s), { mode: 0o600 });
+  fs.renameSync(`${SECRETS}.new`, SECRETS);
+  return s;
+}
+
+// The complete environment of every Halvor process. Built here from nothing, so
+// a provider key or feature flag set on the container by mistake has no effect.
+function environment(s) {
+  return {
+    PATH: process.env.PATH,
+    HOME: '/tmp',
+    TZ: process.env.TZ || 'Asia/Kolkata',
+    NODE_ENV: 'production',
+    NODE_OPTIONS: `--require ${GUARD}`,
+    HALVOR_OFFLINE: 'true',
+    NEXT_TELEMETRY_DISABLED: '1',
+    DATABASE_URL: `postgresql://halvor:${s.db}@127.0.0.1:5432/halvor`,
+    PGSSLMODE: 'disable', // the database is in this container, on loopback only
+    JWT_SECRET: s.jwt,
+    PUBLIC_LINK_SECRET: s.links,
+    ENABLE_AUTH_COOKIES: 'true',
+    COOKIE_AUTH_SAMESITE: 'Strict',
+    COOKIE_AUTH_SECURE: process.env.HALVOR_HTTPS === 'true' ? 'true' : 'false',
+    FEATURE_MODEL_INVENTORY_ENABLED: 'true',
+    FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED: 'false',
+    FEATURE_AUTH_OTP_SENDING_ENABLED: 'false',
+  };
+}
+
+// ── start ───────────────────────────────────────────────────────────────
+
+const children = new Map(); // name -> process, in start order
+let stopping = false;
+
+function run(name, cmd, args, opts) {
+  const child = spawn(cmd, args, { stdio: ['ignore', 'inherit', 'inherit'], ...opts });
+  children.set(name, child);
+  child.on('exit', (code, signal) => {
+    children.delete(name);
+    if (!stopping) { console.error(`[halvor] ${name} stopped (${signal || code}); shutting down so the container restarts`); stop(1); }
+  });
+  return child;
+}
+
+async function stop(code) {
+  if (stopping) return;
+  stopping = true;
+  // Newest first, so the database is the last to go and nothing is cut off mid-write.
+  for (const [name, child] of [...children].reverse()) {
+    const gone = new Promise((r) => child.once('exit', r));
+    child.kill(name === 'database' ? 'SIGINT' : 'SIGTERM'); // SIGINT = Postgres "fast" shutdown
+    await Promise.race([gone, sleep(name === 'database' ? 60000 : 12000)]);
+  }
+  process.exit(code);
+}
+
+const psql = (args, opts = {}) => execFileSync(`${PG_BIN}/psql`, ['-h', PG_SOCKETS, '-U', 'halvor', '-v', 'ON_ERROR_STOP=1', '-X', ...args], { encoding: 'utf8', ...opts });
+
+async function startDatabase(s) {
+  if (!fs.existsSync(`${PG_DATA}/PG_VERSION`)) {
+    log('Creating the database');
+    const pw = '/tmp/.pw';
+    fs.writeFileSync(pw, s.db, { mode: 0o600 });
+    // initdb clears up after itself if it fails, so a retry starts clean.
+    const r = spawnSync(`${PG_BIN}/initdb`, ['-D', PG_DATA, '-U', 'halvor', '--pwfile', pw, '--auth-host=scram-sha-256', '--auth-local=trust', '-E', 'UTF8', '--locale=C.UTF-8'], { encoding: 'utf8' });
+    fs.rmSync(pw);
+    if (r.status !== 0) die(`could not create the database: ${r.stderr}`);
+  }
+  const have = fs.readFileSync(`${PG_DATA}/PG_VERSION`, 'utf8').trim();
+  if (have !== process.env.PG_MAJOR) die(`this data was written by PostgreSQL ${have} and this image has ${process.env.PG_MAJOR}. Back up with the old image and restore with this one.`);
+
+  run('database', `${PG_BIN}/postgres`, ['-D', PG_DATA, '-c', 'listen_addresses=127.0.0.1', '-c', `unix_socket_directories=${PG_SOCKETS}`, '-c', 'log_min_messages=warning', '-c', 'log_checkpoints=off']);
+  // `starting up` can take minutes after a power cut on a large database.
+  for (let i = 0; ; i++) {
+    if (spawnSync(`${PG_BIN}/pg_isready`, ['-h', PG_SOCKETS, '-U', 'halvor', '-d', 'postgres', '-q']).status === 0) break;
+    if (i > 600) die('the database did not start');
+    await sleep(500);
+  }
+  if (!psql(['-d', 'postgres', '-Atc', "SELECT 1 FROM pg_database WHERE datname = 'halvor'"]).trim()) psql(['-d', 'postgres', '-qc', 'CREATE DATABASE halvor']);
+}
+
+// A restore is staged by `halvor restore` and applied here, before the app has a
+// connection. The old database is dropped only once the new one is complete.
+function applyRestore() {
+  if (!fs.existsSync(RESTORE_FILE)) return;
+  log('Restoring the backup');
+  psql(['-d', 'postgres', '-qc', 'DROP DATABASE IF EXISTS halvor_restore'], { stdio: ['ignore', 'pipe', 'ignore'] });
+  psql(['-d', 'postgres', '-qc', 'CREATE DATABASE halvor_restore']);
+  const r = spawnSync(`${PG_BIN}/pg_restore`, ['-h', PG_SOCKETS, '-U', 'halvor', '-d', 'halvor_restore', '--no-owner', '--exit-on-error', RESTORE_FILE], { encoding: 'utf8' });
+  if (r.status !== 0) {
+    fs.renameSync(RESTORE_FILE, `${RESTORE_FILE}.failed`);
+    psql(['-d', 'postgres', '-qc', 'DROP DATABASE halvor_restore']);
+    console.error(`[halvor] The backup could not be restored, so the database was left as it was: ${r.stderr}`);
+    return;
+  }
+  psql(['-d', 'postgres', '-qc', 'DROP DATABASE halvor', '-c', 'ALTER DATABASE halvor_restore RENAME TO halvor']);
+  fs.rmSync(RESTORE_FILE);
+  log('Restored');
+}
+
+// /backend/* is the API, everything else is the app: one address for the
+// browser, so no cross-site cookies and no second port to open.
+function route(req, res) {
+  const api = req.url === '/backend' || req.url.startsWith('/backend/');
+  pass(req, res, { ...(api ? API : WEB), path: api ? req.url.slice('/backend'.length) || '/' : req.url, headers: req.headers });
+}
+
+function pass(req, res, target) {
+  const up = http.request({ ...target, method: req.method }, (r) => {
+    // The app writes redirects with its own loopback address; the browser needs only the path.
+    if (r.headers.location) r.headers.location = r.headers.location.replace(/^https?:\/\/(localhost|127\.0\.0\.1):3000(?=\/)/, '');
+    res.writeHead(r.statusCode, r.headers);
+    r.pipe(res);
+    r.on('error', () => res.destroy());
+  });
+  up.on('error', () => {
+    if (res.headersSent) return res.destroy();
+    res.writeHead(502, { 'Content-Type': 'application/json' });
+    return res.end(JSON.stringify({ error: 'Halvor is starting. Try again in a moment.' }));
+  });
+  res.on('close', () => up.destroy());
+  req.pipe(up);
+}
+
+async function start() {
+  process.on('SIGTERM', () => stop(0));
+  process.on('SIGINT', () => stop(0));
+  const s = secrets({ create: true });
+  const env = environment(s);
+  await startDatabase(s);
+  applyRestore();
+
+  log('Updating the database');
+  const m = spawnSync(process.execPath, ['scripts/migrate.js'], { cwd: `${APP}/backend`, env, encoding: 'utf8' });
+  if (m.status !== 0) { console.error(m.stdout, m.stderr); return stop(1); }
+
+  run('api', process.execPath, ['server.js'], { cwd: `${APP}/backend`, env: { ...env, PORT: String(API.port) } });
+  run('web', process.execPath, ['server.js'], { cwd: `${APP}/frontend`, env: { ...env, PORT: String(WEB.port), HOSTNAME: WEB.host } });
+
+  fs.rmSync(SOCKET, { force: true }); // left behind by a container that was killed
+  http.createServer(route).listen(SOCKET, async () => {
+    while (!(await healthy()) && !stopping) await sleep(500);
+    if (!stopping) log('Ready');
+  });
+}
+
+// ── gateway ─────────────────────────────────────────────────────────────
+
+function gateway() {
+  require(GUARD); // it only ever answers; it has no reason to call anyone
+  const cert = '/tls/tls.crt', key = '/tls/tls.key';
+  const wantTls = process.env.HALVOR_HTTPS === 'true';
+  if (wantTls && !(fs.existsSync(cert) && fs.existsSync(key))) die('HALVOR_HTTPS=true needs tls/tls.crt and tls/tls.key.');
+  const handler = (req, res) => {
+    // Replaced, never appended to: rate limits count by this address.
+    const headers = { ...req.headers, 'x-forwarded-for': req.socket.remoteAddress, 'x-forwarded-proto': wantTls ? 'https' : 'http' };
+    pass(req, res, { socketPath: SOCKET, path: req.url, headers });
+  };
+  const server = wantTls ? https.createServer({ cert: fs.readFileSync(cert), key: fs.readFileSync(key), minVersion: 'TLSv1.2' }, handler) : http.createServer(handler);
+  server.listen(8080, () => log(`Gateway listening (${wantTls ? 'https' : 'http'})`));
+  for (const sig of ['SIGTERM', 'SIGINT']) process.on(sig, () => process.exit(0));
+}
+
+// ── Administration ──────────────────────────────────────────────────────
+
+const flag = (name) => { const i = process.argv.indexOf(`--${name}`); return i > 0 ? process.argv[i + 1] : undefined; };
+
+async function readPassword() {
+  if (!process.stdin.isTTY) return fs.readFileSync(0, 'utf8').replace(/\r?\n$/, '');
+  const ask = (q) => new Promise((resolve) => {
+    process.stdout.write(q);
+    let v = '';
+    const onData = (buf) => {
+      for (const c of buf.toString('utf8')) {
+        if (c === '\r' || c === '\n') { process.stdin.setRawMode(false); process.stdin.pause(); process.stdin.off('data', onData); process.stdout.write('\n'); return resolve(v); }
+        if (c === '\u0003') process.exit(130);
+        v = c === '\u007f' ? v.slice(0, -1) : v + c;
+      }
+    };
+    process.stdin.setRawMode(true); process.stdin.resume(); process.stdin.on('data', onData);
+  });
+  const first = await ask('Password: ');
+  if ((await ask('Again: ')) !== first) die('The two passwords are not the same.');
+  return first;
+}
+
+async function withDb(fn) {
+  const { Client } = require(`${APP}/backend/node_modules/pg`);
+  const c = new Client({ connectionString: environment(secrets()).DATABASE_URL });
+  await c.connect().catch(() => die('The database is not running. Start Halvor first.'));
+  try { return await fn(c); } finally { await c.end(); }
+}
+
+async function hashed() {
+  const pw = await readPassword();
+  if (pw.length < 12) die('Use a password of at least 12 characters.');
+  return require(`${APP}/backend/node_modules/bcryptjs`).hash(pw, 12);
+}
+
+async function createUser() {
+  const email = (flag('email') || '').trim().toLowerCase();
+  const company = (flag('company') || '').trim();
+  if (!/^[^\s@]+@[^\s@]+$/.test(email) || !company) die('Usage: halvor create-user --email someone@company --company "Company name"');
+  await withDb(async (c) => {
+    if ((await c.query('SELECT 1 FROM users WHERE lower(email) = $1', [email])).rowCount) die(`${email} already has an account.`);
+    await c.query(`INSERT INTO users (email, phone, business_name, password_hash, plan, created_at) VALUES ($1, '', $2, $3, 'free', now())`, [email, company, await hashed()]);
+  });
+  log(`Account created for ${email}`);
+}
+
+async function resetPassword() {
+  const email = (flag('email') || '').trim().toLowerCase();
+  if (!email) die('Usage: halvor reset-password --email someone@company');
+  await withDb(async (c) => {
+    if (!(await c.query('SELECT 1 FROM users WHERE lower(email) = $1', [email])).rowCount) die(`No account for ${email}.`);
+    await c.query('UPDATE users SET password_hash = $1 WHERE lower(email) = $2', [await hashed(), email]);
+  });
+  log(`Password changed for ${email}`);
+}
+
+function turnOffCode() {
+  const email = (flag('email') || '').trim();
+  if (!email) die('Usage: halvor turn-off-code --email someone@company');
+  const r = spawnSync(process.execPath, ['scripts/two-step-off.js', email], { cwd: `${APP}/backend`, env: environment(secrets()), stdio: 'inherit' });
+  process.exit(r.status ?? 1);
+}
+
+// A demo lender that someone has open is a row in users too, and nobody's account.
+async function listUsers() {
+  const { rows } = await withDb((c) => c.query("SELECT email, business_name, created_at FROM users WHERE email NOT LIKE '%@demo.halvor.invalid' ORDER BY created_at"));
+  for (const u of rows) console.log(`${u.email}\t${u.business_name}\t${u.created_at.toISOString().slice(0, 10)}`);
+}
+
+function backup() {
+  if (process.stdout.isTTY) die('Send the backup to a file: docker compose exec -T halvor halvor backup > halvor.dump');
+  const r = spawnSync(`${PG_BIN}/pg_dump`, ['-h', PG_SOCKETS, '-U', 'halvor', '-d', 'halvor', '-Fc'], { stdio: ['ignore', 'inherit', 'inherit'] });
+  process.exit(r.status ?? 1);
+}
+
+function restore() {
+  if (process.stdin.isTTY) die('Send the backup in: docker compose exec -T halvor halvor restore < halvor.dump');
+  const part = `${RESTORE_FILE}.part`;
+  const out = fs.createWriteStream(part, { mode: 0o600 });
+  process.stdin.pipe(out).on('finish', () => {
+    // Read the table of contents, so a wrong or cut-off file is caught now.
+    const r = spawnSync(`${PG_BIN}/pg_restore`, ['--list', part], { encoding: 'utf8' });
+    if (r.status !== 0) { fs.rmSync(part); die(`That is not a Halvor backup: ${r.stderr.trim()}`); }
+    fs.renameSync(part, RESTORE_FILE);
+    log('Backup accepted. Restart Halvor to restore it: docker compose restart halvor');
+  });
+}
+
+// ── Checks ──────────────────────────────────────────────────────────────
+
+function healthy() {
+  const get = (p) => new Promise((resolve) => {
+    const req = http.get({ socketPath: SOCKET, path: p, timeout: 4000 }, (r) => { let b = ''; r.on('data', (d) => { b += d; }); r.on('end', () => resolve({ status: r.statusCode, body: b })); });
+    req.on('error', () => resolve({ status: 0 }));
+    req.on('timeout', () => req.destroy());
+  });
+  return Promise.all([get('/backend/api/version'), get('/login')])
+    // The API answers from the database here: `applied` is read from its migration ledger.
+    .then(([api, web]) => api.status === 200 && /"upToDate":true/.test(api.body) && web.status === 200);
+}
+
+async function check() {
+  let bad = 0;
+  const say = (ok, what) => { if (!ok) bad++; console.log(`${ok ? 'PASS' : 'FAIL'}  ${what}`); };
+  const nics = fs.readdirSync('/sys/class/net').filter((n) => n !== 'lo' && fs.readFileSync(`/sys/class/net/${n}/operstate`, 'utf8').trim() !== 'down');
+  say(nics.length === 0, `No network interface besides loopback${nics.length ? ` (found ${nics.join(', ')})` : ''}`);
+  const tryConnect = (host, port) => new Promise((resolve) => {
+    const s = net.connect({ host, port, timeout: 3000 });
+    s.on('connect', () => { s.destroy(); resolve(true); });
+    s.on('timeout', () => { s.destroy(); resolve(false); });
+    s.on('error', () => resolve(false));
+  });
+  for (const [host, port] of [['1.1.1.1', 443], ['8.8.8.8', 53], ['api.anthropic.com', 443], ['gmail.googleapis.com', 443]]) say(!(await tryConnect(host, port)), `Cannot reach ${host}:${port}`);
+  // The same again from inside Halvor, where the second lock is loaded.
+  const guard = spawnSync(process.execPath, ['--require', GUARD, '-e', "fetch('https://example.com').then(()=>process.exit(1),e=>process.exit(e.cause&&e.cause.code==='EOFFLINE'?0:2))"], { stdio: 'ignore' });
+  say(guard.status === 0, 'Halvor itself refuses outside connections, network or not');
+  const mail = spawnSync('grep', ['-rlE', 'gmail\\.googleapis\\.com|api\\.resend\\.com', `${APP}/backend/lib`, `${APP}/backend/server.js`, `${APP}/frontend`, '--include=*.js'], { encoding: 'utf8' });
+  say(mail.status === 1, `No email-sending code in the image${mail.stdout ? `: ${mail.stdout.trim()}` : ''}`);
+  process.exit(bad ? 1 : 0);
+}
+
+const commands = {
+  start, gateway, backup, restore, check,
+  'create-user': createUser, 'reset-password': resetPassword, 'turn-off-code': turnOffCode, 'list-users': listUsers,
+  health: async () => process.exit((await healthy()) ? 0 : 1),
+};
+const command = commands[process.argv[2] || 'start'];
+if (!command) die(`Unknown command. Use one of: ${Object.keys(commands).join(', ')}`);
+Promise.resolve(command()).catch((e) => die(e.stack || e.message));
