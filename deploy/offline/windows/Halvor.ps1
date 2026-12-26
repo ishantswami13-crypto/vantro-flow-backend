@@ -6,6 +6,7 @@ $url = 'http://localhost:8080/login'
 $profileDir = Join-Path $PSScriptRoot 'window'
 Add-Type -AssemblyName System.Windows.Forms, System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
+Add-Type -Namespace Win -Name Show -MemberDefinition '[DllImport("user32.dll")] public static extern bool IsIconic(IntPtr h); [DllImport("user32.dll")] public static extern bool ShowWindowAsync(IntPtr h, int how);'
 
 function Say([string]$Text) { [void][Windows.Forms.MessageBox]::Show($Text, 'Halvor', 'OK', 'Warning') }
 
@@ -31,7 +32,11 @@ $lock = New-Object Threading.Mutex($false, 'Local\Halvor')
 $mine = $false
 for ($i = 0; $i -lt 90 -and -not $mine; $i++) {
   try { $mine = $lock.WaitOne(1000) } catch [Threading.AbandonedMutexException] { $mine = $true }
-  if (-not $mine -and ($w = Get-Window)) { [void](New-Object -ComObject WScript.Shell).AppActivate($w.Id); exit 0 }
+  if (-not $mine -and ($w = Get-Window)) {
+    if ([Win.Show]::IsIconic($w.MainWindowHandle)) { [void][Win.Show]::ShowWindowAsync($w.MainWindowHandle, 9) } # 9 = restore
+    [void](New-Object -ComObject WScript.Shell).AppActivate($w.Id)
+    exit 0
+  }
 }
 if (-not $mine) { exit 0 }
 
