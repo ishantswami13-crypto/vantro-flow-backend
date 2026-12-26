@@ -123,7 +123,8 @@ test('validations, findings, changes, checks and reports, over HTTP', async (t) 
     await t.test('findings: edit, close with who and why, open again', async () => {
       const f = at(r).life.findings[0];
       assert.equal((await A('PATCH', `/findings/${f.id}`, { status: 'Fixed', closed_by: 'Asha' })).status, 400);
-      r = await A('PATCH', `/findings/${f.id}`, { due_on: ago(-20) });
+      assert.equal((await A('PATCH', `/findings/${f.id}`, { due_on: ago(-20) })).status, 400, 'more time needs a name and a reason');
+      r = await A('PATCH', `/findings/${f.id}`, { due_on: ago(-20), done_by: 'CRO', why: 'The new data comes next month' });
       assert.ok(!has(r, 'Finding overdue'));
       const rv = (await A('GET', '/reviews')).body;
       assert.ok(JSON.stringify(rv).includes('Income is self-declared'));

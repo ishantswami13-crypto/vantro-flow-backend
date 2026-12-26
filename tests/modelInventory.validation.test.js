@@ -120,7 +120,7 @@ test('over HTTP: a validation holds its findings, runs and files, and the report
       const f = at(r).life.findings.find((x) => x.severity === 'High');
       const close = (who, o = {}) => who('PATCH', `/findings/${f.id}`, { status: 'Fixed', closed_by: 'CRO', closing_note: 'New cut-off, tested again on March data', ...o });
       r = await close(B); assert.deepEqual([r.status, r.body.code], [409, 'PROOF_NEEDED']); assert.match(r.body.error, /Attach a file that proves the fix/);
-      assert.equal((await A('PATCH', `/findings/${f.id}`, { severity: 'Low' })).status, 200);
+      assert.equal((await A('PATCH', `/findings/${f.id}`, { severity: 'Low', done_by: 'CRO', why: 'Few loans are touched' })).status, 200);
       assert.equal((await close(B)).body.code, 'PROOF_NEEDED', 'lowering it first does not help');
       await A('PATCH', `/findings/${f.id}`, { severity: 'High' });
       r = await A('POST', `/models/${id}/proofs`, form('retest.py', 'print("<script>")', { about: 'finding', ref_id: f.id, added_by: 'Asha' }));
@@ -128,7 +128,7 @@ test('over HTTP: a validation holds its findings, runs and files, and the report
       const p = at(r).proofs[0], file = await A('GET', `/proofs/${p.id}/file`);
       assert.match(file.type, /^text\/plain/); assert.match(file.name, /^attachment/);
       assert.match((await close(B, { closing_note: 'done' })).body.error, /at least 15 characters how it was fixed/);
-      assert.match((await close(B, { status: 'Risk accepted', closing_note: 'ok' })).body.error, /why the risk is accepted/);
+      assert.match((await close(B, { status: 'Risk accepted', closing_note: 'ok' })).body.error, /[Ww]hy the risk is accepted/);
       assert.equal((await A('PUT', '/team/two-people', { on: true })).status, 200);
       for (const status of ['Fixed', 'Risk accepted']) { r = await close(A, { status }); assert.deepEqual([r.status, r.body.code], [403, 'SECOND_PERSON']); }
       r = await close(B); assert.equal(r.status, 200, JSON.stringify(r.body));
