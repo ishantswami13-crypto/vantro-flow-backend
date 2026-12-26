@@ -9,7 +9,9 @@
 //   halvor turn-off-code     for someone who lost both their phone and their recovery codes
 //   halvor list-users
 //   halvor backup            write a database backup to stdout
-//   halvor restore           replace the database with a backup read from stdin
+//   halvor restore           replace the database with a backup read from stdin, or with a
+//                            daily one: --from halvor-2026-12-26-0210.dump
+//   halvor backups           list the daily backups and whether each one was tested
 //   halvor check             prove this container cannot reach anything outside
 //   halvor health            exit 0 when the app and its database answer
 //
@@ -30,6 +32,7 @@ const DATA = '/data';
 const PG_DATA = `${DATA}/postgres`;
 const RESTORE_FILE = `${DATA}/restore.dump`;
 const SECRETS = `${DATA}/secrets.json`;
+const BACKUPS = `${DATA}/backups`;
 const SOCKET = '/run/halvor/halvor.sock';
 const PG_BIN = `/usr/lib/postgresql/${process.env.PG_MAJOR}/bin`;
 const PG_SOCKETS = '/tmp';
@@ -75,6 +78,7 @@ function environment(s) {
     FEATURE_MODEL_INVENTORY_ENABLED: 'true',
     FEATURE_EXTERNAL_MESSAGE_SENDING_ENABLED: 'false',
     FEATURE_AUTH_OTP_SENDING_ENABLED: 'false',
+    HALVOR_BACKUPS: BACKUPS, // where the app reads how the daily backup went
   };
 }
 
@@ -229,7 +233,7 @@ async function start() {
   fs.rmSync(SOCKET, { force: true }); // left behind by a container that was killed
   http.createServer(route).listen(SOCKET, async () => {
     while (!(await healthy()) && !stopping) await sleep(500);
-    if (!stopping) log('Ready');
+    if (!stopping) { log('Ready'); dailyBackups(); }
   });
 }
 
@@ -273,9 +277,9 @@ async function readPassword() {
   return first;
 }
 
-async function withDb(fn) {
+async function withDb(fn, name = 'halvor') {
   const { Client } = require(`${APP}/backend/node_modules/pg`);
-  const c = new Client({ connectionString: environment(secrets()).DATABASE_URL });
+  const c = new Client({ connectionString: environment(secrets()).DATABASE_URL.replace(/halvor$/, name) });
   // Inside `start` a lost database must not end the process from here.
   await c.connect().catch((e) => { if ((process.argv[2] || 'start') === 'start') throw e; die('The database is not running. Start Halvor first.'); });
   try { return await fn(c); } finally { await c.end(); }
@@ -335,6 +339,13 @@ function backup() {
 }
 
 function restore() {
+  const daily = flag('from');
+  if (daily) {
+    if (!NAME.test(daily) || !fs.existsSync(`${BACKUPS}/${daily}`)) die('That is not one of the daily backups. See them with: halvor backups');
+    fs.copyFileSync(`${BACKUPS}/${daily}`, `${RESTORE_FILE}.part`);
+    fs.renameSync(`${RESTORE_FILE}.part`, RESTORE_FILE);
+    return log('Backup accepted. Restart Halvor to restore it: docker compose restart halvor');
+  }
   if (process.stdin.isTTY) die('Send the backup in: docker compose exec -T halvor halvor restore < halvor.dump');
   const part = `${RESTORE_FILE}.part`;
   const out = fs.createWriteStream(part, { mode: 0o600 });
@@ -345,6 +356,92 @@ function restore() {
     fs.renameSync(part, RESTORE_FILE);
     log('Backup accepted. Restart Halvor to restore it: docker compose restart halvor');
   });
+  return undefined;
+}
+
+// ── Daily backups ───────────────────────────────────────────────────────
+//
+// Once a day, and when an Admin asks for it in Settings: a copy of the whole
+// database, which is then put back into an empty one and counted. A backup that
+// nobody ever restored is a hope, so an untested or failed one says so.
+
+const KEEP = 7, DAY = 24 * 3600e3, STATUS = `${BACKUPS}/status.json`, ASKED = `${BACKUPS}/asked`, TEST_DB = 'halvor_backup_test';
+const NAME = /^halvor-\d{4}-\d{2}-\d{2}-\d{6}\.dump$/;
+const readStatus = () => { try { return JSON.parse(fs.readFileSync(STATUS, 'utf8')); } catch { return {}; } };
+const writeStatus = (x) => { fs.writeFileSync(`${STATUS}.new`, JSON.stringify(x), { mode: 0o600 }); fs.renameSync(`${STATUS}.new`, STATUS); };
+const said = (cmd, args) => new Promise((resolve, reject) => {
+  const child = spawn(`${PG_BIN}/${cmd}`, args, { stdio: ['ignore', 'ignore', 'pipe'] });
+  let err = '';
+  child.stderr.on('data', (d) => { if (err.length < 2000) err += d; });
+  child.on('error', reject);
+  child.on('exit', (code) => (code === 0 ? resolve() : reject(new Error(`${cmd}: ${err.trim() || code}`))));
+});
+/** { table: rows } of one database. */
+async function countRows(c) {
+  const { rows } = await c.query("SELECT quote_ident(schemaname) || '.' || quote_ident(tablename) AS t FROM pg_tables WHERE schemaname NOT IN ('pg_catalog', 'information_schema') ORDER BY 1");
+  const out = {};
+  for (const { t } of rows) out[t] = Number((await c.query(`SELECT count(*) AS n FROM ${t}`)).rows[0].n);
+  return out;
+}
+
+async function backupOnce() {
+  const started = new Date(), stamp = new Date(started - started.getTimezoneOffset() * 60e3).toISOString().replace(/[T:]/g, (x) => (x === 'T' ? '-' : '')).slice(0, 17);
+  const file = `halvor-${stamp}.dump`, part = `${BACKUPS}/${file}.part`;
+  try {
+    // The dump and the count look at the same moment, however much is typed meanwhile.
+    const was = await withDb(async (c) => {
+      const size = Number((await c.query('SELECT pg_database_size(current_database()) AS n')).rows[0].n), disk = fs.statfsSync(DATA);
+      if (disk.bavail * disk.bsize < size * 2 + 200e6) throw Object.assign(new Error('There is not enough free space on the disk for a backup and its test.'), { plain: true });
+      await c.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+      const { id } = (await c.query('SELECT pg_export_snapshot() AS id')).rows[0], counts = await countRows(c);
+      await said('pg_dump', ['-h', PG_SOCKETS, '-U', 'halvor', '-d', 'halvor', '-Fc', '--snapshot', id, '-f', part]);
+      await c.query('COMMIT');
+      return counts;
+    });
+    fs.chmodSync(part, 0o600);
+    await withDb(async (c) => { await c.query(`DROP DATABASE IF EXISTS ${TEST_DB}`); await c.query(`CREATE DATABASE ${TEST_DB}`); });
+    let now;
+    try {
+      await said('pg_restore', ['-h', PG_SOCKETS, '-U', 'halvor', '-d', TEST_DB, '--no-owner', '--exit-on-error', part]);
+      now = await withDb(countRows, TEST_DB);
+    } finally { await withDb((c) => c.query(`DROP DATABASE IF EXISTS ${TEST_DB}`)); }
+    const off = Object.keys({ ...was, ...now }).filter((t) => was[t] !== now[t]);
+    if (off.length) throw Object.assign(new Error(`Put back into an empty database, ${off.length} ${off.length === 1 ? 'table does' : 'tables do'} not hold the same number of rows.`), { plain: true });
+    fs.renameSync(part, `${BACKUPS}/${file}`);
+    const good = { at: started.toISOString(), file, bytes: fs.statSync(`${BACKUPS}/${file}`).size, tables: Object.keys(was).length, rows: Object.values(was).reduce((a, b) => a + b, 0) };
+    // Only after a new one is proved good does an old one go.
+    const old = fs.readdirSync(BACKUPS).filter((f) => NAME.test(f)).sort().slice(0, -KEEP);
+    for (const f of old) fs.rmSync(`${BACKUPS}/${f}`);
+    writeStatus({ ok: true, at: good.at, good, kept: fs.readdirSync(BACKUPS).filter((f) => NAME.test(f)).sort().reverse() });
+    log(`Daily backup made and tested: ${file}`);
+  } catch (e) {
+    fs.rmSync(part, { force: true });
+    console.error('[halvor] daily backup:', e.message);
+    const { good = null, kept = [] } = readStatus();
+    writeStatus({ ok: false, at: started.toISOString(), error: e.plain ? e.message : 'The backup or its test failed. The log of Halvor says why.', good, kept });
+  }
+}
+
+async function dailyBackups() {
+  fs.mkdirSync(BACKUPS, { recursive: true, mode: 0o700 });
+  for (const f of fs.readdirSync(BACKUPS)) if (f.endsWith('.part')) fs.rmSync(`${BACKUPS}/${f}`); // cut off by a restart
+  while (!stopping) {
+    const last = readStatus(), age = Date.now() - Date.parse(last.at || 0), asked = fs.existsSync(ASKED);
+    // A computer that is off at night makes it when it is on. One that failed is tried again within the hour.
+    if (asked || !(age < (last.ok ? DAY : 3600e3))) {
+      if (await withDb(anyAccount).catch(() => false)) await backupOnce();
+      fs.rmSync(ASKED, { force: true });
+    }
+    await sleep(asked ? 1000 : 3000);
+  }
+}
+
+function listBackups() {
+  const s = readStatus();
+  if (!s.at) return log('No daily backup yet. The first one is made soon after the first account.');
+  for (const f of s.kept || []) console.log(`${f}\ttested`);
+  if (!s.ok) console.log(`The last one, ${s.at}, failed: ${s.error}`);
+  return undefined;
 }
 
 // ── Checks ──────────────────────────────────────────────────────────────
@@ -381,7 +478,7 @@ async function check() {
 }
 
 const commands = {
-  start, gateway, backup, restore, check,
+  start, gateway, backup, backups: listBackups, restore, check,
   'create-user': createUser, 'reset-password': resetPassword, 'turn-off-code': turnOffCode, 'list-users': listUsers,
   health: async () => process.exit((await healthy()) ? 0 : 1),
 };

@@ -78,10 +78,14 @@ The gateway container does have a network, so that browsers can reach it. It hol
 | List accounts | `docker compose exec halvor halvor list-users` |
 | Back up | `docker compose exec -T halvor halvor backup > halvor-$(date +%F).dump` |
 | Restore | `docker compose exec -T halvor halvor restore < halvor-2027-01-06.dump`, then `docker compose restart halvor` |
+| See the daily backups | `docker compose exec halvor halvor backups` |
+| Go back to a daily backup | `docker compose exec halvor halvor restore --from halvor-2027-01-06-021033.dump`, then `docker compose restart halvor` |
 | See the log | `docker compose logs halvor` |
 | Stop | `docker compose down` |
 
 Changing a password does not sign out browsers that are already signed in; a session lasts up to 12 hours.
+
+**Once a day** Halvor makes a backup by itself, puts it back into an empty database and compares the number of rows in every table. It keeps the last 7 that passed. Settings shows when that last worked, and an Admin can ask for one there. These copies are on the same disk as the data, so they do not help when that disk is lost: also use **Back up** and keep that file somewhere else.
 
 A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was. Afterwards, **Check the record** under Team and security shows whether the history is intact.
 
