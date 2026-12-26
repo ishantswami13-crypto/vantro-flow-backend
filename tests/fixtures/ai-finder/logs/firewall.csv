@@ -1,0 +1,4 @@
+date,srcip,dstname,action
+2025-12-08,10.20.9.88,api.cohere.com,allowed
+2025-12-09,10.20.9.90,api.cohere.com,allowed
+2025-12-09,10.20.9.90,updates.example.com,allowed
