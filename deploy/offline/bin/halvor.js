@@ -311,6 +311,8 @@ async function resetPassword() {
   await withDb(async (c) => {
     if (!(await c.query('SELECT 1 FROM users WHERE lower(email) = $1', [email])).rowCount) die(`No account for ${email}.`);
     await c.query('UPDATE users SET password_hash = $1 WHERE lower(email) = $2', [await hashed(), email]);
+    // Whoever was signed in with the old password is signed out within 15 seconds.
+    await c.query('UPDATE auth_sessions SET revoked_at = now() WHERE revoked_at IS NULL AND user_id IN (SELECT id FROM users WHERE lower(email) = $1)', [email]);
   });
   log(`Password changed for ${email}`);
 }
