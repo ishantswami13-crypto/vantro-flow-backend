@@ -5,7 +5,9 @@
 #
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -Dir D:\Halvor -Backend <commit> -Frontend <commit>
 #
-# It makes one new WSL machine named Halvor inside -Dir and changes no other.
+# It makes one new WSL machine named Halvor inside -Dir and changes no other. Run
+# again with newer commits, with Halvor closed, it updates that machine: the
+# accounts and everything in them stay.
 param(
   [Parameter(Mandatory = $true)][string]$Dir,
   [Parameter(Mandatory = $true)][ValidatePattern('^[0-9a-f]{40}$')][string]$Backend,
@@ -35,8 +37,9 @@ $layers = @(
 $Dir = [IO.Path]::GetFullPath($Dir)
 $parts = Join-Path $Dir 'parts'
 $machine = Join-Path $Dir 'machine'
-if ((wsl.exe --list --quiet) -contains 'Halvor') { throw 'A WSL machine named Halvor is already here. Its data would be lost, so nothing was changed.' }
-if (Test-Path $machine) { throw "$machine already exists, so nothing was changed." }
+$update = (wsl.exe --list --quiet) -contains 'Halvor'
+if ($update -and (wsl.exe --list --running --quiet) -contains 'Halvor') { throw 'Halvor is open. Close it, wait a minute and run this again.' }
+if (-not $update -and (Test-Path $machine)) { throw "$machine already exists, so nothing was changed." }
 New-Item -ItemType Directory -Force $parts | Out-Null
 
 function Get-Part([string]$Name, [string]$Url, [string]$Hash, [string]$Token) {
@@ -49,32 +52,43 @@ function Get-Part([string]$Name, [string]$Url, [string]$Hash, [string]$Token) {
   if ($Hash -and (Get-FileHash $file -Algorithm SHA256).Hash -ne $Hash) { Remove-Item $file; throw "$Name is not the file that was expected." }
 }
 
-$token = (Invoke-RestMethod 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/postgres:pull').token
-for ($i = 0; $i -lt $layers.Count; $i++) {
-  $name = if ($i -eq 0) { 'base.tar.gz' } else { 'layer-{0:d2}.tar.gz' -f $i }
-  Get-Part $name "https://registry-1.docker.io/v2/library/postgres/blobs/sha256:$($layers[$i])" $layers[$i] $token
+if (-not $update) {
+  $token = (Invoke-RestMethod 'https://auth.docker.io/token?service=registry.docker.io&scope=repository:library/postgres:pull').token
+  for ($i = 0; $i -lt $layers.Count; $i++) {
+    $name = if ($i -eq 0) { 'base.tar.gz' } else { 'layer-{0:d2}.tar.gz' -f $i }
+    Get-Part $name "https://registry-1.docker.io/v2/library/postgres/blobs/sha256:$($layers[$i])" $layers[$i] $token
+  }
 }
 Get-Part 'node.tar.gz' "https://nodejs.org/dist/$node/node-$node-linux-x64.tar.gz" $nodeHash ''
 Get-Part 'backend.tar.gz' "https://codeload.github.com/ishantswami13-crypto/vantro-flow-backend/tar.gz/$Backend" '' ''
 Get-Part 'frontend.tar.gz' "https://codeload.github.com/ishantswami13-crypto/vantro-flow-frontend/tar.gz/$Frontend" '' ''
 Copy-Item (Join-Path $PSScriptRoot 'build.sh') $parts -Force
 
-Write-Host 'Making the Halvor machine'
-wsl.exe --import Halvor $machine (Join-Path $parts 'base.tar.gz') --version 2
-if ($LASTEXITCODE -ne 0) { throw 'WSL could not make the machine.' }
-$inside = '/mnt/' + $parts.Substring(0, 1).ToLower() + $parts.Substring(2).Replace('\', '/')
-wsl.exe -d Halvor -u root --cd / -- bash "$inside/build.sh" "$inside"
+if (-not $update) {
+  Write-Host 'Making the Halvor machine'
+  wsl.exe --import Halvor $machine (Join-Path $parts 'base.tar.gz') --version 2
+  if ($LASTEXITCODE -ne 0) { throw 'WSL could not make the machine.' }
+}
+# The machine sees none of the PC's folders by itself, so this one is lent to it for the build.
+wsl.exe -d Halvor -u root --cd / -- mkdir -p /mnt/parts
+wsl.exe -d Halvor -u root --cd / -- mount -t drvfs $parts.Replace('\', '/') /mnt/parts
+if ($LASTEXITCODE -eq 0) { wsl.exe -d Halvor -u root --cd / -- bash /mnt/parts/build.sh /mnt/parts }
 if ($LASTEXITCODE -ne 0) {
+  if ($update) { throw 'The update could not be built. The messages above say why. Your data is safe.' }
   wsl.exe --unregister Halvor | Out-Null # made above, and still empty
   throw 'Halvor could not be built. The messages above say why. The downloads were kept.'
 }
 wsl.exe --terminate Halvor | Out-Null # so that it starts next with its own settings
 
-foreach ($cmd in 'Start Halvor.cmd', 'Back up Halvor.cmd') {
+foreach ($file in 'Halvor.ps1', 'Halvor.ico') { Copy-Item (Join-Path $PSScriptRoot $file) $Dir -Force }
+foreach ($cmd in 'Back up Halvor.cmd', 'Reset password.cmd') {
   Get-Content (Join-Path $PSScriptRoot $cmd) | Set-Content (Join-Path $Dir $cmd) -Encoding Ascii
 }
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Halvor.lnk'))
-$link.TargetPath = Join-Path $Dir 'Start Halvor.cmd'
+# conhost --headless: without it a black window flashes up before Halvor's own.
+$link.TargetPath = "$env:SystemRoot\System32\conhost.exe"
+$link.Arguments = "--headless powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$(Join-Path $Dir 'Halvor.ps1')`""
+$link.IconLocation = Join-Path $Dir 'Halvor.ico'
 $link.WorkingDirectory = $Dir
 $link.Save()
 Write-Host "Installed. Open Halvor from the Desktop. $parts is no longer needed."

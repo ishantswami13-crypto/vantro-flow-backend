@@ -152,8 +152,46 @@ function applyRestore() {
 // /backend/* is the API, everything else is the app: one address for the
 // browser, so no cross-site cookies and no second port to open.
 function route(req, res) {
+  if (req.url === '/backend/first-account') return firstAccount(req, res);
   const api = req.url === '/backend' || req.url.startsWith('/backend/');
   pass(req, res, { ...(api ? API : WEB), path: api ? req.url.slice('/backend'.length) || '/' : req.url, headers: req.headers });
+}
+
+// Halvor on one person's own PC (HALVOR_ONE_PC) lets that person make the first
+// account on the sign-in page. A server never does: there, whoever reached it
+// first on the network would own the inventory. Once an account exists this only
+// says so. Other websites open in the same browser are kept out by the address,
+// which a page cannot fake, and by the JSON type, which it may not send here.
+async function firstAccount(req, res) {
+  const send = (status, body) => { res.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(body)); };
+  const pc = process.env.HALVOR_ONE_PC === 'true';
+  const own = ['localhost:8080', '127.0.0.1:8080'].includes(req.headers.host) && (!req.headers.origin || req.headers.origin === `http://${req.headers.host}`);
+  if (pc && !own) return send(403, { error: 'Open Halvor on the computer it is installed on.' });
+  try {
+    if (req.method === 'GET') return send(200, { pc, open: pc && !(await withDb(anyAccount)) });
+    if (!pc || req.method !== 'POST' || !/^application\/json\b/.test(req.headers['content-type'] || '')) return send(404, { error: 'Not found.' });
+    let text = '';
+    for await (const part of req) { text += part; if (text.length > 4000) return send(413, { error: 'That is too long.' }); }
+    let b;
+    try { b = JSON.parse(text) || {}; } catch { return send(400, { error: 'That did not arrive in one piece. Try again.' }); }
+    const email = String(b.email || '').trim().toLowerCase(), company = String(b.company || '').trim(), password = String(b.password || '');
+    if (!EMAIL.test(email) || email.length > 254) return send(400, { error: 'Enter a valid email address.' });
+    if (!company || company.length > 200) return send(400, { error: 'Enter your company name.' });
+    if (password.length < 12) return send(400, { error: 'Use a password of at least 12 characters.' });
+    const hash = await hashOf(password);
+    const made = await withDb(async (c) => {
+      await c.query('BEGIN');
+      await c.query('LOCK TABLE users IN SHARE ROW EXCLUSIVE MODE'); // two windows cannot both be first
+      const first = !(await anyAccount(c));
+      if (first) await addUser(c, email, company, hash);
+      await c.query('COMMIT');
+      return first;
+    });
+    return made ? send(201, { made: true }) : send(409, { error: 'Halvor already has an account. Sign in with it.' });
+  } catch (e) {
+    console.error('[halvor] first account:', e.message);
+    return send(500, { error: 'That did not work. Close Halvor, open it and try again.' });
+  }
 }
 
 function pass(req, res, target) {
@@ -238,23 +276,31 @@ async function readPassword() {
 async function withDb(fn) {
   const { Client } = require(`${APP}/backend/node_modules/pg`);
   const c = new Client({ connectionString: environment(secrets()).DATABASE_URL });
-  await c.connect().catch(() => die('The database is not running. Start Halvor first.'));
+  // Inside `start` a lost database must not end the process from here.
+  await c.connect().catch((e) => { if ((process.argv[2] || 'start') === 'start') throw e; die('The database is not running. Start Halvor first.'); });
   try { return await fn(c); } finally { await c.end(); }
 }
+
+const EMAIL = /^[^\s@]+@[^\s@]+$/;
+const hashOf = (pw) => require(`${APP}/backend/node_modules/bcryptjs`).hash(pw, 12);
+const addUser = (c, email, company, hash) => c.query(`INSERT INTO users (email, phone, business_name, password_hash, plan, created_at) VALUES ($1, '', $2, $3, 'free', now())`, [email, company, hash]);
+// A demo lender that someone has open is a row in users too, and nobody's account.
+const accounts = async (c) => (await c.query("SELECT email, business_name, created_at FROM users WHERE email NOT LIKE '%@demo.halvor.invalid' ORDER BY created_at")).rows;
+const anyAccount = async (c) => (await accounts(c)).length > 0;
 
 async function hashed() {
   const pw = await readPassword();
   if (pw.length < 12) die('Use a password of at least 12 characters.');
-  return require(`${APP}/backend/node_modules/bcryptjs`).hash(pw, 12);
+  return hashOf(pw);
 }
 
 async function createUser() {
   const email = (flag('email') || '').trim().toLowerCase();
   const company = (flag('company') || '').trim();
-  if (!/^[^\s@]+@[^\s@]+$/.test(email) || !company) die('Usage: halvor create-user --email someone@company --company "Company name"');
+  if (!EMAIL.test(email) || !company) die('Usage: halvor create-user --email someone@company --company "Company name"');
   await withDb(async (c) => {
     if ((await c.query('SELECT 1 FROM users WHERE lower(email) = $1', [email])).rowCount) die(`${email} already has an account.`);
-    await c.query(`INSERT INTO users (email, phone, business_name, password_hash, plan, created_at) VALUES ($1, '', $2, $3, 'free', now())`, [email, company, await hashed()]);
+    await addUser(c, email, company, await hashed());
   });
   log(`Account created for ${email}`);
 }
@@ -276,10 +322,8 @@ function turnOffCode() {
   process.exit(r.status ?? 1);
 }
 
-// A demo lender that someone has open is a row in users too, and nobody's account.
 async function listUsers() {
-  const { rows } = await withDb((c) => c.query("SELECT email, business_name, created_at FROM users WHERE email NOT LIKE '%@demo.halvor.invalid' ORDER BY created_at"));
-  for (const u of rows) console.log(`${u.email}\t${u.business_name}\t${u.created_at.toISOString().slice(0, 10)}`);
+  for (const u of await withDb(accounts)) console.log(`${u.email}\t${u.business_name}\t${u.created_at.toISOString().slice(0, 10)}`);
 }
 
 function backup() {

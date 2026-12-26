@@ -1,10 +1,13 @@
 #!/bin/bash
-# Runs Halvor inside its own WSL machine. Close the window (or press Ctrl+C) to stop it.
+# Runs Halvor inside its own WSL machine until it gets a TERM. Halvor.ps1 starts
+# it and stops it with `halvor-up stop`, and the first account is made in Halvor's own window.
 set -u
-export PG_MAJOR=17 TZ=Asia/Kolkata LANG=en_US.utf8
+if [ "${1:-}" = stop ]; then kill -TERM "$(cat /run/halvor-up.pid)"; exit; fi
+export HALVOR_ONE_PC=true PG_MAJOR=17 TZ=Asia/Kolkata LANG=en_US.utf8
 export PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin:/usr/lib/postgresql/17/bin
 exec 9>/run/halvor.lock
 if ! flock -n 9; then echo "Halvor is already running: http://localhost:8080"; exit 0; fi
+echo $$ > /run/halvor-up.pid
 install -d -o postgres -g postgres -m 700 /run/halvor
 # WSL can be switched off without warning; the lock files it leaves behind would stop the database.
 if ! grep -qsx postgres /proc/[0-9]*/comm; then rm -f /data/postgres/postmaster.pid /tmp/.s.PGSQL.5432*; fi
@@ -22,17 +25,7 @@ until gosu postgres halvor health 2>/dev/null; do
   sleep 1
 done
 
-# Nobody has an account yet: ask for one here. The password goes straight into Halvor's own database.
-while [ -z "$(gosu postgres halvor list-users)" ]; do
-  echo; echo "Make your Halvor account. It stays on this computer."
-  read -rp "Your email: " email || break
-  read -rp "Company name: " company || break
-  echo "Choose a password of at least 12 characters. Nothing shows while you type."
-  gosu postgres halvor create-user --email "$email" --company "$company" || echo "That did not work, so try again."
-done
-
 echo; echo "Halvor is ready: http://localhost:8080"
-echo "Keep this window open. Closing it stops Halvor; your data stays."
 wait "$app"
 echo "Halvor stopped by itself. The end of its log:"; tail -n 20 /var/log/halvor.log
 exit 1
