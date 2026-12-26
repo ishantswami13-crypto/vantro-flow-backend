@@ -112,7 +112,13 @@ test('fairness, vendors, starting list and summary, over HTTP', async (t) => {
     const models = (await A('GET', '/')).body.models;
     assert.deepEqual(models.map((x) => [x.model_ref, x.status]), [['M-001', 'To confirm'], ['m-002', 'To confirm'], ['M-003', 'To confirm'], ['M-004', 'To confirm']]);
     const id = models.find((x) => x.name === 'Loan application score').id;
-    for (const x of models) assert.equal((await A('POST', `/models/${x.id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', reason: 'In use already', seen: (await A('GET', `/models/${x.id}`)).body.open_if_live.Live })).status, 201);
+    for (const x of models) {
+      await A('PUT', `/models/${x.id}/scores`, { scores: Array(11).fill(1), scored_by: 'Analyst' });
+      await A('POST', `/models/${x.id}/tier-decision`, { action: 'approve', decided_by: 'Head of risk', reason: 'Agreed', seen: { score: 0, tier: 'Low' } });
+      const now = (await A('POST', `/models/${x.id}/validations`, { reason: 'Before going live', finished_on: today, validator: 'V', independent: true, outcome: 'Fit for use', summary: 'Good' })).body;
+      const r = await A('POST', `/models/${x.id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', reason: 'In use already', seen: now.open_if_live.Live, seen_record: now.before_live.seen });
+      assert.equal(r.status, 201, JSON.stringify(r.body));
+    }
 
     // Fairness.
     const send = (who, rows, extra = {}, q = '') => { const f = new FormData(); f.append('file', new Blob([csv(rows)]), 'groups.csv'); for (const [k, v] of Object.entries({ ...COLS, attribute: 'Gender', label: 'Q3', data_to: today, run_by: 'Analyst', ...extra })) f.append(k, v); return who('POST', `/models/${id}/fairness${q}`, f); };

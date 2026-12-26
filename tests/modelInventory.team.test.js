@@ -112,7 +112,7 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.equal((await E('PATCH', `/models/${id}`, { owner: 'Asha' })).status, 200);
       assert.equal((await E('PUT', `/models/${id}/scores`, { scores: Array(11).fill(2), scored_by: 'Ed' })).status, 200);
       const seen = async () => { const c = (await O('GET', `/models/${id}`)).body.model.calc; return { score: c.score, tier: c.tier }; };
-      const approve = async (who) => who('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'A', reason: 'ok', seen: await seen() });
+      const approve = async (who) => who('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'A', reason: 'Agreed', seen: await seen() });
       const no = await approve(E);
       assert.deepEqual([no.status, no.body.code], [403, 'NEEDS_ACCESS']);
       for (const [m, u, b] of [['PUT', '/settings', {}], ['POST', '/ai-switch', { on: true }], ['POST', '/team/invites', { email: 'a@b.invalid', access: 'Admin' }], ['PATCH', `/team/members/${e.id}`, { access: 'Admin' }], ['PUT', '/team/two-people', { on: true }]]) { assert.equal((await E(m, u, b)).status, 403, u); assert.equal((await P(m, u, b)).status, 403, u); }
@@ -124,15 +124,16 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.equal((await approve(P)).body.code, 'SECOND_PERSON');
       assert.equal((await approve(O)).status, 201);
       const c = (await P('POST', `/models/${id}/changes`, { size: 'Small', what: 'w', why: 'y', asked_by: 'Pat' })).body.model.life.changes[0];
-      assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'r' })).body.code, 'SECOND_PERSON');
-      assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'r' })).status, 200);
+      assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'Agreed' })).body.code, 'SECOND_PERSON');
+      assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'Agreed' })).status, 200);
       assert.equal((await O('DELETE', `/team/members/${p.id}`)).status, 409, 'the last second person stays while the rule is on');
       await O('PUT', '/team/two-people', { on: false });
     });
 
     await t.test('removing someone ends their access at once', async () => {
       assert.equal((await O('DELETE', `/team/members/${e.id}`)).status, 200);
-      assert.equal((await E('GET', `/models/${id}`)).status, 404);
+      const gone = await E('GET', `/models/${id}`);
+      assert.deepEqual([gone.status, gone.body.code], [403, 'FORMER_MEMBER'], 'told so, and shown nothing');
       assert.equal((await X('DELETE', `/team/members/${p.id}`)).status, 404, 'not from another account');
     });
 

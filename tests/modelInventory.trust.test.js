@@ -38,8 +38,10 @@ test('a typed date is not a validation, and a date to come is no date', () => {
   assert.equal(state(typed, 'validate'), 'Open');
   assert.match(typed.shown.rows.find((x) => x.key === 'validate').lines.join(' '), /only a date was typed in/);
   const done = model({ model_ref: 'A', last_validated_on: '2026-06-01' }, { validations: [{ id: 'v', finished_on: '2026-06-01', independent: true, outcome: 'Fit for use', reported_on: '2026-06-20' }] });
-  assert.equal(state(look([done]), 'validate'), 'Shown');
-  assert.equal(state(look([done]), 'independent'), 'Shown');
+  for (const k of ['validate', 'independent']) {
+    assert.equal(state(look([done]), k), 'Written', 'typed in, with no file behind it');
+    assert.equal(state(look([{ ...done, proofs: [{ about: 'validation', ref_id: 'v' }] }]), k), 'Shown');
+  }
 
   const ahead = model({ model_ref: 'A', last_validated_on: '2062-06-01' });
   assert.ok(ahead.attention.includes('Validation date is in the future'));

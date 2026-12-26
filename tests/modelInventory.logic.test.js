@@ -166,8 +166,9 @@ test("a lender's own list: the columns are guessed, a person decides, and change
   assert.match((await read({ name: 1, owner: 1 })).error, /twice/);
   assert.ok((await read({ name: 1, owner: -1 })).error);
   for (const bad of ['{', 'null', '{"sheet":"Nope","row":0,"map":{"name":0}}', '{"sheet":"Models","row":99999,"map":{"name":0}}']) assert.ok((await readWorkbook(buf, 'x.xlsx', { columns: bad })).error, bad);
-  // The template's headings still win, and headings that it does not know are named.
-  assert.deepEqual((await readWorkbook(Buffer.from('Model ID,Model name,Risk grade\nA,B,C\n'), 'x.csv')).unread, ['Risk grade']);
+  // A heading that Halvor does not know always opens the matching screen, and is named after it.
+  const odd = Buffer.from('Model ID,Model name,Colour\nA,B,C\n'), first = (await readWorkbook(odd, 'x.csv')).match[0];
+  assert.deepEqual((await readWorkbook(odd, 'x.csv', { columns: JSON.stringify({ sheet: first.sheet, row: first.row, map: first.map }) })).unread, ['Colour']);
 });
 
 test('the Board report is a PDF for an empty inventory, for long text and for Hindi names', async () => {

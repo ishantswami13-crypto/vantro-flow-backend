@@ -36,7 +36,7 @@ test('evidence: shown needs the record, written needs words, and a done mark can
     { gap_key: 'self_changing', status: 'Not applicable' }, { gap_key: 'tiering', status: 'Done', evidence: 'All scored' }, { gap_key: 'monitor', status: 'Done', evidence: 'Monthly file' },
   ]);
   assert.equal(row(r, 'fields').state, 'Shown');
-  assert.equal(row(r, 'fallbacks').state, 'Shown');
+  assert.equal(row(r, 'fallbacks').state, 'Written', 'nothing but what people typed');
   assert.equal(row(r, 'policy').state, 'Written');
   assert.equal(row(r, 'explain').state, 'Open', 'done without evidence is not evidence');
   assert.equal(row(r, 'agents').state, 'Not applicable');
@@ -45,7 +45,7 @@ test('evidence: shown needs the record, written needs words, and a done mark can
   assert.equal(row(r, 'monitor').state, 'Open', 'no check is on record');
   assert.equal(r.clashes, 2);
   assert.equal(row(r, 'full_list').state, 'Open', 'Halvor cannot know that a list is complete');
-  assert.ok(r.byModel[0].points.some((p) => p.text === 'Tier not approved' && p.paragraph === '17, 19'));
+  assert.ok(r.byModel[0].points.some((p) => p.text === 'Approval of the risk tier' && p.paragraph === '17, 19'));
 });
 
 test('evidence: with no vendor or customer-facing models, those lines are not claimed as shown', () => {
