@@ -115,7 +115,9 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       const f = r.body.model.life.findings[0], edit = (who, x) => who('PATCH', `/findings/${f.id}`, x), signed = { done_by: 'Someone', why: 'Only forty loans are touched' };
       for (const x of [{ severity: 'Low' }, { due_on: day(60) }, { due_on: null }]) assert.deepEqual([(await edit(E, { ...x, ...signed })).status, (await edit(A, { ...x, ...signed })).body.code], [403, 'SECOND_PERSON'], JSON.stringify(x));
       assert.equal((await edit(O, { severity: 'Low' })).status, 400);
-      assert.equal((await edit(E, { due_on: day(5), title: 'Income is self-declared' })).status, 200, 'sooner is no favour');
+      assert.equal((await edit(E, { due_on: day(5) })).status, 200, 'sooner is no favour');
+      // Other words for a High finding can make it small, so they are signed too.
+      assert.deepEqual([(await edit(E, { title: 'Income is self-declared', ...signed })).status, (await edit(O, { title: 'Income is self-declared' })).status, (await edit(O, { title: 'Income is self-declared', done_by: 'CRO', why: 'The auditor used these words' })).status], [403, 400, 200]);
       assert.equal((await edit(O, { severity: 'Low', due_on: day(60), ...signed })).status, 200);
       const said = async () => (await O('GET', '/gaps')).body.inspector;
       let all = JSON.stringify(await said());

@@ -80,7 +80,7 @@ test('the summary for partners counts only what applies', () => {
   assert.deepEqual(measures([]), []);
   const live = { ...m({ model_ref: 'A' }), owner: 'O', tier_approved: true, model_type: 'Statistical', source: 'In-house', attention: ['No fallback'], signals: { check: null, fairness: [] } };
   const by = Object.fromEntries(measures([live, { ...live, kind: 'Rule' }]).map((r) => [r.measure, `${r.now}/${r.of}`]));
-  assert.equal(by['Models in use with a named owner'], '1/1');
+  assert.equal(by['Models on the list with a named owner'], '1/1');
   assert.equal(by['Live models with a plan for when they are switched off'], '0/1');
   assert.equal(by['Live AI models that tell customers they are AI'], undefined);
 });

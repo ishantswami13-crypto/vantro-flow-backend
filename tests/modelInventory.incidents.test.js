@@ -20,7 +20,7 @@ test('where an incident stands follows from its steps', () => {
   const stopped = INC.settle({ ...row, steps });
   assert.deepEqual([stopped.state, stopped.stopped_on, stopped.customers_now], ['Stopped', '2026-01-04', 1200]);
   const closed = INC.settle({ ...row, steps: [...steps, { kind: 'Closed', step_on: '2026-01-09', customers: 0, cause: 'A wrong field.', put_right: 'Nothing was needed.' }] });
-  assert.equal(INC.inWords(closed), 'No customer was affected. Cause: A wrong field. Put right: Nothing was needed.');
+  assert.equal(INC.inWords(closed), 'No customer was affected. It was 1,200 before. Cause: A wrong field. Put right: Nothing was needed.');
   assert.deepEqual(INC.KINDS.map(INC.sourceOf), ['Incident', 'Incident', 'Incident', 'Complaint', 'Near miss']);
 });
 
