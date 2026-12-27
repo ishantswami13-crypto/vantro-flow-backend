@@ -89,7 +89,7 @@ Changing a password does not sign out browsers that are already signed in; a ses
 
 A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was. Afterwards, **Check the record** under Team and security shows whether the history is intact.
 
-**On another machine**, a restored backup lets people sign in with their password and a recovery code, but not with a code from their app: the key that opens those is in `secrets.json`, which is not in the backup. To keep the app codes working, save that file once, after the first start, and store it as carefully as a password and apart from the backups:
+**On another machine**, a restored backup lets people sign in with their password and a recovery code, but not with a code from their app: the key that opens those is in `secrets.json`, which is not in the backup. The key that signs reports is in that file too: without it the new machine signs with another key, so give the new key to whoever checks your reports. Reports from before still pass their check with the old key, which each of them holds. To keep the app codes and the signing key, save that file once, after the first start, and store it as carefully as a password and apart from the backups:
 
 ```bash
 (umask 077; docker compose exec -T halvor cat /data/secrets.json > halvor-secrets.json)

@@ -123,7 +123,7 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       let all = JSON.stringify(await said());
       assert.match(all, /from High to Low, due .* instead of .*Someone: Only forty loans are touched/);
       assert.match(all, /it said \\"Income is not checked\\" before/);
-      r = await O('PATCH', `/findings/${f.id}`, { status: 'Risk accepted', closed_by: 'CRO', closing_note: 'The number of loans is small' });
+      r = await O('PATCH', `/findings/${f.id}`, { status: 'Risk accepted', closed_by: 'CRO', agreed_by: 'Meera Iyer', closing_note: 'The number of loans is small' });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       all = JSON.stringify(await said());
       assert.match(all, /It was High before, and Low when it was accepted/);
@@ -133,7 +133,7 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       r = await E('POST', `/models/${two}/findings`, { title: 'Old data', severity: 'High', source: 'Audit', raised_on: today, raised_by: 'Ed' });
       const f = r.body.model.life.findings[0], file = async (name) => (await E('POST', `/models/${two}/proofs`, form(name, `Tested again, ${name}`, { about: 'finding', ref_id: f.id, added_by: 'Ed' }))).body.model.proofs[0].id;
       const p = await file('retest.txt'), back = (x) => O('POST', `/proofs/${x}/take-back`, { reason: 'Wrong file was attached', taken_by: 'CRO' });
-      r = await O('PATCH', `/findings/${f.id}`, { status: 'Fixed', closed_by: 'CRO', closing_note: 'New data since May, tested again' });
+      r = await O('PATCH', `/findings/${f.id}`, { status: 'Fixed', closed_by: 'CRO', agreed_by: 'Meera Iyer', closing_note: 'New data since May, tested again' });
       assert.equal(r.status, 200, JSON.stringify(r.body));
       r = await back(p); assert.deepEqual([r.status, r.body.code], [409, 'PROOF_NEEDED'], JSON.stringify(r.body));
       await file('better.txt');
