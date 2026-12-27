@@ -19,9 +19,9 @@ test('only an Admin takes the copy or deletes, and the answers file follows the 
   assert.deepEqual([['POST', '/handover/copy'], ['POST', '/handover/erase'], ['POST', '/Handover/Copy/'], ['GET', '/handover'], ['POST', '/full-reviews/assurance']].map(([m, p]) => A.needed(m, p)), ['Admin', 'Admin', 'Admin', 'Viewer', 'Editor']);
 });
 
-test('names in the file cannot leave its folder or hide each other', () => {
+test('names in the file cannot leave its folder or hide each other', async () => {
   const all = new Map(H.TABLES.map(([t]) => [t, []]));
-  const names = [...unzip(H.handoverZip({ company: 'X', today: '2026-12-25', all, files: [['Reviews', '../../etc/passwd', 'pdf', Buffer.from('a')], ['Reviews', 'नीति: A/B', 'pdf', Buffer.from('b')], ['Reviews', 'नीति: a/b', 'pdf', Buffer.from('c')]], pdfs: { shown: 0, total: 0 } })).keys()];
+  const names = [...unzip(await H.handoverZip({ sign: async () => ({}), company: 'X', today: '2026-12-25', all, files: [['Reviews', '../../etc/passwd', 'pdf', Buffer.from('a')], ['Reviews', 'नीति: A/B', 'pdf', Buffer.from('b')], ['Reviews', 'नीति: a/b', 'pdf', Buffer.from('c')]], pdfs: { shown: 0, total: 0 } })).keys()];
   const mine = names.filter((n) => n.startsWith('Reviews/'));
   assert.equal(new Set(mine.map((n) => n.toLowerCase())).size, 3);
   assert.ok(mine.every((n) => !n.includes('..') && n.split('/').length === 2), mine.join());

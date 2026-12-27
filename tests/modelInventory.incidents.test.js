@@ -61,7 +61,7 @@ test('over HTTP: written down, stopped, closed with a cause, and never rewritten
     for (const t of ['mi_incidents', 'mi_incident_steps']) await assert.rejects(pool.query(`UPDATE ${t} SET customers = 0 WHERE user_id = $1`, [a.id]));
     assert.deepEqual((await A('GET', '/trust')).body.problems, []);
     const row = XLSX.utils.sheet_to_json(XLSX.read((await A('GET', `/as-of?date=${today}&file=xlsx`)).buf).Sheets.Incidents)[0];
-    assert.deepEqual([row['Customers affected'], row['Closed on'], row.Cause], [1200, today, 'A field was renamed.']);
+    assert.deepEqual([row['Customers affected'], XLSX.SSF.format('yyyy-mm-dd', row['Closed on']), row.Cause], [1200, today, 'A field was renamed.']);
     const diff = JSON.stringify((await A('GET', `/compare?from=${before}&to=${today}`)).body);
     assert.ok(diff.includes('Loan score'));
     for (const u of ['/report', '/evidence', `/models/${id}/paper`]) assert.equal((await A('POST', u, {})).buf.subarray(0, 5).toString(), '%PDF-');

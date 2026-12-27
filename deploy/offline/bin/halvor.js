@@ -48,13 +48,16 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // Made on first start and kept with the data, so nothing secret is in the image.
 function secrets({ create = false } = {}) {
-  if (fs.existsSync(SECRETS)) return JSON.parse(fs.readFileSync(SECRETS, 'utf8'));
+  const keep = (s) => { fs.writeFileSync(`${SECRETS}.new`, JSON.stringify(s), { mode: 0o600 }); fs.renameSync(`${SECRETS}.new`, SECRETS); return s; };
+  if (fs.existsSync(SECRETS)) {
+    const s = JSON.parse(fs.readFileSync(SECRETS, 'utf8'));
+    // Data from before files were signed gets its own secret for that, once.
+    return s.sign || !create ? s : keep({ ...s, sign: crypto.randomBytes(48).toString('hex') });
+  }
   if (!create) die('Halvor has not been started on this data yet.');
-  const s = { db: crypto.randomBytes(24).toString('hex'), jwt: crypto.randomBytes(48).toString('hex'), links: crypto.randomBytes(48).toString('hex') };
+  const s = { db: crypto.randomBytes(24).toString('hex'), jwt: crypto.randomBytes(48).toString('hex'), links: crypto.randomBytes(48).toString('hex'), sign: crypto.randomBytes(48).toString('hex') };
   // Written whole or not at all: half a secrets file would lock the owner out.
-  fs.writeFileSync(`${SECRETS}.new`, JSON.stringify(s), { mode: 0o600 });
-  fs.renameSync(`${SECRETS}.new`, SECRETS);
-  return s;
+  return keep(s);
 }
 
 // The complete environment of every Halvor process. Built here from nothing, so
@@ -72,6 +75,7 @@ function environment(s) {
     PGSSLMODE: 'disable', // the database is in this container, on loopback only
     JWT_SECRET: s.jwt,
     PUBLIC_LINK_SECRET: s.links,
+    ...(s.sign ? { SIGNING_SECRET: s.sign } : {}),
     ENABLE_AUTH_COOKIES: 'true',
     COOKIE_AUTH_SAMESITE: 'Strict',
     COOKIE_AUTH_SECURE: process.env.HALVOR_HTTPS === 'true' ? 'true' : 'false',
