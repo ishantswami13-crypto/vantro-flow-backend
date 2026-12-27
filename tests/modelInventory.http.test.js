@@ -108,7 +108,7 @@ test('model inventory over HTTP', async (t) => {
       assert.equal((await A('POST', `/models/${id}/switch-tests`, { ...base, result: 'Pass' })).status, 400);
       assert.equal((await A('POST', `/models/${id}/switch-tests`, { ...base, tested_on: '2999-01-01', result: 'Fail' })).status, 400);
       r = await A('POST', `/models/${id}/switch-tests`, { ...base, result: 'Partly' });
-      assert.ok(r.body.model.attention.includes('Switch-off never passed'));
+      assert.ok(['Switch-off never passed', 'Last switch-off test not passed'].every((k) => r.body.model.attention.includes(k)));
       r = await A('POST', `/models/${id}/switch-tests`, { ...base, nothing_calls: true, result: 'Pass', minutes_to_stop: 4 });
       assert.equal(r.body.model.last_switch_test_on, '2026-12-01');
     });

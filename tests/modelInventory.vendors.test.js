@@ -31,7 +31,8 @@ test('fairness: rates, ratios and the three results, on numbers worked out by ha
   const gap = run([['A', 1000, 600, 30], ['B', 1000, 300, 9], ['Tiny', 20, 0]]);
   assert.equal(gap.state, 'Over');
   assert.deepEqual(gap.result.groups.map((g) => [g.name, g.ratio, g.bad_rate, g.few]), [['A', 1, 0.05, false], ['B', 0.5, 0.03, false], ['Tiny', null, null, true]]);
-  assert.equal(gap.result.reasons.length, 1, 'a tiny group is listed and not judged');
+  assert.equal(gap.result.reasons.length, 2);
+  assert.match(gap.result.reasons[1], /^Tiny: 0 of 20 approved/, 'nobody of 20 approved, where 60% are, is not chance, so a tiny group is said too');
   assert.match(gap.result.reasons[0], /^B: 30% approved, against 60% for A\. That is 50% of the highest rate, and your limit is 80%\. Of those approved, 3% went bad, against 5%\.$/);
 
   // 20 of 100 against 28 of 100: ratio 0.71, z = 1.33, so chance is a fair explanation.
