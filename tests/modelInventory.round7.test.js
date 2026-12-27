@@ -87,7 +87,7 @@ test('an open incident in a few words', () => {
 });
 
 test('over HTTP: nothing that went wrong disappears', async (t) => {
-  if (!(await dbReady())) return t.skip('no database');
+  if (!(await dbReady()).ok) return t.skip('no database');
   const pool = getPool(), owner = await createTenant(pool), ed = await createTenant(pool), app = await createTenant(pool);
   const srv = await startServer({ FEATURE_MODEL_INVENTORY_ENABLED: 'true', HALVOR_ONE_PC: '' });
   const as = (u) => async (method, url, body, file, more = {}, name = 'list.xlsx') => {
@@ -115,7 +115,7 @@ test('over HTTP: nothing that went wrong disappears', async (t) => {
       assert.match(await pdf(await O('POST', '/report', { prepared_by: 'Asha' })), /The last switch-off test was not passed: S-1 score/);
       r = ok(await run(day(-1), 'Pass', true));
       assert.ok(!r.body.model.attention.includes('Last switch-off test not passed'));
-      assert.match((await asked('failed_runs')).map((x) => x.text).join(' '), /Switch-off test on .*: not passed\. A test on .* passed/, 'the failed one is still told');
+      assert.match((await asked('failed_runs')).map((x) => x.text).join(' '), /Switch-off test on .*: not passed, it did not stop.*\. A test on .* passed/, 'the failed one is still told');
     });
 
     await t.test('a live or scored entry is deleted by an Approver only, and the Board report tells it', async () => {

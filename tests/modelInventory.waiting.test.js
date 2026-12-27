@@ -18,7 +18,7 @@ const { DEFAULT_SETTINGS } = require('../lib/domain/modelInventory/catalog');
 const TODAY = '2026-06-10';
 let n = 0;
 const model = (over = {}, { life = {}, go = {}, decision = null } = {}) => {
-  const id = `m${++n}`, m = { id, model_ref: `R-${n}`, name: `Model ${n}`, kind: 'Model', kind_reason: 'x', status: 'Proposed', owner: 'Asha Rao', approver: 'Ravi', validator: 'Vera', scores: null, created_at: '2026-06-01T05:00:00Z', ...over };
+  const id = `m${++n}`, m = { id, model_ref: `R-${n}`, name: `Model ${n}`, kind: 'Model', kind_reason: 'x', status: 'Proposed', owner: 'Asha Rao', approver: 'Ravi', validator: 'Vera', scores: null, created_at: '2026-04-01T05:00:00Z', ...over };
   const l = { ...LC.empty(), ...life }, goLive = { approval: null, ask: null, refused: null, any: false, ...go };
   return { ...m, life: l, go_live: goLive, ...computeModel(m, { life: l, goLive, decision, today: TODAY }) };
 };

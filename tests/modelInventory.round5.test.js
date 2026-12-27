@@ -167,7 +167,10 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       assert.equal(r.status, 201, JSON.stringify(r.body));
       const bad = file((x) => { if (x.residence === 'Rented') x.score += 20; }), go = (label, live) => E('POST', `/models/${one}/deep/replay`, { label, data_to: '2026-09-27', run_by: 'Ed', options: M.REPLAY }, live);
       assert.equal((await go('First try', bad)).status, 201);
-      const last = (await go('January to September', bad)).body.test, d = (await O('GET', `/models/${one}`)).body, mine = d.suggestions.filter((s) => s.source.deep_test_id);
+      r = await go('The same again', bad);
+      assert.deepEqual([r.status, r.body.code], [409, 'SAME_RUN'], 'the same file with the same settings is no second test');
+      const newer = file((x) => { if (x.residence === 'Rented') x.score += 20; }, { n: 2990 });
+      const last = (await go('January to September', newer)).body.test, d = (await O('GET', `/models/${one}`)).body, mine = d.suggestions.filter((s) => s.source.deep_test_id);
       assert.deepEqual([...new Set(mine.map((s) => s.source.label))], ['January to September']);
       assert.deepEqual(d.deep_tests.map((x) => [x.title, x.label]), [['Score replay', 'January to September'], ['Score replay', 'First try']]);
       r = await E('POST', `/models/${one}/validations`, { outcome: 'Fit for use', reason: 'Before going live', finished_on: today, validator: 'Audit team', independent: true, summary: 'Every score was added up again', runs: [{ kind: 'deep', id: last.id }], runs_why: 'The points table on record is older than the live one' });
