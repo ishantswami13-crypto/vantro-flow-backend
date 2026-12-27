@@ -13,6 +13,7 @@ const { checkCard, readCard, cardTemplate } = require('../lib/domain/modelInvent
 const replay = require('../lib/domain/modelInventory/deep/replay');
 const weak = require('../lib/domain/modelInventory/deep/weakSpots');
 const retest = require('../lib/domain/modelInventory/deep/retest');
+const answers = require('../lib/domain/modelInventory/deep/answers');
 const provisions = require('../lib/domain/modelInventory/deep/provisions');
 const { TESTS, work } = require('../lib/domain/modelInventory/deep');
 const { deepReport } = require('../lib/domain/modelInventory/deep/report');
@@ -139,12 +140,35 @@ test('provisions: more defaults than the PD is a question for the CFO, and only 
   assert.ok(provisions.run({ grades: grades([20, 41, 98, 2001]) }, { ...O, confirmed: YES }).error, 'more defaults than loans');
 });
 
+/** n marked answers: the first `made` are made up, the next `wrong` wrong, in two kinds of question. */
+const answered = (n, made, wrong) => Buffer.from(`no,mark,kind,by\n${Array.from({ length: n }, (_, i) => `q${i + 1},${i < made ? 'made up' : i < made + wrong ? 'Wrong' : 'right'},${i % 4 ? 'fees' : 'traps'},${i % 2 ? 'Asha' : 'Ravi'}`).join('\n')}\n`);
+
+test('marked answers: a person judges, Halvor counts, and few questions prove little', () => {
+  const o = { id: 'no', mark: 'mark', topic: 'kind', marker: 'by' }, run = (f, x = {}) => answers.run({ live: f }, { ...o, ...x });
+  // 0 made up in 59 is the smallest count that puts the share under 5% (1 - 0.95^(1/59) = 4.95%).
+  assert.equal(answers.needed(0.05), 59);
+  assert.ok(Math.abs(answers.atMost(0, 59) - (1 - 0.05 ** (1 / 59))) < 1e-9);
+  // One side, 95%, 5 of 100: 10.225%, worked out apart, by adding up the binomial chances.
+  assert.ok(Math.abs(answers.atMost(5, 100) - 0.10225) < 2e-4, answers.atMost(5, 100));
+  assert.equal(ok(run(answered(40, 0, 0))).state, 'Cannot tell');
+  assert.equal(ok(run(answered(200, 0, 0))).state, 'Within');
+  assert.equal(ok(run(answered(100, 6, 0))).state, 'Watch', 'over the limit, but it could be chance');
+  sound(() => run(answered(200, 30, 4)));
+  const r = ok(run(answered(200, 30, 4)));
+  assert.equal(r.state, 'Over'); assert.match(r.result.headline, /^30 of 200 answers were made up \(15%\)\. The limit you set is 5%\.$/);
+  assert.match(answers.findings({ state: r.state, result: r.result, label: 'Dec' }, { tier: 'High' })[0].title, /Made-up answers above the limit, Dec/);
+  assert.match(run(answered(20, 0, 0)).error, /at least|too few|rows/i);
+  assert.match(run(Buffer.from(`no,mark\n${Array.from({ length: 40 }, (_, i) => `q${i},${i === 7 ? 'maybe' : 'right'}`).join('\n')}`), { topic: null, marker: null }).error, /Row 8: the mark must be right, wrong or made up/);
+  assert.match(run(answered(40, 0, 0), { made_limit: 20, bad_limit: 10 }).error, /cannot be lower/);
+  assert.deepEqual(answers.look({ live: answered(40, 1, 1) }).guess, { id: 'no', mark: 'mark', topic: 'kind', marker: 'by' });
+});
+
 test('each test runs in a thread of its own, two at most, and prints as a PDF', async () => {
   const live = M.lender({ n: 2000, blankFrom: '2026-04-01' }).file, o = { ...M.REPLAY, card };
   const [a, b, c] = await Promise.all([0, 1, 2].map(() => work('replay', 'run', [live], o)));
   assert.deepEqual([a.state, b.state, c.busy], ['Over', 'Over', true]);
   assert.ok((await work('replay', 'run', [Buffer.from('nonsense')], o)).error);
-  const runs = { replay: a, 'weak-spots': await work('weak-spots', 'run', [M.lender({ weak: 4, n: 9000 }).file], M.WEAK), retest: await work('retest', 'run', [cases(3), cases(3, { shift: 60 })], { id: 'case_id', answer: 'answer' }), provisions: await work('provisions', 'run', [grades([21, 39, 210, 420])], { ...O, confirmed: YES }) };
+  const runs = { replay: a, 'weak-spots': await work('weak-spots', 'run', [M.lender({ weak: 4, n: 9000 }).file], M.WEAK), retest: await work('retest', 'run', [cases(3), cases(3, { shift: 60 })], { id: 'case_id', answer: 'answer' }), provisions: await work('provisions', 'run', [grades([21, 39, 210, 420])], { ...O, confirmed: YES }), answers: await work('answers', 'run', [answered(120, 9, 6)], { id: 'no', mark: 'mark', topic: 'kind' }) };
   for (const kind of Object.keys(TESTS)) {
     const pdf = await deepReport({ organisation: 'Suvarna Finserv', today: '2026-12-26', model: { name: 'Score', model_ref: 'M-001' }, test: { ...ok(runs[kind]), kind, label: 'Jan to Sep', data_to: '2026-09-27', on: '2026-12-26', run_by: 'Asha', files: [{ sha256: 'a'.repeat(64) }] }, preparedBy: 'a@b.invalid' });
     assert.equal(pdf.subarray(0, 4).toString(), '%PDF', kind);

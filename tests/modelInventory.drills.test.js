@@ -49,7 +49,7 @@ test('the switch-off plan holds live models only, the highest risk first, and sa
     m('H-1', { tier: 'High', switch_off_by: 'Head', fallback: 'Staff', claims: { switch_off: steps } }), m('H-2', { tier: 'High', attention: ['Switch-off test overdue'] }),
   ], new Map([['H-1', { result: 'Pass', on: '2026-12-01', minutes: 4 }], ['H-2', { result: 'Pass', on: '2025-12-01', minutes: null }]]));
   assert.deepEqual(rows.map((r) => r.id), ['H-1', 'H-2', 'L-1']);
-  assert.deepEqual([rows[0].steps, rows[0].target_minutes, rows[0].open], [['Turn it off', 'Check the queue'], 15, []]);
+  assert.deepEqual([rows[0].steps, rows[0].target_minutes, rows[0].open], [['Turn it off', 'Check the queue'], 15, ['Nobody stands in when that person is away']]);
   assert.equal(rows[1].open.at(-1), 'The next test is overdue');
   assert.equal(rows[2].open.length, 4);
   assert.deepEqual(SP.counts(rows), { live: 3, named: 1, takes_over: 1, steps: 1, passed: 1 });
@@ -115,7 +115,7 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     assert.equal((await B('POST', `/models/${id}/claims`, plan)).status, 404);
     assert.equal((await A('POST', `/models/${id}/claims`, plan)).status, 201);
     const row = (await A('GET', '/switch-plan')).body.rows[0];
-    assert.deepEqual([row.who, row.steps.length, row.target_minutes, row.test.result, row.open], ['Head of collections', 2, 15, 'Fail', ['The last test was not passed']]);
+    assert.deepEqual([row.who, row.steps.length, row.target_minutes, row.test.result, row.open], ['Head of collections', 2, 15, 'Fail', ['Nobody stands in when that person is away', 'The last test was not passed']]);
     assert.deepEqual((await B('GET', '/switch-plan')).body.rows, []);
     const pdf = await fetch(`${srv.base}/api/model-inventory/switch-plan`, { method: 'POST', headers: { Authorization: `Bearer ${tokenFor(a)}` } });
     assert.deepEqual([pdf.status, Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString()], [200, '%PDF-']);

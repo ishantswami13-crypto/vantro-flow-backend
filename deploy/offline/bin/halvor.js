@@ -11,7 +11,8 @@
 //   halvor backup            write a database backup to stdout
 //   halvor restore           replace the database with a backup read from stdin, or with a
 //                            daily one: --from halvor-2026-12-26-0210.dump
-//   halvor backups           list the daily backups and whether each one was tested
+//   halvor backups           list the daily backups and whether each one was tested, and
+//                            the copies made just before a restore
 //   halvor check             prove this container cannot reach anything outside
 //   halvor health            exit 0 when the app and its database answer
 //
@@ -139,7 +140,20 @@ async function startDatabase(s) {
 }
 
 // A restore is staged by `halvor restore` and applied here, before the app has a
-// connection. The old database is dropped only once the new one is complete.
+// connection. The old database goes only once the new one is complete, and a copy
+// of it is kept among the backups, for the day the wrong file was restored.
+function keepOld() {
+  const has = (sql) => { try { return psql(['-d', 'halvor', '-Atc', sql], { stdio: ['ignore', 'pipe', 'ignore'] }).trim() === 't'; } catch { return false; } };
+  if (!has("SELECT to_regclass('users') IS NOT NULL") || !has('SELECT EXISTS (SELECT 1 FROM users)')) return null;
+  fs.mkdirSync(BACKUPS, { recursive: true, mode: 0o700 });
+  const file = `before-restore-${stampOf(new Date())}.dump`, part = `${BACKUPS}/${file}.part`;
+  const r = spawnSync(`${PG_BIN}/pg_dump`, ['-h', PG_SOCKETS, '-U', 'halvor', '-d', 'halvor', '-Fc', '-f', part], { encoding: 'utf8' });
+  if (r.status !== 0) { fs.rmSync(part, { force: true }); throw new Error(r.stderr); }
+  fs.chmodSync(part, 0o600);
+  fs.renameSync(part, `${BACKUPS}/${file}`);
+  for (const f of fs.readdirSync(BACKUPS).filter((x) => BEFORE.test(x)).sort().slice(0, -KEEP_BEFORE)) fs.rmSync(`${BACKUPS}/${f}`);
+  return file;
+}
 function applyRestore() {
   if (!fs.existsSync(RESTORE_FILE)) return;
   log('Restoring the backup');
@@ -152,7 +166,16 @@ function applyRestore() {
     console.error(`[halvor] The backup could not be restored, so the database was left as it was: ${r.stderr}`);
     return;
   }
-  psql(['-d', 'postgres', '-qc', 'DROP DATABASE halvor', '-c', 'ALTER DATABASE halvor_restore RENAME TO halvor']);
+  try {
+    const old = keepOld();
+    if (old) log(`What was here before is kept as ${old}. To go back to it: halvor restore --from ${old}, then restart`);
+    psql(['-d', 'postgres', '-qc', 'DROP DATABASE halvor']);
+  } catch (e) {
+    // It cannot be copied, perhaps because it is damaged or the disk is full. It is put aside, not thrown away.
+    console.error(`[halvor] The data from before could not be copied, so it stays in the database halvor_before: ${e.message}`);
+    psql(['-d', 'postgres', '-qc', 'DROP DATABASE IF EXISTS halvor_before', '-c', 'ALTER DATABASE halvor RENAME TO halvor_before'], { stdio: ['ignore', 'pipe', 'ignore'] });
+  }
+  psql(['-d', 'postgres', '-qc', 'ALTER DATABASE halvor_restore RENAME TO halvor']);
   fs.rmSync(RESTORE_FILE);
   log('Restored');
 }
@@ -345,7 +368,7 @@ function backup() {
 function restore() {
   const daily = flag('from');
   if (daily) {
-    if (!NAME.test(daily) || !fs.existsSync(`${BACKUPS}/${daily}`)) die('That is not one of the daily backups. See them with: halvor backups');
+    if (!(NAME.test(daily) || BEFORE.test(daily)) || !fs.existsSync(`${BACKUPS}/${daily}`)) die('That is not one of the backups kept here. See them with: halvor backups');
     fs.copyFileSync(`${BACKUPS}/${daily}`, `${RESTORE_FILE}.part`);
     fs.renameSync(`${RESTORE_FILE}.part`, RESTORE_FILE);
     return log('Backup accepted. Restart Halvor to restore it: docker compose restart halvor');
@@ -369,8 +392,20 @@ function restore() {
 // database, which is then put back into an empty one and counted. A backup that
 // nobody ever restored is a hope, so an untested or failed one says so.
 
-const KEEP = 7, DAY = 24 * 3600e3, STATUS = `${BACKUPS}/status.json`, ASKED = `${BACKUPS}/asked`, TEST_DB = 'halvor_backup_test';
-const NAME = /^halvor-\d{4}-\d{2}-\d{2}-\d{6}\.dump$/;
+const KEEP = { days: 7, weeks: 5, months: 12 }, KEEP_BEFORE = 3, DAY = 24 * 3600e3, STATUS = `${BACKUPS}/status.json`, ASKED = `${BACKUPS}/asked`, TEST_DB = 'halvor_backup_test';
+const NAME = /^halvor-\d{4}-\d{2}-\d{2}-\d{6}\.dump$/, BEFORE = /^before-restore-\d{4}-\d{2}-\d{2}-\d{6}\.dump$/;
+const stampOf = (d) => new Date(d - d.getTimezoneOffset() * 60e3).toISOString().replace(/[T:]/g, (x) => (x === 'T' ? '-' : '')).slice(0, 17);
+/**
+ * Which backups stay: the last 7, and the newest of each of the last 5 weeks
+ * and 12 months, so that a mistake found late can still be undone.
+ */
+function staying(names) {
+  const all = names.filter((f) => NAME.test(f)).sort().reverse(), keep = new Set(all.slice(0, KEEP.days));
+  const newest = (key, n) => { const seen = new Set(); for (const f of all) { const k = key(f); if (!seen.has(k)) { if (seen.size === n) break; seen.add(k); keep.add(f); } } };
+  newest((f) => { const d = Date.parse(f.slice(7, 17)) / DAY; return Math.floor((d + 3) / 7); }, KEEP.weeks); // day 0 was a Thursday, so weeks start on Monday
+  newest((f) => f.slice(7, 14), KEEP.months);
+  return all.filter((f) => keep.has(f));
+}
 const readStatus = () => { try { return JSON.parse(fs.readFileSync(STATUS, 'utf8')); } catch { return {}; } };
 const writeStatus = (x) => { fs.writeFileSync(`${STATUS}.new`, JSON.stringify(x), { mode: 0o600 }); fs.renameSync(`${STATUS}.new`, STATUS); };
 const said = (cmd, args) => new Promise((resolve, reject) => {
@@ -389,7 +424,7 @@ async function countRows(c) {
 }
 
 async function backupOnce() {
-  const started = new Date(), stamp = new Date(started - started.getTimezoneOffset() * 60e3).toISOString().replace(/[T:]/g, (x) => (x === 'T' ? '-' : '')).slice(0, 17);
+  const started = new Date(), stamp = stampOf(started);
   const file = `halvor-${stamp}.dump`, part = `${BACKUPS}/${file}.part`;
   try {
     // The dump and the count look at the same moment, however much is typed meanwhile.
@@ -414,9 +449,9 @@ async function backupOnce() {
     fs.renameSync(part, `${BACKUPS}/${file}`);
     const good = { at: started.toISOString(), file, bytes: fs.statSync(`${BACKUPS}/${file}`).size, tables: Object.keys(was).length, rows: Object.values(was).reduce((a, b) => a + b, 0) };
     // Only after a new one is proved good does an old one go.
-    const old = fs.readdirSync(BACKUPS).filter((f) => NAME.test(f)).sort().slice(0, -KEEP);
-    for (const f of old) fs.rmSync(`${BACKUPS}/${f}`);
-    writeStatus({ ok: true, at: good.at, good, kept: fs.readdirSync(BACKUPS).filter((f) => NAME.test(f)).sort().reverse() });
+    const kept = staying(fs.readdirSync(BACKUPS));
+    for (const f of fs.readdirSync(BACKUPS)) if (NAME.test(f) && !kept.includes(f)) fs.rmSync(`${BACKUPS}/${f}`);
+    writeStatus({ ok: true, at: good.at, good, kept });
     log(`Daily backup made and tested: ${file}`);
   } catch (e) {
     fs.rmSync(part, { force: true });
@@ -442,6 +477,7 @@ async function dailyBackups() {
 
 function listBackups() {
   const s = readStatus();
+  if (fs.existsSync(BACKUPS)) for (const f of fs.readdirSync(BACKUPS).filter((x) => BEFORE.test(x)).sort().reverse()) console.log(`${f}\tmade just before a restore`);
   if (!s.at) return log('No daily backup yet. The first one is made soon after the first account.');
   for (const f of s.kept || []) console.log(`${f}\ttested`);
   if (!s.ok) console.log(`The last one, ${s.at}, failed: ${s.error}`);
@@ -486,6 +522,9 @@ const commands = {
   'create-user': createUser, 'reset-password': resetPassword, 'turn-off-code': turnOffCode, 'list-users': listUsers,
   health: async () => process.exit((await healthy()) ? 0 : 1),
 };
-const command = commands[process.argv[2] || 'start'];
-if (!command) die(`Unknown command. Use one of: ${Object.keys(commands).join(', ')}`);
-Promise.resolve(command()).catch((e) => die(e.stack || e.message));
+if (require.main === module) {
+  const command = commands[process.argv[2] || 'start'];
+  if (!command) die(`Unknown command. Use one of: ${Object.keys(commands).join(', ')}`);
+  Promise.resolve(command()).catch((e) => die(e.stack || e.message));
+}
+module.exports = { staying };

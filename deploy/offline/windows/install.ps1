@@ -81,7 +81,7 @@ if ($LASTEXITCODE -ne 0) {
 wsl.exe --terminate Halvor | Out-Null # so that it starts next with its own settings
 
 foreach ($file in 'Halvor.ps1', 'Halvor.ico') { Copy-Item (Join-Path $PSScriptRoot $file) $Dir -Force }
-foreach ($cmd in 'Back up Halvor.cmd', 'Reset password.cmd') {
+foreach ($cmd in 'Back up Halvor.cmd', 'Restore Halvor.cmd', 'Reset password.cmd') {
   Get-Content (Join-Path $PSScriptRoot $cmd) | Set-Content (Join-Path $Dir $cmd) -Encoding Ascii
 }
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Desktop')) 'Halvor.lnk'))
