@@ -60,7 +60,7 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
   };
   const [A, B, E, AP, VI] = people.map(as);
   const file = (bytes, name, fields) => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v); f.append('file', new Blob([bytes]), name); return f; };
-  const live = (as_, id, extra = {}) => as_('GET', `/models/${id}`).then((r) => as_('POST', `/models/${id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', reason: 'Read the validation', seen: r.body.open_if_live[extra.to || 'Live'], seen_record: r.body.before_live.seen, ...extra }));
+  const live = (as_, id, extra = {}) => as_('GET', `/models/${id}`).then((r) => as_('POST', `/models/${id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', committee_later: true, reason: 'Read the validation', seen: r.body.open_if_live[extra.to || 'Live'], seen_record: r.body.before_live.seen, ...extra }));
   /** Scored, tier approved and validated: what an approval needs first. */
   const readied = async (id) => { await E('PUT', `/models/${id}/scores`, { scores: Array(11).fill(1), scored_by: 'Analyst' }); await A('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'CRO', reason: 'Agreed', seen: { score: 0, tier: 'Low' } }); return A('POST', `/models/${id}/validations`, { reason: 'Before going live', finished_on: todayIST(), validator: 'V', independent: true, outcome: 'Fit for use', summary: 'Good' }); };
   try {

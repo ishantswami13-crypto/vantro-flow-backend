@@ -124,7 +124,7 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       const exc = { to: 'Live with exception', ends_on: new Date(Date.parse(today) + 60 * 864e5).toISOString().slice(0, 10), controls: 'A person checks every refusal' };
       await A('POST', `${url}/go-live`, { step: 'ask', done_by: 'Ravi', reason: why, ...exc });
       r = await E('POST', `${url}/go-live`, { step: 'ask', done_by: 'Ed', reason: why, ...exc });
-      const yes = (who, more = {}) => who('POST', `${url}/go-live`, { step: 'approve', done_by: 'Someone', reason: why, seen: r.body.open_if_live[exc.to], seen_record: r.body.before_live.seen, ...exc, ...more });
+      const yes = (who, more = {}) => who('POST', `${url}/go-live`, { step: 'approve', done_by: 'Someone', committee_later: true, reason: why, seen: r.body.open_if_live[exc.to], seen_record: r.body.before_live.seen, ...exc, ...more });
       assert.equal((await yes(A)).body.code, 'SECOND_PERSON');
 
       const paper = await text((await A('POST', `${url}/paper`, {})).buf);

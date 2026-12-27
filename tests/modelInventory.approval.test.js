@@ -67,7 +67,7 @@ test('over HTTP: an approval that stays true', { skip: ready ? false : 'needs DA
   const add = async (ref, extra) => (await E('POST', '/models', { model_ref: ref, name: `Model ${ref}`, kind: 'Model', status: 'Proposed', version: '1.0', model_type: 'Statistical', intended_use: 'Personal loans', ...extra })).body.model.id;
   const tier = async (id, by = E) => { await by('PUT', `/models/${id}/scores`, { scores: Array(11).fill(1), scored_by: 'Analyst' }); await A('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'CRO', reason: 'Agreed', seen: { score: 0, tier: 'Low' } }); };
   const validate = (id, outcome = 'Fit for use') => E('POST', `/models/${id}/validations`, { reason: 'Before going live', finished_on: today, validator: 'V', independent: true, outcome, summary: 'Read' });
-  const go = async (who, id, x) => { const d = (await who('GET', `/models/${id}`)).body, to = x?.to || 'Live'; return who('POST', `/models/${id}/go-live`, { step: 'approve', to, done_by: 'Asha', reason: 'Read it', seen: d.open_if_live[to], seen_record: d.before_live.seen, ...x }); };
+  const go = async (who, id, x) => { const d = (await who('GET', `/models/${id}`)).body, to = x?.to || 'Live'; return who('POST', `/models/${id}/go-live`, { step: 'approve', to, done_by: 'Asha', committee_later: true, reason: 'Read it', seen: d.open_if_live[to], seen_record: d.before_live.seen, ...x }); };
   const ask = (id, x) => E('POST', `/models/${id}/go-live`, { step: 'ask', to: 'Live', done_by: 'Ed', reason: 'Ready', ...x });
   try {
     for (const [u, access] of [[ed, 'Editor'], [ap, 'Approver']]) await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, $3)`, [u.id, a.id, access]);
