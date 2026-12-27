@@ -28,6 +28,8 @@ async function dbReady() {
 async function createTenant(pool, label = 'tenant') {
   const email = `decisions-${label}-${crypto.randomBytes(4).toString('hex')}@golden-fixture.invalid`;
   const r = await pool.query(`INSERT INTO users (email, business_name) VALUES ($1, $2) RETURNING id`, [email, `Golden Fixture ${label}`]);
+  // The session that tokenFor() names. Its id is the account's, so a test can make a token without the database.
+  await pool.query(`INSERT INTO auth_sessions (family_id, user_id, refresh_hash, client, expires_at) VALUES ($1, $1, $2, 'web', now() + interval '1 day')`, [r.rows[0].id, crypto.randomUUID()]);
   return { id: r.rows[0].id, email };
 }
 
@@ -73,7 +75,7 @@ async function seedGolden(pool, userId, asOfIso) {
 }
 
 function tokenFor(user) {
-  return jwt.sign({ userId: user.id, email: user.email }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
+  return jwt.sign({ userId: user.id, email: user.email, sid: user.id, web: true }, process.env.JWT_SECRET, { algorithm: 'HS256', expiresIn: '1h' });
 }
 
 async function startServer(extraEnv = {}) {

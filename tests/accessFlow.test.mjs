@@ -6,10 +6,9 @@
 // non-admin access, illegal transitions, rate limiting.
 import { createRequire } from 'node:module';
 import { randomUUID, createHash } from 'node:crypto';
-import { makeChecker, openPool, seedUser, deleteUsers, startServer } from './helpers/httpHarness.mjs';
+import { makeChecker, openPool, seedUser, deleteUsers, startServer, mintToken } from './helpers/httpHarness.mjs';
 
 const require = createRequire(import.meta.url);
-const jwt = require('jsonwebtoken');
 const { check, done } = makeChecker();
 const PORT = 3923;
 
@@ -25,7 +24,7 @@ async function main() {
     const adminId = randomUUID();
     await pool.query(`INSERT INTO users (id, email, password_hash, business_name, email_verified) VALUES ($1, $2, 'x', 'Admin', true)`, [adminId, adminEmail]);
     users.push(adminId);
-    const adminToken = jwt.sign({ userId: adminId, email: adminEmail }, process.env.JWT_SECRET, { expiresIn: '10m' });
+    const adminToken = await mintToken(pool, adminId, adminEmail);
 
     server = await startServer(PORT, {
       ADMIN_EMAILS: adminEmail, ACCESS_AUTO_APPROVE: 'false', ACCESS_APPLY_LIMIT_PER_HOUR: '6',

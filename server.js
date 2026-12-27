@@ -745,7 +745,7 @@ async function issueWebSession(res, user) {
   // The session is kept on the server (lib/auth/sessions.js), so signing out ends
   // it for every copy of the token, not only for this browser.
   const sid = await webSessions.openWebSession(getPool(), user);
-  const token = jwt.sign({ userId: user.id, email: user.email, sid }, JWT_SECRET, { expiresIn: '30d' });
+  const token = jwt.sign({ userId: user.id, email: user.email, sid, web: true }, JWT_SECRET, { expiresIn: '30d' });
   return { token, csrf_token: setSessionCookies(res, token) };
 }
 
@@ -849,11 +849,12 @@ function authMiddleware(req, res, next) {
 }
 
 // Every token carries a session id (sid), in a browser as in the apps: signing
-// out must take effect on the next request, not when the token expires. Tokens
-// from before browsers had one have no sid and run out by themselves.
+// out must take effect on the next request, not when the token expires. Browser
+// tokens from before that have no sid. Nothing could end one, not even a new
+// password, so they are refused and the person signs in once more.
 function continueIfSessionActive(req, res, next) {
   const sid = req.user && req.user.sid;
-  if (!sid) return next();
+  if (!sid) return res.status(401).json({ error: 'Sign in again', code: 'SESSION_INVALID' });
   require('./lib/auth/sessions').isActive(getPool(), sid)
     .then((active) => (active ? next() : res.status(401).json({ error: 'Session ended', code: 'SESSION_INVALID' })))
     .catch((err) => {
@@ -6830,7 +6831,7 @@ app.post('/api/ai-chat', authMiddleware, async (req, res) => {
   let { messages } = req.body;
   const user_id = authenticatedUserId(req);
   if (!user_id || !messages) return res.status(400).json({ error: 'Missing messages' });
-  const readOnly = !!req.user?.sid || req.body?.mode === 'read_only';
+  const readOnly = webSessions.isAppToken(req.user) || req.body?.mode === 'read_only';
   const allowedTools = allowedToolsFor({ native: readOnly });
   {
     // Only the conversation itself, on every surface: a client cannot inject

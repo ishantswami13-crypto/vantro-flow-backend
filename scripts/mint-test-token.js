@@ -66,12 +66,16 @@ async function main() {
     if (!email) email = `test-${userId}@local.dev`;
   }
 
-  // Same shape/claims as server.js's real login routes.
-  const token = jwt.sign({ userId, email }, JWT_SECRET, { expiresIn: '30d' });
+  // Same shape/claims as server.js's real login routes. The server refuses a
+  // token without a session, so one is opened in its database (DATABASE_URL).
+  const { getPool } = require('../lib/db/pg');
+  const sid = await require('../lib/auth/sessions').openWebSession(getPool(), { id: userId });
+  await getPool().end();
+  const token = jwt.sign({ userId, email, sid, web: true }, JWT_SECRET, { expiresIn: '30d' });
 
   console.log(token);
   console.error(`\n[mint-test-token] Minted 30d token for userId=${userId} email=${email}`);
   console.error(`[mint-test-token] Load into the app with: localStorage.setItem('vantro_token', '<token>')`);
 }
 
-main();
+main().catch((err) => { console.error(`[FATAL] No token: ${err.message}`); process.exit(1); });
