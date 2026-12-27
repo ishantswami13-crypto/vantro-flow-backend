@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const XLSX = require('xlsx');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
+const { day: pdfDay } = require('../lib/domain/modelInventory/pdfKit');
 const { getPool } = require('../lib/db/pg');
 const C = require('../lib/domain/modelInventory/catalog');
 
@@ -84,10 +85,12 @@ test('model inventory over HTTP', async (t) => {
       assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: '', reason: 'Agreed', seen })).status, 400);
       assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: 'Ravi', reason: 'Agreed', seen: { score: 1, tier: 'Low' } })).status, 409, 'the score shown must be the score now');
       assert.equal((await A('POST', `${url}/tier-decision`, { action: 'change', tier: 'High', decided_by: 'Ravi', reason: 'Agreed', seen })).status, 400);
-      r = await A('POST', `${url}/tier-decision`, { action: 'change', tier: 'Medium', decided_by: 'Ravi', reason: 'Used for a small book', seen });
+      const lower = { action: 'change', tier: 'Medium', decided_by: 'Ravi', reason: 'Used for a small book', seen };
+      assert.equal((await A('POST', `${url}/tier-decision`, lower)).body.code, 'NEEDS_COMMITTEE', 'nobody lowers a tier without a decision on paper');
+      r = await A('POST', `${url}/tier-decision`, { ...lower, committee_on: r.body.model.scored_on, committee_minute: '14/2026' });
       assert.equal(r.status, 201);
       assert.deepEqual([r.body.model.tier, r.body.model.tier_approved], ['Medium', true]);
-      assert.deepEqual([r.body.decisions[0].decided_by, r.body.decisions[0].reason, r.body.decisions[0].account_email], ['Ravi', 'Used for a small book', a.email]);
+      assert.deepEqual([r.body.decisions[0].decided_by, r.body.decisions[0].reason, r.body.decisions[0].account_email], ['Ravi', `Used for a small book. Decided on ${pdfDay(r.body.model.scored_on)}, minute 14/2026.`, a.email]);
       r = await A('PUT', `${url}/scores`, { scores: Array(11).fill(1), scored_by: 'Sana' });
       assert.deepEqual([r.body.model.calc.tier, r.body.model.tier, r.body.model.tier_approved], ['Low', 'Medium', false]);
     });

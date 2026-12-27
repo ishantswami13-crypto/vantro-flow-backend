@@ -170,7 +170,7 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       const last = (await go('January to September', bad)).body.test, d = (await O('GET', `/models/${one}`)).body, mine = d.suggestions.filter((s) => s.source.deep_test_id);
       assert.deepEqual([...new Set(mine.map((s) => s.source.label))], ['January to September']);
       assert.deepEqual(d.deep_tests.map((x) => [x.title, x.label]), [['Score replay', 'January to September'], ['Score replay', 'First try']]);
-      r = await E('POST', `/models/${one}/validations`, { outcome: 'Fit for use', reason: 'Before going live', finished_on: today, validator: 'Audit team', independent: true, summary: 'Every score was added up again', runs: [{ kind: 'deep', id: last.id }] });
+      r = await E('POST', `/models/${one}/validations`, { outcome: 'Fit for use', reason: 'Before going live', finished_on: today, validator: 'Audit team', independent: true, summary: 'Every score was added up again', runs: [{ kind: 'deep', id: last.id }], runs_why: 'The points table on record is older than the live one' });
       assert.ok(r.status < 300, JSON.stringify(r.body));
       const v = r.body.model.life.validations[0].id, rep = (await O('GET', `/validations/${v}`)).body;
       assert.deepEqual([rep.runs[0].title, rep.runs[0].state, rep.lacks.some((x) => /test run/.test(x))], ['Score replay, January to September', 'Something was found', false]);

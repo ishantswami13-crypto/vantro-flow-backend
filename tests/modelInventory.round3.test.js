@@ -65,7 +65,7 @@ test('headings and words people use in their own lists are read', async () => {
   const { match: [m] } = await readWorkbook(list, 'list.csv', { today }), book = await readWorkbook(list, 'list.csv', { today, columns: JSON.stringify({ sheet: m.sheet, row: m.row, map: m.map }) });
   const [rule, model] = book.models;
   assert.deepEqual([rule.name, rule.values.owner, rule.values.status, rule.claimed, rule.values.last_validated_on, rule.values.kind, rule.values.model_type], ['Credit policy', 'Meera', 'Live', 'High', '2026-01-15', 'Rule', undefined]);
-  assert.deepEqual([model.values.kind, model.values.model_type], [undefined, 'Statistical']);
+  assert.deepEqual([model.values.kind, model.values.model_type], ['Model', 'Statistical']);
   assert.ok(book.notes.some((n) => /"Policy rules" in .* was read as a fixed rule/.test(n)), book.notes.join(' '));
 });
 

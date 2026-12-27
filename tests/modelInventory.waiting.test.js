@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 const { getPool } = require('../lib/db/pg');
 const { waiting, namesOf } = require('../lib/domain/modelInventory/waiting');
+const { documentText } = require('../lib/domain/modelInventory/documentText');
 const { meeting, meetingPaper } = require('../lib/domain/modelInventory/waitingPaper');
 const { computeModel, todayIST, addMonths } = require('../lib/domain/modelInventory/logic');
 const LC = require('../lib/domain/modelInventory/lifecycle');
@@ -85,13 +86,16 @@ test('the paper lists every request, and keeps the rest to two pages', async () 
   assert.deepEqual([m.decide.length, m.exceptions.length], [14, 9]);
   assert.ok(m.late.length > 7 && m.late.every((r) => r.holds === 'It is live with this open'));
   assert.ok(m.decide[0].open.includes('Validation missing') && !m.decide[0].open.includes('Waiting for approval to go live'));
-  // Fourteen people asked for something, so all fourteen are on it. Without requests it is two pages at most.
+  // Fourteen people asked for something, so all fourteen are on it. Without requests it is two pages at most, with the full list behind them.
   const rest = facts(many.slice(14));
   for (const x of [f, rest, facts([])]) {
     const pdf = await meetingPaper({ ...x, organisation: 'Example', preparedBy: 'a@example.invalid' });
     assert.equal(pdf.subarray(0, 5).toString(), '%PDF-');
     if (process.env.KEEP_PAPERS) require('fs').writeFileSync(`${process.env.KEEP_PAPERS}/meeting-${x.models.length}.pdf`, pdf);
-    assert.ok(pages(pdf) >= 1 && pages(pdf) <= (x === f ? 6 : 2), `${pages(pdf)} pages`);
+    assert.ok(pages(pdf) >= 1 && pages(pdf) <= (x === f ? 9 : x === rest ? 4 : 1), `${pages(pdf)} pages`);
+    // What does not fit on the two pages for signing is on the list behind them, every line of it.
+    const read = await documentText(pdf, 'x.pdf'), said = (read.text || read).replace(/\s+/g, ' '), l = meeting(x).late;
+    assert.equal((said.split('Full list: who is late')[1] || '').split('Never done').length - 1, l.length > 7 ? l.filter((r) => !r.due_on).length : 0);
   }
 });
 
@@ -138,7 +142,7 @@ test('over HTTP: the list, who sees what, and the paper', { skip: ready ? false 
     const demo = await A('GET', '/waiting');
     assert.ok(demo.body.yours.length > 5);
     const paper = await A('POST', '/waiting/paper', {});
-    assert.ok(pages(paper.buf) <= 2, `${pages(paper.buf)} pages`);
+    assert.ok(pages(paper.buf) <= 3, `${pages(paper.buf)} pages`);
     if (process.env.KEEP_PAPERS) { require('fs').writeFileSync(`${process.env.KEEP_PAPERS}/meeting-demo.pdf`, paper.buf); require('fs').writeFileSync(`${process.env.KEEP_PAPERS}/waiting-demo.json`, JSON.stringify(demo.body, null, 1)); }
   } finally {
     await A('DELETE', '/demo');
