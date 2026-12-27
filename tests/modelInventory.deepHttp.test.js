@@ -46,6 +46,7 @@ test('over HTTP: a points table, a replay, its findings, its report, and nothing
 
     const look = await A('POST', `/models/${id}/deep/replay/look`, { options: M.REPLAY }, [file]);
     assert.equal(look.status, 200, JSON.stringify(look.body));
+    assert.deepEqual([look.body.dates, look.body.guess.final, look.body.groups], [{ from: '2026-01-01', to: '2026-09-27' }, 'final', ['channel', 'product']], 'what became of a loan is no group');
     for (const bad of [{ label: '' }, { data_to: '2999-01-01' }, { run_by: '' }, { options: '{' }, { options: { ...M.REPLAY, score: 'none' } }]) assert.equal((await A('POST', `/models/${id}/deep/replay`, { ...run, ...bad }, [file])).status, 400, JSON.stringify(bad));
     assert.equal((await A('POST', `/models/${id}/deep/replay`, run, [])).status, 400);
     assert.equal((await A('POST', `/models/${id}/deep/constructor`, run, [file])).status, 404);
