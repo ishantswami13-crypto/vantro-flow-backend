@@ -9,6 +9,7 @@ const assert = require('node:assert/strict');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 const { getPool } = require('../lib/db/pg');
 const DR = require('../lib/domain/modelInventory/drills');
+const SP = require('../lib/domain/modelInventory/switchPlan');
 const { pointsOf, pointsList, POINTS } = require('../lib/domain/modelInventory/points');
 const { computeModel, todayIST } = require('../lib/domain/modelInventory/logic');
 const { FIELDS } = require('../lib/domain/modelInventory/catalog');
@@ -38,6 +39,20 @@ test('the result of a drill follows from the answers and the target', () => {
   assert.deepEqual([DR.resultOf(yes, 9, 15), DR.resultOf(yes, 9, null), DR.resultOf(yes, 15.1, 15), DR.resultOf({ ...yes, nothing_calls: false }, 9, 15), DR.resultOf({ ...yes, stopped: false }, null, 15)], ['Pass', 'Pass', 'Partly', 'Partly', 'Fail']);
   const d = DR.settle({ created_at: '2026-12-17T05:32:00Z', steps: [{ kind: 'Note', created_at: '2026-12-17T05:34:00Z' }, { kind: 'Stopped', created_at: '2026-12-17T05:41:00+00:00' }] });
   assert.deepEqual([d.state, d.minutes, d.steps[0].minute], ['Stopped', 9, 2]);
+});
+
+test('the switch-off plan holds live models only, the highest risk first, and says what is missing', () => {
+  const m = (ref, x) => ({ id: ref, name: ref, model_ref: ref, status: 'Live', tier: 'Low', claims: {}, attention: [], ...x });
+  const steps = { detail: { steps: '1. Turn it off\n\n 2) Check the queue', target_minutes: '15' }, said_by: 'Asha', created_at: '2026-12-01T00:00:00Z' };
+  const rows = SP.planRows([
+    m('L-1'), m('R-1', { kind: 'Rule' }), m('P-1', { status: 'Proposed' }), m('D-1', { status: 'Decommissioned' }),
+    m('H-1', { tier: 'High', switch_off_by: 'Head', fallback: 'Staff', claims: { switch_off: steps } }), m('H-2', { tier: 'High', attention: ['Switch-off test overdue'] }),
+  ], new Map([['H-1', { result: 'Pass', on: '2026-12-01', minutes: 4 }], ['H-2', { result: 'Pass', on: '2025-12-01', minutes: null }]]));
+  assert.deepEqual(rows.map((r) => r.id), ['H-1', 'H-2', 'L-1']);
+  assert.deepEqual([rows[0].steps, rows[0].target_minutes, rows[0].open], [['Turn it off', 'Check the queue'], 15, []]);
+  assert.equal(rows[1].open.at(-1), 'The next test is overdue');
+  assert.equal(rows[2].open.length, 4);
+  assert.deepEqual(SP.counts(rows), { live: 3, named: 1, takes_over: 1, steps: 1, passed: 1 });
 });
 
 const ready = !!process.env.DATABASE_URL && !!process.env.JWT_SECRET;
@@ -94,6 +109,17 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     assert.equal((await A('POST', `/drills/${third}/steps`, { kind: 'Cancelled' })).body.drills[0].state, 'Cancelled');
     assert.equal((await A('GET', `/models/${id}`)).body.tests.length, 2);
 
+    // The plan: written on the model, shown in one list, and never seen by another lender.
+    const plan = { claim: 'switch_off', steps: 'Turn the setting off\nCheck that nothing calls it', target_minutes: '15', said_by: 'Asha' };
+    for (const bad of [{ steps: '' }, { target_minutes: '0' }, { target_minutes: 'soon' }, { steps: Array(21).fill('Step').join('\n') }]) assert.equal((await A('POST', `/models/${id}/claims`, { ...plan, ...bad })).status, 400, JSON.stringify(bad));
+    assert.equal((await B('POST', `/models/${id}/claims`, plan)).status, 404);
+    assert.equal((await A('POST', `/models/${id}/claims`, plan)).status, 201);
+    const row = (await A('GET', '/switch-plan')).body.rows[0];
+    assert.deepEqual([row.who, row.steps.length, row.target_minutes, row.test.result, row.open], ['Head of collections', 2, 15, 'Fail', ['The last test was not passed']]);
+    assert.deepEqual((await B('GET', '/switch-plan')).body.rows, []);
+    const pdf = await fetch(`${srv.base}/api/model-inventory/switch-plan`, { method: 'POST', headers: { Authorization: `Bearer ${tokenFor(a)}` } });
+    assert.deepEqual([pdf.status, Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString()], [200, '%PDF-']);
+
     const other = (await A('POST', '/points/models', { name: 'Loan score' })).body.id;
     await A('POST', `/models/${other}/drills`, start);
     assert.equal((await A('DELETE', `/models/${other}`)).status, 409, 'a model with a drill stays');
@@ -104,6 +130,7 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     const demo = (await A('GET', '/drills')).body.drills;
     assert.deepEqual(demo.map((d) => [d.model_ref, d.minutes, d.result]), [['CR-01', 4, 'Pass'], ['CO-02', 15, 'Partly']]);
     assert.deepEqual((await A('GET', '/trust')).body.problems, []);
+    assert.deepEqual((await A('GET', '/switch-plan')).body.counts, { live: 10, named: 9, takes_over: 10, steps: 8, passed: 1 });
     await A('DELETE', '/demo');
   } finally {
     await srv.stop();
