@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 
 const root = path.join(__dirname, '..'), at = (...p) => path.join(root, ...p);
 const OUT = at('lib/domain/modelInventory/halvor-file-check.html');
-const SOURCES = ['scripts/file-check/page.js', 'scripts/file-check/page.html', 'lib/domain/modelInventory/signedFile.js'];
+const SOURCES = ['scripts/file-check/page.mjs', 'scripts/file-check/page.html', 'lib/domain/modelInventory/signedFile.js'];
 const source = () => crypto.createHash('sha256').update(SOURCES.map((f) => fs.readFileSync(at(f), 'utf8').replace(/\r\n/g, '\n')).join('\n')).digest('hex');
 
 if (require.main === module) {

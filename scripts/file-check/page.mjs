@@ -1,4 +1,5 @@
 // The script of halvor-file-check.html. Bundled by scripts/build-file-check.js.
+/* global document */
 import { ml_dsa65 } from '@noble/post-quantum/ml-dsa.js';
 import { ed25519 } from '@noble/curves/ed25519.js';
 import { sha256 } from '@noble/hashes/sha2.js';
