@@ -140,7 +140,7 @@ test('over HTTP: a validation holds its findings, runs and files, and the report
       const pdf = await B('GET', `/validations/${vid}/pdf`);
       if (process.env.KEEP_PAPERS) require('fs').writeFileSync(`${process.env.KEEP_PAPERS}/validation.pdf`, pdf.buf);
       const say = await text(pdf.buf);
-      for (const x of ['One group is approved much less often: Gender, Q1', 'Fixed on', 'Left for later', 'Workpaper', '63.8%', 'Too low' && 'Result: One group is approved much less often', 'Switch-off test on', '12', 'retest.py', web.files[0].sha256.slice(0, 40), a.email.slice(0, 8)]) assert.ok(say.includes(x), `${x} in ${say}`);
+      for (const x of ['One group is approved much less often: Gender, Q1', 'Fixed on', 'Left for later', 'Workpaper', '63.8%', 'Too low' && 'Result: One group is treated much worse', 'Switch-off test on', '12', 'retest.py', web.files[0].sha256.slice(0, 40), a.email.slice(0, 8)]) assert.ok(say.includes(x), `${x} in ${say}`);
       const paper = await B('POST', `/models/${id}/paper`, {});
       if (process.env.KEEP_PAPERS) require('fs').writeFileSync(`${process.env.KEEP_PAPERS}/paper.pdf`, paper.buf);
       const p = await text(paper.buf);
