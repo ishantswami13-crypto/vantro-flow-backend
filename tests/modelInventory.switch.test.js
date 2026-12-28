@@ -67,11 +67,17 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
         await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, 'Admin')`, [d.id, c.id]);
         const m = (await C('POST', '/models', { model_ref: 'T-1', name: 'Two', status: 'Live', kind: 'Model', fallback: 'An officer' })).body.model.id, to = (url, who = C) => who('PUT', `/models/${m}/gateway`, { url });
         assert.equal((await to(`${model.origin}/v1`)).status, 200); assert.equal((await C('PUT', '/team/two-people', { on: true })).status, 200);
-        assert.equal((await to(`${spare.origin}/v2`)).body.code, 'SECOND_PERSON'); assert.equal((await C('GET', `/models/${m}`)).body.gateway.set.url, `${model.origin}/v1`, 'nothing was saved');
-        assert.equal((await sw({ action: 'off', decided_by: 'Asha', reason: 'It moves to a new server' }, C, m)).status, 201);
-        assert.equal((await to(`${spare.origin}/v2`, D)).status, 200);
-        assert.equal((await sw({ action: 'on', decided_by: 'Asha', reason: 'It has moved now' }, C, m)).body.code, 'SECOND_PERSON', 'the one who switched it off');
-        assert.equal((await sw({ action: 'on', decided_by: 'Ravi', reason: 'It has moved now' }, D, m)).body.code, 'SECOND_PERSON', 'the one who moved it');
+        const second = async (r) => { const x = await r; assert.deepEqual([x.status, x.body.code], [403, 'SECOND_PERSON'], JSON.stringify(x.body).slice(0, 200)); }, off = (who, drill = false) => sw({ action: 'off', decided_by: 'Asha', reason: 'It moves to a new server', drill }, who, m), on = (who) => sw({ action: 'on', decided_by: 'Asha', reason: 'It has moved now' }, who, m);
+        const v1 = `${model.origin}/v1`, v2 = `${spare.origin}/v2`, fall = (url, fallback_url, who = C) => who('PUT', `/models/${m}/gateway`, { url, fallback_url });
+        await second(to(v2)); assert.equal((await C('GET', `/models/${m}`)).body.gateway.set.url, v1, 'nothing was saved');
+        await second(fall(v1, v2)); await second(C('DELETE', `/models/${m}/gateway`));
+        assert.equal((await off(C, true)).status, 201); await second(to(v2)); await second(C('DELETE', `/models/${m}/gateway`)); assert.equal((await on(C)).status, 201, 'a drill ends as before');
+        // Really off: the one who switched it off does not choose the fallback, and neither starts it alone after moving it.
+        assert.equal((await off(C)).status, 201); await second(fall(v1, v2)); assert.equal((await fall(v1, v2, D)).status, 200);
+        assert.equal((await fall(`${model.origin}/v3`, v2)).status, 200); await second(on(C)); assert.equal((await on(D)).status, 200 + 1);
+        assert.equal((await off(C)).status, 201); assert.equal((await fall(v1, v2, D)).status, 200); await second(on(D)); assert.equal((await on(C)).status, 201, 'someone else moved it, so two people took part');
+        // Taking the address out while it is off does not open the way for one person later.
+        assert.equal((await off(C)).status, 201); assert.equal((await C('DELETE', `/models/${m}/gateway`)).status, 200); assert.equal((await on(D)).status, 201); await second(to(v2));
       } finally { await deleteTenant(pool, d.id); await deleteTenant(pool, c.id); }
     });
 

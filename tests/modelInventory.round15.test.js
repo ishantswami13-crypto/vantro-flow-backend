@@ -50,6 +50,8 @@ test('an older training stays in view, and news from the Ombudsman does not take
   const at = (id, claim, detail) => ({ model_id: 'm', claim, detail, created_at: `2026-0${id}-01T06:00:00Z` });
   const c = newestClaims([at(1, 'training', { trained_on: '2025-01-01', who: 'Pune' }), at(2, 'training', { trained_on: '2026-01-01', who: 'Delhi' }), at(3, 'built_on', { base: 'A' }), at(4, 'built_on', { base: 'A', revision: '1' }), at(5, 'built_on', { base: 'A', revision: '2' })]).get('m');
   assert.deepEqual(c.training.earlier.map((e) => e.who), ['Pune']); assert.equal(c.built_on.changed_on, '2026-05-01', 'the first revision is no change, the second is');
+  const back = newestClaims([at(1, 'built_on', { base: 'A', revision: '1' }), at(2, 'built_on', { base: 'A', revision: '' }), at(3, 'built_on', { base: 'A', revision: '2' })]).get('m');
+  assert.equal(back.built_on.changed_on, '2026-03-01', 'a revision left empty in between hides nothing');
   const step = (o) => ({ kind: 'Ombudsman', step_on: '2026-12-01', ...o }), i = (steps) => settle({ severity: 'Low', customers: null, steps }).ombudsman;
   const news = i([step({ outcome: 'Still waiting', reference: 'N-1', due_on: '2027-01-05' }), step({ outcome: 'Still waiting' })]);
   assert.equal(news.due_on, '2027-01-05'); assert.equal(news.reference, 'N-1');
@@ -158,6 +160,8 @@ test('somebody with read-only access reports a problem, and an Editor answers it
     assert.equal((await base('llama 3 ')).body.model.claims.built_on.changed_on, null, 'the same words typed again are no change');
     r = await base('Qwen 3'); assert.equal(r.body.model.claims.built_on.changed_on, today); assert.ok(r.body.model.attention.includes('This version was not validated'));
     const data = (countries, abroad, more = {}) => claim({ claim: 'data_place', service: 'Zylo', sent: 'Names and amounts', countries, abroad, kept: '30 days', ...more });
+    for (const place of ['India. Disaster copy: USA', 'India (backup in Singapore)', 'Outside India', 'India us-east-1', 'Delhi and US']) assert.equal((await data(place, 'No')).body.field, 'countries', place);
+    for (const place of ['Mumbai, Maharashtra', 'AWS ap-south-1', 'With us in Chennai']) assert.equal((await data(place, 'No')).status, 201, place);
     assert.equal((await data('United States (us-east-1)', 'No')).body.field, 'countries'); assert.equal((await data('Mumbai, Hyderabad', 'No')).status, 201); assert.equal((await data('India and Singapore', 'Yes', { allowed: 'The Board' })).status, 201);
     const pack = await V('POST', `/models/${id}/staff-page`); assert.equal(pack.status, 200);
     assert.equal((await A('POST', `/models/${id}/switch`, { action: 'off', decided_by: 'Asha', reason: 'It gave the same score to everyone' })).status, 201);
