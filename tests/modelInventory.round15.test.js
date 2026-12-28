@@ -14,7 +14,7 @@ const { execFileSync } = require('child_process');
 const XLSX = require('xlsx');
 const { exhibits, label } = require('../lib/domain/modelInventory/evidencePack');
 const { inWords } = require('../lib/domain/modelInventory/historyBook');
-const { todayIST } = require('../lib/domain/modelInventory/logic');
+const { todayIST, summarise } = require('../lib/domain/modelInventory/logic');
 const { getPool } = require('../lib/db/pg');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 
@@ -25,6 +25,14 @@ test('one file behind two answers has one number, and what is not applicable has
   const f = { id: 'x', file_name: 'a.pdf' }, g = { id: 'y', file_name: 'b.pdf' }, proof = (files, items = []) => ({ files, items });
   const list = exhibits([{ paragraph: '16', state: 'Shown', proof: proof([f]) }, { paragraph: '17', state: 'Not applicable', proof: proof([{ id: 'z' }]) }, { paragraph: '18', state: 'Open', proof: proof([], [{ claim: 'Contract', model: { name: 'M' }, files: [g, f] }]) }]);
   assert.deepEqual(list.map((x) => [label(x.no), x.file.id, x.for.length]), [['Exhibit 001', 'x', 2], ['Exhibit 002', 'y', 1]]);
+});
+
+test('a model counts for the company whose service it runs on, and our own servers for nobody', () => {
+  const m = (id, vendor, service) => ({ id, name: id, model_ref: id, kind: 'Model', status: 'Live', vendor, tier: 'Low', missing: [], attention: [], claims: service ? { built_on: { detail: { service } } } : {} });
+  const top = (list) => summarise(list).limits.find((l) => l.key === 'oneVendor');
+  const x = top([m('a', 'Acme AI'), m('b', null, 'Acme AI, Mumbai region'), m('c', 'Other', 'ACME AI'), m('d', null, 'Our own servers')]);
+  assert.equal(x.vendor, 'Acme AI'); assert.equal(x.count, 3); assert.match(x.note, /2 of them run on its service/);
+  assert.equal(top([m('d', null, 'Our own servers')]).count, 0);
 });
 
 test('a line of history reads as words', () => {
@@ -89,6 +97,43 @@ test('files under numbers, history for an auditor, 12 months ago, and a check wi
     const bad = JSON.parse(fs.readFileSync(chain)); bad[1].line_hash = 'f'.repeat(64); fs.writeFileSync(chain, JSON.stringify(bad));
     assert.throws(run, /AssertionError/); fs.rmSync(dir, { recursive: true });
   } finally { await server.stop?.(); await server.close?.(); for (const u of [a, b]) await deleteTenant(pool, u.id); }
+});
+
+test('somebody with read-only access reports a problem, and an Editor answers it once', async (t) => {
+  const ready = await dbReady();
+  if (!ready.ok) { t.skip(ready.reason); return; }
+  const pool = getPool(), [a, v, o] = await Promise.all(['r15-e', 'r15-v', 'r15-o'].map((n) => createTenant(pool, n)));
+  await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, 'Viewer')`, [v.id, a.id]);
+  const server = await startServer({ FEATURE_MODEL_INVENTORY_ENABLED: 'true' });
+  const as = (u) => async (method, url, body) => {
+    const r = await fetch(`${server.base}/api/model-inventory${url}`, { method, headers: { Authorization: `Bearer ${tokenFor(u)}`, 'Content-Type': 'application/json' }, body: body && JSON.stringify(body) });
+    const buf = Buffer.from(await r.arrayBuffer()); let json = null;
+    try { json = JSON.parse(buf.toString()); } catch { /* a file */ }
+    return { status: r.status, body: json, buf };
+  };
+  const [A, V, O] = [as(a), as(v), as(o)], today = todayIST();
+  try {
+    const id = (await A('POST', '/models', { model_ref: 'M-1', name: 'Loan score', kind: 'Model', status: 'Live', owner: 'Asha', fallback: 'A credit officer decides' })).body.model.id;
+    const said = { what: 'The same score for every customer since the morning', seen_on: today, example: 'Case 118', reported_by: 'Meena' };
+    let r = await V('POST', `/models/${id}/problems`, said); assert.equal(r.status, 201, r.body?.error);
+    const p = r.body.problems[0]; assert.equal(p.account_email, v.email);
+    assert.equal((await V('POST', `/models/${id}/problems`, said)).status, 409, 'not twice'); assert.equal((await V('POST', `/models/${id}/problems`, { ...said, what: '' })).body.field, 'what');
+    assert.equal((await O('POST', `/models/${id}/problems`, said)).status, 404, 'another lender'); assert.equal((await O('POST', `/problems/${p.id}/answer`, { outcome: 'No incident', answer: 'It is by design', answered_by: 'X' })).status, 404);
+    assert.equal((await V('POST', `/problems/${p.id}/answer`, { outcome: 'No incident', answer: 'It is by design', answered_by: 'X' })).status, 403);
+    assert.match(JSON.stringify((await A('GET', '/waiting')).body), /Answer a problem that a user reported/);
+    assert.equal((await A('POST', `/problems/${p.id}/answer`, { outcome: 'Incident', answer: 'The bureau feed is down', answered_by: 'Asha' })).body.field, 'kind');
+    r = await A('POST', `/problems/${p.id}/answer`, { outcome: 'Incident', answer: 'The bureau feed is down', answered_by: 'Asha', kind: 'Wrong results', severity: 'High' });
+    assert.equal(r.status, 200, r.body?.error); assert.equal(r.body.model.life.incidents[0].title, said.what); assert.equal(r.body.problems[0].outcome, 'Incident');
+    assert.equal((await A('POST', `/problems/${p.id}/answer`, { outcome: 'No incident', answer: 'Something else now', answered_by: 'Asha' })).status, 409, 'answered once');
+    await assert.rejects(pool.query('UPDATE mi_problems SET what = $1 WHERE id = $2', ['x', p.id]), /cannot be changed/);
+    assert.doesNotMatch(JSON.stringify((await A('GET', '/waiting')).body), /Answer a problem/);
+    const page = await V('POST', `/models/${id}/staff-page`); assert.equal(page.status, 200, page.body?.error); assert.equal(page.buf.subarray(0, 4).toString(), '%PDF');
+    if (process.env.SHOW) fs.writeFileSync(`${process.env.SHOW}.staff.pdf`, page.buf);
+    // Dates that people set on the Proof tab reach the list of reviews.
+    const due = new Date(Date.parse(today) + 20 * 864e5).toISOString().slice(0, 10);
+    assert.equal((await A('POST', `/models/${id}/claims`, { claim: 'training', who: 'Forty officers in Pune', what: 'What the score means', trained_on: today, by: 'Ravi', next_due: due, said_by: 'Asha' })).status, 201);
+    assert.ok((await A('GET', '/reviews')).body.reviews.some((x) => x.what === 'Training' && x.due_on === due));
+  } finally { await server.stop?.(); await server.close?.(); for (const u of [v, a, o]) await deleteTenant(pool, u.id); }
 });
 
 test.after(async () => { await getPool()?.end?.(); });

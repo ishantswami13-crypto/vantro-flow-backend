@@ -99,7 +99,7 @@ test('over HTTP', async (t) => {
     });
 
     await t.test('Word, Excel and proof files have their signature on record, and beside them for others', async () => {
-      const word = ok(await O('POST', `/models/${id}/document`)).buf, sheet = ok(await O('GET', `/as-of?date=${new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10)}&file=xlsx`)).buf, proof = Buffer.from('%PDF-1.4 the signed minutes');
+      const word = ok(await O('POST', `/models/${id}/document`)).buf, sheet = ok(await O('GET', `/as-of?date=${new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10)}&file=xlsx`)).buf, proof = Buffer.from('%PDF-1.4 the signed minutes\nstartxref\n0\n%%EOF');
       ok(await O('POST', `/models/${id}/proofs`, { about: 'contract', added_by: 'Asha' }, proof, 'minutes.pdf'));
       for (const [buf, what] of [[word, 'Model document'], [sheet, 'Model inventory'], [proof, 'Proof file, as it was added']]) {
         r = await check(O, buf, 'any.bin');
