@@ -96,7 +96,7 @@ test('a vendor counts for the models that take its score as an input', () => {
 
 test('the page for a partner shows the bad news too, and can be about one partner', async () => {
   const m = [model({ id: 'a', used_for: 'Personal loans, Bank Alpha', signals: { check: { state: 'Over' }, fairness: [{ state: 'Over' }] } }), model({ id: 'b', used_for: 'Not public' })];
-  m[0].attention = ['Live without approval', 'Performance outside its limits', 'One group approved much less often'];
+  m[0].attention = ['Live without approval', 'Performance outside its limits', 'One group treated much worse'];
   const now = Object.fromEntries(measures(m).map((r) => [r.measure, [r.now, r.of]]));
   assert.deepEqual(now['Live models that a named person approved, as they are now'], [1, 2]);
   assert.deepEqual(now['Of those, inside their limits at the last check'], [0, 1]);

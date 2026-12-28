@@ -128,12 +128,12 @@ test('fairness, vendors, starting list and summary, over HTTP', async (t) => {
     assert.equal((await send(B, [['A', 500, 300], ['B', 500, 100]])).status, 404, "another lender's model");
     const over = await send(A, [['Women', 500, 100], ['Men', 500, 300]]);
     assert.equal(over.status, 201, JSON.stringify(over.body));
-    assert.ok(over.body.model.attention.includes('One group approved much less often'));
+    assert.ok(over.body.model.attention.includes('One group treated much worse'));
     assert.equal(over.body.suggestions.length, 1);
     assert.match(over.body.suggestions[0].payload.title, /Gender, Q3/);
     const gap = async () => (await A('GET', '/gaps')).body.gaps.find((g) => g.key === 'bias').live.count;
     assert.equal(await gap(), 1);
-    assert.ok((await A('GET', `/as-of?date=${today}`)).body.models.find((x) => x.id === id).attention.includes('One group approved much less often'), 'a past date shows it too');
+    assert.ok((await A('GET', `/as-of?date=${today}`)).body.models.find((x) => x.id === id).attention.includes('One group treated much worse'), 'a past date shows it too');
     await send(A, [['Low', 500, 200], ['High', 500, 210]], { attribute: 'Income band' });
     assert.equal(await gap(), 1, 'a good test of one kind of group does not hide a bad one of another');
     await send(A, [['Women', 500, 290], ['Men', 500, 300]], { attribute: 'gender', label: 'Q4' });
