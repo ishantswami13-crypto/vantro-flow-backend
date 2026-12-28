@@ -38,7 +38,7 @@ test('a yes with nothing behind it is not shown as proof', () => {
   const run = (x) => evidence({ gaps: ['contracts', 'tell_customers', 'fallbacks'].map(gap), models: [{ ...x, ...computeModel(x, { lastPass: x.last_switch_test_on }) }], summary: { facts: {}, byTier: {}, limits: [] }, today }).rows.map((r) => r.state);
   assert.deepEqual(run(m), ['Open', 'Open', 'Open']);
   const lacking = () => pointsOf({ ...m, ...computeModel(m) }).filter((p) => p.missing.some((x) => x.at === 'proof')).map((p) => p.key);
-  assert.deepEqual(lacking(), ['fallback', 'contract', 'told']);
+  assert.deepEqual(lacking(), ['fallback', 'contract', 'stressed', 'explained', 'told']);
   const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
   assert.deepEqual(run({ ...m, claims }), ['Written', 'Written', 'Written'], 'typed in, with no file and no passed test');
   const proofs = ['contract', 'notice'].map((about) => ({ about }));

@@ -177,7 +177,7 @@ test('over HTTP', async (t) => {
     });
 
     await t.test('how serious a finding is follows the tier of the day it is raised, and the report says it all', async () => {
-      const id = await add('V-1'), csv = (mid) => Buffer.from(['score,bad', ...Array.from({ length: 900 }, (_, i) => `${Math.round(mid + (i % 97) * 2)},${(i % 97) < 30 && i % 3 === 0 ? 1 : 0}`)].join('\n'));
+      const id = await add('V-1'), csv = (mid) => Buffer.from(['score,bad', ...Array.from({ length: 900 }, (_, i) => `${Math.round(mid + (i % 97) * 2)},${(i % 97) < 30 && i % 3 === 0 ? 1 : 0},${i}`)].join('\n').replace('score,bad', 'score,bad,row'));
       const up = (file, more) => E('POST', `/models/${id}/checks`, {}, file, { score: 'score', outcome: 'bad', run_by: 'Ed', higher_is_safer: 'true', real_scores: 'true', ...more }, 'scores.csv');
       ok(await up(csv(500), { label: 'Build sample', data_to: day(-200), reference: 'true' }));
       r = ok(await up(csv(640), { label: 'October', data_to: day(-20) }));

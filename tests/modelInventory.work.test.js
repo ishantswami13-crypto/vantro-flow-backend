@@ -10,7 +10,7 @@ const TODAY = '2026-06-10';
 const model = (x) => ({ id: 'm1', model_ref: 'CR-1', name: 'Loan score', kind: 'Model', status: 'Live', tier: 'High', owner: 'Asha', validator: null, approver: 'Ravi', switch_off_by: 'asha ', attention: [], missing: [], signals: null, ...x });
 
 test('every point to fix reaches a person, with a date or without', () => {
-  const dated = ['Validation missing', 'Validation overdue', 'Tier review overdue', 'Switch-off never passed', 'Last switch-off test not passed', 'Switch-off test overdue', 'Exception has ended', 'Finding overdue', 'Validation not reported in time'];
+  const dated = ['Validation missing', 'Validation overdue', 'Tier review overdue', 'Switch-off never passed', 'Last switch-off test not passed', 'Switch-off test overdue', 'Exception has ended', 'Finding overdue', 'Validation not reported in time', 'Performance check overdue'];
   assert.deepEqual(CHECKS.filter((c) => !POINTS[c] && !dated.includes(c)), []);
   assert.deepEqual(Object.keys(POINTS).filter((k) => !CHECKS.includes(k)), []);
 });

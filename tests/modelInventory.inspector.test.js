@@ -125,7 +125,7 @@ test('entries that nobody confirmed are named, and keep a line from being shown'
 test('what is on record for a model that is not live is said', () => {
   const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: {} } };
   const r = look([model('A', { status: 'In validation', source: 'Vendor', model_type: 'Generative AI', claims, last_switch_test_on: '2026-12-01' })]);
-  for (const [k, what] of [['contracts', 'Contract clauses'], ['tell_customers', 'What customers are told'], ['stress', 'A passed switch-off test']]) assert.ok(r.row(k).lines.includes(`${what}: on record for 1 model not marked live: A.`), `${k}: ${r.row(k).lines}`);
+  for (const [k, what] of [['contracts', 'Contract clauses'], ['tell_customers', 'What customers are told'], ['stress', 'A stress test or a passed switch-off test']]) assert.ok(r.row(k).lines.includes(`${what}: on record for 1 model not marked live: A.`), `${k}: ${r.row(k).lines}`);
 });
 
 test('the report and "Each model" name the same points', () => {

@@ -22,10 +22,10 @@ test('it says exactly what differs, for every setting', () => {
   assert.deepEqual(P.differences(DEFAULT_SETTINGS, set((s) => { s.cutoffs.High = 55; })), ['Your policy says High from 60. Halvor is set to 55.']);
   const all = P.differences(DEFAULT_SETTINGS, set((s) => {
     s.cutoffs = { High: 1, Medium: 0 }; s.weights = { Materiality: 0.4, Complexity: 0.35, Other: 0.25 }; s.alwaysHigh = { decidesAndHarms: false, bigMoneyRegulated: false };
-    for (const t of ['High', 'Medium', 'Low']) s.months[t] = { validate: 1, switchOff: 1 };
+    for (const t of ['High', 'Medium', 'Low']) s.months[t] = { validate: 1, switchOff: 1, check: 1 };
     s.limits = { overdueValidation: 0.1, exceptions: 0.1, oneVendor: 0.1, outside: 0.2, incidents: 0.1 };
   }));
-  assert.equal(all.length, 2 + 3 + 2 + 6 + 5, 'no setting is left out');
+  assert.equal(all.length, 2 + 3 + 2 + 9 + 5, 'no setting is left out');
   assert.ok(all.includes('Your policy weighs materiality at 50%. Halvor is set to 40%.') && all.includes('Your policy lets 5% of live models run with an exception. Halvor is set to 10%.'));
 });
 
