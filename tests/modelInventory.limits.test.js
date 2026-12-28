@@ -56,8 +56,8 @@ test('an agent counts as shown only with complete limits and proof', () => {
   assert.equal(lacking(agent(null), 'agent_limits').length, 1);
   assert.deepEqual(lacking(agent(LIMITS), 'agent_limits'), []);
   assert.deepEqual(lacking(agent({ ...LIMITS, next_review: past }), 'agent_limits'), ['A new review of its access, which is overdue']);
-  for (const k of ['alone', 'never', 'reach', 'allowed_by', 'log', 'next_review']) assert.equal(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits').length, 1, k);
-  for (const k of ['person', 'limits', 'allowed_on']) assert.deepEqual(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits'), [], k);
+  for (const k of ['alone', 'person', 'never', 'reach', 'limits', 'allowed_by', 'log', 'next_review']) assert.equal(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits').length, 1, k);
+  for (const k of ['allowed_on', 'reviewed_on']) assert.deepEqual(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits'), [], k);
 
   assert.deepEqual([agent(null), agent(LIMITS), agent(LIMITS, file), agent(LIMITS, { pass: today }), agent({ ...LIMITS, log: null }, file)].map((m) => state('agents', [m]).state), ['Open', 'Open', 'Shown', 'Shown', 'Open']);
   assert.equal(state('agents', [agent(LIMITS, file), agent(LIMITS)]).state, 'Open', 'every live agent');
@@ -98,7 +98,7 @@ test('over HTTP: limits, the card, reasons and the letter', { skip: ready ? fals
       assert.equal((await VI('POST', `/models/${id}/agent-card`)).status, 409, 'nothing to print yet');
       assert.equal((await VI('POST', url, c)).status, 403);
       assert.equal((await B('POST', url, c)).status, 404);
-      assert.equal((await E('POST', `/models/${other}/claims`, c)).body.field, 'model_type');
+      assert.equal((await E('POST', `/models/${other}/claims`, c)).body.field, 'acts_alone');
       for (const [bad, field] of [[{ alone: '' }, 'alone'], [{ reach: 'Loan system' }, 'reach'], [{ next_review: past }, 'next_review'], [{ allowed_on: soon }, 'allowed_on']]) { const r = await E('POST', url, { ...c, ...bad }); assert.deepEqual([r.status, r.body.field], [400, field]); }
       const r = await E('POST', url, c);
       assert.deepEqual([r.status, r.body.model.claims.agent.detail.reach], [201, 'Loan system: read\nSMS gateway: write']);

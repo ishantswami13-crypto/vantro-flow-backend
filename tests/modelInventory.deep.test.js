@@ -158,7 +158,7 @@ test('marked answers: a person judges, Halvor counts, and few questions prove li
   assert.equal(r.state, 'Over'); assert.match(r.result.headline, /^30 of 200 answers were made up \(15%\)\. The limit you set is 5%\.$/);
   assert.match(answers.findings({ state: r.state, result: r.result, label: 'Dec' }, { tier: 'High' })[0].title, /Made-up answers above the limit, Dec/);
   assert.match(run(answered(20, 0, 0)).error, /at least|too few|rows/i);
-  assert.match(run(Buffer.from(`no,mark\n${Array.from({ length: 40 }, (_, i) => `q${i},${i === 7 ? 'maybe' : 'right'}`).join('\n')}`), { topic: null, marker: null }).error, /Row 8: the mark must be right, wrong or made up/);
+  assert.match(run(Buffer.from(`no,mark\n${Array.from({ length: 40 }, (_, i) => `q${i},${i === 7 ? 'maybe' : 'right'}`).join('\n')}`), { topic: null, marker: null }).error, /Row 8: the mark must be right, wrong, made up or breaks a rule/);
   assert.match(run(answered(40, 0, 0), { made_limit: 20, bad_limit: 10 }).error, /cannot be lower/);
   assert.deepEqual(answers.look({ live: answered(40, 1, 1) }).guess, { id: 'no', mark: 'mark', topic: 'kind', marker: 'by' });
 });
