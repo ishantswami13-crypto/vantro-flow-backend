@@ -85,7 +85,7 @@ The gateway container does have a network, so that browsers can reach it. It hol
 | List the rest: PostgreSQL, Debian and Node | `docker compose exec halvor dpkg -l`, and `docker compose exec halvor node --version` |
 | Stop | `docker compose down` |
 
-Changing or resetting a password signs that person out everywhere else within 15 seconds. A session lasts up to 12 hours. After `create-user` for a second person, or `reset-password`, that person chooses their own password before the inventory opens. Add `--own` when you reset your own.
+Changing or resetting a password signs that person out everywhere else within 15 seconds. A session lasts up to 12 hours, on the server too. Both commands leave a line in the sign-in log on the Team page. After `create-user` for a second person, or `reset-password`, that person chooses their own password before the inventory opens. Add `--own` when you reset your own.
 
 Passwords need 12 characters, and Halvor refuses common words and the name of the company. An Admin sees every sign-in, wrong password and downloaded proof file under **Team and security**. The address on each line is the one that reached the gateway: on some Docker set-ups that is Docker's own, so keep the log of your network next to it if you need the computer.
 

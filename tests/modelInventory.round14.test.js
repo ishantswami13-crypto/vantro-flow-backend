@@ -40,7 +40,7 @@ test('a second script in one line is printed, and a stray quote names its line',
 test('rupees, lakh and crore come out as the same money', () => {
   assert.deepEqual([...R.readAmounts(['2.5', ''], 'Loan amount (lakh)').values], [250000, NaN]);
   assert.deepEqual([...R.readAmounts(['Rs. 2,50,000/-'], 'sanctioned').values], [250000]);
-  assert.match(R.readAmounts(['2.5', '3'], 'sanctioned').error, /Rs, thousands, lakh or crore/, 'nobody guesses');
+  assert.match(R.readAmounts(['2.5', '3'], 'sanctioned').error, /Rs, thousands, lakh, millions or crore/, 'nobody guesses');
   assert.deepEqual([...R.readAmounts(['2.5'], 'sanctioned', 'Rs crore').values], [25000000]);
   assert.equal(R.money(9999999), 'Rs 1.0 crore');
 });

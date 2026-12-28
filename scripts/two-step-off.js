@@ -9,6 +9,7 @@
 require('dotenv').config();
 const { getPool } = require('../lib/db/pg');
 const twoStep = require('../lib/auth/twoStep');
+const { signInLog } = require('../lib/auth/signInLog');
 
 async function main() {
   const email = String(process.argv[2] || '').trim();
@@ -16,6 +17,8 @@ async function main() {
   const pool = getPool();
   const { rows } = await pool.query('SELECT id, email FROM users WHERE lower(email) = lower($1)', [email]);
   if (rows.length !== 1) throw new Error(rows.length ? 'More than one account has that email address.' : 'No account has that email address.');
-  console.log(await twoStep.off(pool, rows[0].id) ? `The sign-in code is off for ${rows[0].email}.` : `The sign-in code was not on for ${rows[0].email}.`);
+  const off = await twoStep.off(pool, rows[0].id);
+  if (off) await signInLog(pool, null, 'code_off', { id: rows[0].id }, 'With a command on the server');
+  console.log(off ? `The sign-in code is off for ${rows[0].email}.` : `The sign-in code was not on for ${rows[0].email}.`);
 }
 main().then(() => process.exit(0), (e) => { console.error(e.message); process.exit(1); });

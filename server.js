@@ -747,7 +747,7 @@ const { passwordProblem } = require('./lib/auth/passwordRule');
 async function issueWebSession(res, user) {
   // The session is kept on the server (lib/auth/sessions.js), so signing out ends
   // it for every copy of the token, not only for this browser.
-  const sid = await webSessions.openWebSession(getPool(), user);
+  const sid = await webSessions.openWebSession(getPool(), user, webSessionLength());
   await signInLog(getPool(), res.req, 'signed_in', user);
   const token = jwt.sign({ userId: user.id, email: user.email, sid }, JWT_SECRET, { expiresIn: '30d' });
   return { token, csrf_token: setSessionCookies(res, token) };
@@ -771,6 +771,11 @@ function sessionCookieMaxAgeSeconds() {
   const hours = Number(process.env.ACCESS_TOKEN_HOURS || 12);
   const safeHours = Number.isFinite(hours) && hours > 0 && hours <= 24 * 30 ? hours : 12;
   return Math.round(safeHours * 60 * 60);
+}
+
+/** Where ACCESS_TOKEN_HOURS is set, the session on the server ends with the cookie, so a copied token is no use later either. */
+function webSessionLength() {
+  return process.env.ACCESS_TOKEN_HOURS ? { days: sessionCookieMaxAgeSeconds() / 86400 } : {};
 }
 
 function setSessionCookies(res, token) {

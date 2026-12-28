@@ -76,6 +76,7 @@ function environment(s) {
     PGSSLMODE: 'disable', // the database is in this container, on loopback only
     JWT_SECRET: s.jwt,
     PASSWORD_MIN_LENGTH: '12',
+    ACCESS_TOKEN_HOURS: '12', // a session ends after this, on the server too
     PUBLIC_LINK_SECRET: s.links,
     ...(s.sign ? { SIGNING_SECRET: s.sign } : {}),
     ENABLE_AUTH_COOKIES: 'true',
@@ -343,6 +344,12 @@ async function createUser() {
   log(`Account created for ${email}`);
 }
 
+/** One line in the sign-in log for something done with a command on this machine. */
+async function onServer(c, email, what) {
+  if (!(await c.query(`SELECT to_regclass('mi_sign_log') AS t`)).rows[0].t) return;
+  await c.query(`INSERT INTO mi_sign_log (user_id, person_id, email, what, detail) SELECT COALESCE((SELECT m.user_id FROM mi_members m WHERE m.member_id = u.id), u.id), u.id, lower(u.email), $2, 'With a command on the server' FROM users u WHERE lower(u.email) = $1`, [email, what]);
+}
+
 async function resetPassword() {
   const email = (flag('email') || '').trim().toLowerCase();
   if (!email) die('Usage: halvor reset-password --email someone@company');
@@ -351,6 +358,8 @@ async function resetPassword() {
     await c.query('UPDATE users SET password_hash = $1, password_from_other = $3 WHERE lower(email) = $2', [await hashed([email]), email, !process.argv.includes('--own')]);
     // Whoever was signed in with the old password is signed out within 15 seconds.
     await c.query('UPDATE auth_sessions SET revoked_at = now() WHERE revoked_at IS NULL AND user_id IN (SELECT id FROM users WHERE lower(email) = $1)', [email]);
+    // The Admin sees it on the Team page, also when somebody else ran the command.
+    await onServer(c, email, 'password_reset');
   });
   log(`Password changed for ${email}`);
 }
