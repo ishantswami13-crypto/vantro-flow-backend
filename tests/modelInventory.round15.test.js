@@ -15,6 +15,7 @@ const XLSX = require('xlsx');
 const { exhibits, label } = require('../lib/domain/modelInventory/evidencePack');
 const { inWords } = require('../lib/domain/modelInventory/historyBook');
 const { todayIST, summarise } = require('../lib/domain/modelInventory/logic');
+const { planFor: plan } = require('../lib/domain/modelInventory/validationPlan');
 const { getPool } = require('../lib/db/pg');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 
@@ -33,6 +34,14 @@ test('a model counts for the company whose service it runs on, and our own serve
   const x = top([m('a', 'Acme AI'), m('b', null, 'Acme AI, Mumbai region'), m('c', 'Other', 'ACME AI'), m('d', null, 'Our own servers')]);
   assert.equal(x.vendor, 'Acme AI'); assert.equal(x.count, 3); assert.match(x.note, /2 of them run on its service/);
   assert.equal(top([m('d', null, 'Our own servers')]).count, 0);
+});
+
+test('a voice bot and a call listener get steps of their own', () => {
+  const said = (m) => JSON.stringify(plan({ kind: 'Model', status: 'Live', tier: 'High', attention: [], missing: [], claims: {}, ...m }));
+  assert.match(said({ name: 'Voice bot for reminders', model_type: 'Generative AI', intended_use: 'Calls customers about a payment' }), /heard an amount/);
+  assert.doesNotMatch(said({ name: 'Chatbot', model_type: 'Generative AI', intended_use: 'Answers questions' }), /heard an amount/);
+  const calls = said({ name: 'Call analytics', model_type: 'Machine learning', intended_use: 'Marks recorded calls of collectors' });
+  assert.match(calls, /what was really said/); assert.doesNotMatch(calls, /approved scorecard/);
 });
 
 test('a line of history reads as words', () => {
