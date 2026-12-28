@@ -139,7 +139,7 @@ test('over HTTP', { timeout: 180000 }, async (t) => {
       const no = await E('POST', `/models/${id}/fairness`, { ...b, least: 60 }, csv);
       assert.deepEqual([no.status, no.body.field], [403, 'least'], JSON.stringify(no.body));
       ok(await E('POST', `/models/${id}/fairness`, b, csv));
-      ok(await A('POST', `/models/${id}/fairness`, { ...b, least: 60 }, csv));
+      ok(await A('POST', `/models/${id}/fairness`, { ...b, least: 60, least_why: 'Few loans in this group so far, checked by hand' }, csv));
       ok(await E('POST', `/models/${id}/fairness`, { ...b, least: 60 }, csv));
     });
 

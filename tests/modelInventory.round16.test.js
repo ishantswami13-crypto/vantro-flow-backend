@@ -147,7 +147,27 @@ test('what the next ten experts found: a result keeps to its own day, version an
 test('a list of flags is read the other way round, and a title says what was found', () => {
   const F = require('../lib/domain/modelInventory/fairness'), rows = (n, k, g) => Array.from({ length: n }, (_, i) => `${i < k ? 1 : 0},${g}`), csv = Buffer.from(['flag,region', ...rows(2000, 20, 'North'), ...rows(2000, 80, 'South')].join('\n'));
   const g = F.readGroups(csv, { decision: 'flag', group: 'region', means: 'Flagged or refused' }), r = F.compare(g);
-  assert.equal(r.result.groups.find((x) => x.name === 'North').approved, 1980); assert.match(r.result.reasons.join(' '), /South: 4(\.0)?% were turned away, against 1(\.0)?% for North/);
+  assert.equal(r.result.groups.find((x) => x.name === 'North').approved, 1980); assert.match(r.result.reasons.join(' '), /South: 4(\.0)?% were flagged, against 1(\.0)?% for North/);
   const t = (approvals) => F.fairnessFinding({ attribute: 'Gender', label: 'Q1', data_to: '2026-12-01', state: 'Over', result: { approvals, price: { state: 'Over' }, groups: [{ low: true }], rows: 500, reasons: [] } }, { tier: 'High' }).title;
   assert.match(t('Watch'), /pays more/); assert.match(t('Over'), /approved much less often/);
+});
+
+test('a correction, a price gap on one group, a raised limit in words, and blanks inside one product', () => {
+  const { newestClaims } = require('../lib/domain/modelInventory/proof'), { POINTS } = require('../lib/domain/modelInventory/points'), LC = require('../lib/domain/modelInventory/lifecycle'), F = require('../lib/domain/modelInventory/fairness');
+  const c = (detail) => ({ model_id: 'm', claim: 'stress', detail, created_at: '2026-12-27T06:00:00Z' }), newest = (...d) => newestClaims(d.map(c)).get('m').stress.detail;
+  assert.equal(newest({ tested_on: '2026-12-20', held: 'Yes' }, { tested_on: '2026-02-20', held: 'Yes', corrects: 'Wrong month' }).tested_on, '2026-02-20');
+  assert.equal(newest({ tested_on: '2026-10-01', held: 'No' }, { tested_on: '2026-12-20', held: 'Yes' }, { tested_on: '2026-02-20', held: 'Yes', corrects: 'Wrong month' }).held, 'No', 'the failure that the wrong date hid counts again');
+
+  const price = (banded, far) => ({ tested: true, banded, state: far ? 'Watch' : 'Within', groups: [{ far }], why: [] }), fair = (attribute, data_to, p) => ({ attribute, data_to, state: p.state, result: { groups: [], price: p } });
+  const life = { ...LC.empty(), fairness: [fair('Age band', '2026-12-20', price(true, false)), fair('Gender', '2026-11-20', price(false, true))] };
+  const point = (Array.isArray(POINTS) ? POINTS : []).find((p) => (p.key || p[0]) === 'fair');
+  if (point) { const lacks = point.lacks || point[4]; assert.match(JSON.stringify(lacks({ life, name: 'Pricing', intended_use: 'Sets the interest rate', attention: [], signals: LC.signals(life, {}, '2026-12-28', () => '2027-01-01') })), /risk band/); }
+
+  assert.equal(LC.replyDays({ claims: { reasons: { detail: { reply_days: '15' } } } }), 15); assert.equal(LC.replyDays({}), 30);
+  assert.equal(F.inWords({ state: 'Within', least_ratio: 0.8, result: { flags: true, top: 'A', reasons: [], groups: [{ name: 'A', n: 500, rate: 0.9, ratio: 1 }] } }).startsWith('Not flagged:'), true);
+
+  const rows = (product, n, bad, blank) => Array.from({ length: n }, (_, i) => `${i < blank ? '' : 400 + (i * 37) % 400},${i % bad ? 0 : 1},${product}`), file = (...r) => P.readScores(Buffer.from(['score,bad,product', ...r.flat()].join('\n')), { score: 'score', outcome: 'bad', product: 'product' });
+  const how = { higherIsSafer: true, limits: P.DEFAULT_LIMITS }, first = file(rows('Car', 3000, 20, 0), rows('Two-wheeler', 900, 15, 0), rows('Used CV', 600, 12, 0)); assert.ok(!first.error, first.error);
+  const reference = P.runCheck(first, how).result, r = P.runCheck(file(rows('Car', 3000, 20, 0), rows('Two-wheeler', 900, 15, 400)), { ...how, reference });
+  assert.match(r.result.reasons.join('\n'), /Two-wheeler: .*(no score|without a score|blank|missing)/i); assert.match(r.result.reasons.join('\n'), /Not in this file.*Used CV/); assert.notEqual(r.state, 'Within');
 });

@@ -290,6 +290,8 @@ Copyright 2022 The Noto Project Authors (https://github.com/notofonts/malayalam)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/oriya)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/tamil)
 Copyright 2022 The Noto Project Authors (https://github.com/notofonts/telugu)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/ol-chiki)
+Copyright 2022 The Noto Project Authors (https://github.com/notofonts/meetei-mayek)
 
 These Font Software files are licensed under the SIL Open Font License, Version 1.1, printed above.
 
