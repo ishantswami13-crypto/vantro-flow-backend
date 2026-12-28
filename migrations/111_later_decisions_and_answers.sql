@@ -15,7 +15,8 @@ ALTER TABLE mi_incident_steps ADD COLUMN IF NOT EXISTS step_at TEXT CHECK (step_
 ALTER TABLE mi_incident_steps DROP CONSTRAINT IF EXISTS mi_incident_steps_kind_check;
 ALTER TABLE mi_incident_steps ADD CONSTRAINT mi_incident_steps_kind_check CHECK (kind IN ('Update', 'Escalated', 'Stopped', 'Closed'));
 DROP INDEX IF EXISTS uq_mi_incident_steps_once;
-CREATE UNIQUE INDEX IF NOT EXISTS uq_mi_incident_steps_once_each ON mi_incident_steps(incident_id, kind) WHERE kind IN ('Stopped', 'Closed');
+-- The same name as before, so that the check of an older database still finds what 102 made.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_mi_incident_steps_once ON mi_incident_steps(incident_id, kind) WHERE kind IN ('Stopped', 'Closed');
 
 ALTER TABLE mi_deep_tests DROP CONSTRAINT IF EXISTS mi_deep_tests_kind_check;
 ALTER TABLE mi_deep_tests ADD CONSTRAINT mi_deep_tests_kind_check CHECK (kind IN ('replay', 'weak-spots', 'retest', 'provisions', 'answers'));
