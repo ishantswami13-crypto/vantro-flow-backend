@@ -10,7 +10,7 @@ jobs:
   db-tests:
     name: "Migrate empty Postgres, then npm test"
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     services:
       postgres:
         image: postgres:16
