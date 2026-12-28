@@ -25,11 +25,13 @@ const client = (base, user) => async (method, url, body) => {
 const listen = (handler) => new Promise((ok) => { const s = http.createServer(handler); s.listen(0, '127.0.0.1', () => ok({ s, origin: `http://127.0.0.1:${s.address().port}` })); });
 
 test('gateway addresses: only listed ones, and no tricks', () => {
-  const origins = G.allowedOrigins({ MODEL_GATEWAY_ORIGINS: 'https://scores.example.com, http://10.0.0.5:8080, file:///etc, nonsense' });
+  const origins = G.allowedOrigins('Risk@lender.example', { MODEL_GATEWAY_ORIGINS: 'risk@lender.example=https://scores.example.com, RISK@lender.example = http://10.0.0.5:8080, risk@lender.example=file:///etc, other@lender.example=https://other.example.com, https://open.example.com, nonsense' });
   assert.deepEqual([...origins], ['https://scores.example.com', 'http://10.0.0.5:8080']);
   assert.equal(G.gatewayUrl('https://scores.example.com/v1/score?x=1', 'A', origins).value, 'https://scores.example.com/v1/score?x=1');
   for (const bad of ['https://scores.example.com.evil.test/', 'https://scores.example.com@evil.test/', 'https://a:b@scores.example.com/', 'http://scores.example.com/', 'http://10.0.0.5/', 'http://169.254.169.254/latest', 'file:///etc/passwd', '', null, 5]) assert.ok(G.gatewayUrl(bad, 'A', origins).error, String(bad));
-  assert.equal(G.allowedOrigins({}).size, 0);
+  assert.equal(G.allowedOrigins('risk@lender.example', {}).size, 0);
+  assert.equal(G.gatewayOn({ MODEL_GATEWAY_ORIGINS: 'https://open.example.com' }), false, 'an address without an account opens to nobody');
+  assert.equal(G.allowedOrigins(null, { MODEL_GATEWAY_ORIGINS: '=https://open.example.com' }).size, 0);
 });
 
 test('reviews: never done first, then by date, and only what is still open', () => {
@@ -48,11 +50,11 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
   const ready = await dbReady();
   if (!ready.ok) { t.skip(ready.reason); return; }
   const pool = getPool();
-  const a = await createTenant(pool, 'mi-sw-a'), b = await createTenant(pool, 'mi-sw-b');
+  const a = await createTenant(pool, 'mi-sw-a'), b = await createTenant(pool, 'mi-sw-b'), c = await createTenant(pool, 'mi-sw-c'), lender = await createTenant(pool, 'mi-sw-two');
   const seen = [];
   const model = await listen((req, res) => { let d = ''; req.on('data', (c) => { d += c; }); req.on('end', () => { seen.push({ to: 'model', path: req.url, body: d, auth: req.headers.authorization, key: req.headers['x-halvor-key'] }); if (req.url === '/moved') { res.writeHead(302, { location: 'http://127.0.0.1:1/' }); return res.end(); } res.writeHead(201, { 'content-type': 'application/json' }); res.end('{"score":71}'); }); });
   const spare = await listen((req, res) => { req.resume(); seen.push({ to: 'fallback', auth: req.headers.authorization }); res.setHeader('content-type', 'application/json'); res.end('{"refer":"officer"}'); });
-  const srv = await startServer({ FEATURE_MODEL_INVENTORY_ENABLED: 'true', MODEL_GATEWAY_ORIGINS: `${model.origin},${spare.origin}` });
+  const srv = await startServer({ FEATURE_MODEL_INVENTORY_ENABLED: 'true', MODEL_GATEWAY_ORIGINS: [a, lender].flatMap((u) => [model, spare].map((m) => `${u.email}=${m.origin}`)).join() });
   try {
     const A = client(srv.base, a), B = client(srv.base, b);
     const add = async (ref, extra) => (await A('POST', '/models', { model_ref: ref, name: `Model ${ref}`, status: 'Live', kind: 'Model', model_type: 'Machine learning', ...extra })).body.model.id;
@@ -62,7 +64,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
     const call = (k = key, m = id, body = '{"income": 1}') => fetch(`${srv.base}/api/model-gateway/${m}`, { method: 'POST', headers: { 'X-Halvor-Key': k, 'Content-Type': 'application/json', Authorization: 'Bearer model-secret' }, body });
 
     await t.test('with the rule on, nobody moves the address of a live model alone', async () => {
-      const c = await createTenant(pool, 'mi-sw-c'), d = await createTenant(pool, 'mi-sw-d'), C = client(srv.base, c), D = client(srv.base, d);
+      const c = lender, d = await createTenant(pool, 'mi-sw-d'), C = client(srv.base, c), D = client(srv.base, d);
       try {
         await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, 'Admin')`, [d.id, c.id]);
         const m = (await C('POST', '/models', { model_ref: 'T-1', name: 'Two', status: 'Live', kind: 'Model', fallback: 'An officer' })).body.model.id, to = (url, who = C) => who('PUT', `/models/${m}/gateway`, { url });
@@ -187,10 +189,20 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
 
     await t.test('another account can do none of it', async () => {
       assert.equal((await sw({ action: 'off', decided_by: 'X', reason: 'It drifts' }, B)).status, 404);
-      assert.equal((await B('PUT', `/models/${id}/gateway`, { url: `${model.origin}/score` })).status, 404);
+      assert.equal((await B('PUT', `/models/${id}/gateway`, { url: `${model.origin}/score` })).status, 400, 'routing is not set up for B');
       assert.equal((await B('DELETE', `/models/${id}/gateway`)).status, 404);
       assert.deepEqual((await B('GET', `/as-of?date=${L.todayIST()}`)).body.models, []);
       assert.deepEqual((await B('GET', '/reviews')).body.reviews, []);
+    });
+
+    await t.test('the allowed addresses are for one lender: not another account, not a demo', async () => {
+      const own = async (who) => { const m = (await who('POST', '/models', { model_ref: 'OWN', name: 'Own', status: 'Live', kind: 'Model', model_type: 'Machine learning' })).body.model; return who('PUT', `/models/${m.id}/gateway`, { url: `${model.origin}/score` }); };
+      assert.equal((await own(B)).status, 400);
+      await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, 'Viewer')`, [c.id, a.id]);
+      const C = client(srv.base, c);
+      assert.equal((await C('POST', '/demo', {})).status, 201);
+      assert.equal((await own(C)).status, 400);
+      assert.equal((await C('DELETE', '/demo')).status, 200);
     });
 
     await t.test('deleting the account deletes its history', async () => {
@@ -200,7 +212,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
     });
   } finally {
     await srv.stop?.(); model.s.close(); spare.s.close();
-    await deleteTenant(pool, a.id).catch(() => {}); await deleteTenant(pool, b.id).catch(() => {});
+    await deleteTenant(pool, a.id).catch(() => {}); await deleteTenant(pool, b.id).catch(() => {}); await deleteTenant(pool, c.id).catch(() => {}); await deleteTenant(pool, lender.id).catch(() => {});
     await pool.end().catch(() => {});
   }
 });
@@ -221,6 +233,6 @@ test('with no allowed addresses the gateway does not exist', async (t) => {
   const pool = { query: async () => { throw new Error('database down'); } };
   assert.deepEqual(await run({ getPool: () => pool, isEnabled: () => true }, null), [404, undefined]);
   await t.test('and a state that cannot be read lets nothing through', async () => {
-    assert.deepEqual(await run({ getPool: () => pool, isEnabled: () => true }, 'https://x.example.com'), [503, 'STATE_UNKNOWN']);
+    assert.deepEqual(await run({ getPool: () => pool, isEnabled: () => true }, 'a@x.example=https://x.example.com'), [503, 'STATE_UNKNOWN']);
   });
 });

@@ -1,10 +1,9 @@
 // Admin access cannot be obtained by signing up with a case variant of an
 // admin email, and needs a verified account. Real server, real database.
 import { createRequire } from 'node:module';
-import { makeChecker, openPool, deleteUsers, startServer } from './helpers/httpHarness.mjs';
+import { makeChecker, openPool, deleteUsers, startServer, mintToken } from './helpers/httpHarness.mjs';
 
 const require = createRequire(import.meta.url);
-const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const { check, done } = makeChecker();
 const PORT = 3943;
@@ -23,7 +22,7 @@ async function main() {
       const r = await fetch(`${server.base}${p}`, { method, headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: `Bearer ${token}` } : {}) }, body: body ? JSON.stringify(body) : undefined });
       return { status: r.status, body: await r.json().catch(() => ({})) };
     };
-    const adminToken = jwt.sign({ userId: adminId, email: adminEmail }, process.env.JWT_SECRET, { expiresIn: '10m' });
+    const adminToken = await mintToken(pool, adminId, adminEmail);
     check('the verified admin reaches an admin route', (await call('GET', '/api/admin/access/applications', adminToken)).status === 200);
 
     const variant = adminEmail.toUpperCase();
@@ -34,7 +33,7 @@ async function main() {
     const impostorId = randomUUID();
     ids.push(impostorId);
     await pool.query(`INSERT INTO users (id, email, password_hash, business_name, email_verified) VALUES ($1,$2,'x','Impostor',true)`, [impostorId, variant]);
-    const impostorToken = jwt.sign({ userId: impostorId, email: variant }, process.env.JWT_SECRET, { expiresIn: '10m' });
+    const impostorToken = await mintToken(pool, impostorId, variant);
     check('a legacy case-variant account is not admin (403)', (await call('GET', '/api/admin/access/applications', impostorToken)).status === 403);
     check('it cannot flip the outbound global stop (403)', [401, 403].includes((await call('POST', '/api/outreach/admin/global-stop', impostorToken, { stopped: false })).status));
 

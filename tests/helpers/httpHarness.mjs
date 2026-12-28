@@ -13,6 +13,7 @@ require('dotenv').config();
 const { Pool } = require('pg');
 const jwt = require('jsonwebtoken');
 const { buildSanitizedPgConfig } = require('../../lib/db/pgConfig');
+const { openWebSession } = require('../../lib/auth/sessions');
 
 export function makeChecker() {
   let pass = 0; let fail = 0;
@@ -33,6 +34,12 @@ export function openPool() {
   return new Pool(buildSanitizedPgConfig(process.env.DATABASE_URL));
 }
 
+/** A browser token with an open session, as signing in gives. */
+export async function mintToken(pool, userId, email) {
+  const sid = await openWebSession(pool, { id: userId });
+  return jwt.sign({ userId, email, sid, web: true }, process.env.JWT_SECRET, { expiresIn: '1h' });
+}
+
 export async function seedUser(pool, label) {
   const id = randomUUID();
   const email = `${label}-${id.slice(0, 8)}@test.starlane.invalid`;
@@ -40,7 +47,7 @@ export async function seedUser(pool, label) {
     `INSERT INTO users (id, email, password_hash, business_name, created_at) VALUES ($1, $2, 'x', $3, NOW())`,
     [id, email, `Test ${label}`],
   );
-  return { id, email, token: jwt.sign({ userId: id, email }, process.env.JWT_SECRET, { expiresIn: '10m' }) };
+  return { id, email, token: await mintToken(pool, id, email) };
 }
 
 export async function deleteUsers(pool, ids) {

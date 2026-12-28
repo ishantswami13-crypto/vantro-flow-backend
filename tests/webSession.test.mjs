@@ -3,6 +3,7 @@
 // others, and wrong passwords lock one account at one address, not an office.
 // Real server, real database.
 import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
 import { makeChecker, openPool, seedUser, deleteUsers, startServer } from './helpers/httpHarness.mjs';
 
 const { check, done } = makeChecker();
@@ -36,6 +37,12 @@ async function main() {
       await post('/api/auth/logout', {}, { Cookie: jar.cookie });
       check('after signing out, a copy of the cookie is refused', (await me({ Cookie: jar.cookie })) === 401);
     } else check('cookies are set', false, jar);
+
+    // Browsers used to get a token without a session, which nothing could end.
+    const before = jwt.sign({ userId: a.id, email: mails[a.id] }, process.env.JWT_SECRET, { expiresIn: '30d' });
+    check('a token without a session is refused', (await me({ Authorization: `Bearer ${before}` })) === 401);
+    check('and in a cookie', (await me({ Cookie: jar.cookie.replace(jar.body.token, before) })) === 401);
+    check('a browser cannot open another browser session, only an app can', (await post('/api/auth/web/handoff', {}, bearer(two))).status === 403);
 
     const three = await login(a);
     const changed = await post('/api/auth/change-password', { current_password: PASS, new_password: NEXT }, bearer(two));
