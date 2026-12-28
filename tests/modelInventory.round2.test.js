@@ -166,7 +166,8 @@ test('over HTTP', { skip: ready ? false : 'needs DATABASE_URL and JWT_SECRET' },
       r = await send([...rows, ...coded], { reference: 'true', higher_is_safer: 'true' });
       assert.deepEqual([r.status, r.body.code, r.body.field], [400, 'ODD_SCORES', 'no_score']);
       assert.equal((await send([...rows, ...coded], { reference: 'true', higher_is_safer: 'true', no_score: '-1' })).status, 201);
-      r = await send(rows, { label: 'June' });
+      // Newer loans: the same ones again would be refused.
+      r = await send(rows.map((x) => x.replace(/^\d+/, (n) => String(Number(n) + 7))), { label: 'June' });
       const check = at(r).life.checks.find((x) => x.label === 'June');
       assert.equal(check.result.source.file, 'jan.csv');
       r = await O('POST', `${url}/validations`, { reason: 'Periodic', finished_on: today, validator: 'V. Shah', independent: true, outcome: 'Fit for use', summary: 'Checked data and results.', runs: [{ kind: 'check', id: check.id }] });
