@@ -1,6 +1,6 @@
 # Deep tests
 
-Four tests that find something out from a lender's own files. Each is one pure module (no database, no network) with the same shape.
+Six tests that find something out from a lender's own files. Each is one pure module (no database, no network) with the same shape.
 
 | Module | Asks | RBI paragraphs |
 | --- | --- | --- |
@@ -8,8 +8,10 @@ Four tests that find something out from a lender's own files. Each is one pure m
 | `weakSpots.js` | Where did the bad loans come from, and which group does worse than its score says? | 16, 29, 36, 49 |
 | `retest.js` | Did a model, often a vendor's, change between two runs of the same cases? | 43, 46, 47 |
 | `provisions.js` | Are defaults in each grade higher than the PD used for provisions? | 14, 16, 29, 36 |
+| `answers.js` | How many answers of a chat tool were wrong or made up, when a person marked them? | 29, 43, 49(2) |
+| `values.js` | How far are values that a model estimates or reads from the true ones? | 29, 36, 43 |
 
-`caseFile.js` reads the files for all four and refuses columns that hold personal data. `card.js` reads and checks an approved points table. `index.js` runs a test in its own thread, with a time limit. `report.js` prints any of the four. Routes: `lib/routes/modelDeep.js`; tables: migration 110. Only results and file fingerprints are stored.
+`caseFile.js` reads the files for all of them and refuses columns that hold personal data. `card.js` reads and checks an approved points table. `index.js` runs a test in its own thread, with a time limit. `report.js` prints any of them. Routes: `lib/routes/modelDeep.js`; tables: migration 110, with later kinds in 111 and 113. Only results and file fingerprints are stored.
 
 ## What a module exports
 

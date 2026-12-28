@@ -168,7 +168,8 @@ test('each test runs in a thread of its own, two at most, and prints as a PDF', 
   const [a, b, c] = await Promise.all([0, 1, 2].map(() => work('replay', 'run', [live], o)));
   assert.deepEqual([a.state, b.state, c.busy], ['Over', 'Over', true]);
   assert.ok((await work('replay', 'run', [Buffer.from('nonsense')], o)).error);
-  const runs = { replay: a, 'weak-spots': await work('weak-spots', 'run', [M.lender({ weak: 4, n: 9000 }).file], M.WEAK), retest: await work('retest', 'run', [cases(3), cases(3, { shift: 60 })], { id: 'case_id', answer: 'answer' }), provisions: await work('provisions', 'run', [grades([21, 39, 210, 420])], { ...O, confirmed: YES }), answers: await work('answers', 'run', [answered(120, 9, 6)], { id: 'no', mark: 'mark', topic: 'kind' }) };
+  const runs = { replay: a, 'weak-spots': await work('weak-spots', 'run', [M.lender({ weak: 4, n: 9000 }).file], M.WEAK), retest: await work('retest', 'run', [cases(3), cases(3, { shift: 60 })], { id: 'case_id', answer: 'answer' }), provisions: await work('provisions', 'run', [grades([21, 39, 210, 420])], { ...O, confirmed: YES }), answers: await work('answers', 'run', [answered(120, 9, 6)], { id: 'no', mark: 'mark', topic: 'kind' }),
+    values: await work('values', 'run', [Buffer.from(['case,read,true,bank', ...Array.from({ length: 80 }, (_, i) => `${i},${i % 9 ? 500 : 50},500,${i % 2 ? 'A' : 'B'}`)].join('\n'))], { read: 'read', real: 'true', group: 'bank', how: 'same' }) };
   for (const kind of Object.keys(TESTS)) {
     const pdf = await deepReport({ organisation: 'Suvarna Finserv', today: '2026-12-26', model: { name: 'Score', model_ref: 'M-001' }, test: { ...ok(runs[kind]), kind, label: 'Jan to Sep', data_to: '2026-09-27', on: '2026-12-26', run_by: 'Asha', files: [{ sha256: 'a'.repeat(64) }] }, preparedBy: 'a@b.invalid' });
     assert.equal(pdf.subarray(0, 4).toString(), '%PDF', kind);

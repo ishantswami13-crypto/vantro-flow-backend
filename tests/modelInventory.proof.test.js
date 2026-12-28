@@ -39,7 +39,7 @@ test('a yes with nothing behind it is not shown as proof', () => {
   assert.deepEqual(run(m), ['Open', 'Open', 'Open']);
   const lacking = () => pointsOf({ ...m, ...computeModel(m) }).filter((p) => p.missing.some((x) => x.at === 'proof')).map((p) => p.key);
   assert.deepEqual(lacking(), ['fallback', 'contract', 'told']);
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
   assert.deepEqual(run({ ...m, claims }), ['Written', 'Written', 'Written'], 'typed in, with no file and no passed test');
   const proofs = ['contract', 'notice'].map((about) => ({ about }));
   assert.deepEqual(run({ ...m, claims, proofs, last_switch_test_on: today }), ['Shown', 'Shown', 'Shown']);
@@ -164,13 +164,13 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
       const c = { claim: 'contract', contract: 'Agreement of May', documents: '7', audit: '11', said_by: 'Asha' };
       r = await E('POST', `/models/${id}/claims`, c);
       assert.deepEqual([r.status, r.body.model.vendor_contract], [201, 'No'], 'one clause is missing, so the answer is no');
-      r = await E('POST', `/models/${id}/claims`, { ...c, exit: '18' });
+      r = await E('POST', `/models/${id}/claims`, { ...c, continuity: '15', exit: '18' });
       assert.deepEqual([r.body.model.vendor_contract, r.body.model.claims.contract.detail.exit], ['Yes', '18']);
       r = await E('POST', `/models/${id}/claims`, { claim: 'fallback', what: 'Manual check', run_by: 'Ops', tried_on: todayIST(), said_by: 'Asha' });
       assert.equal(r.body.model.fallback, 'Manual check');
       for (const bad of [{ claim: 'x' }, { claim: 'constructor' }, { claim: 'notice', words: 'Hi', said_by: 'A' }, { claim: 'fallback', what: 'x', run_by: 'y', tried_on: '2099-01-01', said_by: 'A' }]) assert.equal((await E('POST', `/models/${id}/claims`, bad)).status, 400, JSON.stringify(bad));
       const contracts = await VI('GET', '/gaps/contracts/proof');
-      assert.match(contracts.body.items[0].claim, /Documents: 7\. Audit: 11\. Exit: 18/);
+      assert.match(contracts.body.items[0].claim, /Documents: 7\. Audit: 11\. Keeping it running: 15\. Exit: 18/);
       const report = await A('POST', '/evidence');
       assert.equal(report.buf.subarray(0, 4).toString(), '%PDF');
 

@@ -81,7 +81,7 @@ test('over HTTP', { timeout: 180000 }, async (t) => {
     const id = ok(await O('POST', '/models', { model_ref: 'R10', name: 'Bought score', status: 'Live', kind: 'Model', kind_reason: 'It is estimated from data.', source: 'Vendor', vendor: 'Example Analytics', owner: 'Asha Rao' })).body.model.id;
 
     await t.test('a contract without a clause, or one that has ended, does not count', async () => {
-      const c = { claim: 'contract', contract: 'Master agreement of 4 April 2024', documents: 'Clause 9', audit: 'None', exit: 'Clause 14', said_by: 'Ravi' };
+      const c = { claim: 'contract', contract: 'Master agreement of 4 April 2024', documents: 'Clause 9', audit: 'None', continuity: 'Clause 12', exit: 'Clause 14', said_by: 'Ravi' };
       ok(await E('POST', `/models/${id}/claims`, c));
       let m = await model(id);
       assert.deepEqual([m.vendor_contract, m.claims.contract.detail.audit], ['No', null]);

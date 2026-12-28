@@ -88,7 +88,7 @@ test('junk does not count as proof', () => {
 });
 
 test('what people typed is written, and a file or a passed test makes it shown', () => {
-  const claims = { contract: { detail: { contract: 'Agreement', documents: '1', audit: '2', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { what: 'Staff', run_by: 'A', tried_on: today } } };
+  const claims = { contract: { detail: { contract: 'Agreement', documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { what: 'Staff', run_by: 'A', tried_on: today } } };
   const base = { source: 'Vendor', vendor_contract: 'Yes', model_type: 'Generative AI', customer_facing: 'Yes', customers_told: 'Yes', fallback: 'Staff', switch_off_by: 'Head', validator: 'V', last_validated_on: '2026-12-01', claims };
   const vals = { validations: [{ id: 'v', finished_on: '2026-12-01', independent: true, outcome: 'Fit for use', reported_on: '2026-12-05' }] }, keys = ['contracts', 'tell_customers', 'validate', 'independent'];
   const words = look([model('A', base, vals)]);
@@ -113,7 +113,7 @@ test('"not applicable" needs a reason, and cannot hide what the record shows', (
 });
 
 test('entries that nobody confirmed are named, and keep a line from being shown', () => {
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } } }, good = model('A', { source: 'Vendor', vendor_contract: 'Yes', claims, proofs: [file('contract')] });
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } } }, good = model('A', { source: 'Vendor', vendor_contract: 'Yes', claims, proofs: [file('contract')] });
   assert.equal(look([good]).row('contracts').state, 'Shown');
   const r = look([good, ...['B', 'D', 'E'].map((x) => model(x, { status: 'To confirm', source: 'Vendor' })), model('F', { status: 'To confirm' })]);
   assert.notEqual(r.row('contracts').state, 'Shown');
@@ -123,7 +123,7 @@ test('entries that nobody confirmed are named, and keep a line from being shown'
 });
 
 test('what is on record for a model that is not live is said', () => {
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } }, notice: { detail: {} } };
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: {} } };
   const r = look([model('A', { status: 'In validation', source: 'Vendor', model_type: 'Generative AI', claims, last_switch_test_on: '2026-12-01' })]);
   for (const [k, what] of [['contracts', 'Contract clauses'], ['tell_customers', 'What customers are told'], ['stress', 'A passed switch-off test']]) assert.ok(r.row(k).lines.includes(`${what}: on record for 1 model not marked live: A.`), `${k}: ${r.row(k).lines}`);
 });
