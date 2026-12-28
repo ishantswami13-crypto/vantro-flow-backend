@@ -101,6 +101,11 @@ test('over HTTP: a limit that is passed gets a decision, and a file cannot loose
     const more = await file(0.9); assert.equal(more.limit, 0.2); assert.match(more.look, /Settings in the file are left out, because they may ask for less/);
     const same = await file(0.2); assert.doesNotMatch(same.look, /left out, because/); const less = await file(0.1); assert.equal(less.limit, 0.1, 'stricter needs no reason');
 
+    // Retired once, it stays, also when it is set back to Proposed. An Editor cannot take it up again.
+    const old = (await A('POST', '/models', { model_ref: 'M-4', name: 'Old score', kind: 'Model', status: 'Decommissioned' })).body.model.id;
+    assert.equal((await E('PATCH', `/models/${old}`, { status: 'Proposed' })).status, 409); assert.equal((await A('PATCH', `/models/${old}`, { status: 'Proposed' })).status, 200);
+    assert.equal((await A('DELETE', `/models/${old}`, { reason: 'x' })).status, 409);
+
     // The third one from the same vendor keeps the share; a model of our own lowers it; nothing makes the decision vanish.
     assert.ok((await A('POST', '/models', { model_ref: 'M-3', name: 'Third', kind: 'Model', status: 'Live', owner: 'Asha', source: 'In-house' })).status < 300);
     assert.equal((await limit()).decision?.state ?? 'under', (await limit()).over ? 'Stands' : 'under');
@@ -110,4 +115,39 @@ test('over HTTP: a limit that is passed gets a decision, and a file cannot loose
 test('no wording calls a price gap an approval gap', () => {
   const dir = path.join(__dirname, '../lib/domain/modelInventory');
   for (const f of fs.readdirSync(dir).filter((x) => x.endsWith('.js'))) assert.doesNotMatch(fs.readFileSync(path.join(dir, f), 'utf8'), /One group approved much less often/, f);
+});
+
+test('what the next ten experts found: a result keeps to its own day, version and kind', () => {
+  const { newestClaims, contractSays } = require('../lib/domain/modelInventory/proof'), L = require('../lib/domain/modelInventory/logic'), LC = require('../lib/domain/modelInventory/lifecycle');
+  const claim = (claim, detail, at) => ({ model_id: 'm', claim, detail, created_at: at });
+  const s = newestClaims([claim('stress', { tested_on: '2026-12-27', held: 'No' }, '2026-12-27T06:00:00Z'), claim('stress', { tested_on: '2025-02-01', held: 'Yes' }, '2026-12-28T06:00:00Z')]).get('m');
+  assert.equal(s.stress.detail.held, 'No', 'an older test written down later does not take the place of a newer one');
+  assert.deepEqual(contractSays({ claims: { contract: { detail: { documents: 'Clause 4', audit: 'Not offered', continuity: 'Clause 6', exit: 'Clause 7' } } } }), { vendor_contract: 'No' });
+  assert.deepEqual(contractSays({ claims: {} }), {});
+
+  const m = (id, name, vendor, inputs_from) => ({ id, name, model_ref: id, kind: 'Model', status: 'Live', vendor, inputs_from, tier: 'Low', missing: [], attention: [], claims: {} });
+  const share = (input) => L.summarise([m('a1', 'Credit bureau score', 'Bureau Co'), m('b1', 'Scorecard', null, input)]).limits.find((l) => l.key === 'oneVendor').count;
+  assert.equal(share('Bureau score, income'), 2); assert.equal(share('Credit bureau'), 1, 'raw data of a bureau is not its score');
+
+  const life = { ...LC.empty(), fairness: [{ attribute: 'Gender', state: 'Within', data_to: '2026-12-20', result: { groups: [] } }, { attribute: 'gender', state: 'Over', data_to: '2026-10-01', result: { groups: [], price: { tested: true, state: 'Over', why: ['Women pay more.'] } } }],
+    changes: [{ status: 'Refused', size: 'Big', already_on: '2026-12-01' }] };
+  const sig = LC.signals(life, {}, '2026-12-28', L.addMonths);
+  assert.ok(sig.fairness.some((f) => f.state === 'Over'), 'a later test of approvals alone does not clear a gap in price'); assert.equal(sig.madeFirst, 1, 'refused, and still in place');
+  assert.match(JSON.stringify(LC.otherTests(life)), /What each group pays, gender/);
+  assert.equal(LC.signals({ ...life, changes: [{ status: 'Dropped', already_on: '2026-12-01' }] }, {}, '2026-12-28', L.addMonths).madeFirst, 0);
+
+  const V = require('../lib/domain/modelInventory/validationPlan'), about = (name, intended_use) => ({ name, intended_use });
+  assert.ok(V.isForecast(about('Collections inflow forecast', 'Instalments expected each week, for treasury'))); assert.ok(V.isForecast(about('Liquidity stress test', '')));
+  assert.ok(!V.isForecast(about('MSME bank statement scorecard', 'Scores the liquidity of an MSME borrower')));
+
+  const run = require('../lib/domain/modelInventory/deep/values').run, csv = Buffer.from(['bucket,forecast,actual', ...Array.from({ length: 40 }, (_, i) => `b${i},${i === 0 ? -98 : 100},${i === 0 ? -100 : i === 1 ? 0 : 101}`)].join('\n')), o = { id: 'bucket', read: 'forecast', real: 'actual', how: 'near' };
+  assert.match(run({ live: csv }, o).error || '', /above 0/); const r = run({ live: csv }, { ...o, signed: true }); assert.ok(!r.error, r.error); assert.match(JSON.stringify(r), /1 of 40/);
+});
+
+test('a list of flags is read the other way round, and a title says what was found', () => {
+  const F = require('../lib/domain/modelInventory/fairness'), rows = (n, k, g) => Array.from({ length: n }, (_, i) => `${i < k ? 1 : 0},${g}`), csv = Buffer.from(['flag,region', ...rows(2000, 20, 'North'), ...rows(2000, 80, 'South')].join('\n'));
+  const g = F.readGroups(csv, { decision: 'flag', group: 'region', means: 'Flagged or refused' }), r = F.compare(g);
+  assert.equal(r.result.groups.find((x) => x.name === 'North').approved, 1980); assert.match(r.result.reasons.join(' '), /South: 4(\.0)?% were turned away, against 1(\.0)?% for North/);
+  const t = (approvals) => F.fairnessFinding({ attribute: 'Gender', label: 'Q1', data_to: '2026-12-01', state: 'Over', result: { approvals, price: { state: 'Over' }, groups: [{ low: true }], rows: 500, reasons: [] } }, { tier: 'High' }).title;
+  assert.match(t('Watch'), /pays more/); assert.match(t('Over'), /approved much less often/);
 });
