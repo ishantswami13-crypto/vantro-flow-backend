@@ -98,7 +98,7 @@ test('over HTTP', { timeout: 180000 }, async (t) => {
     await t.test('the decision of a committee that met later is added, once, and the approval stays as it was', async () => {
       const x = (step) => ({ step, to: 'Live with exception', ends_on: day(60), controls: 'An officer reads each result', done_by: 'Asha', reason: 'Read it', committee_later: true });
       const n = ok(await E('POST', '/models', { model_ref: 'C10', name: 'New score', status: 'Proposed', kind: 'Model', kind_reason: 'It is estimated from data.', owner: 'Dev Shah', version: '1' })).body.model.id;
-      const later = { step: 'committee', done_by: 'Meera Iyer', reason: 'Agreed as it stands', committee: 'Model risk committee', committee_on: today, committee_minute: '14/2026' };
+      const later = { step: 'committee', done_by: 'Meera Iyer', reason: 'Agreed as it stands', outcome: 'Agreed', committee: 'Model risk committee', committee_on: today, committee_minute: '14/2026' };
       assert.equal((await A('POST', `/models/${n}/go-live`, later)).status, 409, 'nothing waits yet');
       await E('PUT', `/models/${n}/scores`, { scores: Array(11).fill(1), scored_by: 'Analyst' });
       const tier = (await O('GET', `/models/${n}`)).body.model;

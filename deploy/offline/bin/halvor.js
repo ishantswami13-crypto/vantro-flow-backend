@@ -257,6 +257,8 @@ async function start() {
   const m = spawnSync(process.execPath, ['scripts/migrate.js'], { cwd: `${APP}/backend`, env, encoding: 'utf8' });
   if (m.status !== 0) { console.error(m.stdout, m.stderr); return stop(1); }
 
+  // Sessions from before the 12 hours held on the server keep to them from now on.
+  await withDb((c) => c.query(`UPDATE auth_sessions SET expires_at = created_at + interval '12 hours' WHERE client = 'web' AND revoked_at IS NULL AND expires_at > created_at + interval '12 hours'`));
   run('api', process.execPath, ['server.js'], { cwd: `${APP}/backend`, env: { ...env, PORT: String(API.port) } });
   run('web', process.execPath, ['server.js'], { cwd: `${APP}/frontend`, env: { ...env, PORT: String(WEB.port), HOSTNAME: WEB.host } });
 
