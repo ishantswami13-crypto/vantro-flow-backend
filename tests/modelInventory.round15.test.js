@@ -160,8 +160,8 @@ test('somebody with read-only access reports a problem, and an Editor answers it
     assert.equal((await base('llama 3 ')).body.model.claims.built_on.changed_on, null, 'the same words typed again are no change');
     r = await base('Qwen 3'); assert.equal(r.body.model.claims.built_on.changed_on, today); assert.ok(r.body.model.attention.includes('This version was not validated'));
     const data = (countries, abroad, more = {}) => claim({ claim: 'data_place', service: 'Zylo', sent: 'Names and amounts', countries, abroad, kept: '30 days', ...more });
-    for (const place of ['India. Disaster copy: USA', 'India (backup in Singapore)', 'Outside India', 'India us-east-1', 'Delhi and US']) assert.equal((await data(place, 'No')).body.field, 'countries', place);
-    for (const place of ['Mumbai, Maharashtra', 'AWS ap-south-1', 'With us in Chennai']) assert.equal((await data(place, 'No')).status, 201, place);
+    for (const place of ['India. Disaster copy: USA', 'India (backup in Singapore)', 'Outside India', 'India us-east-1', 'Delhi and US', 'India (westeurope)', 'India with backup in Hong Kong', 'India, eastus2']) assert.equal((await data(place, 'No')).body.field, 'countries', place);
+    for (const place of ['Mumbai, Maharashtra', 'AWS ap-south-1', 'Indian data centres', 'Goa', 'With us in Chennai']) assert.equal((await data(place, 'No')).status, 201, place);
     assert.equal((await data('United States (us-east-1)', 'No')).body.field, 'countries'); assert.equal((await data('Mumbai, Hyderabad', 'No')).status, 201); assert.equal((await data('India and Singapore', 'Yes', { allowed: 'The Board' })).status, 201);
     const pack = await V('POST', `/models/${id}/staff-page`); assert.equal(pack.status, 200);
     assert.equal((await A('POST', `/models/${id}/switch`, { action: 'off', decided_by: 'Asha', reason: 'It gave the same score to everyone' })).status, 201);

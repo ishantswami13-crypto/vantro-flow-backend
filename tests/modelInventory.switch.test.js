@@ -77,7 +77,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
         assert.equal((await fall(`${model.origin}/v3`, v2)).status, 200); await second(on(C)); assert.equal((await on(D)).status, 200 + 1);
         assert.equal((await off(C)).status, 201); assert.equal((await fall(v1, v2, D)).status, 200); await second(on(D)); assert.equal((await on(C)).status, 201, 'someone else moved it, so two people took part');
         // Taking the address out while it is off does not open the way for one person later.
-        assert.equal((await off(C)).status, 201); assert.equal((await C('DELETE', `/models/${m}/gateway`)).status, 200); assert.equal((await on(D)).status, 201); await second(to(v2));
+        assert.equal((await off(C)).status, 201); await second(C('DELETE', `/models/${m}/gateway`)); assert.equal((await D('DELETE', `/models/${m}/gateway`)).status, 200); assert.equal((await on(C)).status, 201); await second(to(v2));
       } finally { await deleteTenant(pool, d.id); await deleteTenant(pool, c.id); }
     });
 
