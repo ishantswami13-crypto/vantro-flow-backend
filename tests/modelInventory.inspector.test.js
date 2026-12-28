@@ -164,7 +164,7 @@ test('over HTTP: the rule was off, the owner approved alone, and it was turned o
     const scored = await O('PUT', `/models/${id}/scores`, { scores: Array(11).fill(1), scored_by: 'Owner' }), { score, tier } = scored.body.model.calc;
     const decide = (who, reason = 'The score is right') => who('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'Owner', reason, seen: { score, tier } });
     assert.equal((await decide(O)).body.code, 'SECOND_PERSON');
-    await O('PUT', '/team/two-people', { on: false });
+    await O('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
     assert.equal((await decide(O, '.')).status, 400);
     assert.equal((await decide(O)).status, 201);
     await O('PUT', '/team/two-people', { on: true });

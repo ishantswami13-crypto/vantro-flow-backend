@@ -88,7 +88,7 @@ test('over HTTP: limits, the card, reasons and the letter', { skip: ready ? fals
     const buf = Buffer.from(await res.arrayBuffer());
     return { status: res.status, buf, body: /json/.test(res.headers.get('content-type') || '') ? JSON.parse(buf) : null };
   });
-  const attach = (id, about) => { const f = new FormData(); f.append('about', about); f.append('added_by', 'Asha'); f.append('file', new Blob([`%PDF-1.4 ${about}`]), `${about}.pdf`); return E('POST', `/models/${id}/proofs`, f); };
+  const attach = (id, about) => { const f = new FormData(); f.append('about', about); f.append('added_by', 'Asha'); f.append('file', new Blob([`%PDF-1.4 ${about}\nstartxref\n0\n%%EOF`]), `${about}.pdf`); return E('POST', `/models/${id}/proofs`, f); };
   try {
     for (const [u, access] of [[ed, 'Editor'], [vi, 'Viewer']]) await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, $3)`, [u.id, a.id, access]);
     const other = (await A('POST', '/models', { model_ref: 'S-1', name: 'Loan score', kind: 'Model', model_type: 'Machine learning', status: 'Live' })).body.model.id;

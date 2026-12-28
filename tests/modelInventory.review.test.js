@@ -160,9 +160,9 @@ test('a review from start to a final report', async (t) => {
 
     // documents: the file is hashed and not kept
     const form = new FormData();
-    form.append('file', new Blob(['policy text']), 'नीति policy.pdf');
+    form.append('file', new Blob(['policy text']), 'नीति policy.txt');
     const doc = (await LEAD('POST', `${at}/documents/policy/file`, form)).body.snapshot.documents.find((d) => d.key === 'policy');
-    assert.deepEqual([doc.status, doc.file.name, doc.file.sha256], ['Received', 'नीति policy.pdf', require('node:crypto').createHash('sha256').update('policy text').digest('hex')]);
+    assert.deepEqual([doc.status, doc.file.name, doc.file.sha256], ['Received', 'नीति policy.txt', require('node:crypto').createHash('sha256').update('policy text').digest('hex')]);
     const kept = (await put('document', 'policy', { status: 'Received', on: '2026-12-25', note: 'read' })).body.snapshot.documents.find((d) => d.key === 'policy');
     assert.equal(kept.file.sha256, doc.file.sha256, 'saving a note keeps the fingerprint');
     for (const d of R.DOCS.slice(1)) assert.equal((await put('document', d.key, { status: 'Does not exist' })).status, 200);

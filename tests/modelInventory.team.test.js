@@ -127,7 +127,7 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'Agreed' })).body.code, 'SECOND_PERSON');
       assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'Agreed' })).status, 200);
       assert.equal((await O('DELETE', `/team/members/${p.id}`)).status, 409, 'the last second person stays while the rule is on');
-      await O('PUT', '/team/two-people', { on: false });
+      await O('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
     });
 
     await t.test('removing someone ends their access at once', async () => {

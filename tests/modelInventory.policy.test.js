@@ -15,7 +15,7 @@ const { trackedGaps } = require('../lib/domain/modelInventory/evidence');
 const { todayIST, addMonths } = require('../lib/domain/modelInventory/logic');
 
 const set = (f) => { const s = structuredClone(DEFAULT_SETTINGS); f(s); return s; };
-const PDF = Buffer.from('%PDF-1.4\npolicy\n%%EOF');
+const PDF = Buffer.from('%PDF-1.4\npolicy\nstartxref\n0\n%%EOF');
 
 test('it says exactly what differs, for every setting', () => {
   assert.deepEqual(P.differences(DEFAULT_SETTINGS, DEFAULT_SETTINGS), []);
