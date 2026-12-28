@@ -118,7 +118,8 @@ test('over HTTP: limits, the card, reasons and the letter', { skip: ready ? fals
 
     await t.test('reasons for a refusal', async () => {
       const url = `/models/${other}/claims`, c = { claim: 'reasons', said_by: 'Asha', ...REASONS };
-      assert.equal((await E('POST', url, c)).body.field, 'scores', 'its scores do not say yet that it can refuse');
+      await E('PUT', `/models/${other}/scores`, { scores: Array(11).fill(1), scored_by: 'Asha' });
+      assert.equal((await E('POST', url, c)).body.field, 'scores', 'its scores say that it refuses nobody');
       await E('PUT', `/models/${other}/scores`, { scores: HARD, scored_by: 'Asha' });
       assert.equal((await VI('POST', `/models/${other}/refusal-words`, { codes: 'R01' })).status, 409);
       const bad = await E('POST', url, { ...c, codes: `${CODES}\nR04: Your FOIR is over our limit` });

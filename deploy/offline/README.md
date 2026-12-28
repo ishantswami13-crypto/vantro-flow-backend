@@ -80,7 +80,8 @@ The gateway container does have a network, so that browsers can reach it. It hol
 | Restore | `docker compose exec -T halvor halvor restore < halvor-2027-01-06.dump`, then `docker compose restart halvor` |
 | See the daily backups | `docker compose exec halvor halvor backups` |
 | Go back to a daily backup | `docker compose exec halvor halvor restore --from halvor-2027-01-06-021033.dump`, then `docker compose restart halvor` |
-| See the log | `docker compose logs halvor` |
+| See the log of all parts | `docker compose logs` |
+| List every open-source part and its version (CycloneDX), for your IT team | `docker compose exec halvor cat /app/backend/parts.json`, and `/app/frontend/parts.json` for the screens |
 | Stop | `docker compose down` |
 
 Changing or resetting a password signs that person out everywhere else within 15 seconds. A session lasts up to 12 hours. After `create-user` for a second person, or `reset-password`, that person chooses their own password before the inventory opens. Add `--own` when you reset your own.

@@ -12,6 +12,7 @@ COPY package.json package-lock.json ./
 RUN --mount=type=secret,id=ca,required=false \
     if [ -f /run/secrets/ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/ca; fi; \
     npm ci --omit=dev --ignore-scripts --no-audit --no-fund
+RUN npm sbom --omit dev --sbom-format cyclonedx > parts.json
 COPY server.js supabase-schema.sql supabase-phase2c32-schema.sql supabase-error-events-rollout.sql ./
 COPY migrations ./migrations
 COPY scripts/migrate.js scripts/two-step-off.js ./scripts/
@@ -35,7 +36,8 @@ COPY --from=frontend . .
 # No network from here on: a build that needs the internet fails here, not at the customer.
 RUN --network=none npm run build
 # The public site is not in this build, so neither are its films and its one-page check.
-RUN rm -rf public/film public/rbi-model-risk-check.html && cp -r public .next/standalone/public && cp -r .next/static .next/standalone/.next/static
+RUN rm -rf public/film public/rbi-model-risk-check.html && cp -r public .next/standalone/public && cp -r .next/static .next/standalone/.next/static \
+ && npm sbom --omit dev --sbom-format cyclonedx > .next/standalone/parts.json
 
 # ── The image that ships ──
 FROM ${POSTGRES_IMAGE}

@@ -15,6 +15,8 @@ const XLSX = require('xlsx');
 const { exhibits, label } = require('../lib/domain/modelInventory/evidencePack');
 const { inWords } = require('../lib/domain/modelInventory/historyBook');
 const { todayIST, summarise } = require('../lib/domain/modelInventory/logic');
+const { newestClaims } = require('../lib/domain/modelInventory/proof');
+const { settle } = require('../lib/domain/modelInventory/incidents');
 const { planFor: plan } = require('../lib/domain/modelInventory/validationPlan');
 const { getPool } = require('../lib/db/pg');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
@@ -42,6 +44,16 @@ test('a voice bot and a call listener get steps of their own', () => {
   assert.doesNotMatch(said({ name: 'Chatbot', model_type: 'Generative AI', intended_use: 'Answers questions' }), /heard an amount/);
   const calls = said({ name: 'Call analytics', model_type: 'Machine learning', intended_use: 'Marks recorded calls of collectors' });
   assert.match(calls, /what was really said/); assert.doesNotMatch(calls, /approved scorecard/);
+});
+
+test('an older training stays in view, and news from the Ombudsman does not take back the date', () => {
+  const at = (id, claim, detail) => ({ model_id: 'm', claim, detail, created_at: `2026-0${id}-01T06:00:00Z` });
+  const c = newestClaims([at(1, 'training', { trained_on: '2025-01-01', who: 'Pune' }), at(2, 'training', { trained_on: '2026-01-01', who: 'Delhi' }), at(3, 'built_on', { base: 'A' }), at(4, 'built_on', { base: 'A', revision: '1' }), at(5, 'built_on', { base: 'A', revision: '2' })]).get('m');
+  assert.deepEqual(c.training.earlier.map((e) => e.who), ['Pune']); assert.equal(c.built_on.changed_on, '2026-05-01', 'the first revision is no change, the second is');
+  const step = (o) => ({ kind: 'Ombudsman', step_on: '2026-12-01', ...o }), i = (steps) => settle({ severity: 'Low', customers: null, steps }).ombudsman;
+  const news = i([step({ outcome: 'Still waiting', reference: 'N-1', due_on: '2027-01-05' }), step({ outcome: 'Still waiting' })]);
+  assert.equal(news.due_on, '2027-01-05'); assert.equal(news.reference, 'N-1');
+  assert.equal(i([step({ outcome: 'Still waiting', due_on: '2027-01-05' }), step({ outcome: 'We answered them' }), step({ outcome: 'Still waiting' })]).due_on, null);
 });
 
 test('a line of history reads as words', () => {
@@ -138,9 +150,23 @@ test('somebody with read-only access reports a problem, and an Editor answers it
     assert.doesNotMatch(JSON.stringify((await A('GET', '/waiting')).body), /Answer a problem/);
     const page = await V('POST', `/models/${id}/staff-page`); assert.equal(page.status, 200, page.body?.error); assert.equal(page.buf.subarray(0, 4).toString(), '%PDF');
     if (process.env.SHOW) fs.writeFileSync(`${process.env.SHOW}.staff.pdf`, page.buf);
+    // A second look by the experts: what was under the model changed, data that leaves India, a retraining, an address that one person moves.
+    const claim = (b) => A('POST', `/models/${id}/claims`, { said_by: 'Asha', ...b }), base = (x) => claim({ claim: 'built_on', base: x, service: "Zylo's own servers" });
+    assert.equal((await base('Llama 3')).status, 201);
+    const val = await A('POST', `/models/${id}/validations`, { reason: 'Periodic', finished_on: new Date(Date.parse(today) - 864e5).toISOString().slice(0, 10), validator: 'Vik', independent: true, outcome: 'Fit for use', summary: 'Good' }); assert.equal(val.status, 201, val.body?.error);
+    assert.equal(val.body.model.attention.includes('This version was not validated'), false);
+    assert.equal((await base('llama 3 ')).body.model.claims.built_on.changed_on, null, 'the same words typed again are no change');
+    r = await base('Qwen 3'); assert.equal(r.body.model.claims.built_on.changed_on, today); assert.ok(r.body.model.attention.includes('This version was not validated'));
+    const data = (countries, abroad, more = {}) => claim({ claim: 'data_place', service: 'Zylo', sent: 'Names and amounts', countries, abroad, kept: '30 days', ...more });
+    assert.equal((await data('United States (us-east-1)', 'No')).body.field, 'countries'); assert.equal((await data('Mumbai, Hyderabad', 'No')).status, 201); assert.equal((await data('India and Singapore', 'Yes', { allowed: 'The Board' })).status, 201);
+    const pack = await V('POST', `/models/${id}/staff-page`); assert.equal(pack.status, 200);
+    assert.equal((await A('POST', `/models/${id}/switch`, { action: 'off', decided_by: 'Asha', reason: 'It gave the same score to everyone' })).status, 201);
+    const book = (await A('GET', `/as-of?date=${today}&file=xlsx`)).buf;
+    assert.equal(sheet(book, 'Switch-offs')[1][2], 'Switched off'); assert.match(JSON.stringify(sheet(book, 'Built on, and data')), /Qwen 3.*India and Singapore/); assert.equal(sheet(book, 'What was written per point').length, 36);
     // Dates that people set on the Proof tab reach the list of reviews.
     const due = new Date(Date.parse(today) + 20 * 864e5).toISOString().slice(0, 10);
     assert.equal((await A('POST', `/models/${id}/claims`, { claim: 'training', who: 'Forty officers in Pune', what: 'What the score means', trained_on: today, by: 'Ravi', next_due: due, said_by: 'Asha' })).status, 201);
+    assert.equal((await A('POST', `/models/${id}/claims`, { claim: 'training', who: 'Ten more', what: 'The same', trained_on: '2026-01-05', by: 'Ravi', next_due: '2026-01-01', said_by: 'Asha' })).body.field, 'next_due');
     assert.ok((await A('GET', '/reviews')).body.reviews.some((x) => x.what === 'Training' && x.due_on === due));
   } finally { await server.stop?.(); await server.close?.(); for (const u of [v, a, o]) await deleteTenant(pool, u.id); }
 });

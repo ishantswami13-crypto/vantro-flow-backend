@@ -167,12 +167,17 @@ test('over HTTP: the rule was off, the owner approved alone, and it was turned o
     await O('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
     assert.equal((await decide(O, '.')).status, 400);
     assert.equal((await decide(O)).status, 201);
+    const point = await O('POST', `/models/${id}/findings`, { title: 'Two fields are empty', detail: 'City and PIN', severity: 'Low', source: 'Near miss', raised_on: L.todayIST(), raised_by: 'Owner', owner: 'Ravi', due_on: '2027-03-01', severity_reason: 'Not used in the score' });
+    assert.equal(point.status, 201, point.body?.error);
+    const f = point.body.model.life.findings.find((x) => x.title === 'Two fields are empty');
+    const shut = await O('PATCH', `/findings/${f.id}`, { status: 'Fixed', closed_by: 'Owner', closing_note: 'Both are filled in now' }); assert.equal(shut.status, 200, shut.body?.error);
     await O('PUT', '/team/two-people', { on: true });
 
     const g = (await E('GET', '/gaps')).body, tiering = g.gaps.find((x) => x.key === 'tiering');
     assert.match(tiering.lines.join(' '), /1 tier was approved by the same sign-in that gave the scores: Score\./);
-    assert.deepEqual(g.inspector.map((x) => x.key), ['one_person', 'rule_off']);
+    assert.deepEqual(g.inspector.map((x) => x.key), ['one_person', 'rule_off', 'same_day']);
     assert.equal(g.inspector[0].rows[0].who, own.email);
+    assert.match(JSON.stringify(g.inspector[0].rows), /Finding fixed by the sign-in that wrote it down: Two fields are empty/);
     assert.equal(g.access, 'Editor');
 
     // Not applicable is a decision with a reason.

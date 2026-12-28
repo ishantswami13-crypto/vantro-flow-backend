@@ -597,6 +597,7 @@ const authFailures = (max, error, keyGenerator) => rateLimit({
   ...(keyGenerator ? { keyGenerator } : {}),
   handler: (req, res, next, options) => {
     const requestId = req.requestId || crypto.randomUUID();
+    if (req.rateLimit?.used === max + 1) void signInLockout(getPool(), req, req.body?.email); // once for each lock, or a flood would fill the list
     res.status(options.statusCode).json({ success: false, error, requestId });
   }
 });
@@ -740,7 +741,7 @@ function serializeCookie(name, value, options = {}) {
 
 const twoStep = require('./lib/auth/twoStep');
 const webSessions = require('./lib/auth/sessions');
-const { signInLog } = require('./lib/auth/signInLog');
+const { signInLog, signInLockout } = require('./lib/auth/signInLog');
 const { passwordProblem } = require('./lib/auth/passwordRule');
 
 async function issueWebSession(res, user) {

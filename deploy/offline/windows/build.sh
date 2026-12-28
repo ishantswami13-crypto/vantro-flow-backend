@@ -34,6 +34,7 @@ echo "Building the API"
 cd "$work/api"
 npm ci --omit=dev --ignore-scripts --no-audit --no-fund
 mkdir keep
+npm sbom --omit dev --sbom-format cyclonedx > keep/parts.json
 cp -r node_modules package.json package-lock.json server.js supabase-schema.sql supabase-phase2c32-schema.sql supabase-error-events-rollout.sql migrations lib keep/
 mkdir keep/scripts && cp scripts/migrate.js scripts/two-step-off.js keep/scripts/
 cd keep
@@ -51,6 +52,7 @@ npm run build
 rm -rf public/film public/rbi-model-risk-check.html
 cp -r public .next/standalone/public
 cp -r .next/static .next/standalone/.next/static
+npm sbom --omit dev --sbom-format cyclonedx > .next/standalone/parts.json
 cp -r .next/standalone "$work/app/frontend"
 
 # On a PC, Halvor answers that PC only.
