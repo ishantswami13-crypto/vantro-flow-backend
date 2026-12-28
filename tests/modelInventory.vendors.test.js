@@ -31,7 +31,8 @@ test('fairness: rates, ratios and the three results, on numbers worked out by ha
   const gap = run([['A', 1000, 600, 30], ['B', 1000, 300, 9], ['Tiny', 20, 0]]);
   assert.equal(gap.state, 'Over');
   assert.deepEqual(gap.result.groups.map((g) => [g.name, g.ratio, g.bad_rate, g.few]), [['A', 1, 0.05, false], ['B', 0.5, 0.03, false], ['Tiny', null, null, true]]);
-  assert.equal(gap.result.reasons.length, 1, 'a tiny group is listed and not judged');
+  assert.equal(gap.result.reasons.length, 2);
+  assert.match(gap.result.reasons[1], /^Tiny: 0 of 20 approved/, 'nobody of 20 approved, where 60% are, is not chance, so a tiny group is said too');
   assert.match(gap.result.reasons[0], /^B: 30% approved, against 60% for A\. That is 50% of the highest rate, and your limit is 80%\. Of those approved, 3% went bad, against 5%\.$/);
 
   // 20 of 100 against 28 of 100: ratio 0.71, z = 1.33, so chance is a fair explanation.
@@ -80,7 +81,7 @@ test('the summary for partners counts only what applies', () => {
   assert.deepEqual(measures([]), []);
   const live = { ...m({ model_ref: 'A' }), owner: 'O', tier_approved: true, model_type: 'Statistical', source: 'In-house', attention: ['No fallback'], signals: { check: null, fairness: [] } };
   const by = Object.fromEntries(measures([live, { ...live, kind: 'Rule' }]).map((r) => [r.measure, `${r.now}/${r.of}`]));
-  assert.equal(by['Models in use with a named owner'], '1/1');
+  assert.equal(by['Models on the list with a named owner'], '1/1');
   assert.equal(by['Live models with a plan for when they are switched off'], '0/1');
   assert.equal(by['Live AI models that tell customers they are AI'], undefined);
 });
@@ -112,7 +113,13 @@ test('fairness, vendors, starting list and summary, over HTTP', async (t) => {
     const models = (await A('GET', '/')).body.models;
     assert.deepEqual(models.map((x) => [x.model_ref, x.status]), [['M-001', 'To confirm'], ['m-002', 'To confirm'], ['M-003', 'To confirm'], ['M-004', 'To confirm']]);
     const id = models.find((x) => x.name === 'Loan application score').id;
-    for (const x of models) assert.equal((await A('POST', `/models/${x.id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', reason: 'In use already', seen: (await A('GET', `/models/${x.id}`)).body.open_if_live.Live })).status, 201);
+    for (const x of models) {
+      await A('PUT', `/models/${x.id}/scores`, { scores: Array(11).fill(1), scored_by: 'Analyst' });
+      await A('POST', `/models/${x.id}/tier-decision`, { action: 'approve', decided_by: 'Head of risk', reason: 'Agreed', seen: { score: 0, tier: 'Low' } });
+      const now = (await A('POST', `/models/${x.id}/validations`, { reason: 'Before going live', finished_on: today, validator: 'V', independent: true, outcome: 'Fit for use', summary: 'Good' })).body;
+      const r = await A('POST', `/models/${x.id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', reason: 'In use already', seen: now.open_if_live.Live, seen_record: now.before_live.seen });
+      assert.equal(r.status, 201, JSON.stringify(r.body));
+    }
 
     // Fairness.
     const send = (who, rows, extra = {}, q = '') => { const f = new FormData(); f.append('file', new Blob([csv(rows)]), 'groups.csv'); for (const [k, v] of Object.entries({ ...COLS, attribute: 'Gender', label: 'Q3', data_to: today, run_by: 'Analyst', ...extra })) f.append(k, v); return who('POST', `/models/${id}/fairness${q}`, f); };
@@ -121,12 +128,12 @@ test('fairness, vendors, starting list and summary, over HTTP', async (t) => {
     assert.equal((await send(B, [['A', 500, 300], ['B', 500, 100]])).status, 404, "another lender's model");
     const over = await send(A, [['Women', 500, 100], ['Men', 500, 300]]);
     assert.equal(over.status, 201, JSON.stringify(over.body));
-    assert.ok(over.body.model.attention.includes('One group approved much less often'));
+    assert.ok(over.body.model.attention.includes('One group treated much worse'));
     assert.equal(over.body.suggestions.length, 1);
     assert.match(over.body.suggestions[0].payload.title, /Gender, Q3/);
     const gap = async () => (await A('GET', '/gaps')).body.gaps.find((g) => g.key === 'bias').live.count;
     assert.equal(await gap(), 1);
-    assert.ok((await A('GET', `/as-of?date=${today}`)).body.models.find((x) => x.id === id).attention.includes('One group approved much less often'), 'a past date shows it too');
+    assert.ok((await A('GET', `/as-of?date=${today}`)).body.models.find((x) => x.id === id).attention.includes('One group treated much worse'), 'a past date shows it too');
     await send(A, [['Low', 500, 200], ['High', 500, 210]], { attribute: 'Income band' });
     assert.equal(await gap(), 1, 'a good test of one kind of group does not hide a bad one of another');
     await send(A, [['Women', 500, 290], ['Men', 500, 300]], { attribute: 'gender', label: 'Q4' });

@@ -9,6 +9,7 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const XLSX = require('xlsx');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
+const { day: pdfDay } = require('../lib/domain/modelInventory/pdfKit');
 const { getPool } = require('../lib/db/pg');
 const C = require('../lib/domain/modelInventory/catalog');
 
@@ -74,20 +75,22 @@ test('model inventory over HTTP', async (t) => {
 
     await t.test('score, then approve or change with a name and a reason', async () => {
       const url = `/models/${id}`;
-      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: 'R', reason: 'ok' })).status, 400, 'nothing to approve yet');
+      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: 'R', reason: 'Agreed' })).status, 400, 'nothing to approve yet');
       assert.equal((await A('PUT', `${url}/scores`, { scores: [3, 2], scored_by: 'S' })).status, 400);
       r = await A('PUT', `${url}/scores`, { scores: [3, 2, 3, 2, 2, 2, 2, 2, 2, 2, 1], scored_by: 'Sana' });
       assert.equal(r.body.model.tier, 'High');
       assert.equal(r.body.model.tier_approved, false);
       const seen = { score: r.body.model.calc.score, tier: 'High' };
       assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: 'Ravi', reason: ' ', seen })).status, 400);
-      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: '', reason: 'ok', seen })).status, 400);
-      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: 'Ravi', reason: 'ok', seen: { score: 1, tier: 'Low' } })).status, 409, 'the score shown must be the score now');
-      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'change', tier: 'High', decided_by: 'Ravi', reason: 'ok', seen })).status, 400);
-      r = await A('POST', `${url}/tier-decision`, { action: 'change', tier: 'Medium', decided_by: 'Ravi', reason: 'Used for a small book', seen });
+      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: '', reason: 'Agreed', seen })).status, 400);
+      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'approve', decided_by: 'Ravi', reason: 'Agreed', seen: { score: 1, tier: 'Low' } })).status, 409, 'the score shown must be the score now');
+      assert.equal((await A('POST', `${url}/tier-decision`, { action: 'change', tier: 'High', decided_by: 'Ravi', reason: 'Agreed', seen })).status, 400);
+      const lower = { action: 'change', tier: 'Medium', decided_by: 'Ravi', reason: 'Used for a small book', seen };
+      assert.equal((await A('POST', `${url}/tier-decision`, lower)).body.code, 'NEEDS_COMMITTEE', 'nobody lowers a tier without a decision on paper');
+      r = await A('POST', `${url}/tier-decision`, { ...lower, committee_on: r.body.model.scored_on, committee_minute: '14/2026' });
       assert.equal(r.status, 201);
       assert.deepEqual([r.body.model.tier, r.body.model.tier_approved], ['Medium', true]);
-      assert.deepEqual([r.body.decisions[0].decided_by, r.body.decisions[0].reason, r.body.decisions[0].account_email], ['Ravi', 'Used for a small book', a.email]);
+      assert.deepEqual([r.body.decisions[0].decided_by, r.body.decisions[0].reason, r.body.decisions[0].account_email], ['Ravi', `Used for a small book. Decided on ${pdfDay(r.body.model.scored_on)}, minute 14/2026.`, a.email]);
       r = await A('PUT', `${url}/scores`, { scores: Array(11).fill(1), scored_by: 'Sana' });
       assert.deepEqual([r.body.model.calc.tier, r.body.model.tier, r.body.model.tier_approved], ['Low', 'Medium', false]);
     });
@@ -105,7 +108,7 @@ test('model inventory over HTTP', async (t) => {
       assert.equal((await A('POST', `/models/${id}/switch-tests`, { ...base, result: 'Pass' })).status, 400);
       assert.equal((await A('POST', `/models/${id}/switch-tests`, { ...base, tested_on: '2999-01-01', result: 'Fail' })).status, 400);
       r = await A('POST', `/models/${id}/switch-tests`, { ...base, result: 'Partly' });
-      assert.ok(r.body.model.attention.includes('Switch-off never passed'));
+      assert.ok(['Switch-off never passed', 'Last switch-off test not passed'].every((k) => r.body.model.attention.includes(k)));
       r = await A('POST', `/models/${id}/switch-tests`, { ...base, nothing_calls: true, result: 'Pass', minutes_to_stop: 4 });
       assert.equal(r.body.model.last_switch_test_on, '2026-12-01');
     });
@@ -174,7 +177,7 @@ test('model inventory over HTTP', async (t) => {
       r = await B('GET', '');
       assert.equal(r.body.models.length, 0);
       assert.equal((await B('GET', '/gaps')).body.gaps.find((g) => g.key === 'policy').owner, null);
-      for (const [m, u, body] of [['GET', '', undefined], ['PATCH', '', { owner: 'B' }], ['DELETE', '', undefined], ['PUT', '/scores', { scores: Array(11).fill(1), scored_by: 'B' }], ['POST', '/tier-decision', { action: 'approve', decided_by: 'B', reason: 'B', seen: { score: 0, tier: 'Low' } }], ['POST', '/switch-tests', { tested_on: '2026-12-01', tested_by: 'B', result: 'Fail' }]]) {
+      for (const [m, u, body] of [['GET', '', undefined], ['PATCH', '', { owner: 'B' }], ['DELETE', '', undefined], ['PUT', '/scores', { scores: Array(11).fill(1), scored_by: 'B' }], ['POST', '/tier-decision', { action: 'approve', decided_by: 'B', reason: 'Agreed', seen: { score: 0, tier: 'Low' } }], ['POST', '/switch-tests', { tested_on: '2026-12-01', tested_by: 'B', result: 'Fail' }]]) {
         assert.equal((await B(m, `/models/${id}${u}`, body)).status, 404, `${m} ${u}`);
       }
       assert.equal((await B('POST', '/models', { model_ref: 'M-1', name: 'Mine' })).status, 201, 'IDs are unique per account only');

@@ -17,7 +17,7 @@ async function main() {
   for (const u of [a, b]) mails[u.id] = (await pool.query('UPDATE users SET password_hash = $2 WHERE id = $1 RETURNING email', [u.id, hash])).rows[0].email;
   let server;
   try {
-    server = await startServer(PORT, { ENABLE_AUTH_COOKIES: 'true' });
+    server = await startServer(PORT, { ENABLE_AUTH_COOKIES: 'true', ACCESS_TOKEN_HOURS: '12' });
     const post = (path, body, headers = {}) => fetch(`${server.base}${path}`, { method: 'POST', headers: { 'Content-Type': 'application/json', ...headers }, body: JSON.stringify(body || {}) });
     const login = async (u, password = PASS) => { const r = await post('/api/auth/login', { email: mails[u.id], password }); return { status: r.status, body: await r.json(), cookie: (r.headers.getSetCookie?.() || []).map((c) => c.split(';')[0]).join('; ') }; };
     const me = async (headers) => (await fetch(`${server.base}/api/auth/me`, { headers })).status;
@@ -25,6 +25,8 @@ async function main() {
 
     const one = await login(a), two = await login(a);
     check('signs in', one.status === 200 && two.status === 200, one.body);
+    const left = Number((await pool.query(`SELECT EXTRACT(EPOCH FROM max(expires_at) - now()) / 3600 AS h FROM auth_sessions WHERE user_id = $1`, [a.id])).rows[0].h);
+    check('the session ends on the server after the hours that were set, not after 30 days', left > 11.9 && left <= 12, left);
     check('the session answers', (await me(bearer(one))) === 200);
     await post('/api/auth/logout', {}, bearer(one));
     check('after signing out, a copy of the token is refused', (await me(bearer(one))) === 401);

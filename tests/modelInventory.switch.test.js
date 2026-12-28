@@ -61,6 +61,26 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
     let r, key;
     const call = (k = key, m = id, body = '{"income": 1}') => fetch(`${srv.base}/api/model-gateway/${m}`, { method: 'POST', headers: { 'X-Halvor-Key': k, 'Content-Type': 'application/json', Authorization: 'Bearer model-secret' }, body });
 
+    await t.test('with the rule on, nobody moves the address of a live model alone', async () => {
+      const c = await createTenant(pool, 'mi-sw-c'), d = await createTenant(pool, 'mi-sw-d'), C = client(srv.base, c), D = client(srv.base, d);
+      try {
+        await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, 'Admin')`, [d.id, c.id]);
+        const m = (await C('POST', '/models', { model_ref: 'T-1', name: 'Two', status: 'Live', kind: 'Model', fallback: 'An officer' })).body.model.id, to = (url, who = C) => who('PUT', `/models/${m}/gateway`, { url });
+        assert.equal((await to(`${model.origin}/v1`)).status, 200); assert.equal((await C('PUT', '/team/two-people', { on: true })).status, 200);
+        const second = async (r) => { const x = await r; assert.deepEqual([x.status, x.body.code], [403, 'SECOND_PERSON'], JSON.stringify(x.body).slice(0, 200)); }, off = (who, drill = false) => sw({ action: 'off', decided_by: 'Asha', reason: 'It moves to a new server', drill }, who, m), on = (who) => sw({ action: 'on', decided_by: 'Asha', reason: 'It has moved now' }, who, m);
+        const v1 = `${model.origin}/v1`, v2 = `${spare.origin}/v2`, fall = (url, fallback_url, who = C) => who('PUT', `/models/${m}/gateway`, { url, fallback_url });
+        await second(to(v2)); assert.equal((await C('GET', `/models/${m}`)).body.gateway.set.url, v1, 'nothing was saved');
+        await second(fall(v1, v2)); await second(C('DELETE', `/models/${m}/gateway`));
+        assert.equal((await off(C, true)).status, 201); await second(to(v2)); await second(C('DELETE', `/models/${m}/gateway`)); assert.equal((await on(C)).status, 201, 'a drill ends as before');
+        // Really off: the one who switched it off does not choose the fallback, and neither starts it alone after moving it.
+        assert.equal((await off(C)).status, 201); await second(fall(v1, v2)); assert.equal((await fall(v1, v2, D)).status, 200);
+        assert.equal((await fall(`${model.origin}/v3`, v2)).status, 200); await second(on(C)); assert.equal((await on(D)).status, 200 + 1);
+        assert.equal((await off(C)).status, 201); assert.equal((await fall(v1, v2, D)).status, 200); await second(on(D)); assert.equal((await on(C)).status, 201, 'someone else moved it, so two people took part');
+        // Taking the address out while it is off does not open the way for one person later.
+        assert.equal((await off(C)).status, 201); await second(C('DELETE', `/models/${m}/gateway`)); assert.equal((await D('DELETE', `/models/${m}/gateway`)).status, 200); assert.equal((await on(C)).status, 201); await second(to(v2));
+      } finally { await deleteTenant(pool, d.id); await deleteTenant(pool, c.id); }
+    });
+
     await t.test('off needs a name and a reason, and is not confirmed until someone checks', async () => {
       assert.equal((await sw({ action: 'off', decided_by: 'CRO' })).status, 400);
       assert.equal((await sw({ action: 'confirmed', decided_by: 'CRO' })).status, 409, 'nothing to confirm yet');
@@ -154,7 +174,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
       assert.equal((await A('GET', `/as-of?date=${minus(-2)}`)).status, 400);
       assert.equal((await A('GET', '/as-of?date=soon')).status, 400);
       const wb = XLSX.read((await A('GET', `/as-of?date=${minus(20)}&file=xlsx`)).buf);
-      assert.deepEqual(wb.SheetNames, ['About', 'Inventory', 'Tier decisions', 'Validations', 'Findings', 'Changes', 'Performance checks', 'Other tests', 'Incidents']);
+      assert.deepEqual(wb.SheetNames, ['About', 'Inventory', 'Limits', 'Tier decisions', 'Going live', 'Switch-off tests', 'Validations', 'Findings', 'Changes', 'Performance checks', 'Other tests', 'Incidents', 'Switch-offs', 'Built on, and data', 'What was written per point']);
       const [row] = XLSX.utils.sheet_to_json(wb.Sheets.Inventory);
       assert.deepEqual([row['Model ID'], row.Owner, row['Switched off?']], ['S-1', 'Asha', 'No']);
     });
@@ -166,7 +186,7 @@ test('switching off, the gateway and the past, over HTTP', async (t) => {
     });
 
     await t.test('another account can do none of it', async () => {
-      assert.equal((await sw({ action: 'off', decided_by: 'X', reason: 'X' }, B)).status, 404);
+      assert.equal((await sw({ action: 'off', decided_by: 'X', reason: 'It drifts' }, B)).status, 404);
       assert.equal((await B('PUT', `/models/${id}/gateway`, { url: `${model.origin}/score` })).status, 404);
       assert.equal((await B('DELETE', `/models/${id}/gateway`)).status, 404);
       assert.deepEqual((await B('GET', `/as-of?date=${L.todayIST()}`)).body.models, []);

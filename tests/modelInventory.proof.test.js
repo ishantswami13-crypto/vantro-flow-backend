@@ -14,18 +14,18 @@ const { computeModel, todayIST, addMonths } = require('../lib/domain/modelInvent
 const { evidence } = require('../lib/domain/modelInventory/evidence');
 const { pointsOf } = require('../lib/domain/modelInventory/points');
 
-const PDF = Buffer.from('%PDF-1.4\nsigned\n%%EOF'), XLSX = Buffer.from('PK\x03\x04 sheet', 'latin1');
+const PDF = Buffer.from('%PDF-1.4\nsigned\nstartxref\n0\n%%EOF'), XLSX = require('../lib/domain/modelInventory/docx').zip([['xl/workbook.xml', Buffer.from('<workbook/>')]]);
 
 test('a file must be what its name says', () => {
   assert.equal(P.fileType('a.pdf', PDF).type, 'application/pdf');
   assert.equal(P.fileType('A.XLSX', XLSX).type.includes('spreadsheet'), true);
   assert.equal(P.fileType('mail.eml', Buffer.from('From: a')).type, 'message/rfc822');
-  for (const [name, bytes] of [['a.pdf', Buffer.from('<html>')], ['a.html', PDF], ['a.svg', PDF], ['a.exe', PDF], ['a.xlsm', XLSX], ['pdf', PDF], ['a.constructor', PDF], ['a.pdf', Buffer.alloc(0)], ['a.csv', Buffer.from([65, 0, 66])]]) assert.ok(P.fileType(name, bytes).error, name);
+  for (const [name, bytes] of [['a.pdf', Buffer.from('<html>')], ['a.html', PDF], ['a.svg', PDF], ['a.exe', PDF], ['a.docm', XLSX], ['pdf', PDF], ['a.constructor', PDF], ['a.pdf', Buffer.alloc(0)], ['a.csv', Buffer.from([65, 0, 66])]]) assert.ok(P.fileType(name, bytes).error, name);
 });
 
 test('an approval holds until the model leaves live use', () => {
   const a = { step: 'Approved', to_status: 'Live' }, ask = { step: 'Asked', to_status: 'Live' };
-  assert.deepEqual(P.goLive([ask, a]), { approval: a, ask: null, refused: null, any: true });
+  assert.deepEqual(P.goLive([ask, a]), { approval: a, ask: null, refused: null, any: true, history: [ask, a] });
   assert.equal(P.goLive([a, { step: 'Ended' }]).approval, null);
   assert.equal(P.goLive([a, ask, { step: 'Refused' }]).approval, a, 'a refusal of a new request leaves the old approval');
   const live = { name: 'M', kind: 'Model', status: 'Live' }, has = (m, goLive) => computeModel(m, { goLive }).attention.includes('Live without approval');
@@ -38,10 +38,12 @@ test('a yes with nothing behind it is not shown as proof', () => {
   const run = (x) => evidence({ gaps: ['contracts', 'tell_customers', 'fallbacks'].map(gap), models: [{ ...x, ...computeModel(x, { lastPass: x.last_switch_test_on }) }], summary: { facts: {}, byTier: {}, limits: [] }, today }).rows.map((r) => r.state);
   assert.deepEqual(run(m), ['Open', 'Open', 'Open']);
   const lacking = () => pointsOf({ ...m, ...computeModel(m) }).filter((p) => p.missing.some((x) => x.at === 'proof')).map((p) => p.key);
-  assert.deepEqual(lacking(), ['fallback', 'contract', 'told']);
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
-  assert.deepEqual(run({ ...m, claims }), ['Shown', 'Shown', 'Shown']);
-  assert.deepEqual(run({ ...m, claims: { ...claims, contract: { detail: { documents: '1' } }, fallback: { detail: { run_by: 'A' } } } }), ['Open', 'Shown', 'Open']);
+  assert.deepEqual(lacking(), ['fallback', 'contract', 'built_on', 'stressed', 'explained', 'told']);
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
+  assert.deepEqual(run({ ...m, claims }), ['Written', 'Written', 'Written'], 'typed in, with no file and no passed test');
+  const proofs = ['contract', 'notice'].map((about) => ({ about }));
+  assert.deepEqual(run({ ...m, claims, proofs, last_switch_test_on: today }), ['Shown', 'Shown', 'Shown']);
+  assert.deepEqual(run({ ...m, claims: { ...claims, contract: { detail: { documents: '1' } }, fallback: { detail: { run_by: 'A' } } } }), ['Open', 'Written', 'Open']);
 });
 
 const ready = !!process.env.DATABASE_URL && !!process.env.JWT_SECRET;
@@ -58,7 +60,9 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
   };
   const [A, B, E, AP, VI] = people.map(as);
   const file = (bytes, name, fields) => { const f = new FormData(); for (const [k, v] of Object.entries(fields)) f.append(k, v); f.append('file', new Blob([bytes]), name); return f; };
-  const live = (as_, id, extra = {}) => as_('GET', `/models/${id}`).then((r) => as_('POST', `/models/${id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', reason: 'Read the validation', seen: r.body.open_if_live[extra.to || 'Live'], ...extra }));
+  const live = (as_, id, extra = {}) => as_('GET', `/models/${id}`).then((r) => as_('POST', `/models/${id}/go-live`, { step: 'approve', to: 'Live', done_by: 'Head of risk', committee_later: true, reason: 'Read the validation', seen: r.body.open_if_live[extra.to || 'Live'], seen_record: r.body.before_live.seen, ...extra }));
+  /** Scored, tier approved and validated: what an approval needs first. */
+  const readied = async (id) => { await E('PUT', `/models/${id}/scores`, { scores: Array(11).fill(1), scored_by: 'Analyst' }); await A('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'CRO', reason: 'Agreed', seen: { score: 0, tier: 'Low' } }); return A('POST', `/models/${id}/validations`, { reason: 'Before going live', finished_on: todayIST(), validator: 'V', independent: true, outcome: 'Fit for use', summary: 'Good' }); };
   try {
     for (const [u, access] of [[ed, 'Editor'], [ap, 'Approver'], [vi, 'Viewer']]) await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, $3)`, [u.id, a.id, access]);
 
@@ -99,21 +103,27 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
       assert.equal((await live(AP, id)).body.code, 'SECOND_PERSON');
       await AP('POST', `/models/${id}/go-live`, ask);
       assert.equal((await live(AP, id)).body.code, 'SECOND_PERSON', 'nobody approves their own request');
+      assert.equal((await live(A, id)).body.code, 'NOT_READY', 'nothing goes live without a tier that a person approved');
+      await readied(id);
       assert.equal((await live(A, id, { seen: [] })).status, 409, 'the open points must have been shown');
       r = await live(A, id);
       assert.equal(r.status, 201, r.buf.toString());
       assert.deepEqual([r.body.model.status, r.body.model.go_live.approval.done_by, r.body.model.go_live.approval.account_email], ['Live', 'Head of risk', a.email]);
-      assert.ok(r.body.model.go_live.approval.still_open.includes('Validation missing'));
+      assert.ok(r.body.model.go_live.approval.still_open.includes('No fallback'));
       assert.ok(!r.body.model.attention.includes('Live without approval'));
-      await A('PUT', '/team/two-people', { on: false });
+      await A('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
 
       const soon = addMonths(todayIST(), 1), later = addMonths(todayIST(), 3);
       for (const ends_on of [undefined, todayIST(), 'soon']) assert.equal((await live(AP, id, { to: 'Live with exception', ends_on })).status, 400, String(ends_on));
-      r = await live(AP, id, { to: 'Live with exception', ends_on: soon });
+      assert.equal((await live(AP, id, { to: 'Live with exception', ends_on: soon })).body.field, 'controls', 'an exception needs controls');
+      const controls = 'An officer reads each result';
+      r = await live(AP, id, { to: 'Live with exception', ends_on: soon, controls });
       assert.deepEqual([r.body.model.status, r.body.model.exception_ends_on, r.body.model.go_live.approval.ends_on], ['Live with exception', soon, soon]);
       assert.equal((await E('PATCH', `/models/${id}`, { exception_ends_on: later })).status, 409, 'an Editor cannot make an exception longer');
-      assert.equal((await live(AP, id, { to: 'Live with exception', ends_on: later })).status, 201);
-      assert.equal((await E('PATCH', `/models/${id}`, { status: 'Suspended' })).status, 200, 'anyone who keeps the record can take it out of use');
+      assert.equal((await live(AP, id, { to: 'Live with exception', ends_on: later, controls })).status, 201);
+      for (const x of [{ status: 'Suspended' }, { status: 'Decommissioned' }, { kind: 'Rule' }]) assert.deepEqual(Object.values(await E('PATCH', `/models/${id}`, x).then((y) => ({ s: y.status, c: y.body.code }))), [409, 'NEEDS_APPROVAL'], 'an Editor cannot take it out of live use');
+      assert.equal((await AP('PATCH', `/models/${id}`, { status: 'Suspended' })).status, 200);
+      assert.equal((await pool.query(`SELECT account_email FROM mi_go_live WHERE model_id = $1 AND step = 'Ended'`, [id])).rows[0].account_email, ap.email);
       const back = await E('PATCH', `/models/${id}`, { status: 'Live with exception' });
       assert.equal(back.status, 409, 'and the old approval does not bring it back');
       assert.equal((await A('GET', `/models/${id}`)).body.model.go_live.approval, null);
@@ -154,13 +164,13 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
       const c = { claim: 'contract', contract: 'Agreement of May', documents: '7', audit: '11', said_by: 'Asha' };
       r = await E('POST', `/models/${id}/claims`, c);
       assert.deepEqual([r.status, r.body.model.vendor_contract], [201, 'No'], 'one clause is missing, so the answer is no');
-      r = await E('POST', `/models/${id}/claims`, { ...c, exit: '18' });
+      r = await E('POST', `/models/${id}/claims`, { ...c, continuity: '15', exit: '18' });
       assert.deepEqual([r.body.model.vendor_contract, r.body.model.claims.contract.detail.exit], ['Yes', '18']);
       r = await E('POST', `/models/${id}/claims`, { claim: 'fallback', what: 'Manual check', run_by: 'Ops', tried_on: todayIST(), said_by: 'Asha' });
       assert.equal(r.body.model.fallback, 'Manual check');
       for (const bad of [{ claim: 'x' }, { claim: 'constructor' }, { claim: 'notice', words: 'Hi', said_by: 'A' }, { claim: 'fallback', what: 'x', run_by: 'y', tried_on: '2099-01-01', said_by: 'A' }]) assert.equal((await E('POST', `/models/${id}/claims`, bad)).status, 400, JSON.stringify(bad));
       const contracts = await VI('GET', '/gaps/contracts/proof');
-      assert.match(contracts.body.items[0].claim, /Documents: 7\. Audit: 11\. Exit: 18/);
+      assert.match(contracts.body.items[0].claim, /Documents: 7\. Audit: 11\. Keeping it running: 15\. Exit: 18/);
       const report = await A('POST', '/evidence');
       assert.equal(report.buf.subarray(0, 4).toString(), '%PDF');
 

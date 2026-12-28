@@ -10,11 +10,13 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const zlib = require('node:zlib');
 const PDFDocument = require('pdfkit');
+const XLSX = require('xlsx');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 const { getPool } = require('../lib/db/pg');
 const A = require('../lib/domain/modelInventory/access');
 const H = require('../lib/domain/modelInventory/helpers');
 const R = require('../lib/domain/modelInventory/readiness');
+const L = require('../lib/domain/modelInventory/logic');
 const { documentText } = require('../lib/domain/modelInventory/documentText');
 
 const API = '/api/model-inventory';
@@ -112,7 +114,7 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.equal((await E('PATCH', `/models/${id}`, { owner: 'Asha' })).status, 200);
       assert.equal((await E('PUT', `/models/${id}/scores`, { scores: Array(11).fill(2), scored_by: 'Ed' })).status, 200);
       const seen = async () => { const c = (await O('GET', `/models/${id}`)).body.model.calc; return { score: c.score, tier: c.tier }; };
-      const approve = async (who) => who('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'A', reason: 'ok', seen: await seen() });
+      const approve = async (who) => who('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'A', reason: 'Agreed', seen: await seen() });
       const no = await approve(E);
       assert.deepEqual([no.status, no.body.code], [403, 'NEEDS_ACCESS']);
       for (const [m, u, b] of [['PUT', '/settings', {}], ['POST', '/ai-switch', { on: true }], ['POST', '/team/invites', { email: 'a@b.invalid', access: 'Admin' }], ['PATCH', `/team/members/${e.id}`, { access: 'Admin' }], ['PUT', '/team/two-people', { on: true }]]) { assert.equal((await E(m, u, b)).status, 403, u); assert.equal((await P(m, u, b)).status, 403, u); }
@@ -123,16 +125,17 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       await P('PUT', `/models/${id}/scores`, { scores: Array(11).fill(3), scored_by: 'Pat' });
       assert.equal((await approve(P)).body.code, 'SECOND_PERSON');
       assert.equal((await approve(O)).status, 201);
-      const c = (await P('POST', `/models/${id}/changes`, { size: 'Small', what: 'w', why: 'y', asked_by: 'Pat' })).body.model.life.changes[0];
-      assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'r' })).body.code, 'SECOND_PERSON');
-      assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'r' })).status, 200);
+      const c = (await P('POST', `/models/${id}/changes`, { size: 'Small', what: 'New data', why: 'It is old', asked_by: 'Pat' })).body.model.life.changes[0];
+      assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'Agreed' })).body.code, 'SECOND_PERSON');
+      assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'Agreed' })).status, 200);
       assert.equal((await O('DELETE', `/team/members/${p.id}`)).status, 409, 'the last second person stays while the rule is on');
-      await O('PUT', '/team/two-people', { on: false });
+      await O('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
     });
 
     await t.test('removing someone ends their access at once', async () => {
       assert.equal((await O('DELETE', `/team/members/${e.id}`)).status, 200);
-      assert.equal((await E('GET', `/models/${id}`)).status, 404);
+      const gone = await E('GET', `/models/${id}`);
+      assert.deepEqual([gone.status, gone.body.code], [403, 'FORMER_MEMBER'], 'told so, and shown nothing');
       assert.equal((await X('DELETE', `/team/members/${p.id}`)).status, 404, 'not from another account');
     });
 
@@ -184,6 +187,8 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.ok((await O('POST', `/readiness/${r.body.id}/apply`)).body.changed > 10);
       assert.equal((await O('POST', `/readiness/${r.body.id}/apply`)).body.changed, 0);
       assert.equal((await O('GET', '/gaps')).body.gaps.find((g) => g.key === 'policy').status, 'Done');
+      const written = async (ago) => XLSX.utils.sheet_to_json(XLSX.read((await O('GET', `/as-of?date=${L.todayIST(new Date(Date.now() - ago * 864e5))}&file=xlsx`)).buf).Sheets['What was written per point'], { header: 1 }).slice(1).filter((x) => x[2] !== 'Nothing written' && x[2] !== 'Not started' || x[3] || x[6]);
+      assert.ok((await written(0)).length > 0); assert.deepEqual(await written(2), [], 'what a readiness check filled in is not shown on an earlier day');
     });
 
     await t.test('tampering shows: changed, removed and added lines, records and old seals', async () => {

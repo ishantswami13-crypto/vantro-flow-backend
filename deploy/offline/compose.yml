@@ -37,6 +37,7 @@ services:
     ports: ["${HALVOR_BIND:-127.0.0.1}:${HALVOR_PORT:-8080}:8080"]
     environment:
       HALVOR_HTTPS: ${HALVOR_HTTPS:-false}
+      HALVOR_BIND: ${HALVOR_BIND:-127.0.0.1}
     tmpfs: ["/data", "/tmp"]
     volumes: ["socket:/run/halvor", "./tls:/tls:ro"]
     healthcheck: { disable: true }

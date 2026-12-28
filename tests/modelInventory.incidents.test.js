@@ -20,7 +20,7 @@ test('where an incident stands follows from its steps', () => {
   const stopped = INC.settle({ ...row, steps });
   assert.deepEqual([stopped.state, stopped.stopped_on, stopped.customers_now], ['Stopped', '2026-01-04', 1200]);
   const closed = INC.settle({ ...row, steps: [...steps, { kind: 'Closed', step_on: '2026-01-09', customers: 0, cause: 'A wrong field.', put_right: 'Nothing was needed.' }] });
-  assert.equal(INC.inWords(closed), 'No customer was affected. Cause: A wrong field. Put right: Nothing was needed.');
+  assert.equal(INC.inWords(closed), 'No customer was affected. It was 1,200 before. Cause: A wrong field. Put right: Nothing was needed.');
   assert.deepEqual(INC.KINDS.map(INC.sourceOf), ['Incident', 'Incident', 'Incident', 'Complaint', 'Near miss']);
 });
 
@@ -61,7 +61,7 @@ test('over HTTP: written down, stopped, closed with a cause, and never rewritten
     for (const t of ['mi_incidents', 'mi_incident_steps']) await assert.rejects(pool.query(`UPDATE ${t} SET customers = 0 WHERE user_id = $1`, [a.id]));
     assert.deepEqual((await A('GET', '/trust')).body.problems, []);
     const row = XLSX.utils.sheet_to_json(XLSX.read((await A('GET', `/as-of?date=${today}&file=xlsx`)).buf).Sheets.Incidents)[0];
-    assert.deepEqual([row['Customers affected'], row['Closed on'], row.Cause], [1200, today, 'A field was renamed.']);
+    assert.deepEqual([row['Customers affected'], XLSX.SSF.format('yyyy-mm-dd', row['Closed on']), row.Cause], [1200, today, 'A field was renamed.']);
     const diff = JSON.stringify((await A('GET', `/compare?from=${before}&to=${today}`)).body);
     assert.ok(diff.includes('Loan score'));
     for (const u of ['/report', '/evidence', `/models/${id}/paper`]) assert.equal((await A('POST', u, {})).buf.subarray(0, 5).toString(), '%PDF-');

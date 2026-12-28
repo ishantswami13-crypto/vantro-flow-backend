@@ -70,12 +70,19 @@ test('over HTTP: only counts are kept, the papers show them, and another lender 
     const r = await send(A, id);
     assert.equal(r.status, 201);
     assert.deepEqual([r.body.model.signals.overrides.state, r.body.model.life.overrides[0].result.over, r.body.suggestions.length, r.body.events[0].kind], ['Over', 200, 1, 'overrides']);
+    const silent = await send(A, id, { most: '50' });
+    assert.deepEqual([silent.status, silent.body.field], [400, 'most_why'], 'an easier limit needs a reason');
+    assert.equal((await send(A, id, { most: '10' })).status, 201, 'the same limit needs none');
     await assert.rejects(pool.query(`UPDATE mi_overrides SET state = 'Within' WHERE user_id = $1`, [a.id]));
     assert.deepEqual((await A('GET', '/trust')).body.problems, []);
     assert.equal((await A('GET', `/as-of?date=${today}`)).status, 200);
     const book = XLSX.read((await A('GET', `/as-of?date=${today}&file=xlsx`)).buf), other = XLSX.utils.sheet_to_json(book.Sheets['Other tests']);
-    assert.deepEqual([other.length, other[0].Test, other[0].Rows, other[0].Result], [1, 'Decisions against the model', 1100, 'Over']);
+    assert.deepEqual([other.length, other[0].Test, other[0].Rows, other[0].Result], [2, 'Decisions against the model', 1100, 'Over']);
     for (const u of ['/report', '/evidence', `/models/${id}/paper`]) assert.equal((await A('POST', u, {})).buf.subarray(0, 5).toString(), '%PDF-');
+    const eased = await send(A, id, { most: '50', most_why: 'A new branch team checks every case by hand this quarter' });
+    assert.equal(eased.status, 201, JSON.stringify(eased.body?.error));
+    assert.match(eased.body.model.life.overrides[0].result.reasons.join(' '), /raised from 10% to 50% with this test, by Asha: A new branch team/);
+    assert.match(JSON.stringify(eased.body.events[0]), /raised from 10% to 50%/);
     assert.equal((await send(B, id)).status, 404);
   } finally {
     await srv.stop();
