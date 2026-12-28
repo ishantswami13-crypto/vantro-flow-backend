@@ -41,7 +41,7 @@ test('customers without a score and more bad loans raise an alarm of their own',
   assert.equal(some.state, 'Watch'); assert.match(some.result.reasons[0], /More customers have no score: 10\.4% of the rows, against 1\.0% in the reference/);
   assert.equal(many.state, 'Over');
   const more = run(sample(6000, 90, 60)), twice = run(sample(6000, 150, 60));
-  assert.equal(more.state, 'Watch'); assert.match(more.result.reasons.join(' '), /More of them went bad/);
+  assert.equal(more.state, 'Watch'); assert.match(more.result.reasons.join(' '), /More of them turned out bad/);
   assert.equal(twice.state, 'Over'); assert.ok(Math.abs(twice.result.giniChange) < 0.1, 'the Gini alone would not have said it');
   // The same rise in a small sample can be luck.
   assert.doesNotMatch(run(sample(150, 80, 2)).result.reasons.join(' '), /went bad:/);

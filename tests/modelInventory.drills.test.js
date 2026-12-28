@@ -19,7 +19,7 @@ const missing = (m) => pointsOf(m).filter((p) => p.missing.length).map((p) => p.
 
 test('the points follow from the record and the type of the model', () => {
   const agent = full({ name: 'Reminder agent', status: 'Live', model_type: 'Agentic AI' });
-  assert.deepEqual(missing(agent), ['7(3)', '21', '21', '17, 19', '28, 30', '36', '41', '45', '49(3)', '50(ii)', '54(ii)', '55', '56(ii)']);
+  assert.deepEqual(missing(agent), ['7(3)', '21', '21', '17, 19', '28, 30', '36', '41', '45', '46, 47', '49(3)', '50(ii)', '50(i)', '49(1)', '54(ii)', '55', '56(ii)']);
   const score = full({ name: 'Score', status: 'Proposed', model_type: 'Statistical' });
   assert.ok(!missing(score).some((p) => ['36', '49(3)', '50(ii)', '55', '56(ii)'].includes(p)), 'AI and live points do not apply');
   const rule = full({ name: 'Age limit', status: 'Live', kind: 'Rule', kind_reason: 'Fixed', intended_use: 'x', owner: 'a', approver: 'b' });
@@ -49,7 +49,7 @@ test('the switch-off plan holds live models only, the highest risk first, and sa
     m('H-1', { tier: 'High', switch_off_by: 'Head', fallback: 'Staff', claims: { switch_off: steps } }), m('H-2', { tier: 'High', attention: ['Switch-off test overdue'] }),
   ], new Map([['H-1', { result: 'Pass', on: '2026-12-01', minutes: 4 }], ['H-2', { result: 'Pass', on: '2025-12-01', minutes: null }]]));
   assert.deepEqual(rows.map((r) => r.id), ['H-1', 'H-2', 'L-1']);
-  assert.deepEqual([rows[0].steps, rows[0].target_minutes, rows[0].open], [['Turn it off', 'Check the queue'], 15, []]);
+  assert.deepEqual([rows[0].steps, rows[0].target_minutes, rows[0].open], [['Turn it off', 'Check the queue'], 15, ['Nobody stands in when that person is away']]);
   assert.equal(rows[1].open.at(-1), 'The next test is overdue');
   assert.equal(rows[2].open.length, 4);
   assert.deepEqual(SP.counts(rows), { live: 3, named: 1, takes_over: 1, steps: 1, passed: 1 });
@@ -70,12 +70,12 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     assert.equal((await A('GET', '/status')).body.ready, true);
     const made = await A('POST', '/points/models', { name: 'Repayment reminder agent', model_type: 'Agentic AI', live: true }), id = made.body.id;
     assert.equal(made.status, 201);
-    assert.deepEqual([made.body.models[0].model_ref, made.body.models[0].status, made.body.models[0].missing], ['M-001', 'Live', 14]);
+    assert.deepEqual([made.body.models[0].model_ref, made.body.models[0].status, made.body.models[0].missing], ['M-001', 'Live', 17]);
     assert.equal((await A('POST', '/points/models', { name: 'repayment reminder AGENT' })).status, 409);
     for (const bad of [{ name: ' ' }, { name: 'x', model_type: 'Magic' }]) assert.equal((await A('POST', '/points/models', bad)).status, 400);
     assert.deepEqual((await B('GET', '/points')).body.models, []);
     await A('PATCH', `/models/${id}`, { switch_off_by: 'Head of collections', fallback: 'Staff call' });
-    assert.equal((await A('GET', '/points')).body.models[0].missing, 13, 'the fallback still needs who runs it');
+    assert.equal((await A('GET', '/points')).body.models[0].missing, 16, 'the fallback still needs who runs it');
 
     const start = { place: 'Test system', target_minutes: '15', started_by: 'Asha' };
     for (const bad of [{ place: 'Somewhere' }, { target_minutes: '0' }, { target_minutes: '1.5' }, { started_by: '' }]) assert.equal((await A('POST', `/models/${id}/drills`, { ...start, ...bad })).status, 400, JSON.stringify(bad));
@@ -99,7 +99,7 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     assert.deepEqual([m.tests.length, m.tests[0].result, m.tests[0].tested_by, m.model.last_switch_test_on], [1, 'Pass', 'Ravi', todayIST()]);
     assert.equal(m.tests[0].how, 'A drill timed in Halvor, on the test system. Target: 15 min.');
     assert.ok(!missing(m.model).includes('50(ii)'));
-    assert.equal((await A('GET', '/points')).body.models[0].missing, 12);
+    assert.equal((await A('GET', '/points')).body.models[0].missing, 15);
 
     // It did not stop: no minutes, and a failed test. A cancelled drill leaves no test.
     const second = (await A('POST', `/models/${id}/drills`, { ...start, target_minutes: '' })).body.id;
@@ -115,7 +115,7 @@ test('over HTTP: add models, see what is missing, time a drill, and keep it', { 
     assert.equal((await B('POST', `/models/${id}/claims`, plan)).status, 404);
     assert.equal((await A('POST', `/models/${id}/claims`, plan)).status, 201);
     const row = (await A('GET', '/switch-plan')).body.rows[0];
-    assert.deepEqual([row.who, row.steps.length, row.target_minutes, row.test.result, row.open], ['Head of collections', 2, 15, 'Fail', ['The last test was not passed']]);
+    assert.deepEqual([row.who, row.steps.length, row.target_minutes, row.test.result, row.open], ['Head of collections', 2, 15, 'Fail', ['Nobody stands in when that person is away', 'The last test was not passed']]);
     assert.deepEqual((await B('GET', '/switch-plan')).body.rows, []);
     const pdf = await fetch(`${srv.base}/api/model-inventory/switch-plan`, { method: 'POST', headers: { Authorization: `Bearer ${tokenFor(a)}` } });
     assert.deepEqual([pdf.status, Buffer.from(await pdf.arrayBuffer()).subarray(0, 5).toString()], [200, '%PDF-']);

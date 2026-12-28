@@ -149,7 +149,10 @@ test('over HTTP: nothing that went wrong disappears', async (t) => {
       assert.equal(r.body.model.life.checks.find((c) => c.label === 'October').state, 'Over');
       r = await up(E, moved, { label: 'New base', data_to: day(-10), reference: 'true' });
       assert.deepEqual([r.status, r.body.code], [403, 'NEEDS_ACCESS']);
-      ok(await up(A, moved, { label: 'New base', data_to: day(-10), reference: 'true' }));
+      r = await up(A, moved, { label: 'New base', data_to: day(-10), reference: 'true' });
+      assert.deepEqual([r.status, r.body.code], [400, 'WHY_REPLACE']);
+      r = ok(await up(A, moved, { label: 'New base', data_to: day(-10), reference: 'true', why: 'The model was built again on newer loans' }));
+      assert.deepEqual(r.body.model.life.checks.find((c) => c.label === 'New base').result.replaces, { label: 'Build sample', data_to: day(-90), state: 'Over', why: 'The model was built again on newer loans' });
       const said = (await asked('failed_runs')).filter((x) => x.model?.id === id).map((x) => x.text).join(' ');
       assert.match(said, /Performance check, October: outside its limits/);
       assert.match(said, /New base, took the place of Build sample .* It is the same file as the one that failed/);

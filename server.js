@@ -597,6 +597,7 @@ const authFailures = (max, error, keyGenerator) => rateLimit({
   ...(keyGenerator ? { keyGenerator } : {}),
   handler: (req, res, next, options) => {
     const requestId = req.requestId || crypto.randomUUID();
+    if (req.rateLimit?.used === max + 1) void signInLockout(getPool(), req, req.body?.email); // once for each lock, or a flood would fill the list
     res.status(options.statusCode).json({ success: false, error, requestId });
   }
 });
@@ -740,11 +741,14 @@ function serializeCookie(name, value, options = {}) {
 
 const twoStep = require('./lib/auth/twoStep');
 const webSessions = require('./lib/auth/sessions');
+const { signInLog, signInLockout } = require('./lib/auth/signInLog');
+const { passwordProblem } = require('./lib/auth/passwordRule');
 
 async function issueWebSession(res, user) {
   // The session is kept on the server (lib/auth/sessions.js), so signing out ends
   // it for every copy of the token, not only for this browser.
   const sid = await webSessions.openWebSession(getPool(), user);
+  await signInLog(getPool(), res.req, 'signed_in', user);
   const token = jwt.sign({ userId: user.id, email: user.email, sid, web: true }, JWT_SECRET, { expiresIn: '30d' });
   return { token, csrf_token: setSessionCookies(res, token) };
 }
@@ -1357,7 +1361,8 @@ app.post('/api/auth/signup', async (req, res) => {
     if (!email || !phone || !business_name || !password) {
       return res.status(400).json({ error: 'All fields are required' });
     }
-    if (typeof password !== 'string' || password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    const weak = passwordProblem(password, [email, business_name]);
+    if (weak) return res.status(400).json({ error: weak });
 
     // Case-insensitive: FOUNDER@x.com and founder@x.com are one mailbox.
     const { rows: existingRows } = await getPool().query('SELECT id FROM users WHERE lower(email) = $1 LIMIT 1', [email]);
@@ -1528,7 +1533,10 @@ app.post('/api/auth/login', async (req, res) => {
 
     // The same work for an unknown address, so the time taken does not tell who has an account.
     const valid = await bcrypt.compare(String(password), data?.password_hash || NO_PASSWORD);
-    if (error || !data || !data.password_hash || !valid) return res.status(401).json({ error: 'Invalid email or password' });
+    if (error || !data || !data.password_hash || !valid) {
+      await signInLog(getPool(), req, 'wrong_password', { id: data?.id });
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
 
     const { password_hash, ...user } = data;
     res.json({ success: true, ...(await finishWebSignIn(res, user)) });
@@ -1544,7 +1552,7 @@ app.post('/api/auth/logout', async (req, res) => {
   let who = null;
   try { who = verifyJWT(getAuthToken(req).token); } catch { /* nothing to end */ }
   if (who?.sid) {
-    try { await webSessions.revokeFamily(getPool(), who.userId, who.sid); } catch (err) {
+    try { await webSessions.revokeFamily(getPool(), who.userId, who.sid); await signInLog(getPool(), req, 'signed_out', { id: who.userId }); } catch (err) {
       logRouteError(req, err);
       return res.status(503).json({ error: 'You are signed out here, but the server could not end the session. Sign in and out again in a minute.' });
     }
@@ -1655,7 +1663,8 @@ app.post('/api/auth/reset-password', async (req, res) => {
     const { otp, new_password } = req.body;
     const email = normalizeEmail(req.body.email);
     if (!email || !otp || !new_password) return res.status(400).json({ error: 'Email, OTP, and new password required' });
-    if (typeof new_password !== 'string' || new_password.length < 8) return res.status(400).json({ error: 'Password must be at least 8 characters' });
+    const weak = passwordProblem(new_password, [email]);
+    if (weak) return res.status(400).json({ error: weak });
     // Five wrong codes burn every open code for this email (a 6-digit code
     // must not be guessable by spreading attempts over many IPs).
     const tries = resetAttempts.get(email);
@@ -1690,7 +1699,7 @@ app.post('/api/auth/reset-password', async (req, res) => {
     ]);
 
     // Whoever was signed in with the old password is not any more.
-    for (const u of changed.rows) await webSessions.revokeAll(getPool(), u.id);
+    for (const u of changed.rows) { await webSessions.revokeAll(getPool(), u.id); await signInLog(getPool(), req, 'password_reset', { id: u.id }); }
 
     res.json({ success: true, message: 'Password reset successfully. Please log in.' });
   } catch (error) {
@@ -1705,7 +1714,8 @@ app.post('/api/auth/change-password', authMiddleware, async (req, res) => {
   try {
     const { current_password, new_password } = req.body || {};
     if (typeof current_password !== 'string' || !current_password) return res.status(400).json({ error: 'Enter your current password.' });
-    if (typeof new_password !== 'string' || new_password.length < 8) return res.status(400).json({ error: 'The new password must be at least 8 characters.' });
+    const weak = passwordProblem(new_password, [req.user.email]);
+    if (weak) return res.status(400).json({ error: weak });
     if (new_password === current_password) return res.status(400).json({ error: 'The new password is the same as the current one.' });
     const { data: user, error } = await supabase.from('users').select('id, password_hash').eq('id', req.user.userId).maybeSingle();
     if (error) throw error;
@@ -1717,6 +1727,8 @@ app.post('/api/auth/change-password', authMiddleware, async (req, res) => {
     if (upErr) throw upErr;
     // This browser stays signed in. Every other browser and app has to use the new password.
     await webSessions.revokeAll(getPool(), req.user.userId, req.user.sid || null);
+    await getPool().query('UPDATE users SET password_from_other = FALSE WHERE id = $1', [req.user.userId]).catch((err) => { if (err.code !== '42703') throw err; });
+    await signInLog(getPool(), req, 'password_changed', { id: req.user.userId });
     res.json({ success: true, message: 'Password changed. Other devices are signed out.' });
   } catch (error) {
     logRouteError(req, error);

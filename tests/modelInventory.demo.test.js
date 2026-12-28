@@ -43,7 +43,7 @@ test('evidence: shown needs the record, written needs words, and a done mark can
   assert.equal(row(r, 'self_changing').state, 'Open', 'no reason given');
   assert.deepEqual([row(r, 'tiering').state, row(r, 'tiering').clash], ['Open', true], 'nobody approved the tier');
   assert.equal(row(r, 'monitor').state, 'Open', 'no check is on record');
-  assert.equal(r.clashes, 2);
+  assert.equal(r.clashes, 3, 'tiering, monitoring, and explaining a model that nobody wrote about');
   assert.equal(row(r, 'full_list').state, 'Open', 'Halvor cannot know that a list is complete');
   assert.ok(r.byModel[0].points.some((p) => p.text === 'Approval of the risk tier' && p.paragraph === '17, 19'));
 });

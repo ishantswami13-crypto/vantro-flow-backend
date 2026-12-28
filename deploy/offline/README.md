@@ -32,7 +32,7 @@ The first account owns the inventory. Give everyone else their own, so the histo
 
 1. Run `halvor create-user` again, as above, with their email and the same company name.
 2. The owner opens **Team and security**, adds that email, chooses what they may do, and gives them the code. Halvor sends no email.
-3. They sign in, open the same page and enter the code. They can set their own password: click the company name at the bottom left, then **Settings**.
+3. They sign in, open the same page and enter the code. Halvor asks them for a password of their own first.
 
 An account that has not joined a team sees only its own, empty inventory.
 
@@ -50,7 +50,7 @@ HALVOR_BIND=0.0.0.0
 HALVOR_PORT=443
 ```
 
-Then run `docker compose up -d`. Limit who can reach the port with your own firewall.
+Without the certificate and `HALVOR_HTTPS=true`, Halvor refuses to open to the network. Then run `docker compose up -d`. Limit who can reach the port with your own firewall.
 
 ## Prove it is offline
 
@@ -80,14 +80,18 @@ The gateway container does have a network, so that browsers can reach it. It hol
 | Restore | `docker compose exec -T halvor halvor restore < halvor-2027-01-06.dump`, then `docker compose restart halvor` |
 | See the daily backups | `docker compose exec halvor halvor backups` |
 | Go back to a daily backup | `docker compose exec halvor halvor restore --from halvor-2027-01-06-021033.dump`, then `docker compose restart halvor` |
-| See the log | `docker compose logs halvor` |
+| See the log of all parts | `docker compose logs` |
+| List the npm packages inside, with versions and licences (CycloneDX) | `docker compose exec halvor cat /app/backend/parts.json`, and `/app/frontend/parts.json` for the screens |
+| List the rest: PostgreSQL, Debian and Node | `docker compose exec halvor dpkg -l`, and `docker compose exec halvor node --version` |
 | Stop | `docker compose down` |
 
-Changing a password does not sign out browsers that are already signed in; a session lasts up to 12 hours.
+Changing or resetting a password signs that person out everywhere else within 15 seconds. A session lasts up to 12 hours. After `create-user` for a second person, or `reset-password`, that person chooses their own password before the inventory opens. Add `--own` when you reset your own.
 
-**Once a day** Halvor makes a backup by itself, puts it back into an empty database and compares the number of rows in every table. It keeps the last 7 that passed. Settings shows when that last worked, and an Admin can ask for one there. These copies are on the same disk as the data, so they do not help when that disk is lost: also use **Back up** and keep that file somewhere else.
+Passwords need 12 characters, and Halvor refuses common words and the name of the company. An Admin sees every sign-in, wrong password and downloaded proof file under **Team and security**. The address on each line is the one that reached the gateway: on some Docker set-ups that is Docker's own, so keep the log of your network next to it if you need the computer.
 
-A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was. Afterwards, **Check the record** under Team and security shows whether the history is intact.
+**Once a day** Halvor makes a backup by itself, puts it back into an empty database and compares the number of rows in every table. It keeps the last 7 that passed, and the newest of each of the last 5 weeks and 12 months. Settings shows when that last worked, and an Admin can ask for one there. These copies are on the same disk as the data, so they do not help when that disk is lost: also use **Back up** and keep that file somewhere else.
+
+A restore replaces everything in Halvor. If the file is damaged or incomplete, the current data stays as it was. If it was the wrong file, what was there before is kept as `before-restore-…dump` among the daily backups (the last 3), so `halvor restore --from` brings it back. Afterwards, **Check the record** under Team and security shows whether the history is intact.
 
 **On another machine**, a restored backup lets people sign in with their password and a recovery code, but not with a code from their app: the key that opens those is in `secrets.json`, which is not in the backup. The key that signs reports is in that file too: without it the new machine signs with another key, so give the new key to whoever checks your reports. Reports from before still pass their check with the old key, which each of them holds. To keep the app codes and the signing key, save that file once, after the first start, and store it as carefully as a password and apart from the backups:
 
@@ -121,4 +125,4 @@ It builds from the last commit in each repository and writes everything above to
 
 ## On one Windows PC, without Docker
 
-`windows/install.ps1` builds the same thing as its own WSL 2 machine, for one person's PC. It needs the internet while it installs, about 5 GB of free disk space, and a commit of each repository. Unlike the container, that machine has a network; Halvor's own code still refuses outside connections. Its database is as this file describes, and `wsl --unregister Halvor` deletes it. The Desktop shortcut opens Halvor in its own window, where the first account is made; that only works on such a PC (`HALVOR_ONE_PC`), never on a server.
+`windows/install.ps1` builds the same thing as its own WSL 2 machine, for one person's PC. It needs the internet while it installs, about 5 GB of free disk space, and a commit of each repository. Unlike the container, that machine has a network; Halvor's own code still refuses outside connections. Its database is as this file describes, and `wsl --unregister Halvor` deletes it. The Desktop shortcut opens Halvor in its own window, where the first account is made; that only works on such a PC (`HALVOR_ONE_PC`), never on a server. Beside it are three files to double-click: **Back up Halvor**, **Restore Halvor** (it also takes a backup file dropped on it) and **Reset password**. The keys described under "On another machine" are saved there with `wsl -d Halvor -u postgres --cd / -- cat /data/secrets.json`.

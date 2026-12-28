@@ -170,6 +170,8 @@ test('over HTTP', async (t) => {
       assert.equal((await A('POST', '/import?apply=1', up(p.body.fingerprint))).status, 200);
       const now = (await A('GET', '/gaps')).body.gaps.find((x) => x.key === 'policy');
       assert.deepEqual([now.status, now.owner, now.evidence], ['Done', 'New owner', 'Minutes']);
+      const written = async (ago) => XLSX.utils.sheet_to_json(XLSX.read(Buffer.from(await (await fetch(`${srv.base}/api/model-inventory/as-of?date=${L.todayIST(new Date(Date.now() - ago * 864e5))}&file=xlsx`, { headers: { Authorization: `Bearer ${tokenFor(a)}` } })).arrayBuffer())).Sheets['What was written per point'], { header: 1 }).slice(1).filter((x) => x[2] !== 'Nothing written' && x[2] !== 'Not started' || x[3] || x[6]);
+      assert.ok((await written(0)).length > 0); assert.deepEqual(await written(2), [], 'nothing that came from a file later is shown on an earlier day');
     });
   } finally { await srv.stop(); await deleteTenant(pool, a.id); await pool.end().catch(() => {}); }
 });

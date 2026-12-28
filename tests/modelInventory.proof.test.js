@@ -14,13 +14,13 @@ const { computeModel, todayIST, addMonths } = require('../lib/domain/modelInvent
 const { evidence } = require('../lib/domain/modelInventory/evidence');
 const { pointsOf } = require('../lib/domain/modelInventory/points');
 
-const PDF = Buffer.from('%PDF-1.4\nsigned\n%%EOF'), XLSX = Buffer.from('PK\x03\x04 sheet', 'latin1');
+const PDF = Buffer.from('%PDF-1.4\nsigned\nstartxref\n0\n%%EOF'), XLSX = require('../lib/domain/modelInventory/docx').zip([['xl/workbook.xml', Buffer.from('<workbook/>')]]);
 
 test('a file must be what its name says', () => {
   assert.equal(P.fileType('a.pdf', PDF).type, 'application/pdf');
   assert.equal(P.fileType('A.XLSX', XLSX).type.includes('spreadsheet'), true);
   assert.equal(P.fileType('mail.eml', Buffer.from('From: a')).type, 'message/rfc822');
-  for (const [name, bytes] of [['a.pdf', Buffer.from('<html>')], ['a.html', PDF], ['a.svg', PDF], ['a.exe', PDF], ['a.xlsm', XLSX], ['pdf', PDF], ['a.constructor', PDF], ['a.pdf', Buffer.alloc(0)], ['a.csv', Buffer.from([65, 0, 66])]]) assert.ok(P.fileType(name, bytes).error, name);
+  for (const [name, bytes] of [['a.pdf', Buffer.from('<html>')], ['a.html', PDF], ['a.svg', PDF], ['a.exe', PDF], ['a.docm', XLSX], ['pdf', PDF], ['a.constructor', PDF], ['a.pdf', Buffer.alloc(0)], ['a.csv', Buffer.from([65, 0, 66])]]) assert.ok(P.fileType(name, bytes).error, name);
 });
 
 test('an approval holds until the model leaves live use', () => {
@@ -38,8 +38,8 @@ test('a yes with nothing behind it is not shown as proof', () => {
   const run = (x) => evidence({ gaps: ['contracts', 'tell_customers', 'fallbacks'].map(gap), models: [{ ...x, ...computeModel(x, { lastPass: x.last_switch_test_on }) }], summary: { facts: {}, byTier: {}, limits: [] }, today }).rows.map((r) => r.state);
   assert.deepEqual(run(m), ['Open', 'Open', 'Open']);
   const lacking = () => pointsOf({ ...m, ...computeModel(m) }).filter((p) => p.missing.some((x) => x.at === 'proof')).map((p) => p.key);
-  assert.deepEqual(lacking(), ['fallback', 'contract', 'told']);
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
+  assert.deepEqual(lacking(), ['fallback', 'contract', 'built_on', 'stressed', 'explained', 'told']);
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { run_by: 'A', tried_on: today } } };
   assert.deepEqual(run({ ...m, claims }), ['Written', 'Written', 'Written'], 'typed in, with no file and no passed test');
   const proofs = ['contract', 'notice'].map((about) => ({ about }));
   assert.deepEqual(run({ ...m, claims, proofs, last_switch_test_on: today }), ['Shown', 'Shown', 'Shown']);
@@ -111,7 +111,7 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
       assert.deepEqual([r.body.model.status, r.body.model.go_live.approval.done_by, r.body.model.go_live.approval.account_email], ['Live', 'Head of risk', a.email]);
       assert.ok(r.body.model.go_live.approval.still_open.includes('No fallback'));
       assert.ok(!r.body.model.attention.includes('Live without approval'));
-      await A('PUT', '/team/two-people', { on: false });
+      await A('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
 
       const soon = addMonths(todayIST(), 1), later = addMonths(todayIST(), 3);
       for (const ends_on of [undefined, todayIST(), 'soon']) assert.equal((await live(AP, id, { to: 'Live with exception', ends_on })).status, 400, String(ends_on));
@@ -164,13 +164,13 @@ test('over HTTP: files, claims and going live', { skip: ready ? false : 'needs D
       const c = { claim: 'contract', contract: 'Agreement of May', documents: '7', audit: '11', said_by: 'Asha' };
       r = await E('POST', `/models/${id}/claims`, c);
       assert.deepEqual([r.status, r.body.model.vendor_contract], [201, 'No'], 'one clause is missing, so the answer is no');
-      r = await E('POST', `/models/${id}/claims`, { ...c, exit: '18' });
+      r = await E('POST', `/models/${id}/claims`, { ...c, continuity: '15', exit: '18' });
       assert.deepEqual([r.body.model.vendor_contract, r.body.model.claims.contract.detail.exit], ['Yes', '18']);
       r = await E('POST', `/models/${id}/claims`, { claim: 'fallback', what: 'Manual check', run_by: 'Ops', tried_on: todayIST(), said_by: 'Asha' });
       assert.equal(r.body.model.fallback, 'Manual check');
       for (const bad of [{ claim: 'x' }, { claim: 'constructor' }, { claim: 'notice', words: 'Hi', said_by: 'A' }, { claim: 'fallback', what: 'x', run_by: 'y', tried_on: '2099-01-01', said_by: 'A' }]) assert.equal((await E('POST', `/models/${id}/claims`, bad)).status, 400, JSON.stringify(bad));
       const contracts = await VI('GET', '/gaps/contracts/proof');
-      assert.match(contracts.body.items[0].claim, /Documents: 7\. Audit: 11\. Exit: 18/);
+      assert.match(contracts.body.items[0].claim, /Documents: 7\. Audit: 11\. Keeping it running: 15\. Exit: 18/);
       const report = await A('POST', '/evidence');
       assert.equal(report.buf.subarray(0, 4).toString(), '%PDF');
 

@@ -56,8 +56,8 @@ test('an agent counts as shown only with complete limits and proof', () => {
   assert.equal(lacking(agent(null), 'agent_limits').length, 1);
   assert.deepEqual(lacking(agent(LIMITS), 'agent_limits'), []);
   assert.deepEqual(lacking(agent({ ...LIMITS, next_review: past }), 'agent_limits'), ['A new review of its access, which is overdue']);
-  for (const k of ['alone', 'never', 'reach', 'allowed_by', 'log', 'next_review']) assert.equal(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits').length, 1, k);
-  for (const k of ['person', 'limits', 'allowed_on']) assert.deepEqual(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits'), [], k);
+  for (const k of ['alone', 'person', 'never', 'reach', 'limits', 'allowed_by', 'log', 'next_review']) assert.equal(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits').length, 1, k);
+  for (const k of ['allowed_on', 'reviewed_on']) assert.deepEqual(lacking(agent({ ...LIMITS, [k]: null }), 'agent_limits'), [], k);
 
   assert.deepEqual([agent(null), agent(LIMITS), agent(LIMITS, file), agent(LIMITS, { pass: today }), agent({ ...LIMITS, log: null }, file)].map((m) => state('agents', [m]).state), ['Open', 'Open', 'Shown', 'Shown', 'Open']);
   assert.equal(state('agents', [agent(LIMITS, file), agent(LIMITS)]).state, 'Open', 'every live agent');
@@ -88,7 +88,7 @@ test('over HTTP: limits, the card, reasons and the letter', { skip: ready ? fals
     const buf = Buffer.from(await res.arrayBuffer());
     return { status: res.status, buf, body: /json/.test(res.headers.get('content-type') || '') ? JSON.parse(buf) : null };
   });
-  const attach = (id, about) => { const f = new FormData(); f.append('about', about); f.append('added_by', 'Asha'); f.append('file', new Blob([`%PDF-1.4 ${about}`]), `${about}.pdf`); return E('POST', `/models/${id}/proofs`, f); };
+  const attach = (id, about) => { const f = new FormData(); f.append('about', about); f.append('added_by', 'Asha'); f.append('file', new Blob([`%PDF-1.4 ${about}\nstartxref\n0\n%%EOF`]), `${about}.pdf`); return E('POST', `/models/${id}/proofs`, f); };
   try {
     for (const [u, access] of [[ed, 'Editor'], [vi, 'Viewer']]) await pool.query(`INSERT INTO mi_members (member_id, user_id, access) VALUES ($1, $2, $3)`, [u.id, a.id, access]);
     const other = (await A('POST', '/models', { model_ref: 'S-1', name: 'Loan score', kind: 'Model', model_type: 'Machine learning', status: 'Live' })).body.model.id;
@@ -98,7 +98,7 @@ test('over HTTP: limits, the card, reasons and the letter', { skip: ready ? fals
       assert.equal((await VI('POST', `/models/${id}/agent-card`)).status, 409, 'nothing to print yet');
       assert.equal((await VI('POST', url, c)).status, 403);
       assert.equal((await B('POST', url, c)).status, 404);
-      assert.equal((await E('POST', `/models/${other}/claims`, c)).body.field, 'model_type');
+      assert.equal((await E('POST', `/models/${other}/claims`, c)).body.field, 'acts_alone');
       for (const [bad, field] of [[{ alone: '' }, 'alone'], [{ reach: 'Loan system' }, 'reach'], [{ next_review: past }, 'next_review'], [{ allowed_on: soon }, 'allowed_on']]) { const r = await E('POST', url, { ...c, ...bad }); assert.deepEqual([r.status, r.body.field], [400, field]); }
       const r = await E('POST', url, c);
       assert.deepEqual([r.status, r.body.model.claims.agent.detail.reach], [201, 'Loan system: read\nSMS gateway: write']);
@@ -118,7 +118,8 @@ test('over HTTP: limits, the card, reasons and the letter', { skip: ready ? fals
 
     await t.test('reasons for a refusal', async () => {
       const url = `/models/${other}/claims`, c = { claim: 'reasons', said_by: 'Asha', ...REASONS };
-      assert.equal((await E('POST', url, c)).body.field, 'scores', 'its scores do not say yet that it can refuse');
+      await E('PUT', `/models/${other}/scores`, { scores: Array(11).fill(1), scored_by: 'Asha' });
+      assert.equal((await E('POST', url, c)).body.field, 'scores', 'its scores say that it refuses nobody');
       await E('PUT', `/models/${other}/scores`, { scores: HARD, scored_by: 'Asha' });
       assert.equal((await VI('POST', `/models/${other}/refusal-words`, { codes: 'R01' })).status, 409);
       const bad = await E('POST', url, { ...c, codes: `${CODES}\nR04: Your FOIR is over our limit` });

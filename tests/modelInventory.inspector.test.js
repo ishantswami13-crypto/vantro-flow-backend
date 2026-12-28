@@ -88,7 +88,7 @@ test('junk does not count as proof', () => {
 });
 
 test('what people typed is written, and a file or a passed test makes it shown', () => {
-  const claims = { contract: { detail: { contract: 'Agreement', documents: '1', audit: '2', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { what: 'Staff', run_by: 'A', tried_on: today } } };
+  const claims = { contract: { detail: { contract: 'Agreement', documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: { words: 'w' } }, fallback: { detail: { what: 'Staff', run_by: 'A', tried_on: today } } };
   const base = { source: 'Vendor', vendor_contract: 'Yes', model_type: 'Generative AI', customer_facing: 'Yes', customers_told: 'Yes', fallback: 'Staff', switch_off_by: 'Head', validator: 'V', last_validated_on: '2026-12-01', claims };
   const vals = { validations: [{ id: 'v', finished_on: '2026-12-01', independent: true, outcome: 'Fit for use', reported_on: '2026-12-05' }] }, keys = ['contracts', 'tell_customers', 'validate', 'independent'];
   const words = look([model('A', base, vals)]);
@@ -113,7 +113,7 @@ test('"not applicable" needs a reason, and cannot hide what the record shows', (
 });
 
 test('entries that nobody confirmed are named, and keep a line from being shown', () => {
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } } }, good = model('A', { source: 'Vendor', vendor_contract: 'Yes', claims, proofs: [file('contract')] });
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } } }, good = model('A', { source: 'Vendor', vendor_contract: 'Yes', claims, proofs: [file('contract')] });
   assert.equal(look([good]).row('contracts').state, 'Shown');
   const r = look([good, ...['B', 'D', 'E'].map((x) => model(x, { status: 'To confirm', source: 'Vendor' })), model('F', { status: 'To confirm' })]);
   assert.notEqual(r.row('contracts').state, 'Shown');
@@ -123,9 +123,9 @@ test('entries that nobody confirmed are named, and keep a line from being shown'
 });
 
 test('what is on record for a model that is not live is said', () => {
-  const claims = { contract: { detail: { documents: '1', audit: '2', exit: '3' } }, notice: { detail: {} } };
+  const claims = { contract: { detail: { documents: '1', audit: '2', continuity: '4', exit: '3' } }, notice: { detail: {} } };
   const r = look([model('A', { status: 'In validation', source: 'Vendor', model_type: 'Generative AI', claims, last_switch_test_on: '2026-12-01' })]);
-  for (const [k, what] of [['contracts', 'Contract clauses'], ['tell_customers', 'What customers are told'], ['stress', 'A passed switch-off test']]) assert.ok(r.row(k).lines.includes(`${what}: on record for 1 model not marked live: A.`), `${k}: ${r.row(k).lines}`);
+  for (const [k, what] of [['contracts', 'Contract clauses'], ['tell_customers', 'What customers are told'], ['stress', 'A stress test or a passed switch-off test']]) assert.ok(r.row(k).lines.includes(`${what}: on record for 1 model not marked live: A.`), `${k}: ${r.row(k).lines}`);
 });
 
 test('the report and "Each model" name the same points', () => {
@@ -164,15 +164,20 @@ test('over HTTP: the rule was off, the owner approved alone, and it was turned o
     const scored = await O('PUT', `/models/${id}/scores`, { scores: Array(11).fill(1), scored_by: 'Owner' }), { score, tier } = scored.body.model.calc;
     const decide = (who, reason = 'The score is right') => who('POST', `/models/${id}/tier-decision`, { action: 'approve', decided_by: 'Owner', reason, seen: { score, tier } });
     assert.equal((await decide(O)).body.code, 'SECOND_PERSON');
-    await O('PUT', '/team/two-people', { on: false });
+    await O('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
     assert.equal((await decide(O, '.')).status, 400);
     assert.equal((await decide(O)).status, 201);
+    const point = await O('POST', `/models/${id}/findings`, { title: 'Two fields are empty', detail: 'City and PIN', severity: 'Low', source: 'Near miss', raised_on: L.todayIST(), raised_by: 'Owner', owner: 'Ravi', due_on: '2027-03-01', severity_reason: 'Not used in the score' });
+    assert.equal(point.status, 201, point.body?.error);
+    const f = point.body.model.life.findings.find((x) => x.title === 'Two fields are empty');
+    const shut = await O('PATCH', `/findings/${f.id}`, { status: 'Fixed', closed_by: 'Owner', closing_note: 'Both are filled in now' }); assert.equal(shut.status, 200, shut.body?.error);
     await O('PUT', '/team/two-people', { on: true });
 
     const g = (await E('GET', '/gaps')).body, tiering = g.gaps.find((x) => x.key === 'tiering');
     assert.match(tiering.lines.join(' '), /1 tier was approved by the same sign-in that gave the scores: Score\./);
-    assert.deepEqual(g.inspector.map((x) => x.key), ['one_person', 'rule_off']);
+    assert.deepEqual(g.inspector.map((x) => x.key), ['one_person', 'rule_off', 'same_day']);
     assert.equal(g.inspector[0].rows[0].who, own.email);
+    assert.match(JSON.stringify(g.inspector[0].rows), /Finding fixed by the sign-in that wrote it down: Two fields are empty/);
     assert.equal(g.access, 'Editor');
 
     // Not applicable is a decision with a reason.

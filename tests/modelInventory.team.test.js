@@ -10,11 +10,13 @@ const assert = require('node:assert/strict');
 const http = require('node:http');
 const zlib = require('node:zlib');
 const PDFDocument = require('pdfkit');
+const XLSX = require('xlsx');
 const { dbReady, createTenant, deleteTenant, startServer, tokenFor } = require('./helpers/decisionHarness');
 const { getPool } = require('../lib/db/pg');
 const A = require('../lib/domain/modelInventory/access');
 const H = require('../lib/domain/modelInventory/helpers');
 const R = require('../lib/domain/modelInventory/readiness');
+const L = require('../lib/domain/modelInventory/logic');
 const { documentText } = require('../lib/domain/modelInventory/documentText');
 
 const API = '/api/model-inventory';
@@ -127,7 +129,7 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.equal((await P('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Pat', reason: 'Agreed' })).body.code, 'SECOND_PERSON');
       assert.equal((await O('POST', `/changes/${c.id}/step`, { status: 'Approved', by: 'Own', reason: 'Agreed' })).status, 200);
       assert.equal((await O('DELETE', `/team/members/${p.id}`)).status, 409, 'the last second person stays while the rule is on');
-      await O('PUT', '/team/two-people', { on: false });
+      await O('PUT', '/team/two-people', { on: false, why: 'Only one approver is left this week.' });
     });
 
     await t.test('removing someone ends their access at once', async () => {
@@ -185,6 +187,8 @@ test('team, tamper check, suggestions and readiness, over HTTP', async (t) => {
       assert.ok((await O('POST', `/readiness/${r.body.id}/apply`)).body.changed > 10);
       assert.equal((await O('POST', `/readiness/${r.body.id}/apply`)).body.changed, 0);
       assert.equal((await O('GET', '/gaps')).body.gaps.find((g) => g.key === 'policy').status, 'Done');
+      const written = async (ago) => XLSX.utils.sheet_to_json(XLSX.read((await O('GET', `/as-of?date=${L.todayIST(new Date(Date.now() - ago * 864e5))}&file=xlsx`)).buf).Sheets['What was written per point'], { header: 1 }).slice(1).filter((x) => x[2] !== 'Nothing written' && x[2] !== 'Not started' || x[3] || x[6]);
+      assert.ok((await written(0)).length > 0); assert.deepEqual(await written(2), [], 'what a readiness check filled in is not shown on an earlier day');
     });
 
     await t.test('tampering shows: changed, removed and added lines, records and old seals', async () => {

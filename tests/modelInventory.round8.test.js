@@ -143,13 +143,16 @@ test('over HTTP', async (t) => {
 
     await t.test('a limit that was loosened after the Board approved it', async () => {
       const seen = (await O('GET', '/policy')).body.settings, strict = { ...seen, limits: { ...seen.limits, overdueValidation: 0.1 } };
-      ok(await O('PUT', '/settings', strict));
+      const refused = await O('PUT', '/settings', strict);
+      assert.deepEqual([refused.status, refused.body.code], [400, 'NEEDS_REASON'], 'nobody loosens a limit without a word');
+      ok(await O('PUT', '/settings', { ...strict, reason: 'Our policy allows 10%' }));
       ok(await O('POST', '/policy', { version: '1', approved_on: day(-1), approved_by: 'The Board', minute_no: '7', added_by: 'Asha', seen: strict }));
-      ok(await O('PUT', '/settings', { ...strict, limits: { ...strict.limits, overdueValidation: 1 } }));
+      ok(await O('PUT', '/settings', { ...strict, limits: { ...strict.limits, overdueValidation: 1 }, reason: 'Validators left in May' }));
       const l = (await O('GET', '/')).body.summary.limits.find((x) => x.key === 'overdueValidation');
       assert.deepEqual([l.limit, l.in_settings, l.over], [0.1, 1, true]);
       const text = await read(await O('POST', '/report', { prepared_by: 'Asha' }), 'board.pdf');
       assert.match(text, /Over the limit in your policy: live models with validation missing or overdue.*Settings says 100%, and the stricter of the two counts here/);
+      assert.match(text, /10% became 100%\. Reason: Validators left in May\./);
       assert.match(text, /What Settings says is not what the Board approved: Your policy lets 10% of live models/);
       assert.match(text, /Settings changed/);
       assert.match(await read(await O('POST', '/where-we-stand', {}), 'ceo.pdf'), /Over the limits of our policy/);
@@ -174,7 +177,7 @@ test('over HTTP', async (t) => {
     });
 
     await t.test('how serious a finding is follows the tier of the day it is raised, and the report says it all', async () => {
-      const id = await add('V-1'), csv = (mid) => Buffer.from(['score,bad', ...Array.from({ length: 900 }, (_, i) => `${Math.round(mid + (i % 97) * 2)},${(i % 97) < 30 && i % 3 === 0 ? 1 : 0}`)].join('\n'));
+      const id = await add('V-1'), csv = (mid) => Buffer.from(['score,bad', ...Array.from({ length: 900 }, (_, i) => `${Math.round(mid + (i % 97) * 2)},${(i % 97) < 30 && i % 3 === 0 ? 1 : 0},${i}`)].join('\n').replace('score,bad', 'score,bad,row'));
       const up = (file, more) => E('POST', `/models/${id}/checks`, {}, file, { score: 'score', outcome: 'bad', run_by: 'Ed', higher_is_safer: 'true', real_scores: 'true', ...more }, 'scores.csv');
       ok(await up(csv(500), { label: 'Build sample', data_to: day(-200), reference: 'true' }));
       r = ok(await up(csv(640), { label: 'October', data_to: day(-20) }));
