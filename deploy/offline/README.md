@@ -32,7 +32,7 @@ The first account owns the inventory. Give everyone else their own, so the histo
 
 1. Run `halvor create-user` again, as above, with their email and the same company name.
 2. The owner opens **Team and security**, adds that email, chooses what they may do, and gives them the code. Halvor sends no email.
-3. They sign in, open the same page and enter the code. They can set their own password: click the company name at the bottom left, then **Settings**.
+3. They sign in, open the same page and enter the code. Halvor asks them for a password of their own first.
 
 An account that has not joined a team sees only its own, empty inventory.
 
@@ -50,7 +50,7 @@ HALVOR_BIND=0.0.0.0
 HALVOR_PORT=443
 ```
 
-Then run `docker compose up -d`. Limit who can reach the port with your own firewall.
+Without the certificate and `HALVOR_HTTPS=true`, Halvor refuses to open to the network. Then run `docker compose up -d`. Limit who can reach the port with your own firewall.
 
 ## Prove it is offline
 
@@ -83,7 +83,9 @@ The gateway container does have a network, so that browsers can reach it. It hol
 | See the log | `docker compose logs halvor` |
 | Stop | `docker compose down` |
 
-Changing a password does not sign out browsers that are already signed in; a session lasts up to 12 hours.
+Changing or resetting a password signs that person out everywhere else within 15 seconds. A session lasts up to 12 hours. After `create-user` for a second person, or `reset-password`, that person chooses their own password before the inventory opens. Add `--own` when you reset your own.
+
+Passwords need 12 characters, and Halvor refuses common words and the name of the company. An Admin sees every sign-in, wrong password and downloaded proof file under **Team and security**. The address on each line is the one that reached the gateway: on some Docker set-ups that is Docker's own, so keep the log of your network next to it if you need the computer.
 
 **Once a day** Halvor makes a backup by itself, puts it back into an empty database and compares the number of rows in every table. It keeps the last 7 that passed, and the newest of each of the last 5 weeks and 12 months. Settings shows when that last worked, and an Admin can ask for one there. These copies are on the same disk as the data, so they do not help when that disk is lost: also use **Back up** and keep that file somewhere else.
 

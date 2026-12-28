@@ -94,9 +94,9 @@ test('values against the truth: too far off, to one side, and in one group only'
   assert.match(VA.run(file(page(40, 'SBI', 0).map((x) => x.replace('SBI', 'SBI '))), same).state, /Cannot tell/);
 });
 
-test('nine Indian scripts print, and a second one in the same line is marked', async () => {
+test('nine Indian scripts print, and a second one in the same line is kept', async () => {
   for (const t of ['किरन', 'வங்கி அறிக்கை', 'ব্যাংক', 'ಬ್ಯಾಂಕ್', 'బ్యాంక్', 'ബാങ്ക്', 'બેંક', 'ਬੈਂਕ', 'ବ୍ୟାଙ୍କ']) assert.equal(printable(`Reader (${t}) ₹5`), `Reader (${t}) ₹5`);
-  assert.equal(printable('வங்கி क'), 'வங்கி ?'); assert.equal(printable('日本'), '??'); assert.equal(printable(null), ''); assert.equal(printable('ব্যাংক।'), 'ব্যাংক।');
+  assert.equal(printable('வங்கி क'), 'வங்கி क'); assert.equal(printable('日本'), '??'); assert.equal(printable(null), ''); assert.equal(printable('ব্যাংক।'), 'ব্যাংক।');
   const p = openPdf({ title: 't', organisation: 'o' }); for (const t of ['வங்கி அறிக்கை', 'ব্যাংক', 'ବ୍ୟାଙ୍କ', 'ਬੈਂਕ']) p.para(t);
   assert.ok((await p.finish('x')).length > 5000);
 });

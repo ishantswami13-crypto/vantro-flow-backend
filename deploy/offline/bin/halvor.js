@@ -75,6 +75,7 @@ function environment(s) {
     DATABASE_URL: `postgresql://halvor:${s.db}@127.0.0.1:5432/halvor`,
     PGSSLMODE: 'disable', // the database is in this container, on loopback only
     JWT_SECRET: s.jwt,
+    PASSWORD_MIN_LENGTH: '12',
     PUBLIC_LINK_SECRET: s.links,
     ...(s.sign ? { SIGNING_SECRET: s.sign } : {}),
     ENABLE_AUTH_COOKIES: 'true',
@@ -208,7 +209,8 @@ async function firstAccount(req, res) {
     const email = String(b.email || '').trim().toLowerCase(), company = String(b.company || '').trim(), password = String(b.password || '');
     if (!EMAIL.test(email) || email.length > 254) return send(400, { error: 'Enter a valid email address.' });
     if (!company || company.length > 200) return send(400, { error: 'Enter your company name.' });
-    if (password.length < 12) return send(400, { error: 'Use a password of at least 12 characters.' });
+    const bad = weak(password, [email, company]);
+    if (bad) return send(400, { error: bad });
     const hash = await hashOf(password);
     const made = await withDb(async (c) => {
       await c.query('BEGIN');
@@ -271,6 +273,8 @@ function gateway() {
   const cert = '/tls/tls.crt', key = '/tls/tls.key';
   const wantTls = process.env.HALVOR_HTTPS === 'true';
   if (wantTls && !(fs.existsSync(cert) && fs.existsSync(key))) die('HALVOR_HTTPS=true needs tls/tls.crt and tls/tls.key.');
+  // Open to the network without a certificate, every password would cross it in the clear.
+  if (!wantTls && !/^(127\.\d+\.\d+\.\d+|localhost|::1|\[::1\]|)$/.test((process.env.HALVOR_BIND || '').trim())) die('HALVOR_BIND opens Halvor to your network, and that needs HTTPS. Put a certificate in tls/ and set HALVOR_HTTPS=true.');
   const handler = (req, res) => {
     // Replaced, never appended to: rate limits count by this address.
     const headers = { ...req.headers, 'x-forwarded-for': req.socket.remoteAddress, 'x-forwarded-proto': wantTls ? 'https' : 'http' };
@@ -314,14 +318,16 @@ async function withDb(fn, name = 'halvor') {
 
 const EMAIL = /^[^\s@]+@[^\s@]+$/;
 const hashOf = (pw) => require(`${APP}/backend/node_modules/bcryptjs`).hash(pw, 12);
-const addUser = (c, email, company, hash) => c.query(`INSERT INTO users (email, phone, business_name, password_hash, plan, created_at) VALUES ($1, '', $2, $3, 'free', now())`, [email, company, hash]);
+// `other`: somebody else typed the password, so its owner chooses a new one before opening the inventory.
+const addUser = (c, email, company, hash, other = false) => c.query(`INSERT INTO users (email, phone, business_name, password_hash, plan, created_at, password_from_other) VALUES ($1, '', $2, $3, 'free', now(), $4)`, [email, company, hash, other]);
 // A demo lender that someone has open is a row in users too, and nobody's account.
 const accounts = async (c) => (await c.query("SELECT email, business_name, created_at FROM users WHERE email NOT LIKE '%@demo.halvor.invalid' ORDER BY created_at")).rows;
 const anyAccount = async (c) => (await accounts(c)).length > 0;
 
-async function hashed() {
-  const pw = await readPassword();
-  if (pw.length < 12) die('Use a password of at least 12 characters.');
+const weak = (pw, about) => { process.env.PASSWORD_MIN_LENGTH = '12'; return require(`${APP}/backend/lib/auth/passwordRule`).passwordProblem(pw, about); };
+async function hashed(about) {
+  const pw = await readPassword(), bad = weak(pw, about);
+  if (bad) die(bad);
   return hashOf(pw);
 }
 
@@ -331,7 +337,8 @@ async function createUser() {
   if (!EMAIL.test(email) || !company) die('Usage: halvor create-user --email someone@company --company "Company name"');
   await withDb(async (c) => {
     if ((await c.query('SELECT 1 FROM users WHERE lower(email) = $1', [email])).rowCount) die(`${email} already has an account.`);
-    await addUser(c, email, company, await hashed());
+    // The first account is made by its owner. Every later one is made for somebody else.
+    await addUser(c, email, company, await hashed([email, company]), await anyAccount(c));
   });
   log(`Account created for ${email}`);
 }
@@ -341,7 +348,7 @@ async function resetPassword() {
   if (!email) die('Usage: halvor reset-password --email someone@company');
   await withDb(async (c) => {
     if (!(await c.query('SELECT 1 FROM users WHERE lower(email) = $1', [email])).rowCount) die(`No account for ${email}.`);
-    await c.query('UPDATE users SET password_hash = $1 WHERE lower(email) = $2', [await hashed(), email]);
+    await c.query('UPDATE users SET password_hash = $1, password_from_other = $3 WHERE lower(email) = $2', [await hashed([email]), email, !process.argv.includes('--own')]);
     // Whoever was signed in with the old password is signed out within 15 seconds.
     await c.query('UPDATE auth_sessions SET revoked_at = now() WHERE revoked_at IS NULL AND user_id IN (SELECT id FROM users WHERE lower(email) = $1)', [email]);
   });
